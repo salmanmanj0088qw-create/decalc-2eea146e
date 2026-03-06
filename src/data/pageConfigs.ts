@@ -1795,15 +1795,30 @@ export const methodPages: PageConfig[] = [
 ];
 
 // ======================================================================
+// IMPORTS FROM BULK CONFIG FILES
+// ======================================================================
+import { extraCalculatorPages } from "./configs/calculatorConfigs";
+import { extraSolverPages } from "./configs/solverConfigs";
+import { extraExamplePages } from "./configs/exampleConfigs";
+import { extraTutorialPages } from "./configs/tutorialConfigs";
+import { extraSolvePages, extraMethodPages } from "./configs/solveConfigs";
+
+// ======================================================================
 // LOOKUP FUNCTIONS
 // ======================================================================
 const allPages = (): PageConfig[] => [
   ...calculatorPages,
+  ...extraCalculatorPages,
   ...solverPages,
+  ...extraSolverPages,
   ...examplePages,
+  ...extraExamplePages,
   ...solvePages,
+  ...extraSolvePages,
   ...tutorialPages,
+  ...extraTutorialPages,
   ...methodPages,
+  ...extraMethodPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
