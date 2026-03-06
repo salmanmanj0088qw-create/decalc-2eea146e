@@ -11,10 +11,25 @@ import IntegratingFactorCalculatorPage from "./pages/calculators/IntegratingFact
 import USubstitutionCalculatorPage from "./pages/calculators/USubstitutionCalculatorPage";
 import QuadraticFormulaCalculatorPage from "./pages/calculators/QuadraticFormulaCalculatorPage";
 import DomainRangeCalculatorPage from "./pages/calculators/DomainRangeCalculatorPage";
+import BernoulliEquationCalculatorPage from "./pages/calculators/BernoulliEquationCalculatorPage";
+import SlopeFieldCalculatorPage from "./pages/calculators/SlopeFieldCalculatorPage";
+import AntiDerivativeCalculatorPage from "./pages/calculators/AntiDerivativeCalculatorPage";
+import ImplicitDifferentiationCalculatorPage from "./pages/calculators/ImplicitDifferentiationCalculatorPage";
+import ChainRuleCalculatorPage from "./pages/calculators/ChainRuleCalculatorPage";
+import QuotientRuleCalculatorPage from "./pages/calculators/QuotientRuleCalculatorPage";
+import PowerSeriesCalculatorPage from "./pages/calculators/PowerSeriesCalculatorPage";
+import InflectionPointCalculatorPage from "./pages/calculators/InflectionPointCalculatorPage";
+import EulerMethodCalculatorPage from "./pages/calculators/EulerMethodCalculatorPage";
+import PolynomialExpansionCalculatorPage from "./pages/calculators/PolynomialExpansionCalculatorPage";
 import ExactEquationSolverPage from "./pages/solvers/ExactEquationSolverPage";
 import SecondOrderODESolverPage from "./pages/solvers/SecondOrderODESolverPage";
 import NonhomogeneousEquationSolverPage from "./pages/solvers/NonhomogeneousEquationSolverPage";
 import GeneralSolutionCalculatorPage from "./pages/solvers/GeneralSolutionCalculatorPage";
+import FirstOrderODESolverPage from "./pages/solvers/FirstOrderODESolverPage";
+import ReductionOfOrderSolverPage from "./pages/solvers/ReductionOfOrderSolverPage";
+import SystemsOfDESolverPage from "./pages/solvers/SystemsOfDESolverPage";
+import PartialDiffEqSolverPage from "./pages/solvers/PartialDiffEqSolverPage";
+import InitialValueProblemSolverPage from "./pages/solvers/InitialValueProblemSolverPage";
 import QuadraticDiscriminantExamplePage from "./pages/examples/QuadraticDiscriminantExamplePage";
 import FindDiscriminantExamplePage from "./pages/examples/FindDiscriminantExamplePage";
 import B24acDiscriminantPage from "./pages/examples/B24acDiscriminantPage";
@@ -23,6 +38,16 @@ import PartialDerivativesTutorialPage from "./pages/tutorials/PartialDerivatives
 import HowToFindDiscriminantPage from "./pages/tutorials/HowToFindDiscriminantPage";
 import ImplicitDifferentiationTutorialPage from "./pages/tutorials/ImplicitDifferentiationTutorialPage";
 import UndeterminedCoefficientsTutorialPage from "./pages/tutorials/UndeterminedCoefficientsTutorialPage";
+import SlopeFieldsTutorialPage from "./pages/tutorials/SlopeFieldsTutorialPage";
+import OrthogonalTrajectoriesPage from "./pages/tutorials/OrthogonalTrajectoriesPage";
+import VariationOfParametersPage from "./pages/tutorials/VariationOfParametersPage";
+import ExactnessTutorialPage from "./pages/tutorials/ExactnessTutorialPage";
+import LogisticGrowthEquationPage from "./pages/tutorials/LogisticGrowthEquationPage";
+import PopulationGrowthDEPage from "./pages/tutorials/PopulationGrowthDEPage";
+import SeparationOfVariablesPage from "./pages/tutorials/SeparationOfVariablesPage";
+import PowerSeriesMethodPage from "./pages/tutorials/PowerSeriesMethodPage";
+import LaplaceTransformTutorialPage from "./pages/tutorials/LaplaceTransformTutorialPage";
+import IntroductionToDEPage from "./pages/tutorials/IntroductionToDEPage";
 import IntegralOf1X3Page from "./pages/solve/IntegralOf1X3Page";
 import QuadraticPolynomialPage from "./pages/solve/QuadraticPolynomialPage";
 import SecondDegreePolynomialPage from "./pages/solve/SecondDegreePolynomialPage";
@@ -50,12 +75,27 @@ const App = () => (
             <Route path="/differential-equation-calculator/calculators/u-substitution-calculator" element={<USubstitutionCalculatorPage />} />
             <Route path="/differential-equation-calculator/calculators/quadratic-formula-calculator" element={<QuadraticFormulaCalculatorPage />} />
             <Route path="/differential-equation-calculator/calculators/domain-range-calculator" element={<DomainRangeCalculatorPage />} />
+            <Route path="/differential-equation-calculator/calculators/bernoulli-equation-calculator" element={<BernoulliEquationCalculatorPage />} />
+            <Route path="/differential-equation-calculator/calculators/slope-field-calculator" element={<SlopeFieldCalculatorPage />} />
+            <Route path="/differential-equation-calculator/calculators/anti-derivative-calculator" element={<AntiDerivativeCalculatorPage />} />
+            <Route path="/differential-equation-calculator/calculators/implicit-differentiation-calculator" element={<ImplicitDifferentiationCalculatorPage />} />
+            <Route path="/differential-equation-calculator/calculators/chain-rule-derivative-calculator" element={<ChainRuleCalculatorPage />} />
+            <Route path="/differential-equation-calculator/calculators/quotient-rule-calculator" element={<QuotientRuleCalculatorPage />} />
+            <Route path="/differential-equation-calculator/calculators/power-series-calculator" element={<PowerSeriesCalculatorPage />} />
+            <Route path="/differential-equation-calculator/calculators/inflection-point-calculator" element={<InflectionPointCalculatorPage />} />
+            <Route path="/differential-equation-calculator/calculators/improved-euler-method-calculator" element={<EulerMethodCalculatorPage />} />
+            <Route path="/differential-equation-calculator/calculators/polynomial-expansion-calculator" element={<PolynomialExpansionCalculatorPage />} />
 
             {/* Solver pages */}
             <Route path="/differential-equation-calculator/solvers/exact-equation-solver" element={<ExactEquationSolverPage />} />
             <Route path="/differential-equation-calculator/solvers/second-order-ode-solver" element={<SecondOrderODESolverPage />} />
             <Route path="/differential-equation-calculator/solvers/nonhomogeneous-equation-solver" element={<NonhomogeneousEquationSolverPage />} />
             <Route path="/differential-equation-calculator/solvers/general-solution-calculator" element={<GeneralSolutionCalculatorPage />} />
+            <Route path="/differential-equation-calculator/solvers/first-order-ode-solver" element={<FirstOrderODESolverPage />} />
+            <Route path="/differential-equation-calculator/solvers/reduction-of-order" element={<ReductionOfOrderSolverPage />} />
+            <Route path="/differential-equation-calculator/solvers/systems-of-differential-equations" element={<SystemsOfDESolverPage />} />
+            <Route path="/differential-equation-calculator/solvers/partial-differential-equation-solver" element={<PartialDiffEqSolverPage />} />
+            <Route path="/differential-equation-calculator/solvers/initial-value-problem-solver" element={<InitialValueProblemSolverPage />} />
 
             {/* Example pages */}
             <Route path="/differential-equation-calculator/examples/quadratic-discriminant" element={<QuadraticDiscriminantExamplePage />} />
@@ -68,6 +108,16 @@ const App = () => (
             <Route path="/differential-equation-calculator/tutorials/how-to-find-discriminant" element={<HowToFindDiscriminantPage />} />
             <Route path="/differential-equation-calculator/tutorials/implicit-differentiation-partial-derivatives" element={<ImplicitDifferentiationTutorialPage />} />
             <Route path="/differential-equation-calculator/methods/undetermined-coefficients" element={<UndeterminedCoefficientsTutorialPage />} />
+            <Route path="/differential-equation-calculator/tutorials/slope-fields" element={<SlopeFieldsTutorialPage />} />
+            <Route path="/differential-equation-calculator/tutorials/orthogonal-trajectories" element={<OrthogonalTrajectoriesPage />} />
+            <Route path="/differential-equation-calculator/methods/variation-of-parameters" element={<VariationOfParametersPage />} />
+            <Route path="/differential-equation-calculator/tutorials/exactness-of-differential-equation" element={<ExactnessTutorialPage />} />
+            <Route path="/differential-equation-calculator/tutorials/logistic-growth-equation" element={<LogisticGrowthEquationPage />} />
+            <Route path="/differential-equation-calculator/tutorials/population-growth-differential-equation" element={<PopulationGrowthDEPage />} />
+            <Route path="/differential-equation-calculator/methods/separation-of-variables" element={<SeparationOfVariablesPage />} />
+            <Route path="/differential-equation-calculator/methods/power-series-method" element={<PowerSeriesMethodPage />} />
+            <Route path="/differential-equation-calculator/tutorials/laplace-transform" element={<LaplaceTransformTutorialPage />} />
+            <Route path="/differential-equation-calculator/tutorials/introduction-to-differential-equations" element={<IntroductionToDEPage />} />
 
             {/* Programmatic long-tail solve pages */}
             <Route path="/differential-equation-calculator/solve/integral-of-1-x-3" element={<IntegralOf1X3Page />} />
