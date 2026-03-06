@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import EquationInput from "@/components/calculator/EquationInput";
@@ -48,7 +49,6 @@ const DifferentialEquationCalculator = () => {
     setIsLoading(true);
     setSolution(null);
 
-    // Simulate solving delay
     setTimeout(() => {
       setSolution({
         equation,
@@ -61,10 +61,35 @@ const DifferentialEquationCalculator = () => {
 
   return (
     <>
+      <Helmet>
+        <title>Differential Equation Calculator — Free Step-by-Step ODE & PDE Solver</title>
+        <meta name="description" content="Free online differential equation calculator with step-by-step solutions. Solve first-order, second-order, linear, nonlinear ODEs and PDEs instantly. No signup required." />
+        <link rel="canonical" href="https://example.com/differential-equation-calculator/" />
+        <meta name="robots" content="index, follow" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "Differential Equation Calculator",
+          description: "Free online differential equation calculator with step-by-step solutions. Solve first-order, second-order, linear and nonlinear ODEs and PDEs instantly.",
+          url: "https://example.com/differential-equation-calculator/",
+          applicationCategory: "EducationalApplication",
+          operatingSystem: "Any",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        })}</script>
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            { "@type": "Question", name: "What types of differential equations can this calculator solve?", acceptedAnswer: { "@type": "Answer", text: "Our calculator solves first-order ODEs (separable, linear, exact, Bernoulli), second-order ODEs (homogeneous, nonhomogeneous with constant coefficients), higher-order linear ODEs, and provides guidance for PDEs." } },
+            { "@type": "Question", name: "Does the calculator show step-by-step solutions?", acceptedAnswer: { "@type": "Answer", text: "Yes! Every solution includes a detailed step-by-step breakdown with mathematical reasoning, intermediate results, and the final solution." } },
+            { "@type": "Question", name: "Is this calculator free to use?", acceptedAnswer: { "@type": "Answer", text: "Yes, our differential equation calculator is completely free with unlimited equations and full step-by-step solutions. No account required." } },
+          ],
+        })}</script>
+      </Helmet>
+
       <SiteHeader />
 
       <main>
-        {/* Hero + Calculator */}
         <section className="py-12 sm:py-16">
           <div className="section-container">
             <div className="text-center mb-10">
@@ -74,7 +99,7 @@ const DifferentialEquationCalculator = () => {
                 Calculator
               </h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Solve any differential equation instantly with detailed step-by-step solutions. 
+                Solve any differential equation instantly with detailed step-by-step solutions.
                 Supports first-order, second-order, linear, nonlinear ODEs and PDEs.
               </p>
             </div>
@@ -100,7 +125,6 @@ const DifferentialEquationCalculator = () => {
               </div>
             )}
 
-            {/* Trust signals */}
             <div className="mt-10 grid grid-cols-3 gap-4 max-w-lg mx-auto">
               <div className="text-center">
                 <div className="text-2xl font-display font-bold text-foreground">100%</div>
@@ -131,63 +155,6 @@ const DifferentialEquationCalculator = () => {
       </main>
 
       <SiteFooter />
-
-      {/* JSON-LD Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebApplication",
-            name: "Differential Equation Calculator",
-            description:
-              "Free online differential equation calculator with step-by-step solutions. Solve first-order, second-order, linear and nonlinear ODEs and PDEs instantly.",
-            url: "https://example.com/differential-equation-calculator/",
-            applicationCategory: "EducationalApplication",
-            operatingSystem: "Any",
-            offers: {
-              "@type": "Offer",
-              price: "0",
-              priceCurrency: "USD",
-            },
-          }),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: [
-              {
-                "@type": "Question",
-                name: "What types of differential equations can this calculator solve?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Our differential equation calculator can solve first-order ODEs (separable, linear, exact, Bernoulli), second-order ODEs (homogeneous, nonhomogeneous with constant coefficients), higher-order linear ODEs, and provides guidance for partial differential equations (PDEs).",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "Does the calculator show step-by-step solutions?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Yes! Every solution includes a detailed step-by-step breakdown with mathematical reasoning, intermediate results, and the final solution.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "Is this calculator free to use?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Yes, our differential equation calculator is completely free with unlimited equations and full step-by-step solutions. No account required.",
-                },
-              },
-            ],
-          }),
-        }}
-      />
     </>
   );
 };
