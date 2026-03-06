@@ -19,7 +19,7 @@ const LaplaceTransformTutorialPage = () => (
     explanationTitle="The Laplace Transform Method"
     explanationContent={
       <div className="space-y-3">
-        <p>The <strong className="text-foreground">Laplace transform</strong> L{lbrace}f(t){rbrace} = F(s) = ∫₀^∞ e^(−st)f(t)dt converts functions from the time domain to the frequency domain. This transforms differential equations into algebraic equations, which are much easier to solve.</p>
+        <p>The <strong className="text-foreground">Laplace transform</strong> L&#123;f(t)&#125; = F(s) = ∫₀^∞ e^(−st)f(t)dt converts functions from the time domain to the frequency domain. This transforms differential equations into algebraic equations, which are much easier to solve.</p>
         <p>The power of the Laplace transform is that it automatically handles initial conditions and works naturally with discontinuous forcing functions (step functions, impulses) that arise in engineering problems.</p>
       </div>
     }
