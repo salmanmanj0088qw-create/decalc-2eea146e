@@ -15,7 +15,7 @@ import ExamplesHubPage from "./pages/hubs/ExamplesHubPage";
 import TutorialsHubPage from "./pages/hubs/TutorialsHubPage";
 import SolveHubPage from "./pages/hubs/SolveHubPage";
 
-// Calculator pages
+// Static calculator pages (legacy)
 import DiscriminantCalculatorPage from "./pages/calculators/DiscriminantCalculatorPage";
 import PartialDerivativeCalculatorPage from "./pages/calculators/PartialDerivativeCalculatorPage";
 import IntegratingFactorCalculatorPage from "./pages/calculators/IntegratingFactorCalculatorPage";
@@ -33,7 +33,7 @@ import InflectionPointCalculatorPage from "./pages/calculators/InflectionPointCa
 import EulerMethodCalculatorPage from "./pages/calculators/EulerMethodCalculatorPage";
 import PolynomialExpansionCalculatorPage from "./pages/calculators/PolynomialExpansionCalculatorPage";
 
-// Solver pages
+// Static solver pages (legacy)
 import ExactEquationSolverPage from "./pages/solvers/ExactEquationSolverPage";
 import SecondOrderODESolverPage from "./pages/solvers/SecondOrderODESolverPage";
 import NonhomogeneousEquationSolverPage from "./pages/solvers/NonhomogeneousEquationSolverPage";
@@ -44,13 +44,13 @@ import SystemsOfDESolverPage from "./pages/solvers/SystemsOfDESolverPage";
 import PartialDiffEqSolverPage from "./pages/solvers/PartialDiffEqSolverPage";
 import InitialValueProblemSolverPage from "./pages/solvers/InitialValueProblemSolverPage";
 
-// Example pages
+// Static example pages (legacy)
 import QuadraticDiscriminantExamplePage from "./pages/examples/QuadraticDiscriminantExamplePage";
 import FindDiscriminantExamplePage from "./pages/examples/FindDiscriminantExamplePage";
 import B24acDiscriminantPage from "./pages/examples/B24acDiscriminantPage";
 import InterceptFormulaQuadraticPage from "./pages/examples/InterceptFormulaQuadraticPage";
 
-// Tutorial pages
+// Static tutorial pages (legacy)
 import PartialDerivativesTutorialPage from "./pages/tutorials/PartialDerivativesTutorialPage";
 import HowToFindDiscriminantPage from "./pages/tutorials/HowToFindDiscriminantPage";
 import ImplicitDifferentiationTutorialPage from "./pages/tutorials/ImplicitDifferentiationTutorialPage";
@@ -66,7 +66,7 @@ import PowerSeriesMethodPage from "./pages/tutorials/PowerSeriesMethodPage";
 import LaplaceTransformTutorialPage from "./pages/tutorials/LaplaceTransformTutorialPage";
 import IntroductionToDEPage from "./pages/tutorials/IntroductionToDEPage";
 
-// Solve pages
+// Static solve pages (legacy)
 import IntegralOf1X3Page from "./pages/solve/IntegralOf1X3Page";
 import QuadraticPolynomialPage from "./pages/solve/QuadraticPolynomialPage";
 import SecondDegreePolynomialPage from "./pages/solve/SecondDegreePolynomialPage";
@@ -94,7 +94,7 @@ const App = () => (
             <Route path="/differential-equation-calculator/methods" element={<Navigate to="/differential-equation-calculator/tutorials" replace />} />
             <Route path="/differential-equation-calculator/solve" element={<SolveHubPage />} />
 
-            {/* Calculator pages */}
+            {/* Static calculator pages */}
             <Route path="/differential-equation-calculator/calculators/discriminant-calculator" element={<DiscriminantCalculatorPage />} />
             <Route path="/differential-equation-calculator/calculators/partial-derivative-calculator" element={<PartialDerivativeCalculatorPage />} />
             <Route path="/differential-equation-calculator/calculators/integrating-factor-calculator" element={<IntegratingFactorCalculatorPage />} />
@@ -112,7 +112,7 @@ const App = () => (
             <Route path="/differential-equation-calculator/calculators/improved-euler-method-calculator" element={<EulerMethodCalculatorPage />} />
             <Route path="/differential-equation-calculator/calculators/polynomial-expansion-calculator" element={<PolynomialExpansionCalculatorPage />} />
 
-            {/* Solver pages */}
+            {/* Static solver pages */}
             <Route path="/differential-equation-calculator/solvers/exact-equation-solver" element={<ExactEquationSolverPage />} />
             <Route path="/differential-equation-calculator/solvers/second-order-ode-solver" element={<SecondOrderODESolverPage />} />
             <Route path="/differential-equation-calculator/solvers/nonhomogeneous-equation-solver" element={<NonhomogeneousEquationSolverPage />} />
@@ -123,13 +123,13 @@ const App = () => (
             <Route path="/differential-equation-calculator/solvers/partial-differential-equation-solver" element={<PartialDiffEqSolverPage />} />
             <Route path="/differential-equation-calculator/solvers/initial-value-problem-solver" element={<InitialValueProblemSolverPage />} />
 
-            {/* Example pages */}
+            {/* Static example pages */}
             <Route path="/differential-equation-calculator/examples/quadratic-discriminant" element={<QuadraticDiscriminantExamplePage />} />
             <Route path="/differential-equation-calculator/examples/find-discriminant" element={<FindDiscriminantExamplePage />} />
             <Route path="/differential-equation-calculator/examples/b2-4ac-discriminant" element={<B24acDiscriminantPage />} />
             <Route path="/differential-equation-calculator/examples/intercept-formula-quadratic" element={<InterceptFormulaQuadraticPage />} />
 
-            {/* Tutorial pages */}
+            {/* Static tutorial pages */}
             <Route path="/differential-equation-calculator/tutorials/partial-derivatives-introduction" element={<PartialDerivativesTutorialPage />} />
             <Route path="/differential-equation-calculator/tutorials/how-to-find-discriminant" element={<HowToFindDiscriminantPage />} />
             <Route path="/differential-equation-calculator/tutorials/implicit-differentiation-partial-derivatives" element={<ImplicitDifferentiationTutorialPage />} />
@@ -145,12 +145,20 @@ const App = () => (
             <Route path="/differential-equation-calculator/tutorials/laplace-transform" element={<LaplaceTransformTutorialPage />} />
             <Route path="/differential-equation-calculator/tutorials/introduction-to-differential-equations" element={<IntroductionToDEPage />} />
 
-            {/* Solve pages */}
+            {/* Static solve pages */}
             <Route path="/differential-equation-calculator/solve/integral-of-1-x-3" element={<IntegralOf1X3Page />} />
             <Route path="/differential-equation-calculator/solve/quadratic-polynomial" element={<QuadraticPolynomialPage />} />
             <Route path="/differential-equation-calculator/solve/second-degree-polynomial" element={<SecondDegreePolynomialPage />} />
             <Route path="/differential-equation-calculator/solve/integral-5-x" element={<IntegralOf5XPage />} />
             <Route path="/differential-equation-calculator/solve/integral-dx-x" element={<IntegralDxXPage />} />
+
+            {/* Dynamic pages from pageConfigs — catch-all for each type */}
+            <Route path="/differential-equation-calculator/calculators/:slug" element={<DynamicPageRenderer type="calculator" />} />
+            <Route path="/differential-equation-calculator/solvers/:slug" element={<DynamicPageRenderer type="solver" />} />
+            <Route path="/differential-equation-calculator/examples/:slug" element={<DynamicPageRenderer type="example" />} />
+            <Route path="/differential-equation-calculator/tutorials/:slug" element={<DynamicPageRenderer type="tutorial" />} />
+            <Route path="/differential-equation-calculator/methods/:slug" element={<DynamicPageRenderer type="method" />} />
+            <Route path="/differential-equation-calculator/solve/:slug" element={<DynamicPageRenderer type="solve" />} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>
