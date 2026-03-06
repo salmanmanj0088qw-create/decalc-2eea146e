@@ -21,7 +21,7 @@ const categories = [
     links: [
       { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver" },
       { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "PDE Solver", href: "/differential-equation-calculator/solvers/partial-differential-equation-solver" },
+      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
     ],
   },
   {
@@ -30,9 +30,9 @@ const categories = [
     icon: BookOpen,
     href: "/differential-equation-calculator/examples",
     links: [
-      { label: "Quadratic Discriminant Examples", href: "/differential-equation-calculator/examples/quadratic-discriminant" },
-      { label: "Integral Examples", href: "/differential-equation-calculator/examples/integral-1-x-3" },
+      { label: "Quadratic Discriminant", href: "/differential-equation-calculator/examples/quadratic-discriminant" },
       { label: "Find the Discriminant", href: "/differential-equation-calculator/examples/find-discriminant" },
+      { label: "b²−4ac Discriminant", href: "/differential-equation-calculator/examples/b2-4ac-discriminant" },
     ],
   },
   {
@@ -42,19 +42,19 @@ const categories = [
     href: "/differential-equation-calculator/tutorials",
     links: [
       { label: "Partial Derivatives Guide", href: "/differential-equation-calculator/tutorials/partial-derivatives-introduction" },
-      { label: "Implicit Differentiation", href: "/differential-equation-calculator/tutorials/partial-implicit-differentiation" },
-      { label: "How to Integrate Fractions", href: "/differential-equation-calculator/tutorials/how-to-integrate-fractions" },
+      { label: "Implicit Differentiation", href: "/differential-equation-calculator/tutorials/implicit-differentiation-partial-derivatives" },
+      { label: "Slope Fields", href: "/differential-equation-calculator/tutorials/slope-fields" },
     ],
   },
   {
     title: "Methods",
     description: "Deep dives into differential equation solving methods",
     icon: Cog,
-    href: "/differential-equation-calculator/methods",
+    href: "/differential-equation-calculator/tutorials",
     links: [
       { label: "Undetermined Coefficients", href: "/differential-equation-calculator/methods/undetermined-coefficients" },
-      { label: "Partial Fraction Integration", href: "/differential-equation-calculator/methods/partial-fraction-integration" },
-      { label: "Standard Integrals", href: "/differential-equation-calculator/methods/standard-integrals" },
+      { label: "Separation of Variables", href: "/differential-equation-calculator/methods/separation-of-variables" },
+      { label: "Variation of Parameters", href: "/differential-equation-calculator/methods/variation-of-parameters" },
     ],
   },
   {

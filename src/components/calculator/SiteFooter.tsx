@@ -32,9 +32,9 @@ const SiteFooter = () => {
             <h4 className="font-display font-semibold text-foreground mb-3 text-sm">Methods</h4>
             <nav className="space-y-2 text-sm" aria-label="Method links">
               <Link to="/differential-equation-calculator/methods/undetermined-coefficients" className="block text-muted-foreground hover:text-foreground transition-colors">Undetermined Coefficients</Link>
-              <Link to="/differential-equation-calculator/methods/partial-fraction-integration" className="block text-muted-foreground hover:text-foreground transition-colors">Partial Fractions</Link>
-              <Link to="/differential-equation-calculator/methods/standard-integrals" className="block text-muted-foreground hover:text-foreground transition-colors">Standard Integrals</Link>
-              <Link to="/differential-equation-calculator/methods/quadratic-formula-method" className="block text-muted-foreground hover:text-foreground transition-colors">Quadratic Formula</Link>
+              <Link to="/differential-equation-calculator/methods/separation-of-variables" className="block text-muted-foreground hover:text-foreground transition-colors">Separation of Variables</Link>
+              <Link to="/differential-equation-calculator/methods/variation-of-parameters" className="block text-muted-foreground hover:text-foreground transition-colors">Variation of Parameters</Link>
+              <Link to="/differential-equation-calculator/methods/power-series-method" className="block text-muted-foreground hover:text-foreground transition-colors">Power Series Method</Link>
             </nav>
           </div>
 

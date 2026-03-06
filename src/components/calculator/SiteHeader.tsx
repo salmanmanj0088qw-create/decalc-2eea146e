@@ -1,7 +1,17 @@
 import { Link } from "react-router-dom";
-import { Calculator } from "lucide-react";
+import { Calculator, Menu, X } from "lucide-react";
+import { useState } from "react";
+
+const navLinks = [
+  { label: "Calculators", href: "/differential-equation-calculator/calculators" },
+  { label: "Solvers", href: "/differential-equation-calculator/solvers" },
+  { label: "Examples", href: "/differential-equation-calculator/examples" },
+  { label: "Tutorials", href: "/differential-equation-calculator/tutorials" },
+];
 
 const SiteHeader = () => {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
     <header className="border-b border-border bg-surface-elevated/80 backdrop-blur-sm sticky top-0 z-50">
       <div className="section-container flex items-center justify-between h-16">
@@ -14,24 +24,42 @@ const SiteHeader = () => {
           </span>
         </Link>
 
+        {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-6 text-sm" aria-label="Main navigation">
-          <Link to="/differential-equation-calculator/calculators" className="text-muted-foreground hover:text-foreground transition-colors">
-            Calculators
-          </Link>
-          <Link to="/differential-equation-calculator/solvers" className="text-muted-foreground hover:text-foreground transition-colors">
-            Solvers
-          </Link>
-          <Link to="/differential-equation-calculator/examples" className="text-muted-foreground hover:text-foreground transition-colors">
-            Examples
-          </Link>
-          <Link to="/differential-equation-calculator/tutorials" className="text-muted-foreground hover:text-foreground transition-colors">
-            Tutorials
-          </Link>
-          <Link to="/differential-equation-calculator/methods" className="text-muted-foreground hover:text-foreground transition-colors">
-            Methods
-          </Link>
+          {navLinks.map((l) => (
+            <Link key={l.href} to={l.href} className="text-muted-foreground hover:text-foreground transition-colors">
+              {l.label}
+            </Link>
+          ))}
         </nav>
+
+        {/* Mobile toggle */}
+        <button
+          className="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label="Toggle menu"
+        >
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
+
+      {/* Mobile menu */}
+      {mobileOpen && (
+        <nav className="md:hidden border-t border-border bg-surface-elevated" aria-label="Mobile navigation">
+          <div className="section-container py-4 space-y-1">
+            {navLinks.map((l) => (
+              <Link
+                key={l.href}
+                to={l.href}
+                className="block px-3 py-2.5 rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                onClick={() => setMobileOpen(false)}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
     </header>
   );
 };
