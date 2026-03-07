@@ -14,6 +14,8 @@ import SolversHubPage from "./pages/hubs/SolversHubPage";
 import ExamplesHubPage from "./pages/hubs/ExamplesHubPage";
 import TutorialsHubPage from "./pages/hubs/TutorialsHubPage";
 import SolveHubPage from "./pages/hubs/SolveHubPage";
+import ApplicationsHubPage from "./pages/hubs/ApplicationsHubPage";
+import LearnHubPage from "./pages/hubs/LearnHubPage";
 
 // Static calculator pages (legacy)
 import DiscriminantCalculatorPage from "./pages/calculators/DiscriminantCalculatorPage";
@@ -93,6 +95,8 @@ const App = () => (
             <Route path="/differential-equation-calculator/tutorials" element={<TutorialsHubPage />} />
             <Route path="/differential-equation-calculator/methods" element={<Navigate to="/differential-equation-calculator/tutorials" replace />} />
             <Route path="/differential-equation-calculator/solve" element={<SolveHubPage />} />
+            <Route path="/differential-equation-calculator/applications" element={<ApplicationsHubPage />} />
+            <Route path="/differential-equation-calculator/learn" element={<LearnHubPage />} />
 
             {/* Static calculator pages */}
             <Route path="/differential-equation-calculator/calculators/discriminant-calculator" element={<DiscriminantCalculatorPage />} />
