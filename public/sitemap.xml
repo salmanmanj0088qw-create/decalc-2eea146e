@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Main pillar page -->
   <url><loc>https://example.com/differential-equation-calculator/</loc><priority>1.0</priority><changefreq>weekly</changefreq></url>
 
   <!-- Hub pages -->
@@ -9,7 +10,7 @@
   <url><loc>https://example.com/differential-equation-calculator/tutorials</loc><priority>0.9</priority><changefreq>weekly</changefreq></url>
   <url><loc>https://example.com/differential-equation-calculator/solve</loc><priority>0.8</priority><changefreq>weekly</changefreq></url>
 
-  <!-- Calculator pages -->
+  <!-- ===== CALCULATOR PAGES (Static) ===== -->
   <url><loc>https://example.com/differential-equation-calculator/calculators/discriminant-calculator</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/calculators/partial-derivative-calculator</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/calculators/integrating-factor-calculator</loc><priority>0.8</priority></url>
@@ -27,7 +28,33 @@
   <url><loc>https://example.com/differential-equation-calculator/calculators/improved-euler-method-calculator</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/calculators/polynomial-expansion-calculator</loc><priority>0.8</priority></url>
 
-  <!-- Solver pages -->
+  <!-- ===== CALCULATOR PAGES (Dynamic from pageConfigs) ===== -->
+  <url><loc>https://example.com/differential-equation-calculator/calculators/characteristic-equation-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/laplace-transform-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/wronskian-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/separable-equation-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/homogeneous-equation-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/linear-ode-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/equilibrium-solution-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/second-derivative-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/product-rule-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/higher-order-derivative-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/logarithmic-differentiation-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/related-rates-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/integration-by-parts-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/partial-fraction-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/trig-substitution-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/definite-integral-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/improper-integral-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/double-integral-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/taylor-series-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/fourier-series-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/eigenvalue-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/convolution-integral-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/runge-kutta-calculator</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/calculators/heaviside-step-function-calculator</loc><priority>0.8</priority></url>
+
+  <!-- ===== SOLVER PAGES (Static) ===== -->
   <url><loc>https://example.com/differential-equation-calculator/solvers/exact-equation-solver</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/solvers/second-order-ode-solver</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/solvers/nonhomogeneous-equation-solver</loc><priority>0.8</priority></url>
@@ -38,13 +65,65 @@
   <url><loc>https://example.com/differential-equation-calculator/solvers/partial-differential-equation-solver</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/solvers/initial-value-problem-solver</loc><priority>0.8</priority></url>
 
-  <!-- Example pages -->
+  <!-- ===== SOLVER PAGES (Dynamic) ===== -->
+  <url><loc>https://example.com/differential-equation-calculator/solvers/laplace-transform-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/power-series-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/frobenius-method-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/bessel-equation-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/legendre-equation-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/airy-equation-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/hermite-equation-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/chebyshev-equation-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/heat-equation-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/wave-equation-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/laplace-equation-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/sturm-liouville-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/bernoulli-equation-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/riccati-equation-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/clairaut-equation-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/undetermined-coefficients-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/coupled-ode-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/rlc-circuit-solver</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solvers/mixing-problem-solver</loc><priority>0.8</priority></url>
+
+  <!-- ===== EXAMPLE PAGES (Static) ===== -->
   <url><loc>https://example.com/differential-equation-calculator/examples/quadratic-discriminant</loc><priority>0.7</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/examples/find-discriminant</loc><priority>0.7</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/examples/b2-4ac-discriminant</loc><priority>0.7</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/examples/intercept-formula-quadratic</loc><priority>0.7</priority></url>
 
-  <!-- Tutorial pages -->
+  <!-- ===== EXAMPLE PAGES (Dynamic) ===== -->
+  <url><loc>https://example.com/differential-equation-calculator/examples/mixing-tank-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/cooling-heating-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/compound-interest-de-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/radioactive-decay-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/logistic-growth-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/drug-concentration-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/forced-oscillation-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/undamped-free-vibration</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/damped-harmonic-oscillator</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/variation-of-parameters-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/undetermined-coefficients-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/laplace-heaviside-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/laplace-delta-function-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/two-tank-mixing-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/predator-prey-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/reduction-of-order-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/rl-circuit-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/rc-circuit-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/beam-deflection-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/pendulum-equation-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/falling-body-air-resistance-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/spring-mass-differential-equation</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/rlc-circuit-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/exact-equation-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/cauchy-euler-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/initial-value-problem-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/boundary-value-problem-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/laplace-transform-example</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/examples/power-series-solution-example</loc><priority>0.7</priority></url>
+
+  <!-- ===== TUTORIAL PAGES (Static) ===== -->
   <url><loc>https://example.com/differential-equation-calculator/tutorials/introduction-to-differential-equations</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/tutorials/partial-derivatives-introduction</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/tutorials/how-to-find-discriminant</loc><priority>0.8</priority></url>
@@ -56,16 +135,93 @@
   <url><loc>https://example.com/differential-equation-calculator/tutorials/population-growth-differential-equation</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/tutorials/laplace-transform</loc><priority>0.8</priority></url>
 
-  <!-- Method pages -->
+  <!-- ===== TUTORIAL PAGES (Dynamic) ===== -->
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/homogeneous-vs-nonhomogeneous</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/initial-value-vs-boundary-value</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/order-and-degree-of-de</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/method-of-characteristics</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/stability-analysis-tutorial</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/series-solutions-tutorial</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/superposition-and-linearity</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/applications-of-first-order-de</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/applications-of-second-order-de</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/numerical-methods-overview</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/bifurcation-theory</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/existence-and-uniqueness-theorem</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/greens-function-tutorial</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/tutorials/phase-portrait-tutorial</loc><priority>0.7</priority></url>
+
+  <!-- ===== METHOD PAGES ===== -->
   <url><loc>https://example.com/differential-equation-calculator/methods/undetermined-coefficients</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/methods/variation-of-parameters</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/methods/separation-of-variables</loc><priority>0.8</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/methods/power-series-method</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/methods/runge-kutta-method</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/methods/integrating-factor-method-tutorial</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/methods/annihilator-method</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/methods/substitution-methods</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/methods/separation-of-variables-pde</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/methods/integrating-factor-method</loc><priority>0.8</priority></url>
 
-  <!-- Solve pages -->
+  <!-- ===== SOLVE PAGES (Static) ===== -->
   <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-1-x-3</loc><priority>0.7</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/solve/quadratic-polynomial</loc><priority>0.7</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/solve/second-degree-polynomial</loc><priority>0.7</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/solve/integral-5-x</loc><priority>0.7</priority></url>
   <url><loc>https://example.com/differential-equation-calculator/solve/integral-dx-x</loc><priority>0.7</priority></url>
+
+  <!-- ===== SOLVE PAGES (Dynamic - Derivatives) ===== -->
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-ln-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-arctan-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-arcsin-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-e-to-the-3x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-x-cubed</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-1-over-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-sec-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-cot-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-csc-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-x-to-the-n</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-tan-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-arccos-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-sin-2x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-cos-2x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-e-to-the-x-squared</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-ln-sin-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-x-squared-plus-1</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-sqrt-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/derivative-of-2-to-the-x</loc><priority>0.7</priority></url>
+
+  <!-- ===== SOLVE PAGES (Dynamic - Integrals) ===== -->
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-e-to-the-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-tan-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-sec-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-csc-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-x-ln-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-sqrt-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-x-cubed</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-e-to-the-2x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-sin-squared-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-cos-squared-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-ln-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-sec-squared-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-1-over-x-squared</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-cot-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-x-squared</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-1-over-1-plus-x-squared</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-1-over-sqrt-1-minus-x-squared</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-sin-x-cos-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/integral-of-x-e-to-the-x</loc><priority>0.7</priority></url>
+
+  <!-- ===== SOLVE PAGES (Dynamic - ODE Solutions) ===== -->
+  <url><loc>https://example.com/differential-equation-calculator/solve/solve-y-prime-plus-y-equals-0</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/solve-y-double-prime-plus-y-equals-0</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/solve-y-prime-equals-ky</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/solve-y-double-prime-minus-y-equals-0</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/solve-y-prime-plus-2y-equals-6</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/solve-y-double-prime-plus-4y-equals-0</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/solve-y-prime-equals-x</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/solve-y-prime-equals-y-squared</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/solve-y-double-prime-plus-9y-equals-0</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/solve-y-double-prime-minus-4y-prime-plus-4y-equals-0</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/differential-equation-calculator/solve/solve-y-prime-minus-y-equals-e-x</loc><priority>0.7</priority></url>
 </urlset>
