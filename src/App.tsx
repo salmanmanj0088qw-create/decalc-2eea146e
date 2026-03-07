@@ -14,6 +14,8 @@ import SolversHubPage from "./pages/hubs/SolversHubPage";
 import ExamplesHubPage from "./pages/hubs/ExamplesHubPage";
 import TutorialsHubPage from "./pages/hubs/TutorialsHubPage";
 import SolveHubPage from "./pages/hubs/SolveHubPage";
+import ApplicationsHubPage from "./pages/hubs/ApplicationsHubPage";
+import LearnHubPage from "./pages/hubs/LearnHubPage";
 
 // Static calculator pages (legacy)
 import DiscriminantCalculatorPage from "./pages/calculators/DiscriminantCalculatorPage";
