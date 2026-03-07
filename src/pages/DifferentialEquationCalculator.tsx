@@ -9,38 +9,12 @@ import ExplanationSection from "@/components/calculator/ExplanationSection";
 import FAQSection from "@/components/calculator/FAQSection";
 import InternalLinks from "@/components/calculator/InternalLinks";
 import { Sparkles, TrendingUp, Shield } from "lucide-react";
-
-const DEMO_STEPS = [
-  {
-    number: 1,
-    title: "Identify the equation type",
-    content: "This is a second-order linear homogeneous ODE with constant coefficients.",
-    result: "Form: ay'' + by' + cy = 0, where a=1, b=-3, c=2",
-  },
-  {
-    number: 2,
-    title: "Write the characteristic equation",
-    content: "Replace y'' with r², y' with r, and y with 1 to form the characteristic equation.",
-    result: "r² - 3r + 2 = 0",
-  },
-  {
-    number: 3,
-    title: "Solve the characteristic equation",
-    content: "Factor the quadratic equation to find the roots.",
-    result: "(r - 1)(r - 2) = 0  →  r₁ = 1, r₂ = 2",
-  },
-  {
-    number: 4,
-    title: "Write the general solution",
-    content: "Since we have two distinct real roots, the general solution uses the form y = C₁eʳ¹ˣ + C₂eʳ²ˣ.",
-    result: "y(x) = C₁eˣ + C₂e²ˣ",
-  },
-];
+import { solveEquation } from "@/lib/equationSolver";
 
 const DifferentialEquationCalculator = () => {
   const [solution, setSolution] = useState<{
     equation: string;
-    steps: typeof DEMO_STEPS;
+    steps: { number: number; title: string; content: string; result?: string }[];
     finalAnswer: string;
   } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -50,13 +24,14 @@ const DifferentialEquationCalculator = () => {
     setSolution(null);
 
     setTimeout(() => {
+      const result = solveEquation(equation);
       setSolution({
         equation,
-        steps: DEMO_STEPS,
-        finalAnswer: "y(x) = C₁eˣ + C₂e²ˣ",
+        steps: result.steps,
+        finalAnswer: result.finalAnswer,
       });
       setIsLoading(false);
-    }, 1500);
+    }, 1200);
   };
 
   return (
