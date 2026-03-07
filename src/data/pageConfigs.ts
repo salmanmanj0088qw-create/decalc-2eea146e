@@ -1802,6 +1802,9 @@ import { extraSolverPages } from "./configs/solverConfigs";
 import { extraExamplePages } from "./configs/exampleConfigs";
 import { extraTutorialPages } from "./configs/tutorialConfigs";
 import { extraSolvePages, extraMethodPages } from "./configs/solveConfigs";
+import { applicationPages } from "./configs/applicationConfigs";
+import { learnPages } from "./configs/learnConfigs";
+import { additionalSolvePages } from "./configs/additionalSolveConfigs";
 
 // ======================================================================
 // LOOKUP FUNCTIONS
@@ -1815,8 +1818,11 @@ const allPages = (): PageConfig[] => [
   ...extraExamplePages,
   ...solvePages,
   ...extraSolvePages,
+  ...additionalSolvePages,
   ...tutorialPages,
   ...extraTutorialPages,
+  ...applicationPages,
+  ...learnPages,
   ...methodPages,
   ...extraMethodPages,
 ];
