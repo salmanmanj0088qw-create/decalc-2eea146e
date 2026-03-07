@@ -95,6 +95,8 @@ const App = () => (
             <Route path="/differential-equation-calculator/tutorials" element={<TutorialsHubPage />} />
             <Route path="/differential-equation-calculator/methods" element={<Navigate to="/differential-equation-calculator/tutorials" replace />} />
             <Route path="/differential-equation-calculator/solve" element={<SolveHubPage />} />
+            <Route path="/differential-equation-calculator/applications" element={<ApplicationsHubPage />} />
+            <Route path="/differential-equation-calculator/learn" element={<LearnHubPage />} />
 
             {/* Static calculator pages */}
             <Route path="/differential-equation-calculator/calculators/discriminant-calculator" element={<DiscriminantCalculatorPage />} />
