@@ -163,6 +163,8 @@ const App = () => (
             <Route path="/differential-equation-calculator/tutorials/:slug" element={<DynamicPageRenderer type="tutorial" />} />
             <Route path="/differential-equation-calculator/methods/:slug" element={<DynamicPageRenderer type="method" />} />
             <Route path="/differential-equation-calculator/solve/:slug" element={<DynamicPageRenderer type="solve" />} />
+            <Route path="/differential-equation-calculator/learn/:slug" element={<DynamicPageRenderer type="tutorial" />} />
+            <Route path="/differential-equation-calculator/applications/:slug" element={<DynamicPageRenderer type="tutorial" />} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>
