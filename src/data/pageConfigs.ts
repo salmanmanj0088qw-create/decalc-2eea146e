@@ -1808,6 +1808,8 @@ import { additionalSolvePages } from "./configs/additionalSolveConfigs";
 import { onlineSolverPages } from "./configs/onlineSolverConfigs";
 import { basicCalculatorPages } from "./configs/basicCalculatorConfigs";
 import { advancedToolPages } from "./configs/advancedToolConfigs";
+import { cluster1to8MissingPages } from "./configs/cluster1to8MissingConfigs";
+import { cluster12to20MissingPages } from "./configs/cluster12to20MissingConfigs";
 
 // ======================================================================
 // LOOKUP FUNCTIONS
@@ -1831,6 +1833,8 @@ const allPages = (): PageConfig[] => [
   ...onlineSolverPages,
   ...basicCalculatorPages,
   ...advancedToolPages,
+  ...cluster1to8MissingPages,
+  ...cluster12to20MissingPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
