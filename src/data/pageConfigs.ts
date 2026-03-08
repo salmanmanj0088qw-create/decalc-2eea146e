@@ -1833,6 +1833,8 @@ const allPages = (): PageConfig[] => [
   ...onlineSolverPages,
   ...basicCalculatorPages,
   ...advancedToolPages,
+  ...cluster1to8MissingPages,
+  ...cluster12to20MissingPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
