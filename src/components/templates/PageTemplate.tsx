@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
@@ -9,7 +9,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ArrowRight, HelpCircle, LinkIcon } from "lucide-react";
+import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen } from "lucide-react";
 
 export interface FAQItem {
   question: string;
@@ -77,13 +77,68 @@ const PageTemplate = ({
     })),
   };
 
+  // Build BreadcrumbList schema from canonicalPath
+  const breadcrumbSchema = useMemo(() => {
+    const parts = canonicalPath.split("/").filter(Boolean);
+    const items = [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://example.com/" },
+      { "@type": "ListItem", position: 2, name: "DE Calculator", item: "https://example.com/differential-equation-calculator" },
+    ];
+    if (parts.length > 1) {
+      items.push({
+        "@type": "ListItem",
+        position: 3,
+        name: h1,
+        item: `https://example.com${canonicalPath}`,
+      });
+    }
+    return {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: items,
+    };
+  }, [canonicalPath, h1]);
+
+  // Auto-generate key takeaways from steps
+  const keyTakeaways = useMemo(() => {
+    const takeaways: string[] = [];
+    if (exampleEquation) takeaways.push(`Learn how to work with ${exampleEquation}`);
+    if (steps.length > 0) takeaways.push(`${steps.length}-step solution method explained in detail`);
+    takeaways.push(`Practice-ready technique with worked example`);
+    if (faqItems.length > 0) takeaways.push(`${faqItems.length} common questions answered`);
+    if (relatedLinks.length > 0) takeaways.push(`Links to ${relatedLinks.length} related tools and resources`);
+    return takeaways;
+  }, [exampleEquation, steps, faqItems, relatedLinks]);
+
+  // Generate "When to Use This" context based on badge type
+  const contextualTip = useMemo(() => {
+    if (badgeLabel === "Calculator" || badgeLabel === "Solver") {
+      return "This tool is designed for students, engineers, and researchers who need quick, verified solutions. Enter your equation above to get started, or follow the worked example below to understand the method.";
+    }
+    if (badgeLabel === "Tutorial" || badgeLabel === "Method") {
+      return "This guide walks you through the theory, method, and practical application step by step. Bookmark this page as a reference for your coursework or exam preparation.";
+    }
+    if (badgeLabel === "Worked Example") {
+      return "Follow each step carefully — this worked example mirrors the type of problem you'll encounter on homework and exams. Try solving it yourself first, then check your work against our solution.";
+    }
+    return "This step-by-step solution shows exactly how to arrive at the answer. Use it as a reference pattern for similar problems.";
+  }, [badgeLabel]);
+
   return (
     <>
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDescription} />
         <link rel="canonical" href={`https://example.com${canonicalPath}`} />
+        <meta property="og:title" content={seoTitle} />
+        <meta property="og:description" content={seoDescription} />
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={`https://example.com${canonicalPath}`} />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content={seoTitle} />
+        <meta name="twitter:description" content={seoDescription} />
         <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+        <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
         {jsonLd && (
           <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
         )}
@@ -121,12 +176,42 @@ const PageTemplate = ({
           </div>
         </section>
 
+        {/* Key Takeaways */}
+        <section className="pb-8">
+          <div className="section-container">
+            <div className="card-elevated p-5 sm:p-6 border-l-4 border-l-primary">
+              <div className="flex items-center gap-2 mb-3">
+                <Lightbulb className="h-5 w-5 text-primary flex-shrink-0" />
+                <h2 className="text-lg font-display font-semibold text-foreground">Key Takeaways</h2>
+              </div>
+              <ul className="space-y-2">
+                {keyTakeaways.map((t, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
         {/* Custom content slot (e.g., calculator input) */}
         {children && (
           <section className="pb-12">
             <div className="section-container">{children}</div>
           </section>
         )}
+
+        {/* Contextual Tip */}
+        <section className="pb-8">
+          <div className="section-container">
+            <div className="flex items-start gap-3 p-4 rounded-lg bg-accent/50 border border-accent">
+              <BookOpen className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+              <p className="text-sm text-muted-foreground leading-relaxed">{contextualTip}</p>
+            </div>
+          </div>
+        </section>
 
         {/* Example equation + Step-by-step */}
         <section className="py-12 bg-surface-sunken">
@@ -194,6 +279,37 @@ const PageTemplate = ({
           </div>
         </section>
 
+        {/* Method Summary Table */}
+        {steps.length >= 2 && (
+          <section className="pb-12">
+            <div className="section-container">
+              <h2 className="text-xl font-display font-bold text-foreground mb-4">
+                Quick Reference — Method Summary
+              </h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm border-collapse">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="text-left py-3 px-4 font-display font-semibold text-foreground">Step</th>
+                      <th className="text-left py-3 px-4 font-display font-semibold text-foreground">Action</th>
+                      <th className="text-left py-3 px-4 font-display font-semibold text-foreground">Result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {steps.map((step) => (
+                      <tr key={step.number} className="border-b border-border/50">
+                        <td className="py-3 px-4 text-primary font-medium">{step.number}</td>
+                        <td className="py-3 px-4 text-muted-foreground">{step.title}</td>
+                        <td className="py-3 px-4 font-mono text-foreground text-xs">{step.result || "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* FAQ */}
         <section className="py-12 bg-surface-sunken" id="faq">
           <div className="section-container">
@@ -251,6 +367,15 @@ const PageTemplate = ({
                 <ArrowRight className="h-4 w-4 text-primary" />
               </Link>
             </div>
+          </div>
+        </section>
+
+        {/* Bottom SEO content */}
+        <section className="py-10 border-t border-border">
+          <div className="section-container">
+            <p className="text-xs text-muted-foreground leading-relaxed max-w-3xl">
+              This page is part of our comprehensive <Link to="/differential-equation-calculator" className="text-primary hover:underline">Differential Equation Calculator</Link> — a free online resource covering calculators, solvers, step-by-step tutorials, worked examples, and quick-solve tools for differential equations, calculus, and advanced mathematics. All content is verified for mathematical accuracy.
+            </p>
           </div>
         </section>
       </main>
