@@ -7,6 +7,8 @@ const navLinks = [
   { label: "Solvers", href: "/differential-equation-calculator/solvers" },
   { label: "Examples", href: "/differential-equation-calculator/examples" },
   { label: "Tutorials", href: "/differential-equation-calculator/tutorials" },
+  { label: "About", href: "/differential-equation-calculator/about" },
+  { label: "Contact", href: "/differential-equation-calculator/contact" },
 ];
 
 const SiteHeader = () => {
@@ -20,7 +22,7 @@ const SiteHeader = () => {
             <Calculator className="h-4 w-4 text-primary-foreground" />
           </div>
           <span className="font-display font-bold text-foreground text-lg">
-            DE Calculator
+            DiffCalc
           </span>
         </Link>
 

@@ -105,6 +105,13 @@ const App = () => (
             <Route path="/differential-equation-calculator/applications" element={<ApplicationsHubPage />} />
             <Route path="/differential-equation-calculator/learn" element={<LearnHubPage />} />
 
+            {/* Legal & info pages */}
+            <Route path="/differential-equation-calculator/contact" element={<ContactPage />} />
+            <Route path="/differential-equation-calculator/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/differential-equation-calculator/terms" element={<TermsPage />} />
+            <Route path="/differential-equation-calculator/disclaimer" element={<DisclaimerPage />} />
+            <Route path="/differential-equation-calculator/about" element={<AboutPage />} />
+
             {/* Static calculator pages */}
             <Route path="/differential-equation-calculator/calculators/discriminant-calculator" element={<DiscriminantCalculatorPage />} />
             <Route path="/differential-equation-calculator/calculators/partial-derivative-calculator" element={<PartialDerivativeCalculatorPage />} />
