@@ -4,7 +4,8 @@ import {
   Calculator, Wrench, BookOpen, GraduationCap, Search,
   Beaker, Lightbulb, ArrowRight, ChevronDown
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { Input } from "@/components/ui/input";
 
 interface ClusterSection {
   title: string;
