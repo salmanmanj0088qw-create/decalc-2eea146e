@@ -75,6 +75,13 @@ import SecondDegreePolynomialPage from "./pages/solve/SecondDegreePolynomialPage
 import IntegralOf5XPage from "./pages/solve/IntegralOf5XPage";
 import IntegralDxXPage from "./pages/solve/IntegralDxXPage";
 
+// Legal & info pages
+import ContactPage from "./pages/legal/ContactPage";
+import PrivacyPolicyPage from "./pages/legal/PrivacyPolicyPage";
+import TermsPage from "./pages/legal/TermsPage";
+import DisclaimerPage from "./pages/legal/DisclaimerPage";
+import AboutPage from "./pages/legal/AboutPage";
+
 const queryClient = new QueryClient();
 
 const App = () => (
