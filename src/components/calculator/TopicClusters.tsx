@@ -4,7 +4,8 @@ import {
   Calculator, Wrench, BookOpen, GraduationCap, Search,
   Beaker, Lightbulb, ArrowRight, ChevronDown
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { Input } from "@/components/ui/input";
 
 interface ClusterSection {
   title: string;
@@ -16,6 +17,8 @@ interface ClusterSection {
 
 const TopicClusters = () => {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeFilter, setActiveFilter] = useState<string>("all");
 
   const toggle = (key: string) =>
     setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -132,6 +135,43 @@ const TopicClusters = () => {
     });
   });
 
+  // Filter clusters based on search and active filter
+  const filteredClusters = useMemo(() => {
+    const query = searchQuery.toLowerCase().trim();
+    
+    return clusters
+      .map((cluster) => {
+        // Filter by category first
+        if (activeFilter !== "all" && cluster.title.toLowerCase() !== activeFilter.toLowerCase()) {
+          return null;
+        }
+
+        // Filter pages by search query
+        const filteredPages = query
+          ? cluster.pages.filter((page) =>
+              page.label.toLowerCase().includes(query) ||
+              page.href.toLowerCase().includes(query)
+            )
+          : cluster.pages;
+
+        return filteredPages.length > 0
+          ? { ...cluster, pages: filteredPages }
+          : null;
+      })
+      .filter((c) => c !== null) as ClusterSection[];
+  }, [searchQuery, activeFilter, clusters]);
+
+  const filterButtons = [
+    { key: "all", label: "All Topics" },
+    { key: "calculators", label: "Calculators" },
+    { key: "solvers", label: "Solvers" },
+    { key: "tutorials & methods", label: "Tutorials" },
+    { key: "worked examples", label: "Examples" },
+    { key: "quick solve (derivatives & integrals)", label: "Quick Solve" },
+    { key: "real-world applications", label: "Applications" },
+    { key: "learn — concepts & foundations", label: "Learn" },
+  ];
+
   return (
     <section className="py-16 bg-surface-sunken" id="topics">
       <div className="section-container">
@@ -145,8 +185,51 @@ const TopicClusters = () => {
           </p>
         </div>
 
+        {/* Search Bar */}
+        <div className="max-w-2xl mx-auto mb-8">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Search all 500+ pages..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 h-12 text-base"
+            />
+          </div>
+        </div>
+
+        {/* Category Filter Buttons */}
+        <div className="flex flex-wrap gap-2 justify-center mb-10">
+          {filterButtons.map((btn) => (
+            <button
+              key={btn.key}
+              onClick={() => setActiveFilter(btn.key)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                activeFilter === btn.key
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-card hover:bg-accent text-foreground border border-border"
+              }`}
+            >
+              {btn.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Results count */}
+        {searchQuery && (
+          <div className="text-center mb-6 text-sm text-muted-foreground">
+            Found {filteredClusters.reduce((acc, c) => acc + c.pages.length, 0)} pages
+          </div>
+        )}
+
         <div className="grid gap-6">
-          {clusters.map((cluster) => {
+          {filteredClusters.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">No pages found matching your search.</p>
+            </div>
+          ) : (
+            filteredClusters.map((cluster) => {
             const isOpen = expanded[cluster.title] ?? false;
             const preview = cluster.pages.slice(0, 6);
             const rest = cluster.pages.slice(6);
@@ -225,7 +308,8 @@ const TopicClusters = () => {
                 </div>
               </div>
             );
-          })}
+          })
+          )}
         </div>
       </div>
     </section>
