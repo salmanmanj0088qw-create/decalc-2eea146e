@@ -185,8 +185,51 @@ const TopicClusters = () => {
           </p>
         </div>
 
+        {/* Search Bar */}
+        <div className="max-w-2xl mx-auto mb-8">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Search all 500+ pages..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 h-12 text-base"
+            />
+          </div>
+        </div>
+
+        {/* Category Filter Buttons */}
+        <div className="flex flex-wrap gap-2 justify-center mb-10">
+          {filterButtons.map((btn) => (
+            <button
+              key={btn.key}
+              onClick={() => setActiveFilter(btn.key)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                activeFilter === btn.key
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-card hover:bg-accent text-foreground border border-border"
+              }`}
+            >
+              {btn.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Results count */}
+        {searchQuery && (
+          <div className="text-center mb-6 text-sm text-muted-foreground">
+            Found {filteredClusters.reduce((acc, c) => acc + c.pages.length, 0)} pages
+          </div>
+        )}
+
         <div className="grid gap-6">
-          {clusters.map((cluster) => {
+          {filteredClusters.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">No pages found matching your search.</p>
+            </div>
+          ) : (
+            filteredClusters.map((cluster) => {
             const isOpen = expanded[cluster.title] ?? false;
             const preview = cluster.pages.slice(0, 6);
             const rest = cluster.pages.slice(6);
