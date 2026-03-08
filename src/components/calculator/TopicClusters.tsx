@@ -308,7 +308,8 @@ const TopicClusters = () => {
                 </div>
               </div>
             );
-          })}
+          })
+          )}
         </div>
       </div>
     </section>
