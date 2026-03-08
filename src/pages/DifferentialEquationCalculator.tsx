@@ -124,6 +124,7 @@ const DifferentialEquationCalculator = () => {
         </section>
 
         <ExampleEquations />
+        <TopicClusters />
         <ExplanationSection />
         <FAQSection />
         <InternalLinks />
