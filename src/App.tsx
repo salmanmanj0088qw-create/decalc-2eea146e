@@ -75,6 +75,13 @@ import SecondDegreePolynomialPage from "./pages/solve/SecondDegreePolynomialPage
 import IntegralOf5XPage from "./pages/solve/IntegralOf5XPage";
 import IntegralDxXPage from "./pages/solve/IntegralDxXPage";
 
+// Legal & info pages
+import ContactPage from "./pages/legal/ContactPage";
+import PrivacyPolicyPage from "./pages/legal/PrivacyPolicyPage";
+import TermsPage from "./pages/legal/TermsPage";
+import DisclaimerPage from "./pages/legal/DisclaimerPage";
+import AboutPage from "./pages/legal/AboutPage";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -97,6 +104,13 @@ const App = () => (
             <Route path="/differential-equation-calculator/solve" element={<SolveHubPage />} />
             <Route path="/differential-equation-calculator/applications" element={<ApplicationsHubPage />} />
             <Route path="/differential-equation-calculator/learn" element={<LearnHubPage />} />
+
+            {/* Legal & info pages */}
+            <Route path="/differential-equation-calculator/contact" element={<ContactPage />} />
+            <Route path="/differential-equation-calculator/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/differential-equation-calculator/terms" element={<TermsPage />} />
+            <Route path="/differential-equation-calculator/disclaimer" element={<DisclaimerPage />} />
+            <Route path="/differential-equation-calculator/about" element={<AboutPage />} />
 
             {/* Static calculator pages */}
             <Route path="/differential-equation-calculator/calculators/discriminant-calculator" element={<DiscriminantCalculatorPage />} />

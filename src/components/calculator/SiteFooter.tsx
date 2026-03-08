@@ -11,7 +11,7 @@ const SiteFooter = () => {
               <div className="w-7 h-7 rounded-md gradient-bg flex items-center justify-center">
                 <Calculator className="h-3.5 w-3.5 text-primary-foreground" />
               </div>
-              <span className="font-display font-bold text-foreground">DE Calculator</span>
+              <span className="font-display font-bold text-foreground">DiffCalc</span>
             </div>
             <p className="text-sm text-muted-foreground">
               Free differential equation calculator with step-by-step solutions. Solve ODEs and PDEs instantly.
@@ -29,16 +29,6 @@ const SiteFooter = () => {
           </div>
 
           <div>
-            <h4 className="font-display font-semibold text-foreground mb-3 text-sm">Methods</h4>
-            <nav className="space-y-2 text-sm" aria-label="Method links">
-              <Link to="/differential-equation-calculator/methods/undetermined-coefficients" className="block text-muted-foreground hover:text-foreground transition-colors">Undetermined Coefficients</Link>
-              <Link to="/differential-equation-calculator/methods/separation-of-variables" className="block text-muted-foreground hover:text-foreground transition-colors">Separation of Variables</Link>
-              <Link to="/differential-equation-calculator/methods/variation-of-parameters" className="block text-muted-foreground hover:text-foreground transition-colors">Variation of Parameters</Link>
-              <Link to="/differential-equation-calculator/methods/power-series-method" className="block text-muted-foreground hover:text-foreground transition-colors">Power Series Method</Link>
-            </nav>
-          </div>
-
-          <div>
             <h4 className="font-display font-semibold text-foreground mb-3 text-sm">Resources</h4>
             <nav className="space-y-2 text-sm" aria-label="Resource links">
               <Link to="/differential-equation-calculator/tutorials" className="block text-muted-foreground hover:text-foreground transition-colors">Tutorials</Link>
@@ -47,10 +37,21 @@ const SiteFooter = () => {
               <Link to="/differential-equation-calculator/solve" className="block text-muted-foreground hover:text-foreground transition-colors">Quick Solve</Link>
             </nav>
           </div>
+
+          <div>
+            <h4 className="font-display font-semibold text-foreground mb-3 text-sm">Company</h4>
+            <nav className="space-y-2 text-sm" aria-label="Company links">
+              <Link to="/differential-equation-calculator/about" className="block text-muted-foreground hover:text-foreground transition-colors">About Us</Link>
+              <Link to="/differential-equation-calculator/contact" className="block text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
+              <Link to="/differential-equation-calculator/privacy-policy" className="block text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
+              <Link to="/differential-equation-calculator/terms" className="block text-muted-foreground hover:text-foreground transition-colors">Terms & Conditions</Link>
+              <Link to="/differential-equation-calculator/disclaimer" className="block text-muted-foreground hover:text-foreground transition-colors">Disclaimer</Link>
+            </nav>
+          </div>
         </div>
 
         <div className="border-t border-border pt-6 text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} Differential Equation Calculator. Free online math tools with step-by-step solutions.
+          © {new Date().getFullYear()} DiffCalc. Free online math tools with step-by-step solutions.
         </div>
       </div>
     </footer>
