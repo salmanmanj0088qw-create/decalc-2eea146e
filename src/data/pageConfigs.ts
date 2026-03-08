@@ -1828,6 +1828,9 @@ const allPages = (): PageConfig[] => [
   ...learnPages,
   ...methodPages,
   ...extraMethodPages,
+  ...onlineSolverPages,
+  ...basicCalculatorPages,
+  ...advancedToolPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
