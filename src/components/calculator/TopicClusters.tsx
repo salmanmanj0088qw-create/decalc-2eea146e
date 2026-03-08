@@ -135,6 +135,43 @@ const TopicClusters = () => {
     });
   });
 
+  // Filter clusters based on search and active filter
+  const filteredClusters = useMemo(() => {
+    const query = searchQuery.toLowerCase().trim();
+    
+    return clusters
+      .map((cluster) => {
+        // Filter by category first
+        if (activeFilter !== "all" && cluster.title.toLowerCase() !== activeFilter.toLowerCase()) {
+          return null;
+        }
+
+        // Filter pages by search query
+        const filteredPages = query
+          ? cluster.pages.filter((page) =>
+              page.label.toLowerCase().includes(query) ||
+              page.href.toLowerCase().includes(query)
+            )
+          : cluster.pages;
+
+        return filteredPages.length > 0
+          ? { ...cluster, pages: filteredPages }
+          : null;
+      })
+      .filter((c) => c !== null) as ClusterSection[];
+  }, [searchQuery, activeFilter, clusters]);
+
+  const filterButtons = [
+    { key: "all", label: "All Topics" },
+    { key: "calculators", label: "Calculators" },
+    { key: "solvers", label: "Solvers" },
+    { key: "tutorials & methods", label: "Tutorials" },
+    { key: "worked examples", label: "Examples" },
+    { key: "quick solve (derivatives & integrals)", label: "Quick Solve" },
+    { key: "real-world applications", label: "Applications" },
+    { key: "learn — concepts & foundations", label: "Learn" },
+  ];
+
   return (
     <section className="py-16 bg-surface-sunken" id="topics">
       <div className="section-container">
