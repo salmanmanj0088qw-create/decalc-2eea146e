@@ -1805,6 +1805,9 @@ import { extraSolvePages, extraMethodPages } from "./configs/solveConfigs";
 import { applicationPages } from "./configs/applicationConfigs";
 import { learnPages } from "./configs/learnConfigs";
 import { additionalSolvePages } from "./configs/additionalSolveConfigs";
+import { onlineSolverPages } from "./configs/onlineSolverConfigs";
+import { basicCalculatorPages } from "./configs/basicCalculatorConfigs";
+import { advancedToolPages } from "./configs/advancedToolConfigs";
 
 // ======================================================================
 // LOOKUP FUNCTIONS
@@ -1825,6 +1828,9 @@ const allPages = (): PageConfig[] => [
   ...learnPages,
   ...methodPages,
   ...extraMethodPages,
+  ...onlineSolverPages,
+  ...basicCalculatorPages,
+  ...advancedToolPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
