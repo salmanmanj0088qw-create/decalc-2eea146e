@@ -10,6 +10,7 @@ import FAQSection from "@/components/calculator/FAQSection";
 import InternalLinks from "@/components/calculator/InternalLinks";
 import { Sparkles, TrendingUp, Shield } from "lucide-react";
 import { solveEquation } from "@/lib/equationSolver";
+import TopicClusters from "@/components/calculator/TopicClusters";
 
 const DifferentialEquationCalculator = () => {
   const [solution, setSolution] = useState<{
