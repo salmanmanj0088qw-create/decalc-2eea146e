@@ -174,9 +174,9 @@ const DifferentialEquationCalculator = () => {
                 For the <strong>homogeneous equation</strong> ay'' + by' + cy = 0, assume y = e^(rx) and substitute to get the characteristic equation ar² + br + c = 0. Three cases arise based on the discriminant Δ = b² - 4ac:
               </p>
               <ul className="list-disc pl-6 space-y-2">
-                <li><strong>Δ {'>'} 0 (two distinct real roots r₁, r₂):</strong> y_h = C₁e^(r₁x) + C₂e^(r₂x). Example: y'' - 5y' + 6y = 0 → r = 2, 3 → y = C₁e^(2x) + C₂e^(3x).</li>
-                <li><strong>Δ = 0 (one repeated root r):</strong> y_h = (C₁ + C₂x)e^(rx). Example: y'' - 4y' + 4y = 0 → r = 2 (repeated) → y = (C₁ + C₂x)e^(2x).</li>
-                <li><strong>Δ {'<'} 0 (complex conjugate roots α ± βi):</strong> y_h = e^(αx)(C₁cos(βx) + C₂sin(βx)). Example: y'' + 4y = 0 → r = ±2i → y = C₁cos(2x) + C₂sin(2x). This case produces oscillatory solutions.</li>
+                <li><strong>&#916; &gt; 0 (two distinct real roots r₁, r₂):</strong> y_h = C₁e^(r₁x) + C₂e^(r₂x). Example: y'' - 5y' + 6y = 0, r = 2, 3, giving y = C₁e^(2x) + C₂e^(3x).</li>
+                <li><strong>&#916; = 0 (one repeated root r):</strong> y_h = (C₁ + C₂x)e^(rx). Example: y'' - 4y' + 4y = 0, r = 2 repeated, giving y = (C₁ + C₂x)e^(2x).</li>
+                <li><strong>&#916; &lt; 0 (complex conjugate roots α ± βi):</strong> y_h = e^(αx)(C₁cos(βx) + C₂sin(βx)). Example: y'' + 4y = 0, r = ±2i, giving y = C₁cos(2x) + C₂sin(2x). This case produces oscillatory solutions.</li>
               </ul>
               <p>
                 The complex root case deserves special attention because it connects exponentials and trigonometry via Euler's formula: e^(iθ) = cos(θ) + i·sin(θ). This is why solutions to y'' + ω²y = 0 are sinusoidal — the roots ±ωi lead to y = e^(0·x)(C₁cos(ωx) + C₂sin(ωx)), pure oscillation.
@@ -192,7 +192,7 @@ const DifferentialEquationCalculator = () => {
 
               <h3 className="text-2xl font-display font-semibold text-foreground mt-8 mb-4">Laplace Transform Method</h3>
               <p>
-                The Laplace transform converts differential equations into algebraic equations. Define ℒ{'{'} f(t){'}'} = F(s) = ∫₀^∞ e^(-st)f(t)dt. Key properties: ℒ{'{'} f' {'}'} = sF(s) - f(0) and ℒ{'{'} f'' {'}'} = s²F(s) - sf(0) - f'(0). Initial conditions are built into the transform automatically.
+                The Laplace transform converts differential equations into algebraic equations. Define L[f(t)] = F(s) = ∫₀^∞ e^(-st)f(t)dt. Key properties: L[f'] = sF(s) - f(0) and L[f''] = s²F(s) - sf(0) - f'(0). Initial conditions are built into the transform automatically.
               </p>
               <p>
                 To solve y'' + 3y' + 2y = δ(t), y(0) = 0, y'(0) = 0: Take Laplace of both sides → (s² + 3s + 2)Y(s) = 1 → Y(s) = 1/[(s+1)(s+2)]. Use partial fractions: Y(s) = 1/(s+1) - 1/(s+2). Inverse transform: y(t) = e^(-t) - e^(-2t). The Laplace method is especially powerful for piecewise and impulsive forcing (step functions, delta functions, square waves).
@@ -211,7 +211,7 @@ const DifferentialEquationCalculator = () => {
                 Real-world phenomena often involve multiple interacting quantities. Predator-prey models couple prey population P and predator population Q: dP/dt = aP - bPQ, dQ/dt = -cQ + dPQ. RLC circuits couple current i and charge q. In matrix form: X' = AX where X is a vector of unknowns and A is a coefficient matrix.
               </p>
               <p>
-                The eigenvalue method diagonalizes A. Find eigenvalues λ from det(A - λI) = 0 and eigenvectors v from (A - λI)v = 0. Each eigenvalue-eigenvector pair (λ, v) gives a solution ve^(λt). The general solution is a linear combination: X(t) = Σ cᵢvᵢe^(λᵢt). Real negative eigenvalues → exponential decay (stable node). Positive → growth (unstable node). Opposite signs → saddle point (unstable). Complex → spiral (stable if Re(λ) {'<'} 0).
+                The eigenvalue method diagonalizes A. Find eigenvalues λ from det(A - λI) = 0 and eigenvectors v from (A - λI)v = 0. Each eigenvalue-eigenvector pair (λ, v) gives a solution ve^(λt). The general solution is a linear combination: X(t) = Σ cᵢvᵢe^(λᵢt). Real negative eigenvalues give exponential decay (stable node). Positive give growth (unstable node). Opposite signs give a saddle point (unstable). Complex eigenvalues give spirals (stable when Re(λ) is negative).
               </p>
 
               <h3 className="text-2xl font-display font-semibold text-foreground mt-8 mb-4">Partial Differential Equations</h3>
@@ -252,7 +252,7 @@ const DifferentialEquationCalculator = () => {
 
               <h3 className="text-2xl font-display font-semibold text-foreground mt-8 mb-4">Qualitative Analysis and Phase Portraits</h3>
               <p>
-                Sometimes understanding behavior qualitatively is more important than finding exact formulas. For autonomous equations dy/dx = f(y), the phase line shows equilibria (where f(y) = 0) and flow direction (sign of f). Equilibria are stable if f'(y*) < 0, unstable if f'(y*) > 0.
+                Sometimes understanding behavior qualitatively is more important than finding exact formulas. For autonomous equations dy/dx = f(y), the phase line shows equilibria (where f(y) = 0) and flow direction (sign of f). Equilibria are stable when f'(y*) is negative, and unstable when f'(y*) is positive.
               </p>
               <p>
                 For systems X' = F(X), the <strong>phase plane</strong> plots trajectories in state space. Equilibrium points (where F(X) = 0) are classified by linearization: compute the Jacobian J at the equilibrium, find eigenvalues. Real negative → stable node. Real positive → unstable node. Opposite signs → saddle. Complex with negative real part → stable spiral. Complex with positive real part → unstable spiral. Pure imaginary → center (periodic orbits).
