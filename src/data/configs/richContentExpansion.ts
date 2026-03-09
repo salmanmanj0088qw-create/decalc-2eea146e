@@ -15,6 +15,9 @@ export interface RichContent {
   extraFaqs?: { question: string; answer: string }[];
 }
 
+// Import additional topic-specific content
+import { additionalContentMap } from "./additionalRichContent";
+
 // =====================================================================
 // CATEGORY-BASED DEFAULT RICH CONTENT
 // These provide baseline content for pages that don't have specific entries
