@@ -13,7 +13,7 @@ const staticExamples = [
 ];
 
 const ExamplesHubPage = () => {
-  const dynamicExamples = examplePages.map(p => ({
+  const dynamicExamples = getPagesByType("example").map(p => ({
     label: p.h1,
     href: getCanonicalPath("example", p.slug),
     desc: p.seoDescription.slice(0, 100) + "...",
