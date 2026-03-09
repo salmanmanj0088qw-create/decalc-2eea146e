@@ -424,4 +424,113 @@ export const additionalContentMap: Record<string, RichContent> = {
   
   // Chebyshev
   "chebyshev-equation-solver": seriesContent,
+  
+  // ===== BATCH 2: Cluster 12-20 pages =====
+  // Algebra calculators (Cluster 12)
+  "linear-equation-calculator": algebraContent,
+  "quadratic-factor-calculator": algebraContent,
+  "factoring-polynomials-calculator": algebraContent,
+  "simplify-algebraic-expressions": algebraContent,
+  "expand-algebraic-expressions": algebraContent,
+  
+  // Calculus tools (Cluster 13)
+  "derivative-calculator": derivativeSolveContent,
+  "limit-calculator": derivativeSolveContent,
+  "continuity-calculator": derivativeSolveContent,
+  
+  // Graphing tools (Cluster 14)
+  "graphing-calculator": calculatorDefaults,
+  "function-graph-calculator": calculatorDefaults,
+  "parametric-graph-calculator": calculatorDefaults,
+  "polar-graph-calculator": calculatorDefaults,
+  "3d-graph-calculator": calculatorDefaults,
+  
+  // Polynomial solvers (Cluster 15)
+  "polynomial-roots-calculator": algebraContent,
+  "synthetic-division-calculator": algebraContent,
+  "long-division-polynomials": algebraContent,
+  "polynomial-graph-calculator": algebraContent,
+  
+  // Linear algebra (Cluster 16)
+  "matrix-calculator": systemsContent,
+  "determinant-calculator": systemsContent,
+  "inverse-matrix-calculator": systemsContent,
+  "eigenvalue-calculator": systemsContent,
+  "vector-calculator": systemsContent,
+  
+  // Log/Exp (Cluster 17)
+  "logarithm-equation-solver": algebraContent,
+  "expand-logarithms-calculator": algebraContent,
+  "logarithm-properties-guide": algebraContent,
+  "exponent-rules-calculator": algebraContent,
+  "scientific-notation-calculator": calculatorDefaults,
+  
+  // Integral/Derivative calculators (Cluster 18)
+  "indefinite-integral-calculator": integralSolveContent,
+  "triple-integral-calculator": integralSolveContent,
+  
+  // AI solvers (Cluster 19)
+  "ai-math-calculator": calculatorDefaults,
+  "ai-algebra-solver": algebraContent,
+  "ai-calculus-solver": integralSolveContent,
+  
+  // Learning tutorials (Cluster 20)
+  "calculus-tutorial": tutorialDefaults,
+  "algebra-tutorial": tutorialDefaults,
+  "trigonometry-tutorial": tutorialDefaults,
+  "linear-algebra-tutorial": tutorialDefaults,
+  "differential-equations-tutorial": tutorialDefaults,
+  
+  // ===== BATCH 2: Cluster 1-8 pages =====
+  // DE calculator variants (Cluster 1)
+  "first-order-differential-equation-calculator": solverDefaults,
+  "second-order-differential-equation-calculator": solverDefaults,
+  "linear-differential-equation-calculator": solverDefaults,
+  "exact-differential-equation-calculator": exactEquationsContent,
+  "system-of-differential-equations-calculator": systemsContent,
+  "laplace-transform-differential-equation-solver": laplaceContent,
+  "initial-value-problem-calculator": solverDefaults,
+  
+  // Method pages (Cluster 2)
+  "separation-of-variables-method": solverDefaults,
+  "integrating-factor-method": exactEquationsContent,
+  "reduction-of-order-method": solverDefaults,
+  "variation-of-parameters-method": solverDefaults,
+  "laplace-transform-method": laplaceContent,
+  "power-series-solution-method": seriesContent,
+  "euler-method-differential-equation": numericalMethodsContent,
+  "numerical-solution-of-differential-equations": numericalMethodsContent,
+  "orthogonal-trajectories-method": solverDefaults,
+  
+  // Theory pages (Cluster 3)
+  "order-of-differential-equations": tutorialDefaults,
+  "degree-of-differential-equations": tutorialDefaults,
+  "linear-vs-nonlinear-differential-equations": tutorialDefaults,
+  "initial-value-problem-explained": tutorialDefaults,
+  "boundary-value-problem-explained": tutorialDefaults,
+  "applications-of-differential-equations": tutorialDefaults,
+  
+  // Equation solvers (Cluster 5)
+  "cubic-equation-solver": algebraContent,
+  "quartic-equation-solver": algebraContent,
+  "rational-equation-solver": algebraContent,
+  "exponential-equation-solver": algebraContent,
+  "system-of-equations-solver": systemsContent,
+  "matrix-equation-solver": systemsContent,
+  "augmented-matrix-calculator": systemsContent,
+  
+  // Batch 2 missing pages
+  "separable-equation-calculator": solverDefaults,
+  "logarithm-calculator": algebraContent,
+  "fourier-series-calculator": seriesContent,
+  "exponent-calculator": algebraContent,
+  "multi-step-equations-solver": algebraContent,
+  "polynomial-equation-solver-batch2": algebraContent,
+  "coupled-ode-solver": systemsContent,
+  "cauchy-euler-solver": solverDefaults,
+  "linear-ode-calculator": solverDefaults,
+  "phase-plane-analysis": systemsContent,
+  "nonlinear-differential-equations": solverDefaults,
+  "eigenvalue-method-differential-equations": systemsContent,
+  "order-and-degree-of-de": tutorialDefaults,
 };
