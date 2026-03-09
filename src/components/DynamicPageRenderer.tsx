@@ -3,6 +3,7 @@ import { findPage, getCanonicalPath, PageType } from "@/data/pageConfigs";
 import PageTemplate from "@/components/templates/PageTemplate";
 import { Calculator, Wrench, BookOpen, GraduationCap, Search } from "lucide-react";
 import NotFound from "@/pages/NotFound";
+import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
 
 const badgeConfig: Record<PageType, { label: string; icon: React.ReactNode }> = {
   calculator: { label: "Calculator", icon: <Calculator className="h-3.5 w-3.5" /> },
