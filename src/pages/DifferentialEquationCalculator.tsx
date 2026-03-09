@@ -174,9 +174,9 @@ const DifferentialEquationCalculator = () => {
                 For the <strong>homogeneous equation</strong> ay'' + by' + cy = 0, assume y = e^(rx) and substitute to get the characteristic equation ar² + br + c = 0. Three cases arise based on the discriminant Δ = b² - 4ac:
               </p>
               <ul className="list-disc pl-6 space-y-2">
-                <li><strong>Δ {'>'} 0 (two distinct real roots r₁, r₂):</strong> y_h = C₁e^(r₁x) + C₂e^(r₂x). Example: y'' - 5y' + 6y = 0 → r = 2, 3 → y = C₁e^(2x) + C₂e^(3x).</li>
-                <li><strong>Δ = 0 (one repeated root r):</strong> y_h = (C₁ + C₂x)e^(rx). Example: y'' - 4y' + 4y = 0 → r = 2 (repeated) → y = (C₁ + C₂x)e^(2x).</li>
-                <li><strong>Δ {'<'} 0 (complex conjugate roots α ± βi):</strong> y_h = e^(αx)(C₁cos(βx) + C₂sin(βx)). Example: y'' + 4y = 0 → r = ±2i → y = C₁cos(2x) + C₂sin(2x). This case produces oscillatory solutions.</li>
+                <li><strong>&#916; &gt; 0 (two distinct real roots r₁, r₂):</strong> y_h = C₁e^(r₁x) + C₂e^(r₂x). Example: y'' - 5y' + 6y = 0, r = 2, 3, giving y = C₁e^(2x) + C₂e^(3x).</li>
+                <li><strong>&#916; = 0 (one repeated root r):</strong> y_h = (C₁ + C₂x)e^(rx). Example: y'' - 4y' + 4y = 0, r = 2 repeated, giving y = (C₁ + C₂x)e^(2x).</li>
+                <li><strong>&#916; &lt; 0 (complex conjugate roots α ± βi):</strong> y_h = e^(αx)(C₁cos(βx) + C₂sin(βx)). Example: y'' + 4y = 0, r = ±2i, giving y = C₁cos(2x) + C₂sin(2x). This case produces oscillatory solutions.</li>
               </ul>
               <p>
                 The complex root case deserves special attention because it connects exponentials and trigonometry via Euler's formula: e^(iθ) = cos(θ) + i·sin(θ). This is why solutions to y'' + ω²y = 0 are sinusoidal — the roots ±ωi lead to y = e^(0·x)(C₁cos(ωx) + C₂sin(ωx)), pure oscillation.
