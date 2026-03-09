@@ -344,6 +344,10 @@ export function solveEquation(equation: string): SolverResult {
     return solveSeparable(sepMatch);
   }
 
+  // ---- Broad separable ODE detection: dy/dx = <expr with y> * <expr with x> ----
+  const broadSepResult = tryBroadSeparable(trimmed, n);
+  if (broadSepResult) return broadSepResult;
+
   // ---- Generic first-order ----
   if ((n.includes("y'") || n.includes("y′")) && !n.includes("y''") && n.includes("=0")) {
     return {
