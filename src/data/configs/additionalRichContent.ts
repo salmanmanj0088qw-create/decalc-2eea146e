@@ -5,7 +5,7 @@
  * Imported and merged with the main richContentExpansion.
  */
 
-import { RichContent, calculatorDefaults, solverDefaults, solveDefaults, tutorialDefaults } from "./richContentExpansion";
+import { RichContent, calculatorDefaults, solverDefaults, solveDefaults, tutorialDefaults } from "./richContentDefaults";
 
 // =====================================================================
 // LAPLACE TRANSFORM PAGES
