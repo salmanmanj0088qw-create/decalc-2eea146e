@@ -1,30 +1,7 @@
+// Re-export types from pageTypes for backward compatibility
+export { PageType, PageConfig, getCanonicalPath } from "./pageTypes";
+import { PageConfig } from "./pageTypes";
 import { FAQItem, SolutionStep, RelatedLink } from "@/components/templates/PageTemplate";
-
-export type PageType = "calculator" | "solver" | "example" | "tutorial" | "method" | "solve";
-
-export interface PageConfig {
-  slug: string;
-  type: PageType;
-  seoTitle: string;
-  seoDescription: string;
-  h1: string;
-  subtitle: string;
-  exampleEquation: string;
-  exampleDescription: string;
-  steps: SolutionStep[];
-  finalAnswer: string;
-  explanationTitle: string;
-  explanationContent: string;
-  // Extended rich content fields
-  detailedTheory?: string;
-  commonMistakes?: string[];
-  proTips?: string[];
-  realWorldApplications?: string;
-  additionalExamples?: { equation: string; answer: string; note: string }[];
-  faqItems: FAQItem[];
-  relatedLinks: RelatedLink[];
-  keywords: string[];
-}
 
 export const getCanonicalPath = (type: PageType, slug: string) => {
   const prefix = "/differential-equation-calculator";
