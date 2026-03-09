@@ -1863,18 +1863,50 @@ function solveIntegral(eq: string, n: string): SolverResult {
     const a = parseInt(constMatch[1]);
     return { steps: [{ number: 1, title: "Constant rule", content: `∫${a} dx = ${a}x + C.`, result: `${a}x + C` }], finalAnswer: `∫${a} dx = ${a}x + C` };
   }
+
+  // ---- Polynomial integrals: ∫(ax³ + bx² + cx + d) dx ----
+  const polyMatch = eq.match(/(-?\d*)\s*x\s*[³\^]?\s*3?\s*([+-]\s*\d*)\s*x\s*[²\^]?\s*2?\s*([+-]\s*\d*)\s*x?\s*([+-]\s*\d+)?/);
+  if (polyMatch && (eq.includes("³") || eq.includes("x^3") || eq.includes("²") || eq.includes("x^2"))) {
+    // Detected polynomial - apply power rule term by term
+    const terms: string[] = [];
+    const steps: { number: number; title: string; content: string; result?: string }[] = [];
+    
+    // Find all ax^n patterns
+    const termRegex = /([+-]?\s*\d*)\s*x\s*[\^²³⁴⁵]?\s*(\d)?/g;
+    let stepNum = 1;
+    let match;
+    while ((match = termRegex.exec(eq)) !== null) {
+      const coeff = match[1]?.replace(/\s/g, "") || "1";
+      const a = coeff === "" || coeff === "+" ? 1 : coeff === "-" ? -1 : parseInt(coeff);
+      const exp = match[2] ? parseInt(match[2]) : (match[0].includes("²") ? 2 : match[0].includes("³") ? 3 : match[0].includes("⁴") ? 4 : 1);
+      const newExp = exp + 1;
+      const newCoeff = a / newExp;
+      const newCoeffStr = Number.isInteger(newCoeff) ? String(newCoeff) : `${a}/${newExp}`;
+      terms.push(`${newCoeffStr}x^${newExp}`);
+      steps.push({ number: stepNum++, title: `Integrate ${a === 1 ? "" : a}x^${exp}`, content: `Power rule: ∫x^${exp} dx = x^${newExp}/${newExp}`, result: `${newCoeffStr}x^${newExp}` });
+    }
+    
+    if (terms.length > 0) {
+      const result = terms.join(" + ").replace(/\+ -/g, "- ") + " + C";
+      return { steps, finalAnswer: `∫(${eq.replace(/integral|∫|of|dx/gi, "").trim()}) dx = ${result}` };
+    }
+  }
   
-  // ---- Power rule: ∫xⁿ dx ----
-  const powerMatch = n.match(/x\^?(\d+)/);
-  if (powerMatch && !n.includes("/") && !n.includes("sin") && !n.includes("cos") && !n.includes("e^") && !n.includes("ln")) {
-    const exp = parseInt(powerMatch[1]);
+  // ---- Power rule: ∫xⁿ dx (simple form) ----
+  const powerMatch = n.match(/x[\^]?(\d+)/);
+  const superscriptMatch = eq.match(/x([²³⁴⁵⁶⁷⁸⁹])/);
+  const superscriptMap: Record<string, number> = { "²": 2, "³": 3, "⁴": 4, "⁵": 5, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9 };
+  
+  if ((powerMatch || superscriptMatch) && !n.includes("/") && !n.includes("sin") && !n.includes("cos") && !n.includes("e^") && !n.includes("ln")) {
+    const exp = superscriptMatch ? superscriptMap[superscriptMatch[1]] || 2 : parseInt(powerMatch![1]);
     const newExp = exp + 1;
     return { steps: [
       { number: 1, title: "Apply power rule", content: `∫x^${exp} dx = x^(${exp}+1)/(${exp}+1) + C.`, result: `x^${newExp}/${newExp} + C` },
     ], finalAnswer: `∫x^${exp} dx = x^${newExp}/${newExp} + C` };
   }
+  
   // ---- ∫x dx ----
-  if (/^(?:∫|integral\s*(?:of)?)\s*x\s*(?:dx)?$/.test(n) || n === "∫xdx" || n === "integralofx") {
+  if (/^(?:∫|integral\s*(?:of)?)\s*x\s*(?:dx)?$/.test(n) || n === "∫xdx" || n === "integralofx" || n === "x") {
     return { steps: [{ number: 1, title: "Power rule", content: "∫x dx = x²/2 + C.", result: "x²/2 + C" }], finalAnswer: "∫x dx = x²/2 + C" };
   }
   // ---- ∫eˣ ----
