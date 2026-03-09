@@ -2027,6 +2027,7 @@ const allPages = (): PageConfig[] => [
   ...batch2MissingPages,
   ...batch3ExpansionPages,
   ...batch4ExpansionPages,
+  ...batch5ExpansionPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
