@@ -128,7 +128,7 @@ const TutorialsHubPage = () => {
 
               <h3 className="text-xl font-display font-semibold text-foreground mb-3">Series Methods</h3>
               <p className="text-muted-foreground mb-4">
-                When coefficients are not constant (Bessel's equation, Legendre's equation, Airy's equation), assume a power series y = Σ aₙx^n or Frobenius series y = x^r Σ aₙx^n. Substitute into the DE, shift summation indices to align powers of x, equate coefficients to get recurrence relations for {aₙ}. This method always gives a solution as an infinite series, though it may converge only locally. Special functions (Bessel J_n, Legendre P_n, Hermite H_n) arise as series solutions to specific ODEs and have extensive tabulated properties.
+                When coefficients are not constant (Bessel's equation, Legendre's equation, Airy's equation), assume a power series y = Σ a_n·x^n or Frobenius series y = x^r Σ a_n·x^n. Substitute into the DE, shift summation indices to align powers of x, equate coefficients to get recurrence relations for the sequence of coefficients. This method always gives a solution as an infinite series, though it may converge only locally. Special functions (Bessel J_n, Legendre P_n, Hermite H_n) arise as series solutions to specific ODEs and have extensive tabulated properties.
               </p>
 
               <h2 className="text-2xl font-display font-bold text-foreground mb-4 mt-8">A Learning Roadmap for Differential Equations</h2>
