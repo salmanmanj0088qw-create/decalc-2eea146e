@@ -16,6 +16,11 @@ interface TutorialPageTemplateProps {
   faqItems: FAQItem[];
   relatedLinks: RelatedLink[];
   tutorialContent?: React.ReactNode;
+  detailedTheory?: string;
+  commonMistakes?: string[];
+  proTips?: string[];
+  realWorldApplications?: string;
+  additionalExamples?: { equation: string; answer: string; note: string }[];
 }
 
 const TutorialPageTemplate = ({ tutorialContent, ...props }: TutorialPageTemplateProps) => {
