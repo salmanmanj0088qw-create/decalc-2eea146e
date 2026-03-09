@@ -1,11 +1,7 @@
-import { useState } from "react";
 import CalculatorPageTemplate from "@/components/templates/CalculatorPageTemplate";
-import { Button } from "@/components/ui/button";
-import { Play } from "lucide-react";
+import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
 
 const DomainRangeCalculatorPage = () => {
-  const [func, setFunc] = useState("");
-
   return (
     <CalculatorPageTemplate
       seoTitle="Domain and Range Calculator — Find Domain Step by Step"
@@ -42,13 +38,7 @@ const DomainRangeCalculatorPage = () => {
         { label: "Implicit Differentiation Tutorial", href: "/differential-equation-calculator/tutorials/implicit-differentiation-partial-derivatives" },
       ]}
       calculatorInput={
-        <div className="card-elevated p-6 sm:p-8">
-          <label className="block text-sm text-muted-foreground mb-2">Enter a function</label>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <input type="text" value={func} onChange={(e) => setFunc(e.target.value)} placeholder="e.g., sqrt(x-3)/(x-5)" className="flex-1 h-14 px-5 rounded-lg border border-input bg-background font-mono text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring transition-all" />
-            <Button variant="solve" size="xl"><Play className="h-5 w-5" /> Find Domain</Button>
-          </div>
-        </div>
+        <DynamicEquationInput placeholder="e.g., domain of sqrt(x-3)/(x-5)" buttonLabel="Find Domain" />
       }
     />
   );
