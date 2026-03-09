@@ -59,6 +59,12 @@ interface DynamicPageRendererProps {
   type: PageType;
 }
 
+const buttonLabelForType: Partial<Record<PageType, string>> = {
+  calculator: "Calculate",
+  solver: "Solve",
+  solve: "Solve",
+};
+
 const DynamicPageRenderer = ({ type }: DynamicPageRendererProps) => {
   const { slug } = useParams<{ slug: string }>();
   
@@ -69,6 +75,7 @@ const DynamicPageRenderer = ({ type }: DynamicPageRendererProps) => {
   if (!page) return <NotFound />;
 
   const badge = badgeConfig[type];
+  const showTool = type === "calculator" || type === "solver" || type === "solve";
 
   return (
     <PageTemplate
@@ -88,7 +95,14 @@ const DynamicPageRenderer = ({ type }: DynamicPageRendererProps) => {
       faqItems={page.faqItems}
       relatedLinks={page.relatedLinks}
       jsonLd={jsonLdForType(type, page)}
-    />
+    >
+      {showTool && (
+        <DynamicEquationInput
+          placeholder={`e.g., ${page.exampleEquation}`}
+          buttonLabel={buttonLabelForType[type] || "Solve"}
+        />
+      )}
+    </PageTemplate>
   );
 };
 
