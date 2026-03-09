@@ -90,8 +90,8 @@ const PageTemplate = ({
   const breadcrumbSchema = useMemo(() => {
     const parts = canonicalPath.split("/").filter(Boolean);
     const items = [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://example.com/" },
-      { "@type": "ListItem", position: 2, name: "DE Calculator", item: "https://example.com/differential-equation-calculator" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://deqcalc.com/" },
+      { "@type": "ListItem", position: 2, name: "DE Calculator", item: "https://deqcalc.com/differential-equation-calculator" },
     ];
     if (parts.length > 1) {
       items.push({
