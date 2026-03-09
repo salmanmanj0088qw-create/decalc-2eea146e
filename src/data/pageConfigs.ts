@@ -1997,6 +1997,7 @@ import { cluster1to8MissingPages } from "./configs/cluster1to8MissingConfigs";
 import { cluster12to20MissingPages } from "./configs/cluster12to20MissingConfigs";
 import { batch2MissingPages } from "./configs/batch2MissingConfigs";
 import { batch3ExpansionPages } from "./configs/batch3ExpansionConfigs";
+import { batch4ExpansionPages } from "./configs/batch4ExpansionConfigs";
 
 // ======================================================================
 // LOOKUP FUNCTIONS
@@ -2024,6 +2025,7 @@ const allPages = (): PageConfig[] => [
   ...cluster12to20MissingPages,
   ...batch2MissingPages,
   ...batch3ExpansionPages,
+  ...batch4ExpansionPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {

@@ -1,0 +1,498 @@
+import { PageConfig } from "../pageConfigs";
+
+const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
+
+/**
+ * Batch 4: Pages 300+
+ * - More solve pages (high-volume integral/derivative queries)
+ * - Additional worked examples (applications)
+ * - Thin-topic tutorials
+ * - Missing calculator variants
+ */
+export const batch4ExpansionPages: PageConfig[] = [
+  // ===== SOLVE PAGES — HIGH-VOLUME INTEGRALS =====
+  {
+    slug: "integral-of-sec-x",
+    type: "solve",
+    keywords: ["integral of sec x", "antiderivative of sec x", "integrate secant"],
+    seoTitle: "Integral of sec(x) — Step-by-Step Solution",
+    seoDescription: "Find ∫sec(x) dx = ln|sec(x) + tan(x)| + C. Clever multiply-by-one trick explained step by step.",
+    h1: "What Is the Integral of sec(x)?",
+    subtitle: "∫sec(x) dx = ln|sec(x) + tan(x)| + C — one of calculus's famous tricks.",
+    exampleEquation: "∫sec(x) dx",
+    exampleDescription: "The classic multiply-by-1 technique.",
+    steps: [
+      { number: 1, title: "Multiply by 1", content: "sec(x) · (sec(x)+tan(x))/(sec(x)+tan(x)).", result: "(sec²x + secx·tanx)/(secx + tanx)" },
+      { number: 2, title: "Substitute", content: "u = sec(x)+tan(x), du = (sec(x)tan(x)+sec²(x))dx.", result: "∫du/u" },
+      { number: 3, title: "Integrate", content: "ln|u| + C = ln|sec(x)+tan(x)| + C.", result: "ln|sec(x)+tan(x)| + C" },
+    ],
+    finalAnswer: "∫sec(x) dx = ln|sec(x) + tan(x)| + C",
+    explanationTitle: "Why This Integral Matters",
+    explanationContent: "This integral appears in variation of parameters when solving y'' + y = sec(x). It also arises in Mercator projections in cartography and in computing arc lengths of certain curves.",
+    faqItems: [
+      { question: "Is there an easier form?", answer: "Some textbooks write it as ln|sec(x)+tan(x)| or equivalently -ln|sec(x)-tan(x)|, or using inverse hyperbolic functions." },
+      { question: "Where does this come up in DEs?", answer: "Variation of parameters for y'' + y = sec(x) produces this integral." },
+    ],
+    relatedLinks: [
+      { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "integral-of-1-over-x",
+    type: "solve",
+    keywords: ["integral of 1/x", "antiderivative of 1/x", "integrate 1/x"],
+    seoTitle: "Integral of 1/x — Why It's ln|x| + C",
+    seoDescription: "∫(1/x) dx = ln|x| + C. Why the absolute value? Why not x⁰/0? Full explanation.",
+    h1: "What Is the Integral of 1/x?",
+    subtitle: "∫(1/x) dx = ln|x| + C — the one exception to the power rule.",
+    exampleEquation: "∫(1/x) dx",
+    exampleDescription: "The power rule exception.",
+    steps: [
+      { number: 1, title: "Power rule fails", content: "∫x⁻¹ dx ≠ x⁰/0 (undefined).", result: "Power rule doesn't apply for n = -1" },
+      { number: 2, title: "Definition of ln", content: "ln(x) is defined as ∫₁ˣ (1/t) dt for x > 0.", result: "d/dx[ln(x)] = 1/x" },
+      { number: 3, title: "Absolute value", content: "For x < 0: d/dx[ln(-x)] = 1/(-x)·(-1) = 1/x ✓.", result: "ln|x| works for all x ≠ 0" },
+    ],
+    finalAnswer: "∫(1/x) dx = ln|x| + C",
+    explanationTitle: "The Natural Log Connection",
+    explanationContent: "This is the most important integral in DE theory. Every time you separate variables and integrate ∫dy/y, you get ln|y|. This is why exponential functions pervade DE solutions: integrating 1/y gives ln|y|, and exponentiating gives y = Ce^(...).",
+    faqItems: [
+      { question: "Why absolute value?", answer: "Because ln is only defined for positive arguments. ln|x| extends the antiderivative to x < 0." },
+      { question: "Why doesn't the power rule work?", answer: "∫xⁿ dx = x^(n+1)/(n+1) + C requires n ≠ -1 (division by zero). The ln function fills this gap." },
+      { question: "What about ∫(1/x) dx from -1 to 1?", answer: "This integral diverges — the function has a non-integrable singularity at x = 0." },
+    ],
+    relatedLinks: [
+      { label: "Separation of Variables Tutorial", href: "/differential-equation-calculator/tutorials/separation-of-variables" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "integral-of-x-squared",
+    type: "solve",
+    keywords: ["integral of x squared", "integral of x^2", "antiderivative of x²"],
+    seoTitle: "Integral of x² — Step-by-Step Power Rule",
+    seoDescription: "∫x² dx = x³/3 + C. The power rule for integration applied step by step.",
+    h1: "What Is the Integral of x²?",
+    subtitle: "∫x² dx = x³/3 + C — straightforward power rule application.",
+    exampleEquation: "∫x² dx",
+    exampleDescription: "Power rule: increase exponent by 1, divide.",
+    steps: [
+      { number: 1, title: "Power rule", content: "∫xⁿ dx = x^(n+1)/(n+1) + C with n = 2.", result: "x³/3 + C" },
+    ],
+    finalAnswer: "∫x² dx = x³/3 + C",
+    explanationTitle: "The Power Rule for Integration",
+    explanationContent: "∫xⁿ dx = x^(n+1)/(n+1) + C for n ≠ -1. This reverses the power rule of differentiation. It's used constantly in DE solutions when integrating polynomial expressions from separation of variables.",
+    faqItems: [
+      { question: "Does this work for any power?", answer: "Yes, for n ≠ -1. Works for fractional and negative exponents too: ∫x^(1/2)dx = (2/3)x^(3/2)+C." },
+      { question: "What about definite integrals?", answer: "∫₀¹ x² dx = [x³/3]₀¹ = 1/3." },
+    ],
+    relatedLinks: [
+      { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "derivative-of-e-x",
+    type: "solve",
+    keywords: ["derivative of e^x", "d/dx e^x", "differentiate exponential"],
+    seoTitle: "Derivative of eˣ — Why d/dx[eˣ] = eˣ",
+    seoDescription: "The derivative of eˣ is eˣ. The exponential function is its own derivative — the foundation of all DE solutions.",
+    h1: "What Is the Derivative of eˣ?",
+    subtitle: "d/dx[eˣ] = eˣ — the defining property of the exponential function.",
+    exampleEquation: "d/dx[eˣ]",
+    exampleDescription: "The fundamental derivative.",
+    steps: [
+      { number: 1, title: "By definition", content: "e is defined so that lim(h→0) (eʰ-1)/h = 1.", result: "This makes d/dx[eˣ] = eˣ" },
+      { number: 2, title: "Chain rule extension", content: "d/dx[e^(f(x))] = e^(f(x))·f'(x).", result: "Chain rule for exponentials" },
+    ],
+    finalAnswer: "d/dx[eˣ] = eˣ",
+    explanationTitle: "Why Exponentials Dominate DE Solutions",
+    explanationContent: "The fact that eˣ equals its own derivative is why y = eʳˣ solves constant-coefficient DEs. Substituting y = eʳˣ into ay'' + by' + cy = 0 gives eʳˣ(ar² + br + c) = 0, reducing the DE to an algebraic equation. No other function has this property.",
+    faqItems: [
+      { question: "What is d/dx[eᵃˣ]?", answer: "aeᵃˣ — multiply by the coefficient of x (chain rule)." },
+      { question: "What about d/dx[aˣ] for general a?", answer: "d/dx[aˣ] = aˣ·ln(a). This reduces to eˣ when a = e since ln(e) = 1." },
+    ],
+    relatedLinks: [
+      { label: "Derivative Calculator", href: "/differential-equation-calculator/calculators/derivative-calculator" },
+      { label: "Characteristic Equation Calculator", href: "/differential-equation-calculator/calculators/characteristic-equation-calculator" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "derivative-of-sin-x",
+    type: "solve",
+    keywords: ["derivative of sin x", "d/dx sin x", "differentiate sine"],
+    seoTitle: "Derivative of sin(x) — Step-by-Step Proof",
+    seoDescription: "d/dx[sin(x)] = cos(x). Proof using limits and application to differential equations.",
+    h1: "What Is the Derivative of sin(x)?",
+    subtitle: "d/dx[sin(x)] = cos(x) — foundational to trig DE solutions.",
+    exampleEquation: "d/dx[sin(x)]",
+    exampleDescription: "From the limit definition.",
+    steps: [
+      { number: 1, title: "Limit definition", content: "lim(h→0) [sin(x+h)-sin(x)]/h.", result: "Use sin addition formula" },
+      { number: 2, title: "Simplify", content: "sin(x)·lim(cos(h)-1)/h + cos(x)·lim sin(h)/h = cos(x).", result: "d/dx[sin(x)] = cos(x)" },
+    ],
+    finalAnswer: "d/dx[sin(x)] = cos(x)",
+    explanationTitle: "Trig Derivatives in DEs",
+    explanationContent: "The cyclic derivatives sin → cos → -sin → -cos → sin explain why complex characteristic roots produce sinusoidal solutions. When r = α ± βi, the solution e^(αx)(cos(βx) + sin(βx)) arises because d/dx[sin] = cos and d/dx[cos] = -sin.",
+    faqItems: [
+      { question: "What is d/dx[sin(ax)]?", answer: "a·cos(ax) by the chain rule." },
+      { question: "What is d/dx[sin²(x)]?", answer: "2sin(x)cos(x) = sin(2x) by the chain rule." },
+    ],
+    relatedLinks: [
+      { label: "Derivative Calculator", href: "/differential-equation-calculator/calculators/derivative-calculator" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "derivative-of-ln-x",
+    type: "solve",
+    keywords: ["derivative of ln x", "d/dx ln x", "differentiate natural log"],
+    seoTitle: "Derivative of ln(x) — Step-by-Step Solution",
+    seoDescription: "d/dx[ln(x)] = 1/x. The derivative of the natural logarithm and its connection to integration.",
+    h1: "What Is the Derivative of ln(x)?",
+    subtitle: "d/dx[ln(x)] = 1/x — connecting logarithms to the integral of 1/x.",
+    exampleEquation: "d/dx[ln(x)]",
+    exampleDescription: "The fundamental log derivative.",
+    steps: [
+      { number: 1, title: "By definition", content: "ln(x) = ∫₁ˣ (1/t) dt. By FTC, d/dx[ln(x)] = 1/x.", result: "1/x" },
+    ],
+    finalAnswer: "d/dx[ln(x)] = 1/x",
+    explanationTitle: "Logarithmic Differentiation",
+    explanationContent: "This derivative is the bridge between algebraic and exponential DE solutions. When separating variables gives ∫dy/y = ∫f(x)dx, the left side yields ln|y|, and exponentiating produces the exponential solution. The chain rule extension d/dx[ln(g(x))] = g'(x)/g(x) is used in logarithmic differentiation.",
+    faqItems: [
+      { question: "What is d/dx[ln(f(x))]?", answer: "f'(x)/f(x) — the chain rule. This is the logarithmic derivative." },
+      { question: "What is d/dx[log_a(x)]?", answer: "1/(x·ln(a)). For common log: 1/(x·ln(10))." },
+    ],
+    relatedLinks: [
+      { label: "Derivative Calculator", href: "/differential-equation-calculator/calculators/derivative-calculator" },
+      mainCalcLink,
+    ],
+  },
+
+  // ===== WORKED EXAMPLES — APPLICATIONS =====
+  {
+    slug: "newtons-law-of-cooling-example",
+    type: "example",
+    keywords: ["newton's law of cooling", "cooling equation", "temperature de example"],
+    seoTitle: "Newton's Law of Cooling — Worked DE Example",
+    seoDescription: "Solve Newton's law of cooling dT/dt = -k(T - Tₐ) step by step. Find temperature at any time.",
+    h1: "Newton's Law of Cooling — Worked Example",
+    subtitle: "A classic first-order linear DE application: predicting temperature over time.",
+    exampleEquation: "dT/dt = -0.1(T - 20), T(0) = 90",
+    exampleDescription: "Coffee cooling from 90°C in a 20°C room.",
+    steps: [
+      { number: 1, title: "Separate variables", content: "dT/(T-20) = -0.1 dt.", result: "Variables separated" },
+      { number: 2, title: "Integrate", content: "ln|T-20| = -0.1t + C₁.", result: "T - 20 = Ce^(-0.1t)" },
+      { number: 3, title: "Apply IC", content: "T(0) = 90: 90-20 = C → C = 70.", result: "C = 70" },
+      { number: 4, title: "Solution", content: "T(t) = 20 + 70e^(-0.1t).", result: "Exponential approach to 20°C" },
+    ],
+    finalAnswer: "T(t) = 20 + 70e^(-0.1t) °C",
+    explanationTitle: "Newton's Cooling Law",
+    explanationContent: "dT/dt = -k(T - Tₐ) says the rate of temperature change is proportional to the temperature difference. The solution T = Tₐ + (T₀ - Tₐ)e^(-kt) shows exponential decay toward ambient temperature. Used in forensic science (time of death), food safety, and engineering heat transfer.",
+    detailedTheory: "Newton's cooling law is a first-order linear ODE with constant coefficients. The equilibrium solution T = Tₐ is globally asymptotically stable. The time constant τ = 1/k determines the decay rate: after 5τ, the temperature difference has decreased by ~99%. The model assumes the surrounding temperature is constant and heat transfer is proportional to temperature difference (convective cooling). For radiative cooling, Stefan-Boltzmann law gives a nonlinear model dT/dt = -σε(T⁴ - Tₐ⁴)/mc.",
+    commonMistakes: [
+      "Using T instead of (T - Tₐ) in the exponent — the ambient temperature shifts the equilibrium",
+      "Forgetting the negative sign: k > 0 means cooling, so the exponent must be negative",
+      "Confusing the rate constant k with the time constant τ = 1/k",
+    ],
+    proTips: [
+      "Two temperature readings at known times let you find both k and the ambient temperature",
+      "This same equation models: RC circuits (voltage decay), drug elimination, and chemical cooling",
+    ],
+    faqItems: [
+      { question: "How do you determine k?", answer: "Measure temperature at two times: k = ln((T₁-Tₐ)/(T₂-Tₐ))/(t₂-t₁)." },
+      { question: "When does the object reach ambient temperature?", answer: "Theoretically never (exponential approaches but never reaches). Practically, within 5 time constants (5/k)." },
+      { question: "Is this model accurate?", answer: "Good for convective cooling in moderate temperature ranges. For large ΔT or radiative cooling, more complex models are needed." },
+      { question: "How is this used in forensics?", answer: "Body temperature at death ≈ 37°C. Measuring current temperature and knowing ambient temperature lets you estimate time of death." },
+    ],
+    relatedLinks: [
+      { label: "Separable Equation Calculator", href: "/differential-equation-calculator/calculators/separable-equation-calculator" },
+      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "logistic-growth-example",
+    type: "example",
+    keywords: ["logistic growth example", "logistic equation example", "population carrying capacity"],
+    seoTitle: "Logistic Growth Equation — Worked Example with Solution",
+    seoDescription: "Solve the logistic growth equation dP/dt = rP(1-P/K) step by step. Find population at any time.",
+    h1: "Logistic Growth Equation — Worked Example",
+    subtitle: "Population growth with carrying capacity: the S-shaped growth curve.",
+    exampleEquation: "dP/dt = 0.5P(1 - P/1000), P(0) = 100",
+    exampleDescription: "Population growing with K = 1000 and r = 0.5.",
+    steps: [
+      { number: 1, title: "Separate", content: "dP/[P(1-P/1000)] = 0.5 dt.", result: "Partial fractions needed" },
+      { number: 2, title: "Partial fractions", content: "1/[P(1-P/1000)] = 1/P + (1/1000)/(1-P/1000).", result: "Decomposed" },
+      { number: 3, title: "Integrate", content: "ln|P| - ln|1-P/1000| = 0.5t + C₁.", result: "ln(P/(1000-P)) = 0.5t + C₁" },
+      { number: 4, title: "Apply IC and solve", content: "P(0)=100 → C₁=ln(1/9). Solve for P(t).", result: "P = 1000/(1 + 9e^(-0.5t))" },
+    ],
+    finalAnswer: "P(t) = 1000/(1 + 9e^(-0.5t))",
+    explanationTitle: "The Logistic Model",
+    explanationContent: "The logistic equation dP/dt = rP(1-P/K) modifies exponential growth by adding a carrying capacity K. As P → K, growth slows. The solution is an S-shaped (sigmoid) curve. Inflection point at P = K/2 (maximum growth rate). Applications: population ecology, tumor growth, technology adoption, spread of diseases.",
+    faqItems: [
+      { question: "What is the carrying capacity?", answer: "K — the maximum sustainable population. Growth stops as P approaches K." },
+      { question: "When is growth fastest?", answer: "At P = K/2 (the inflection point of the sigmoid). This is when dP/dt is maximized." },
+      { question: "How does this compare to exponential growth?", answer: "Exponential: unbounded growth. Logistic: bounded by K. They agree for small P but diverge as P → K." },
+      { question: "What if P₀ > K?", answer: "Population decreases toward K. The carrying capacity is an attractor." },
+    ],
+    relatedLinks: [
+      { label: "Logistic Growth Tutorial", href: "/differential-equation-calculator/tutorials/logistic-growth-equation" },
+      { label: "Separable Equation Calculator", href: "/differential-equation-calculator/calculators/separable-equation-calculator" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "radioactive-decay-example",
+    type: "example",
+    keywords: ["radioactive decay differential equation", "half life de example", "decay equation"],
+    seoTitle: "Radioactive Decay — Differential Equation Example",
+    seoDescription: "Solve the radioactive decay equation dN/dt = -λN step by step. Find half-life and amount remaining.",
+    h1: "Radioactive Decay — Worked Example",
+    subtitle: "The simplest exponential decay model: dN/dt = -λN.",
+    exampleEquation: "dN/dt = -0.0866N, N(0) = 100",
+    exampleDescription: "Substance with half-life of 8 years. How much remains after 20 years?",
+    steps: [
+      { number: 1, title: "General solution", content: "N(t) = N₀e^(-λt) = 100e^(-0.0866t).", result: "N = 100e^(-0.0866t)" },
+      { number: 2, title: "Verify half-life", content: "N(8) = 100e^(-0.693) = 100·0.5 = 50 ✓.", result: "Half-life confirmed" },
+      { number: 3, title: "N(20)", content: "N(20) = 100e^(-1.732) = 100·0.177 ≈ 17.7.", result: "≈ 17.7 grams remain" },
+    ],
+    finalAnswer: "N(20) ≈ 17.7 grams (from 100g initial, half-life 8 years)",
+    explanationTitle: "Exponential Decay",
+    explanationContent: "dN/dt = -λN has solution N = N₀e^(-λt). The half-life t₁/₂ = ln(2)/λ ≈ 0.693/λ. This model applies to radioactive decay, drug elimination, capacitor discharge, and any process where the rate of decrease is proportional to the current amount.",
+    faqItems: [
+      { question: "How do you find λ from half-life?", answer: "λ = ln(2)/t₁/₂. For t₁/₂ = 8 years: λ = 0.693/8 ≈ 0.0866." },
+      { question: "What is carbon-14 dating?", answer: "C-14 has t₁/₂ = 5730 years. Measuring the fraction remaining gives the age of organic material." },
+      { question: "Does the substance ever fully decay?", answer: "Mathematically, e^(-λt) → 0 but never equals 0. Physically, individual atoms decay randomly, so eventually all decay." },
+    ],
+    relatedLinks: [
+      { label: "Separable Equation Calculator", href: "/differential-equation-calculator/calculators/separable-equation-calculator" },
+      mainCalcLink,
+    ],
+  },
+
+  // ===== TUTORIALS — THIN TOPIC AREAS =====
+  {
+    slug: "wronskian-and-linear-independence",
+    type: "tutorial",
+    keywords: ["wronskian linear independence", "wronskian tutorial", "fundamental set of solutions"],
+    seoTitle: "Wronskian & Linear Independence — Complete Tutorial",
+    seoDescription: "Learn how the Wronskian determines linear independence of solutions. Abel's theorem and fundamental solution sets.",
+    h1: "Wronskian and Linear Independence",
+    subtitle: "How to verify you have a complete set of independent solutions using the Wronskian.",
+    exampleEquation: "W(eˣ, e²ˣ) = ?",
+    exampleDescription: "Check independence of eˣ and e²ˣ.",
+    steps: [
+      { number: 1, title: "Set up Wronskian", content: "W = |eˣ  e²ˣ| / |eˣ  2e²ˣ| = eˣ·2e²ˣ - e²ˣ·eˣ.", result: "W = 2e³ˣ - e³ˣ = e³ˣ" },
+      { number: 2, title: "Interpret", content: "W = e³ˣ ≠ 0 for all x.", result: "Linearly independent ✓" },
+      { number: 3, title: "Conclusion", content: "{eˣ, e²ˣ} is a fundamental set for any 2nd-order ODE they solve.", result: "General solution = C₁eˣ + C₂e²ˣ" },
+    ],
+    finalAnswer: "W ≠ 0 everywhere → {eˣ, e²ˣ} form a fundamental set of solutions",
+    explanationTitle: "Abel's Theorem and the Wronskian",
+    explanationContent: "For solutions of y'' + p(x)y' + q(x)y = 0: Abel's theorem states W(x) = W(x₀)·e^(-∫p(x)dx). This means W is either always zero or never zero on any interval where p is continuous. Key facts: (1) W ≠ 0 at one point → independent everywhere, (2) W = 0 everywhere → dependent, (3) n independent solutions of an nth-order ODE form a fundamental set, and the general solution is their linear combination.",
+    detailedTheory: "The Wronskian W(y₁,...,yₙ) = det[y₁ y₂ ... yₙ; y₁' y₂' ... yₙ'; ...; y₁⁽ⁿ⁻¹⁾ ... yₙ⁽ⁿ⁻¹⁾]. For general functions (not necessarily DE solutions), W = 0 does NOT imply dependence. But for solutions of a linear ODE on an interval, W = 0 at one point ⟺ W = 0 everywhere ⟺ linearly dependent. This is a powerful theorem unique to DE solutions.",
+    faqItems: [
+      { question: "Can W = 0 even if functions are independent?", answer: "Yes — but only for arbitrary functions, not for solutions of a linear ODE. For ODE solutions, W ≠ 0 at one point guarantees independence everywhere." },
+      { question: "What is Abel's theorem?", answer: "W(x) = Ce^(-∫p(x)dx) for solutions of y'' + p(x)y' + q(x)y = 0. The Wronskian satisfies its own first-order ODE!" },
+      { question: "How many solutions do I need?", answer: "n linearly independent solutions for an nth-order ODE form a fundamental set." },
+      { question: "What if W = 0 at one point?", answer: "For ODE solutions: W = 0 everywhere → the solutions are dependent. You need a different second solution." },
+    ],
+    relatedLinks: [
+      { label: "Wronskian Calculator", href: "/differential-equation-calculator/calculators/wronskian-calculator" },
+      { label: "Variation of Parameters Solver", href: "/differential-equation-calculator/solvers/variation-of-parameters-solver" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "homogeneous-equations-substitution",
+    type: "tutorial",
+    keywords: ["homogeneous equation substitution", "v = y/x substitution", "homogeneous ode method"],
+    seoTitle: "Homogeneous Equations — v = y/x Substitution Method",
+    seoDescription: "Solve homogeneous ODEs dy/dx = F(y/x) using the substitution v = y/x. Step-by-step tutorial.",
+    h1: "Homogeneous Equations: The v = y/x Substitution",
+    subtitle: "When dy/dx depends only on y/x, the substitution v = y/x reduces to separable form.",
+    exampleEquation: "dy/dx = (x + y)/(x - y)",
+    exampleDescription: "Verify homogeneity and solve.",
+    steps: [
+      { number: 1, title: "Check homogeneity", content: "f(tx,ty) = (tx+ty)/(tx-ty) = (x+y)/(x-y) = f(x,y) ✓.", result: "Homogeneous of degree 0" },
+      { number: 2, title: "Substitute v = y/x", content: "y = vx, dy/dx = v + x·dv/dx. So v + x·dv/dx = (1+v)/(1-v).", result: "Equation in v and x" },
+      { number: 3, title: "Separate", content: "x·dv/dx = (1+v)/(1-v) - v = (1+v²)/(1-v).", result: "(1-v)/(1+v²)dv = dx/x" },
+      { number: 4, title: "Integrate", content: "arctan(v) - ½ln(1+v²) = ln|x| + C.", result: "Implicit solution" },
+    ],
+    finalAnswer: "arctan(y/x) - ½ln(1 + y²/x²) = ln|x| + C",
+    explanationTitle: "Recognizing Homogeneous Equations",
+    explanationContent: "An ODE dy/dx = f(x,y) is homogeneous of degree 0 if f(tx,ty) = f(x,y) for all t. Equivalently, the right side can be written as a function of y/x alone. The substitution v = y/x always converts to a separable equation. This works because replacing (x,y) with (tx,ty) leaves the ratio y/x unchanged.",
+    faqItems: [
+      { question: "How do I check if an equation is homogeneous?", answer: "Replace x → tx and y → ty. If the equation simplifies back to the original, it's homogeneous." },
+      { question: "What if the equation is (ax+by+c)/(dx+ey+f)?", answer: "If c=f=0, it's homogeneous. Otherwise, shift coordinates to remove constants (if lines aren't parallel)." },
+      { question: "Is this the same as a homogeneous linear equation?", answer: "No! 'Homogeneous ODE' (v=y/x method) ≠ 'homogeneous linear ODE' (right side = 0). Same word, different meanings." },
+    ],
+    relatedLinks: [
+      { label: "Separable Equation Calculator", href: "/differential-equation-calculator/calculators/separable-equation-calculator" },
+      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "bernoulli-equation-tutorial",
+    type: "tutorial",
+    keywords: ["bernoulli equation tutorial", "bernoulli de method", "solve bernoulli equation"],
+    seoTitle: "Bernoulli Equation Tutorial — Solve y' + P(x)y = Q(x)yⁿ",
+    seoDescription: "Master the Bernoulli equation y' + Py = Qyⁿ using the substitution v = y^(1-n). Complete tutorial.",
+    h1: "Bernoulli Equation Tutorial",
+    subtitle: "Transform the nonlinear Bernoulli ODE into a linear one using v = y^(1-n).",
+    exampleEquation: "y' + y/x = x²y³",
+    exampleDescription: "Bernoulli with n = 3.",
+    steps: [
+      { number: 1, title: "Identify n = 3", content: "v = y^(1-3) = y⁻². Then v' = -2y⁻³y'.", result: "v = y⁻²" },
+      { number: 2, title: "Transform", content: "Multiply original by -2y⁻³: v' - 2v/x = -2x².", result: "Linear in v" },
+      { number: 3, title: "Solve linear ODE", content: "μ = x⁻². Multiply: (v/x²)' = -2 → v/x² = -2x + C.", result: "v = -2x³ + Cx²" },
+      { number: 4, title: "Back-substitute", content: "1/y² = -2x³ + Cx².", result: "y² = 1/(Cx² - 2x³)" },
+    ],
+    finalAnswer: "y² = 1/(Cx² - 2x³)",
+    explanationTitle: "The Bernoulli Method",
+    explanationContent: "Bernoulli equations y' + P(x)y = Q(x)yⁿ are nonlinear when n ≠ 0, 1. The substitution v = y^(1-n) linearizes them. Steps: (1) Divide by yⁿ. (2) Let v = y^(1-n), compute v'. (3) Solve the resulting linear ODE in v. (4) Back-substitute y = v^(1/(1-n)). Common cases: n = 2 (logistic-type), n = 3 (certain fluid problems).",
+    faqItems: [
+      { question: "What values of n make it Bernoulli?", answer: "n ≠ 0 (that's just linear) and n ≠ 1 (also linear after dividing by y). Typically n = 2 or 3 in applications." },
+      { question: "Can I solve without the substitution?", answer: "Sometimes separation works if P and Q have special forms. But the substitution always works for general P(x) and Q(x)." },
+      { question: "Is the logistic equation Bernoulli?", answer: "Yes! dP/dt = rP - rP²/K is Bernoulli with n = 2. The substitution gives a linear ODE." },
+    ],
+    relatedLinks: [
+      { label: "Bernoulli Equation Solver", href: "/differential-equation-calculator/solvers/bernoulli-equation-solver" },
+      { label: "Bernoulli Equation Calculator", href: "/differential-equation-calculator/calculators/bernoulli-equation-calculator" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "resonance-in-differential-equations",
+    type: "tutorial",
+    keywords: ["resonance differential equations", "resonance ode", "forcing frequency natural frequency"],
+    seoTitle: "Resonance in Differential Equations — Complete Guide",
+    seoDescription: "Understand resonance: when forcing frequency matches natural frequency. Undamped and damped resonance explained.",
+    h1: "Resonance in Differential Equations",
+    subtitle: "When the forcing frequency matches the natural frequency, amplitudes grow without bound.",
+    exampleEquation: "y'' + 4y = cos(2t)",
+    exampleDescription: "Forcing frequency ω = 2 equals natural frequency ω₀ = 2.",
+    steps: [
+      { number: 1, title: "Homogeneous solution", content: "r² + 4 = 0, r = ±2i → yₕ = C₁cos(2t) + C₂sin(2t).", result: "Natural frequency ω₀ = 2" },
+      { number: 2, title: "Try yₚ = Acos(2t)", content: "Substituting gives 0 = cos(2t) — fails! cos(2t) is a homogeneous solution.", result: "Must modify ansatz" },
+      { number: 3, title: "Use yₚ = t(Acos(2t) + Bsin(2t))", content: "Substitute and solve: A = 0, B = 1/4.", result: "yₚ = (t/4)sin(2t)" },
+    ],
+    finalAnswer: "yₚ = (t/4)sin(2t) — amplitude grows linearly (resonance!)",
+    explanationTitle: "Why Resonance Occurs",
+    explanationContent: "Resonance happens when the forcing frequency equals the system's natural frequency. The particular solution contains a factor of t, causing unbounded growth. In damped systems, true resonance is prevented but amplitude peaks near the natural frequency. The amplitude response curve A(ω) = F₀/√((ω₀²-ω²)² + (2ζωω₀)²) shows maximum response near ω = ω₀.",
+    detailedTheory: "For y'' + 2ζω₀y' + ω₀²y = F₀cos(ωt), the steady-state amplitude is A = F₀/√((ω₀²-ω²)² + (2ζωω₀)²). With no damping (ζ=0), A → ∞ as ω → ω₀. With damping, the peak amplitude is F₀/(2ζω₀²) at frequency ωᵣ = ω₀√(1-2ζ²). The phase lag between forcing and response also changes dramatically near resonance. This is the physical basis of tuned circuits, musical instruments, and structural failures like the Tacoma Narrows Bridge.",
+    faqItems: [
+      { question: "What causes the t factor?", answer: "When the forcing matches a homogeneous solution, the standard ansatz fails. Multiplying by t gives a new independent particular solution." },
+      { question: "Does damping prevent resonance?", answer: "It prevents infinite amplitude but doesn't eliminate the peak response. More damping → lower peak → broader curve." },
+      { question: "Can resonance be useful?", answer: "Yes! Musical instruments, radio tuning, MRI machines, and lasers all exploit resonance." },
+      { question: "What is the Q factor?", answer: "Q = ω₀/(2ζω₀) = 1/(2ζ). Higher Q means sharper resonance peak. Low damping → high Q." },
+    ],
+    relatedLinks: [
+      { label: "Undetermined Coefficients Solver", href: "/differential-equation-calculator/solvers/undetermined-coefficients-solver" },
+      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
+      mainCalcLink,
+    ],
+  },
+
+  // ===== MISSING CALCULATOR VARIANTS =====
+  {
+    slug: "absolute-value-equation-calculator",
+    type: "calculator",
+    keywords: ["absolute value equation calculator", "solve absolute value equation"],
+    seoTitle: "Absolute Value Equation Calculator — Solve |f(x)| = a",
+    seoDescription: "Solve absolute value equations |f(x)| = a step by step. Split into cases and find all solutions.",
+    h1: "Absolute Value Equation Calculator",
+    subtitle: "Solve |expression| = value by splitting into positive and negative cases.",
+    exampleEquation: "|2x - 5| = 7",
+    exampleDescription: "Solve by splitting into two cases.",
+    steps: [
+      { number: 1, title: "Case 1: positive", content: "2x - 5 = 7 → x = 6.", result: "x = 6" },
+      { number: 2, title: "Case 2: negative", content: "2x - 5 = -7 → x = -1.", result: "x = -1" },
+      { number: 3, title: "Verify", content: "|12-5| = 7 ✓, |-2-5| = 7 ✓.", result: "Both valid" },
+    ],
+    finalAnswer: "x = 6 or x = -1",
+    explanationTitle: "Absolute Value Equations",
+    explanationContent: "|A| = B has two cases: A = B and A = -B (when B ≥ 0). If B < 0, no solution exists. Always verify solutions in the original equation. Absolute values arise in DE solutions involving |y| from ∫dy/y = ln|y|.",
+    faqItems: [
+      { question: "What if the right side is negative?", answer: "No solution — absolute value is always ≥ 0." },
+      { question: "How about |f(x)| < a?", answer: "This is an inequality: -a < f(x) < a." },
+      { question: "Connection to DEs?", answer: "When separating variables: ∫dy/y = ln|y|. The |y| accounts for both y > 0 and y < 0." },
+    ],
+    relatedLinks: [
+      { label: "Linear Equation Calculator", href: "/differential-equation-calculator/calculators/linear-equation-calculator" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "systems-of-equations-calculator",
+    type: "calculator",
+    keywords: ["systems of equations calculator", "solve system of equations", "simultaneous equations"],
+    seoTitle: "Systems of Equations Calculator — Solve 2×2 and 3×3",
+    seoDescription: "Solve systems of linear equations using elimination, substitution, and matrices. 2×2 and 3×3 systems.",
+    h1: "Systems of Equations Calculator",
+    subtitle: "Solve simultaneous linear equations using elimination, substitution, or Cramer's rule.",
+    exampleEquation: "2x + 3y = 7, x - y = 1",
+    exampleDescription: "Solve the 2×2 system.",
+    steps: [
+      { number: 1, title: "From equation 2", content: "x = y + 1.", result: "Express x in terms of y" },
+      { number: 2, title: "Substitute into equation 1", content: "2(y+1) + 3y = 7 → 5y = 5 → y = 1.", result: "y = 1" },
+      { number: 3, title: "Back-substitute", content: "x = 1 + 1 = 2.", result: "x = 2" },
+    ],
+    finalAnswer: "x = 2, y = 1",
+    explanationTitle: "Systems of Equations in DEs",
+    explanationContent: "Systems of linear equations arise in DEs when: (1) applying initial conditions to determine constants in the general solution, (2) finding partial fraction coefficients for inverse Laplace transforms, (3) solving for undetermined coefficients in particular solutions, and (4) finding eigenvectors from (A - λI)v = 0.",
+    faqItems: [
+      { question: "What if there are no solutions?", answer: "The system is inconsistent — the equations represent parallel lines (2D) or parallel planes (3D)." },
+      { question: "What if there are infinitely many?", answer: "The equations are dependent — they represent the same line/plane. Express solutions parametrically." },
+      { question: "When should I use matrices?", answer: "For 3×3 or larger systems, Gaussian elimination with augmented matrices is most systematic." },
+    ],
+    relatedLinks: [
+      { label: "Matrix Calculator", href: "/differential-equation-calculator/calculators/matrix-calculator" },
+      { label: "Eigenvalue Calculator", href: "/differential-equation-calculator/calculators/eigenvalue-calculator" },
+      mainCalcLink,
+    ],
+  },
+
+  {
+    slug: "completing-the-square-calculator",
+    type: "calculator",
+    keywords: ["completing the square calculator", "complete the square", "vertex form"],
+    seoTitle: "Completing the Square Calculator — Step by Step",
+    seoDescription: "Complete the square to convert ax² + bx + c to a(x-h)² + k. Essential for quadratic formula and Laplace transforms.",
+    h1: "Completing the Square Calculator",
+    subtitle: "Convert ax² + bx + c into vertex form a(x - h)² + k.",
+    exampleEquation: "x² + 6x + 2",
+    exampleDescription: "Complete the square.",
+    steps: [
+      { number: 1, title: "Half the coefficient of x", content: "6/2 = 3.", result: "h = -3" },
+      { number: 2, title: "Square it", content: "3² = 9.", result: "Add and subtract 9" },
+      { number: 3, title: "Rewrite", content: "(x² + 6x + 9) - 9 + 2 = (x+3)² - 7.", result: "(x+3)² - 7" },
+    ],
+    finalAnswer: "x² + 6x + 2 = (x + 3)² - 7",
+    explanationTitle: "Why Complete the Square?",
+    explanationContent: "Completing the square is essential in DEs for: (1) Inverse Laplace transforms — rewriting s² + 4s + 8 as (s+2)² + 4 to apply the first shifting theorem. (2) Identifying complex characteristic roots — the discriminant emerges naturally. (3) Finding vertex form for graphing parabolas. (4) Deriving the quadratic formula itself.",
+    faqItems: [
+      { question: "How does this help with Laplace transforms?", answer: "Rewrite s²+bs+c as (s+b/2)²+(c-b²/4) to apply the s-shifting theorem for inverse transforms." },
+      { question: "What about ax² + bx + c with a ≠ 1?", answer: "Factor out a first: a(x²+(b/a)x) + c, then complete the square inside." },
+      { question: "Connection to the quadratic formula?", answer: "The quadratic formula is derived by completing the square on ax² + bx + c = 0. The ±√(b²-4ac) comes from the square root step." },
+    ],
+    relatedLinks: [
+      { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
+      { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
+      mainCalcLink,
+    ],
+  },
+];
