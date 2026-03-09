@@ -17,6 +17,12 @@ interface SolverPageTemplateProps {
   explanationContent: string | ReactNode;
   faqItems: FAQItem[];
   relatedLinks: RelatedLink[];
+  // Rich content fields
+  detailedTheory?: string;
+  commonMistakes?: string[];
+  proTips?: string[];
+  realWorldApplications?: string;
+  additionalExamples?: { equation: string; answer: string; note: string }[];
 }
 
 const SolverPageTemplate = ({
