@@ -1622,6 +1622,16 @@ function solveSeparable(match: RegExpMatchArray): SolverResult {
       finalAnswer: `y = Ae^(${xIntegral})`,
     };
 }
+  
+  return {
+    steps: [
+      { number: 1, title: "Separate variables", content: `dy/y^${yPow} = ${coeff === 1 ? "" : coeff}x${xPow > 1 ? "^" + xPow : ""} dx`, result: "Variables separated" },
+      { number: 2, title: "Integrate", content: `∫y^(-${yPow}) dy = ∫${coeff === 1 ? "" : coeff}x${xPow > 1 ? "^" + xPow : ""} dx`, result: "Both sides integrated" },
+      { number: 3, title: "Solve for y", content: "Isolate y from the integrated equation.", result: "y expressed in terms of x" },
+    ],
+    finalAnswer: `Separable ODE: integrate both sides after separating y^${yPow} and x^${xPow}`,
+  };
+}
 
 // ======================================================================
 // BROAD SEPARABLE ODE DETECTOR
@@ -1698,15 +1708,6 @@ function tryBroadSeparable(eq: string, n: string): SolverResult | null {
   }
 
   return null;
-  
-  return {
-    steps: [
-      { number: 1, title: "Separate variables", content: `dy/y^${yPow} = ${coeff === 1 ? "" : coeff}x${xPow > 1 ? "^" + xPow : ""} dx`, result: "Variables separated" },
-      { number: 2, title: "Integrate", content: `∫y^(-${yPow}) dy = ∫${coeff === 1 ? "" : coeff}x${xPow > 1 ? "^" + xPow : ""} dx`, result: "Both sides integrated" },
-      { number: 3, title: "Solve for y", content: "Isolate y from the integrated equation.", result: "y expressed in terms of x" },
-    ],
-    finalAnswer: `Separable ODE: integrate both sides after separating y^${yPow} and x^${xPow}`,
-  };
 }
 
 // ======================================================================
