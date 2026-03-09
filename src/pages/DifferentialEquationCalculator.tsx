@@ -211,7 +211,7 @@ const DifferentialEquationCalculator = () => {
                 Real-world phenomena often involve multiple interacting quantities. Predator-prey models couple prey population P and predator population Q: dP/dt = aP - bPQ, dQ/dt = -cQ + dPQ. RLC circuits couple current i and charge q. In matrix form: X' = AX where X is a vector of unknowns and A is a coefficient matrix.
               </p>
               <p>
-                The eigenvalue method diagonalizes A. Find eigenvalues λ from det(A - λI) = 0 and eigenvectors v from (A - λI)v = 0. Each eigenvalue-eigenvector pair (λ, v) gives a solution ve^(λt). The general solution is a linear combination: X(t) = Σ cᵢvᵢe^(λᵢt). Real negative eigenvalues → exponential decay (stable node). Positive → growth (unstable node). Opposite signs → saddle point (unstable). Complex → spiral (stable if Re(λ) {'<'} 0).
+                The eigenvalue method diagonalizes A. Find eigenvalues λ from det(A - λI) = 0 and eigenvectors v from (A - λI)v = 0. Each eigenvalue-eigenvector pair (λ, v) gives a solution ve^(λt). The general solution is a linear combination: X(t) = Σ cᵢvᵢe^(λᵢt). Real negative eigenvalues give exponential decay (stable node). Positive give growth (unstable node). Opposite signs give a saddle point (unstable). Complex eigenvalues give spirals (stable when Re(λ) is negative).
               </p>
 
               <h3 className="text-2xl font-display font-semibold text-foreground mt-8 mb-4">Partial Differential Equations</h3>
