@@ -1,19 +1,8 @@
 // Re-export types from pageTypes for backward compatibility
-export { PageType, PageConfig, getCanonicalPath } from "./pageTypes";
-import { PageConfig } from "./pageTypes";
+export type { PageType, PageConfig } from "./pageTypes";
+export { getCanonicalPath } from "./pageTypes";
+import type { PageConfig, PageType } from "./pageTypes";
 import { FAQItem, SolutionStep, RelatedLink } from "@/components/templates/PageTemplate";
-
-export const getCanonicalPath = (type: PageType, slug: string) => {
-  const prefix = "/differential-equation-calculator";
-  switch (type) {
-    case "calculator": return `${prefix}/calculators/${slug}`;
-    case "solver": return `${prefix}/solvers/${slug}`;
-    case "example": return `${prefix}/examples/${slug}`;
-    case "tutorial": return `${prefix}/tutorials/${slug}`;
-    case "method": return `${prefix}/methods/${slug}`;
-    case "solve": return `${prefix}/solve/${slug}`;
-  }
-};
 
 const mainCalcLink: RelatedLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
 
