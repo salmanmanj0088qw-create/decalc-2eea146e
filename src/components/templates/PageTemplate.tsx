@@ -98,7 +98,7 @@ const PageTemplate = ({
         "@type": "ListItem",
         position: 3,
         name: h1,
-        item: `https://example.com${canonicalPath}`,
+        item: `https://deqcalc.com${canonicalPath}`,
       });
     }
     return {
