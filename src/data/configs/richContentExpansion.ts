@@ -17,6 +17,8 @@ export interface RichContent {
 
 // Import additional topic-specific content
 import { additionalContentMap } from "./additionalRichContent";
+// Import programmatic slug-specific content generator
+import { generateSlugContent } from "./slugContentGenerator";
 
 // =====================================================================
 // CATEGORY-BASED DEFAULT RICH CONTENT
@@ -359,22 +361,9 @@ export const mergeRichContent = (slug: string, pageType: string): RichContent =>
     return additionalContentMap[slug];
   }
   
-  // Fall back to category defaults - every page gets rich content
-  switch (pageType) {
-    case "calculator":
-      return calculatorDefaults;
-    case "solver":
-      return solverDefaults;
-    case "solve":
-      return solveDefaults;
-    case "tutorial":
-    case "method":
-      return tutorialDefaults;
-    case "example":
-      return exampleDefaults;
-    default:
-      return calculatorDefaults;
-  }
+  // Generate unique slug-specific content programmatically
+  // This ensures every page has unique content, avoiding duplicate content penalties
+  return generateSlugContent(slug);
 };
 
 // =====================================================================
