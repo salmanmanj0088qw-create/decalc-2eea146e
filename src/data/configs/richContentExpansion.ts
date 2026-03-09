@@ -349,12 +349,17 @@ export const richContentMap: Record<string, RichContent> = {
 // =====================================================================
 
 export const mergeRichContent = (slug: string, pageType: string): RichContent => {
-  // First check for slug-specific content
+  // First check for slug-specific content in main map
   if (richContentMap[slug]) {
     return richContentMap[slug];
   }
   
-  // Fall back to category defaults
+  // Then check additional topic-specific content
+  if (additionalContentMap[slug]) {
+    return additionalContentMap[slug];
+  }
+  
+  // Fall back to category defaults - every page gets rich content
   switch (pageType) {
     case "calculator":
       return calculatorDefaults;
