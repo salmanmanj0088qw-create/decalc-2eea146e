@@ -92,6 +92,11 @@ const DynamicPageRenderer = ({ type }: DynamicPageRendererProps) => {
       finalAnswer={page.finalAnswer}
       explanationTitle={page.explanationTitle}
       explanationContent={page.explanationContent}
+      detailedTheory={page.detailedTheory}
+      commonMistakes={page.commonMistakes}
+      proTips={page.proTips}
+      realWorldApplications={page.realWorldApplications}
+      additionalExamples={page.additionalExamples}
       faqItems={page.faqItems}
       relatedLinks={page.relatedLinks}
       jsonLd={jsonLdForType(type, page)}
