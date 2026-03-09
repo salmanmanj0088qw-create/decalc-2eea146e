@@ -376,14 +376,20 @@ export function solveEquation(equation: string): SolverResult {
   if (arithResult) return arithResult;
 
   // ---- Generic fallback ----
+  const suggestions = [
+    "y'' + 2y' + y = 0",
+    "dy/dx = y²sin(x)",
+    "∫x²dx",
+    "d/dx[sin(x)cos(x)]",
+    "x² - 5x + 6 = 0",
+  ];
   return {
     steps: [
-      { number: 1, title: "Parse the equation", content: `Analyzing: ${trimmed}`, result: "Identifying equation type and structure" },
-      { number: 2, title: "Identify solution method", content: "Selecting the appropriate solving technique.", result: "Method selected" },
-      { number: 3, title: "Apply the method", content: "Working through the solution.", result: "Intermediate computations" },
-      { number: 4, title: "Write the solution", content: "Final answer in standard form.", result: "Solution obtained" },
+      { number: 1, title: "Equation received", content: `We received: ${trimmed}`, result: "Parsing input" },
+      { number: 2, title: "Classification", content: "This equation type is not yet supported by our automated solver.", result: "No matching pattern found" },
+      { number: 3, title: "What you can try", content: `Our solver handles quadratics, integrals, derivatives, separable ODEs, second-order ODEs, and more. Try one of these formats: ${suggestions.slice(0, 3).join(" • ")}`, result: "See examples below" },
     ],
-    finalAnswer: `Solution for "${trimmed}" — enter a specific equation for detailed steps`,
+    finalAnswer: `This equation type is not yet supported. Try an example like "${suggestions[Math.floor(Math.random() * suggestions.length)]}"`,
   };
 }
 
