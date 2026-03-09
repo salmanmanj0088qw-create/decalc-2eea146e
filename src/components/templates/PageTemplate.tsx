@@ -142,7 +142,7 @@ const PageTemplate = ({
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDescription} />
         <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://example.com${canonicalPath}`} />
+        <meta property="og:url" content={`https://deqcalc.com${canonicalPath}`} />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content={seoTitle} />
         <meta name="twitter:description" content={seoDescription} />
