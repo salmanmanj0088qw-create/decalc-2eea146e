@@ -526,7 +526,7 @@ export const additionalContentMap: Record<string, RichContent> = {
   "exponent-calculator": algebraContent,
   "multi-step-equations-solver": algebraContent,
   "polynomial-equation-solver-batch2": algebraContent,
-  "coupled-ode-solver": systemsContent,
+  // coupled-ode-solver already mapped above
   "cauchy-euler-solver": solverDefaults,
   "linear-ode-calculator": solverDefaults,
   "phase-plane-analysis": systemsContent,
