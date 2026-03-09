@@ -138,7 +138,7 @@ const PageTemplate = ({
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDescription} />
-        <link rel="canonical" href={`https://example.com${canonicalPath}`} />
+        <link rel="canonical" href={`https://deqcalc.com${canonicalPath}`} />
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDescription} />
         <meta property="og:type" content="article" />
