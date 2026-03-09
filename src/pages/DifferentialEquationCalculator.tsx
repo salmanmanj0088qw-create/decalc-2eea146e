@@ -192,7 +192,7 @@ const DifferentialEquationCalculator = () => {
 
               <h3 className="text-2xl font-display font-semibold text-foreground mt-8 mb-4">Laplace Transform Method</h3>
               <p>
-                The Laplace transform converts differential equations into algebraic equations. Define ℒ{'{'} f(t){'}'} = F(s) = ∫₀^∞ e^(-st)f(t)dt. Key properties: ℒ{'{'} f' {'}'} = sF(s) - f(0) and ℒ{'{'} f'' {'}'} = s²F(s) - sf(0) - f'(0). Initial conditions are built into the transform automatically.
+                The Laplace transform converts differential equations into algebraic equations. Define L[f(t)] = F(s) = ∫₀^∞ e^(-st)f(t)dt. Key properties: L[f'] = sF(s) - f(0) and L[f''] = s²F(s) - sf(0) - f'(0). Initial conditions are built into the transform automatically.
               </p>
               <p>
                 To solve y'' + 3y' + 2y = δ(t), y(0) = 0, y'(0) = 0: Take Laplace of both sides → (s² + 3s + 2)Y(s) = 1 → Y(s) = 1/[(s+1)(s+2)]. Use partial fractions: Y(s) = 1/(s+1) - 1/(s+2). Inverse transform: y(t) = e^(-t) - e^(-2t). The Laplace method is especially powerful for piecewise and impulsive forcing (step functions, delta functions, square waves).
