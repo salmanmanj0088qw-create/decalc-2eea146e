@@ -252,7 +252,7 @@ const DifferentialEquationCalculator = () => {
 
               <h3 className="text-2xl font-display font-semibold text-foreground mt-8 mb-4">Qualitative Analysis and Phase Portraits</h3>
               <p>
-                Sometimes understanding behavior qualitatively is more important than finding exact formulas. For autonomous equations dy/dx = f(y), the phase line shows equilibria (where f(y) = 0) and flow direction (sign of f). Equilibria are stable if f'(y*) < 0, unstable if f'(y*) > 0.
+                Sometimes understanding behavior qualitatively is more important than finding exact formulas. For autonomous equations dy/dx = f(y), the phase line shows equilibria (where f(y) = 0) and flow direction (sign of f). Equilibria are stable when f'(y*) is negative, and unstable when f'(y*) is positive.
               </p>
               <p>
                 For systems X' = F(X), the <strong>phase plane</strong> plots trajectories in state space. Equilibrium points (where F(X) = 0) are classified by linearization: compute the Jacobian J at the equilibrium, find eigenvalues. Real negative → stable node. Real positive → unstable node. Opposite signs → saddle. Complex with negative real part → stable spiral. Complex with positive real part → unstable spiral. Pure imaginary → center (periodic orbits).
