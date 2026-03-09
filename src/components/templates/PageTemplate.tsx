@@ -9,7 +9,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen } from "lucide-react";
+import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen, AlertTriangle, Zap, Globe } from "lucide-react";
 
 export interface FAQItem {
   question: string;
@@ -39,6 +39,11 @@ export interface PageTemplateProps {
   children?: ReactNode;
   explanationTitle: string;
   explanationContent: string | ReactNode;
+  detailedTheory?: string;
+  commonMistakes?: string[];
+  proTips?: string[];
+  realWorldApplications?: string;
+  additionalExamples?: { equation: string; answer: string; note: string }[];
   exampleEquation?: string;
   exampleDescription?: string;
   steps: SolutionStep[];
@@ -59,6 +64,11 @@ const PageTemplate = ({
   children,
   explanationTitle,
   explanationContent,
+  detailedTheory,
+  commonMistakes,
+  proTips,
+  realWorldApplications,
+  additionalExamples,
   exampleEquation,
   exampleDescription,
   steps,
@@ -77,7 +87,6 @@ const PageTemplate = ({
     })),
   };
 
-  // Build BreadcrumbList schema from canonicalPath
   const breadcrumbSchema = useMemo(() => {
     const parts = canonicalPath.split("/").filter(Boolean);
     const items = [
@@ -99,18 +108,18 @@ const PageTemplate = ({
     };
   }, [canonicalPath, h1]);
 
-  // Auto-generate key takeaways from steps
   const keyTakeaways = useMemo(() => {
     const takeaways: string[] = [];
-    if (exampleEquation) takeaways.push(`Learn how to work with ${exampleEquation}`);
-    if (steps.length > 0) takeaways.push(`${steps.length}-step solution method explained in detail`);
-    takeaways.push(`Practice-ready technique with worked example`);
-    if (faqItems.length > 0) takeaways.push(`${faqItems.length} common questions answered`);
+    if (exampleEquation) takeaways.push(`Worked example: ${exampleEquation}`);
+    if (steps.length > 0) takeaways.push(`${steps.length}-step solution method explained in full detail`);
+    if (commonMistakes && commonMistakes.length > 0) takeaways.push(`${commonMistakes.length} common mistakes identified and explained`);
+    if (proTips && proTips.length > 0) takeaways.push(`${proTips.length} expert tips to speed up your solving`);
+    takeaways.push(`Practice-ready technique with verified answer`);
+    if (faqItems.length > 0) takeaways.push(`${faqItems.length} frequently asked questions answered`);
     if (relatedLinks.length > 0) takeaways.push(`Links to ${relatedLinks.length} related tools and resources`);
     return takeaways;
-  }, [exampleEquation, steps, faqItems, relatedLinks]);
+  }, [exampleEquation, steps, faqItems, relatedLinks, commonMistakes, proTips]);
 
-  // Generate "When to Use This" context based on badge type
   const contextualTip = useMemo(() => {
     if (badgeLabel === "Calculator" || badgeLabel === "Solver") {
       return "This tool is designed for students, engineers, and researchers who need quick, verified solutions. Enter your equation above to get started, or follow the worked example below to understand the method.";
@@ -263,21 +272,105 @@ const PageTemplate = ({
           </div>
         </section>
 
+        {/* Additional Examples */}
+        {additionalExamples && additionalExamples.length > 0 && (
+          <section className="py-10">
+            <div className="section-container">
+              <h2 className="text-2xl font-display font-bold text-foreground mb-6">More Worked Examples</h2>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {additionalExamples.map((ex, i) => (
+                  <div key={i} className="card-elevated p-5">
+                    <div className="code-block text-sm mb-2">{ex.equation}</div>
+                    <p className="text-xs text-muted-foreground mb-2">{ex.note}</p>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium text-success">Answer:</span>
+                      <span className="font-mono text-sm font-semibold text-foreground">{ex.answer}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Explanation */}
         <section className="py-12">
           <div className="section-container">
             <h2 className="text-2xl font-display font-bold text-foreground mb-4">
               {explanationTitle}
             </h2>
-            <div className="card-elevated p-6 sm:p-8 prose prose-sm max-w-none text-muted-foreground">
-              {typeof explanationContent === "string" ? (
-                <p>{explanationContent}</p>
-              ) : (
-                explanationContent
+            <div className="card-elevated p-6 sm:p-8">
+              <div className="prose prose-sm max-w-none text-muted-foreground leading-relaxed">
+                {typeof explanationContent === "string" ? (
+                  <p>{explanationContent}</p>
+                ) : (
+                  explanationContent
+                )}
+              </div>
+
+              {/* Detailed Theory */}
+              {detailedTheory && (
+                <div className="mt-6 pt-6 border-t border-border">
+                  <h3 className="text-lg font-display font-semibold text-foreground mb-3">Deep Dive: Theory &amp; Background</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{detailedTheory}</p>
+                </div>
+              )}
+
+              {/* Real World Applications */}
+              {realWorldApplications && (
+                <div className="mt-6 pt-6 border-t border-border">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Globe className="h-4 w-4 text-primary" />
+                    <h3 className="text-lg font-display font-semibold text-foreground">Real-World Applications</h3>
+                  </div>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{realWorldApplications}</p>
+                </div>
               )}
             </div>
           </div>
         </section>
+
+        {/* Common Mistakes + Pro Tips side-by-side */}
+        {((commonMistakes && commonMistakes.length > 0) || (proTips && proTips.length > 0)) && (
+          <section className="pb-12">
+            <div className="section-container">
+              <div className="grid sm:grid-cols-2 gap-6">
+                {commonMistakes && commonMistakes.length > 0 && (
+                  <div className="card-elevated p-6 border-l-4 border-l-destructive">
+                    <div className="flex items-center gap-2 mb-4">
+                      <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0" />
+                      <h2 className="text-lg font-display font-semibold text-foreground">Common Mistakes to Avoid</h2>
+                    </div>
+                    <ul className="space-y-3">
+                      {commonMistakes.map((m, i) => (
+                        <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                          <span className="w-5 h-5 rounded-full bg-destructive/10 text-destructive text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">{i + 1}</span>
+                          <span>{m}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {proTips && proTips.length > 0 && (
+                  <div className="card-elevated p-6 border-l-4 border-l-primary">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Zap className="h-5 w-5 text-primary flex-shrink-0" />
+                      <h2 className="text-lg font-display font-semibold text-foreground">Pro Tips</h2>
+                    </div>
+                    <ul className="space-y-3">
+                      {proTips.map((t, i) => (
+                        <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                          <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                          <span>{t}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Method Summary Table */}
         {steps.length >= 2 && (
@@ -342,7 +435,7 @@ const PageTemplate = ({
           <div className="section-container">
             <div className="flex items-center gap-2 mb-6">
               <LinkIcon className="h-5 w-5 text-primary" />
-              <h2 className="text-xl font-display font-bold text-foreground">Related Tools & Pages</h2>
+              <h2 className="text-xl font-display font-bold text-foreground">Related Tools &amp; Pages</h2>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {relatedLinks.map((link) => (
@@ -362,7 +455,7 @@ const PageTemplate = ({
                 className="card-elevated-hover p-4 flex items-center justify-between group border-primary/20"
               >
                 <span className="text-sm font-medium text-primary">
-                  ← Back to Main Calculator
+                  Back to Main Calculator
                 </span>
                 <ArrowRight className="h-4 w-4 text-primary" />
               </Link>
