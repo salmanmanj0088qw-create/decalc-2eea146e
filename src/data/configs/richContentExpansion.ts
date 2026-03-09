@@ -351,18 +351,42 @@ export const richContentMap: Record<string, RichContent> = {
 // =====================================================================
 
 export const mergeRichContent = (slug: string, pageType: string): RichContent => {
-  // First check for slug-specific content in main map
+  // First check for slug-specific hand-crafted content in main map (Tier 1)
   if (richContentMap[slug]) {
     return richContentMap[slug];
   }
   
-  // Then check additional topic-specific content
+  // For Tier 2 pages (additionalContentMap), merge topic-level content with
+  // slug-specific generated content to ensure uniqueness across pages
   if (additionalContentMap[slug]) {
-    return additionalContentMap[slug];
+    const topicContent = additionalContentMap[slug];
+    const slugContent = generateSlugContent(slug);
+    return {
+      // Use slug-generated theory (unique per page) with topic-level depth
+      detailedTheory: slugContent.detailedTheory,
+      // Merge mistakes: first 3 from topic-specific, last 3 from slug-generated
+      commonMistakes: [
+        ...(topicContent.commonMistakes?.slice(0, 3) || []),
+        ...(slugContent.commonMistakes?.slice(3) || []),
+      ],
+      // Merge tips similarly
+      proTips: [
+        ...(topicContent.proTips?.slice(0, 3) || []),
+        ...(slugContent.proTips?.slice(3) || []),
+      ],
+      // Use topic-level applications (higher quality) 
+      realWorldApplications: topicContent.realWorldApplications || slugContent.realWorldApplications,
+      // Use topic examples (more specific)
+      additionalExamples: topicContent.additionalExamples || slugContent.additionalExamples,
+      // Merge FAQs: topic-specific + slug-generated for breadth
+      extraFaqs: [
+        ...(topicContent.extraFaqs?.slice(0, 4) || []),
+        ...(slugContent.extraFaqs?.slice(4) || []),
+      ],
+    };
   }
   
-  // Generate unique slug-specific content programmatically
-  // This ensures every page has unique content, avoiding duplicate content penalties
+  // Tier 3: Generate fully unique slug-specific content programmatically
   return generateSlugContent(slug);
 };
 
