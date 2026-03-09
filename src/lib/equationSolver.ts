@@ -344,6 +344,10 @@ export function solveEquation(equation: string): SolverResult {
     return solveSeparable(sepMatch);
   }
 
+  // ---- Broad separable ODE detection: dy/dx = <expr with y> * <expr with x> ----
+  const broadSepResult = tryBroadSeparable(trimmed, n);
+  if (broadSepResult) return broadSepResult;
+
   // ---- Generic first-order ----
   if ((n.includes("y'") || n.includes("y′")) && !n.includes("y''") && n.includes("=0")) {
     return {
@@ -372,14 +376,20 @@ export function solveEquation(equation: string): SolverResult {
   if (arithResult) return arithResult;
 
   // ---- Generic fallback ----
+  const suggestions = [
+    "y'' + 2y' + y = 0",
+    "dy/dx = y²sin(x)",
+    "∫x²dx",
+    "d/dx[sin(x)cos(x)]",
+    "x² - 5x + 6 = 0",
+  ];
   return {
     steps: [
-      { number: 1, title: "Parse the equation", content: `Analyzing: ${trimmed}`, result: "Identifying equation type and structure" },
-      { number: 2, title: "Identify solution method", content: "Selecting the appropriate solving technique.", result: "Method selected" },
-      { number: 3, title: "Apply the method", content: "Working through the solution.", result: "Intermediate computations" },
-      { number: 4, title: "Write the solution", content: "Final answer in standard form.", result: "Solution obtained" },
+      { number: 1, title: "Equation received", content: `We received: ${trimmed}`, result: "Parsing input" },
+      { number: 2, title: "Classification", content: "This equation type is not yet supported by our automated solver.", result: "No matching pattern found" },
+      { number: 3, title: "What you can try", content: `Our solver handles quadratics, integrals, derivatives, separable ODEs, second-order ODEs, and more. Try one of these formats: ${suggestions.slice(0, 3).join(" • ")}`, result: "See examples below" },
     ],
-    finalAnswer: `Solution for "${trimmed}" — enter a specific equation for detailed steps`,
+    finalAnswer: `This equation type is not yet supported. Try an example like "${suggestions[Math.floor(Math.random() * suggestions.length)]}"`,
   };
 }
 
@@ -1611,7 +1621,7 @@ function solveSeparable(match: RegExpMatchArray): SolverResult {
       ],
       finalAnswer: `y = Ae^(${xIntegral})`,
     };
-  }
+}
   
   return {
     steps: [
@@ -1621,6 +1631,83 @@ function solveSeparable(match: RegExpMatchArray): SolverResult {
     ],
     finalAnswer: `Separable ODE: integrate both sides after separating y^${yPow} and x^${xPow}`,
   };
+}
+
+// ======================================================================
+// BROAD SEPARABLE ODE DETECTOR
+// Handles dy/dx = g(y)*f(x) patterns like y²sin(x), e^y·cos(x), etc.
+// ======================================================================
+
+function tryBroadSeparable(eq: string, n: string): SolverResult | null {
+  // Match dy/dx = ... or y' = ...
+  const rhsMatch = eq.match(/(?:dy\/dx|y'|y′)\s*=\s*(.+)/i);
+  if (!rhsMatch) return null;
+  const rhs = rhsMatch[1].trim();
+  const nrhs = norm(rhs);
+
+  // Known separable patterns: product of f(x) and g(y)
+  const patterns: { regex: RegExp; gY: string; fX: string; intGY: string; intFX: string; solution: string }[] = [
+    // y²sin(x)
+    { regex: /y[²2^]\s*[\*·]?\s*sin\s*\(?x\)?/i, gY: "y²", fX: "sin(x)", intGY: "∫dy/y² = −1/y", intFX: "∫sin(x)dx = −cos(x)", solution: "y = 1/(cos(x) + C)" },
+    { regex: /sin\s*\(?x\)?\s*[\*·]?\s*y[²2^]/i, gY: "y²", fX: "sin(x)", intGY: "∫dy/y² = −1/y", intFX: "∫sin(x)dx = −cos(x)", solution: "y = 1/(cos(x) + C)" },
+    // y²cos(x)
+    { regex: /y[²2^]\s*[\*·]?\s*cos\s*\(?x\)?/i, gY: "y²", fX: "cos(x)", intGY: "∫dy/y² = −1/y", intFX: "∫cos(x)dx = sin(x)", solution: "y = −1/(sin(x) + C)" },
+    { regex: /cos\s*\(?x\)?\s*[\*·]?\s*y[²2^]/i, gY: "y²", fX: "cos(x)", intGY: "∫dy/y² = −1/y", intFX: "∫cos(x)dx = sin(x)", solution: "y = −1/(sin(x) + C)" },
+    // y²e^x
+    { regex: /y[²2^]\s*[\*·]?\s*e\^?\s*x/i, gY: "y²", fX: "eˣ", intGY: "∫dy/y² = −1/y", intFX: "∫eˣdx = eˣ", solution: "y = −1/(eˣ + C)" },
+    { regex: /e\^?\s*x\s*[\*·]?\s*y[²2^]/i, gY: "y²", fX: "eˣ", intGY: "∫dy/y² = −1/y", intFX: "∫eˣdx = eˣ", solution: "y = −1/(eˣ + C)" },
+    // y·sin(x) or sin(x)·y
+    { regex: /^y\s*[\*·]?\s*sin\s*\(?x\)?$/i, gY: "y", fX: "sin(x)", intGY: "∫dy/y = ln|y|", intFX: "∫sin(x)dx = −cos(x)", solution: "y = Ae^(−cos(x))" },
+    { regex: /^sin\s*\(?x\)?\s*[\*·]?\s*y$/i, gY: "y", fX: "sin(x)", intGY: "∫dy/y = ln|y|", intFX: "∫sin(x)dx = −cos(x)", solution: "y = Ae^(−cos(x))" },
+    // y·cos(x) or cos(x)·y
+    { regex: /^y\s*[\*·]?\s*cos\s*\(?x\)?$/i, gY: "y", fX: "cos(x)", intGY: "∫dy/y = ln|y|", intFX: "∫cos(x)dx = sin(x)", solution: "y = Ae^(sin(x))" },
+    { regex: /^cos\s*\(?x\)?\s*[\*·]?\s*y$/i, gY: "y", fX: "cos(x)", intGY: "∫dy/y = ln|y|", intFX: "∫cos(x)dx = sin(x)", solution: "y = Ae^(sin(x))" },
+    // y·e^x or e^x·y
+    { regex: /^y\s*[\*·]?\s*e\^?\s*x$/i, gY: "y", fX: "eˣ", intGY: "∫dy/y = ln|y|", intFX: "∫eˣdx = eˣ", solution: "y = Ae^(eˣ)" },
+    { regex: /^e\^?\s*x\s*[\*·]?\s*y$/i, gY: "y", fX: "eˣ", intGY: "∫dy/y = ln|y|", intFX: "∫eˣdx = eˣ", solution: "y = Ae^(eˣ)" },
+    // e^y·x or x·e^y
+    { regex: /e\^?\s*y\s*[\*·]?\s*x/i, gY: "eʸ", fX: "x", intGY: "∫e^(−y)dy = −e^(−y)", intFX: "∫x dx = x²/2", solution: "−e^(−y) = x²/2 + C → y = −ln(C − x²/2)" },
+    { regex: /x\s*[\*·]?\s*e\^?\s*y/i, gY: "eʸ", fX: "x", intGY: "∫e^(−y)dy = −e^(−y)", intFX: "∫x dx = x²/2", solution: "−e^(−y) = x²/2 + C → y = −ln(C − x²/2)" },
+    // y(1-y) — logistic-like
+    { regex: /y\s*\(\s*1\s*-\s*y\s*\)/i, gY: "y(1−y)", fX: "1", intGY: "∫dy/[y(1−y)] = ln|y/(1−y)|", intFX: "∫dx = x", solution: "y = 1/(1 + Ce^(−x))" },
+    // 1+y² — arctan family
+    { regex: /^1\s*\+\s*y[²2^]$/i, gY: "1+y²", fX: "1", intGY: "∫dy/(1+y²) = arctan(y)", intFX: "∫dx = x", solution: "y = tan(x + C)" },
+    { regex: /x\s*[\*·]?\s*\(\s*1\s*\+\s*y[²2^]\s*\)/i, gY: "1+y²", fX: "x", intGY: "∫dy/(1+y²) = arctan(y)", intFX: "∫x dx = x²/2", solution: "y = tan(x²/2 + C)" },
+    // sqrt(y)·x or x·sqrt(y)
+    { regex: /x\s*[\*·]?\s*(?:√|sqrt)\s*\(?\s*y\s*\)?/i, gY: "√y", fX: "x", intGY: "∫dy/√y = 2√y", intFX: "∫x dx = x²/2", solution: "2√y = x²/2 + C → y = (x²/4 + C)²" },
+    { regex: /(?:√|sqrt)\s*\(?\s*y\s*\)?\s*[\*·]?\s*x/i, gY: "√y", fX: "x", intGY: "∫dy/√y = 2√y", intFX: "∫x dx = x²/2", solution: "2√y = x²/2 + C → y = (x²/4 + C)²" },
+  ];
+
+  for (const pat of patterns) {
+    if (pat.regex.test(rhs) || pat.regex.test(nrhs)) {
+      return {
+        steps: [
+          { number: 1, title: "Identify as separable ODE", content: `dy/dx = ${rhs} can be written as g(y)·f(x) where g(y) = ${pat.gY} and f(x) = ${pat.fX}.`, result: "Separable equation confirmed" },
+          { number: 2, title: "Separate variables", content: `Move g(y) to the left: dy/${pat.gY} = ${pat.fX} dx.`, result: `dy/${pat.gY} = ${pat.fX} dx` },
+          { number: 3, title: "Integrate both sides", content: `Left: ${pat.intGY}. Right: ${pat.intFX}.`, result: `${pat.intGY} = ${pat.intFX} + C` },
+          { number: 4, title: "Solve for y", content: "Isolate y from the integrated equation.", result: pat.solution },
+        ],
+        finalAnswer: pat.solution,
+      };
+    }
+  }
+
+  // Generic separable detection: if rhs contains y and looks like a product
+  const hasY = /y/i.test(rhs);
+  const hasX = /x/i.test(rhs);
+  if (hasY && hasX && (/[\*·]/.test(rhs) || /y.*(?:sin|cos|tan|e\^|ln|x)|(?:sin|cos|tan|e\^|ln|x).*y/i.test(rhs))) {
+    return {
+      steps: [
+        { number: 1, title: "Identify as separable ODE", content: `dy/dx = ${rhs}. This appears to be a separable equation: dy/dx = g(y)·f(x).`, result: "Separable equation detected" },
+        { number: 2, title: "Separate variables", content: "Rewrite as dy/g(y) = f(x) dx — move all y terms to the left and x terms to the right.", result: "Variables separated" },
+        { number: 3, title: "Integrate both sides", content: "∫ dy/g(y) = ∫ f(x) dx + C. Compute each integral independently.", result: "Both sides integrated" },
+        { number: 4, title: "Solve for y", content: "If possible, isolate y algebraically. Otherwise, the implicit solution F(y) = G(x) + C is the answer.", result: "General solution obtained" },
+      ],
+      finalAnswer: `Separable ODE: ∫ dy/g(y) = ∫ f(x) dx + C — separate ${rhs} into y-only and x-only factors, then integrate`,
+    };
+  }
+
+  return null;
 }
 
 // ======================================================================
