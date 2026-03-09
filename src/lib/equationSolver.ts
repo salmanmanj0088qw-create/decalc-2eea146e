@@ -2045,10 +2045,51 @@ function solveIntegral(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveDerivative(eq: string, n: string): SolverResult {
-  const powMatch = n.match(/x\^?(\d+)/);
-  if (powMatch && !n.includes("sin") && !n.includes("cos") && !n.includes("e^") && !n.includes("ln") && !n.includes("/")) {
-    const exp = parseInt(powMatch[1]);
-    return { steps: [{ number: 1, title: "Power rule", content: `d/dx[x^${exp}] = ${exp}x^${exp - 1}.`, result: `${exp}x^${exp - 1}` }], finalAnswer: `d/dx[x^${exp}] = ${exp}x^${exp - 1}` };
+  // ---- Polynomial derivatives: d/dx(ax³ + bx² + cx + d) ----
+  const superscriptMap: Record<string, number> = { "²": 2, "³": 3, "⁴": 4, "⁵": 5, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9 };
+  
+  // Check for polynomial with multiple terms
+  if ((eq.includes("+") || eq.includes("-")) && (eq.includes("x²") || eq.includes("x³") || eq.includes("x^"))) {
+    const terms: string[] = [];
+    const steps: { number: number; title: string; content: string; result?: string }[] = [];
+    
+    // Extract terms like 3x², -2x, 5, etc.
+    const termRegex = /([+-]?\s*\d*)\s*x\s*[\^²³⁴⁵]?\s*(\d)?|([+-]?\s*\d+)(?!\s*x)/g;
+    let stepNum = 1;
+    let match;
+    while ((match = termRegex.exec(eq)) !== null) {
+      if (match[3]) {
+        // Constant term
+        steps.push({ number: stepNum++, title: `Differentiate ${match[3]}`, content: "Derivative of constant is 0.", result: "0" });
+      } else if (match[1] !== undefined) {
+        const coeff = match[1]?.replace(/\s/g, "") || "1";
+        const a = coeff === "" || coeff === "+" ? 1 : coeff === "-" ? -1 : parseInt(coeff);
+        const expChar = match[0].match(/[²³⁴⁵⁶⁷⁸⁹]/)?.[0];
+        const exp = match[2] ? parseInt(match[2]) : (expChar ? superscriptMap[expChar] : 1);
+        
+        if (exp === 0) continue;
+        
+        const newCoeff = a * exp;
+        const newExp = exp - 1;
+        const term = newExp === 0 ? `${newCoeff}` : newExp === 1 ? `${newCoeff}x` : `${newCoeff}x^${newExp}`;
+        terms.push(term);
+        steps.push({ number: stepNum++, title: `Differentiate ${a === 1 ? "" : a}x^${exp}`, content: `Power rule: ${exp}·${a === 1 ? "" : a}x^(${exp}-1)`, result: term });
+      }
+    }
+    
+    if (terms.length > 0) {
+      const result = terms.join(" + ").replace(/\+ -/g, "- ");
+      return { steps, finalAnswer: `d/dx[${eq.replace(/d\/dx|derivative|of/gi, "").trim()}] = ${result}` };
+    }
+  }
+
+  const powMatch = n.match(/x[\^]?(\d+)/);
+  const supMatch = eq.match(/x([²³⁴⁵⁶⁷⁸⁹])/);
+  if ((powMatch || supMatch) && !n.includes("sin") && !n.includes("cos") && !n.includes("e^") && !n.includes("ln") && !n.includes("/")) {
+    const exp = supMatch ? superscriptMap[supMatch[1]] || 2 : parseInt(powMatch![1]);
+    const newExp = exp - 1;
+    const result = newExp === 0 ? `${exp}` : newExp === 1 ? `${exp}x` : `${exp}x^${newExp}`;
+    return { steps: [{ number: 1, title: "Power rule", content: `d/dx[x^${exp}] = ${exp}x^(${exp}-1).`, result }], finalAnswer: `d/dx[x^${exp}] = ${result}` };
   }
   if (n.includes("sinx") || n.includes("sin(x)")) {
     return { steps: [{ number: 1, title: "Standard", content: "d/dx[sin(x)] = cos(x).", result: "cos(x)" }], finalAnswer: "d/dx[sin(x)] = cos(x)" };
