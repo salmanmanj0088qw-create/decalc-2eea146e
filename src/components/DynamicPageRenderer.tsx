@@ -3,6 +3,7 @@ import { findPage, getCanonicalPath, PageType } from "@/data/pageConfigs";
 import PageTemplate from "@/components/templates/PageTemplate";
 import { Calculator, Wrench, BookOpen, GraduationCap, Search } from "lucide-react";
 import NotFound from "@/pages/NotFound";
+import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
 
 const badgeConfig: Record<PageType, { label: string; icon: React.ReactNode }> = {
   calculator: { label: "Calculator", icon: <Calculator className="h-3.5 w-3.5" /> },
@@ -58,6 +59,12 @@ interface DynamicPageRendererProps {
   type: PageType;
 }
 
+const buttonLabelForType: Partial<Record<PageType, string>> = {
+  calculator: "Calculate",
+  solver: "Solve",
+  solve: "Solve",
+};
+
 const DynamicPageRenderer = ({ type }: DynamicPageRendererProps) => {
   const { slug } = useParams<{ slug: string }>();
   
@@ -68,6 +75,7 @@ const DynamicPageRenderer = ({ type }: DynamicPageRendererProps) => {
   if (!page) return <NotFound />;
 
   const badge = badgeConfig[type];
+  const showTool = type === "calculator" || type === "solver" || type === "solve";
 
   return (
     <PageTemplate
@@ -87,7 +95,14 @@ const DynamicPageRenderer = ({ type }: DynamicPageRendererProps) => {
       faqItems={page.faqItems}
       relatedLinks={page.relatedLinks}
       jsonLd={jsonLdForType(type, page)}
-    />
+    >
+      {showTool && (
+        <DynamicEquationInput
+          placeholder={`e.g., ${page.exampleEquation}`}
+          buttonLabel={buttonLabelForType[type] || "Solve"}
+        />
+      )}
+    </PageTemplate>
   );
 };
 
