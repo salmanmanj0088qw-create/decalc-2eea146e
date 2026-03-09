@@ -15,6 +15,11 @@ interface ExamplePageTemplateProps {
   explanationContent: string | React.ReactNode;
   faqItems: FAQItem[];
   relatedLinks: RelatedLink[];
+  detailedTheory?: string;
+  commonMistakes?: string[];
+  proTips?: string[];
+  realWorldApplications?: string;
+  additionalExamples?: { equation: string; answer: string; note: string }[];
 }
 
 const ExamplePageTemplate = (props: ExamplePageTemplateProps) => {
