@@ -688,48 +688,145 @@ function solveChainRule(eq: string, n: string): SolverResult {
 }
 
 function solveIntegral(eq: string, n: string): SolverResult {
-  // Specific integrals
+  // ---- Power rule: ∫xⁿ dx ----
+  const powerMatch = n.match(/x\^?(\d+)/);
+  if (powerMatch && !n.includes("/") && !n.includes("sin") && !n.includes("cos") && !n.includes("e^") && !n.includes("ln")) {
+    const exp = parseInt(powerMatch[1]);
+    const newExp = exp + 1;
+    return { steps: [
+      { number: 1, title: "Apply power rule", content: `∫x${exp === 2 ? "²" : exp === 3 ? "³" : "^" + exp} dx = x^(${exp}+1)/(${exp}+1) + C.`, result: `x^${newExp}/${newExp} + C` },
+    ], finalAnswer: `∫x^${exp} dx = x^${newExp}/${newExp} + C` };
+  }
+  // ---- ∫eˣ ----
   if (n.includes("e^x") || n.includes("eˣ")) {
-    return { steps: [
-      { number: 1, title: "Recall", content: "∫eˣ dx = eˣ + C.", result: "Direct antiderivative" },
-    ], finalAnswer: "∫eˣ dx = eˣ + C" };
+    return { steps: [{ number: 1, title: "Recall", content: "∫eˣ dx = eˣ + C.", result: "Direct antiderivative" }], finalAnswer: "∫eˣ dx = eˣ + C" };
   }
-  if (n.includes("sinx") || n.includes("sin(x)")) {
+  // ---- ∫e^(ax) ----
+  const eaxMatch = n.match(/e\^\(?(-?\d+)x\)?/);
+  if (eaxMatch) {
+    const a = parseInt(eaxMatch[1]);
     return { steps: [
-      { number: 1, title: "Recall", content: "∫sin(x) dx = −cos(x) + C.", result: "Standard result" },
-    ], finalAnswer: "∫sin(x) dx = −cos(x) + C" };
+      { number: 1, title: "Exponential rule", content: `∫e^(${a}x) dx = (1/${a})e^(${a}x) + C.`, result: `(1/${a})e^(${a}x) + C` },
+    ], finalAnswer: `∫e^(${a}x) dx = (1/${a})e^(${a}x) + C` };
   }
-  if (n.includes("cosx") || n.includes("cos(x)")) {
+  // ---- ∫sin(ax) / cos(ax) ----
+  const sinMatch = n.match(/sin\(?(\d*)x\)?/);
+  if (sinMatch || n.includes("sinx") || n.includes("sin(x)")) {
+    const a = sinMatch?.[1] ? parseInt(sinMatch[1]) : 1;
+    if (a === 1) return { steps: [{ number: 1, title: "Recall", content: "∫sin(x) dx = −cos(x) + C.", result: "Standard result" }], finalAnswer: "∫sin(x) dx = −cos(x) + C" };
     return { steps: [
-      { number: 1, title: "Recall", content: "∫cos(x) dx = sin(x) + C.", result: "Standard result" },
-    ], finalAnswer: "∫cos(x) dx = sin(x) + C" };
+      { number: 1, title: "Apply formula", content: `∫sin(${a}x) dx = −(1/${a})cos(${a}x) + C.`, result: `−(1/${a})cos(${a}x) + C` },
+    ], finalAnswer: `∫sin(${a}x) dx = −(1/${a})cos(${a}x) + C` };
   }
-  if (n.includes("1/x") || n.includes("1÷x")) {
+  const cosMatch = n.match(/cos\(?(\d*)x\)?/);
+  if (cosMatch || n.includes("cosx") || n.includes("cos(x)")) {
+    const a = cosMatch?.[1] ? parseInt(cosMatch[1]) : 1;
+    if (a === 1) return { steps: [{ number: 1, title: "Recall", content: "∫cos(x) dx = sin(x) + C.", result: "Standard result" }], finalAnswer: "∫cos(x) dx = sin(x) + C" };
     return { steps: [
-      { number: 1, title: "Recall", content: "∫(1/x) dx = ln|x| + C.", result: "Standard result" },
-    ], finalAnswer: "∫(1/x) dx = ln|x| + C" };
+      { number: 1, title: "Apply formula", content: `∫cos(${a}x) dx = (1/${a})sin(${a}x) + C.`, result: `(1/${a})sin(${a}x) + C` },
+    ], finalAnswer: `∫cos(${a}x) dx = (1/${a})sin(${a}x) + C` };
   }
-  if (n.includes("x²") || n.includes("x^2") || n.includes("xsquared")) {
+  // ---- ∫1/x ----
+  if (n.includes("1/x") || n.includes("1÷x") || n.includes("dx/x")) {
+    return { steps: [{ number: 1, title: "Recall", content: "∫(1/x) dx = ln|x| + C.", result: "Standard result" }], finalAnswer: "∫(1/x) dx = ln|x| + C" };
+  }
+  // ---- ∫a/x ----
+  const aOverX = n.match(/(\d+)\/x/);
+  if (aOverX) {
+    const a = parseInt(aOverX[1]);
     return { steps: [
-      { number: 1, title: "Apply power rule", content: "∫x² dx = x³/3 + C.", result: "Power rule: ∫xⁿ dx = xⁿ⁺¹/(n+1)" },
-    ], finalAnswer: "∫x² dx = x³/3 + C" };
+      { number: 1, title: "Factor constant", content: `∫(${a}/x) dx = ${a}·∫(1/x) dx = ${a}·ln|x| + C.`, result: `${a}·ln|x| + C` },
+    ], finalAnswer: `∫(${a}/x) dx = ${a}·ln|x| + C` };
   }
+  // ---- ∫1/x^n ----
+  const recipPow = n.match(/1\/x\^?(\d+)/);
+  if (recipPow) {
+    const exp = parseInt(recipPow[1]);
+    if (exp === 1) return { steps: [{ number: 1, title: "Recall", content: "∫(1/x) dx = ln|x| + C.", result: "Standard result" }], finalAnswer: "∫(1/x) dx = ln|x| + C" };
+    const newExp = exp - 1;
+    return { steps: [
+      { number: 1, title: "Rewrite", content: `1/x^${exp} = x^(−${exp}).`, result: `∫x^(−${exp}) dx` },
+      { number: 2, title: "Power rule", content: `x^(−${exp}+1)/(−${exp}+1) = x^(−${newExp})/(−${newExp}).`, result: `−1/(${newExp}x^${newExp}) + C` },
+    ], finalAnswer: `∫(1/x^${exp}) dx = −1/(${newExp}x^${newExp}) + C` };
+  }
+  // ---- ∫sin²(x) ----
+  if (n.includes("sin²") || n.includes("sin^2") || n.includes("sin2x")) {
+    return { steps: [
+      { number: 1, title: "Half-angle identity", content: "sin²(x) = (1 − cos(2x))/2.", result: "∫(1 − cos(2x))/2 dx" },
+      { number: 2, title: "Integrate", content: "(1/2)x − (1/4)sin(2x) + C.", result: "x/2 − sin(2x)/4 + C" },
+    ], finalAnswer: "∫sin²(x) dx = x/2 − sin(2x)/4 + C" };
+  }
+  // ---- ∫cos²(x) ----
+  if (n.includes("cos²") || n.includes("cos^2")) {
+    return { steps: [
+      { number: 1, title: "Half-angle identity", content: "cos²(x) = (1 + cos(2x))/2.", result: "∫(1 + cos(2x))/2 dx" },
+      { number: 2, title: "Integrate", content: "(1/2)x + (1/4)sin(2x) + C.", result: "x/2 + sin(2x)/4 + C" },
+    ], finalAnswer: "∫cos²(x) dx = x/2 + sin(2x)/4 + C" };
+  }
+  // ---- ∫tan(x) ----
   if (n.includes("tanx") || n.includes("tan(x)")) {
-    return { steps: [
-      { number: 1, title: "Recall", content: "∫tan(x) dx = −ln|cos(x)| + C = ln|sec(x)| + C.", result: "Standard result" },
-    ], finalAnswer: "∫tan(x) dx = ln|sec(x)| + C" };
+    return { steps: [{ number: 1, title: "Recall", content: "∫tan(x) dx = −ln|cos(x)| + C = ln|sec(x)| + C.", result: "Standard result" }], finalAnswer: "∫tan(x) dx = ln|sec(x)| + C" };
   }
+  // ---- ∫sec²(x) and ∫sec(x) ----
   if (n.includes("secx") || n.includes("sec(x)") || n.includes("sec²")) {
-    if (n.includes("sec²") || n.includes("sec^2") || n.includes("secsquared")) {
+    if (n.includes("sec²") || n.includes("sec^2")) {
       return { steps: [{ number: 1, title: "Recall", content: "∫sec²(x) dx = tan(x) + C.", result: "Standard result" }], finalAnswer: "∫sec²(x) dx = tan(x) + C" };
     }
     return { steps: [{ number: 1, title: "Recall", content: "∫sec(x) dx = ln|sec(x) + tan(x)| + C.", result: "Standard result" }], finalAnswer: "∫sec(x) dx = ln|sec(x) + tan(x)| + C" };
   }
+  // ---- ∫csc²(x) ----
+  if (n.includes("csc²") || n.includes("csc^2")) {
+    return { steps: [{ number: 1, title: "Recall", content: "∫csc²(x) dx = −cot(x) + C.", result: "Standard result" }], finalAnswer: "∫csc²(x) dx = −cot(x) + C" };
+  }
+  // ---- ∫csc(x) ----
+  if (n.includes("cscx") || n.includes("csc(x)")) {
+    return { steps: [{ number: 1, title: "Recall", content: "∫csc(x) dx = −ln|csc(x) + cot(x)| + C.", result: "Standard result" }], finalAnswer: "∫csc(x) dx = −ln|csc(x) + cot(x)| + C" };
+  }
+  // ---- ∫cot(x) ----
+  if (n.includes("cotx") || n.includes("cot(x)")) {
+    return { steps: [{ number: 1, title: "Recall", content: "∫cot(x) dx = ln|sin(x)| + C.", result: "Standard result" }], finalAnswer: "∫cot(x) dx = ln|sin(x)| + C" };
+  }
+  // ---- ∫ln(x) ----
   if (n.includes("lnx") || n.includes("ln(x)")) {
     return { steps: [
       { number: 1, title: "Integration by parts", content: "Let u = ln(x), dv = dx. Then du = 1/x dx, v = x.", result: "u = ln(x), dv = dx" },
       { number: 2, title: "Apply formula", content: "∫ln(x) dx = x·ln(x) − ∫x·(1/x) dx = x·ln(x) − x + C.", result: "x·ln(x) − x + C" },
     ], finalAnswer: "∫ln(x) dx = x·ln(x) − x + C" };
+  }
+  // ---- ∫1/(1+x²) = arctan ----
+  if (n.includes("1/(1+x²)") || n.includes("1/(1+x^2)") || n.includes("1/(x²+1)") || n.includes("1/(x^2+1)")) {
+    return { steps: [{ number: 1, title: "Standard form", content: "∫1/(1+x²) dx = arctan(x) + C.", result: "arctan(x) + C" }], finalAnswer: "∫1/(1+x²) dx = arctan(x) + C" };
+  }
+  // ---- ∫1/√(1-x²) = arcsin ----
+  if (n.includes("1/√(1-x²)") || n.includes("1/sqrt(1-x^2)")) {
+    return { steps: [{ number: 1, title: "Standard form", content: "∫1/√(1−x²) dx = arcsin(x) + C.", result: "arcsin(x) + C" }], finalAnswer: "∫1/√(1−x²) dx = arcsin(x) + C" };
+  }
+  // ---- ∫xe^x (by parts) ----
+  if (n.includes("xe^x") || n.includes("x*e^x") || n.includes("x·e^x")) {
+    return { steps: [
+      { number: 1, title: "Integration by parts", content: "u = x, dv = eˣ dx → du = dx, v = eˣ.", result: "u = x, v = eˣ" },
+      { number: 2, title: "Apply formula", content: "∫xeˣ dx = xeˣ − ∫eˣ dx = xeˣ − eˣ + C.", result: "eˣ(x − 1) + C" },
+    ], finalAnswer: "∫xeˣ dx = eˣ(x − 1) + C" };
+  }
+  // ---- ∫x·sin(x) or ∫x·cos(x) by parts ----
+  if (n.includes("xsin") || n.includes("x*sin") || n.includes("x·sin")) {
+    return { steps: [
+      { number: 1, title: "Integration by parts", content: "u = x, dv = sin(x) dx → du = dx, v = −cos(x).", result: "Parts setup" },
+      { number: 2, title: "Apply", content: "−x·cos(x) + ∫cos(x) dx = −x·cos(x) + sin(x) + C.", result: "−x·cos(x) + sin(x) + C" },
+    ], finalAnswer: "∫x·sin(x) dx = −x·cos(x) + sin(x) + C" };
+  }
+  if (n.includes("xcos") || n.includes("x*cos") || n.includes("x·cos")) {
+    return { steps: [
+      { number: 1, title: "Integration by parts", content: "u = x, dv = cos(x) dx → du = dx, v = sin(x).", result: "Parts setup" },
+      { number: 2, title: "Apply", content: "x·sin(x) − ∫sin(x) dx = x·sin(x) + cos(x) + C.", result: "x·sin(x) + cos(x) + C" },
+    ], finalAnswer: "∫x·cos(x) dx = x·sin(x) + cos(x) + C" };
+  }
+  // ---- ∫√x ----
+  if (n.includes("√x") || n.includes("sqrt(x)") || n.includes("sqrtx")) {
+    return { steps: [
+      { number: 1, title: "Rewrite", content: "√x = x^(1/2).", result: "∫x^(1/2) dx" },
+      { number: 2, title: "Power rule", content: "x^(3/2)/(3/2) = (2/3)x^(3/2) + C.", result: "(2/3)x^(3/2) + C" },
+    ], finalAnswer: "∫√x dx = (2/3)x^(3/2) + C" };
   }
   // Generic
   return {
@@ -743,6 +840,12 @@ function solveIntegral(eq: string, n: string): SolverResult {
 }
 
 function solveDerivative(eq: string, n: string): SolverResult {
+  // Power rule: d/dx[xⁿ]
+  const powMatch = n.match(/x\^?(\d+)/);
+  if (powMatch && !n.includes("sin") && !n.includes("cos") && !n.includes("e^") && !n.includes("ln") && !n.includes("/")) {
+    const exp = parseInt(powMatch[1]);
+    return { steps: [{ number: 1, title: "Power rule", content: `d/dx[x^${exp}] = ${exp}x^${exp - 1}.`, result: `${exp}x^${exp - 1}` }], finalAnswer: `d/dx[x^${exp}] = ${exp}x^${exp - 1}` };
+  }
   if (n.includes("sinx") || n.includes("sin(x)")) {
     return { steps: [{ number: 1, title: "Standard derivative", content: "d/dx[sin(x)] = cos(x).", result: "cos(x)" }], finalAnswer: "d/dx[sin(x)] = cos(x)" };
   }
@@ -755,20 +858,37 @@ function solveDerivative(eq: string, n: string): SolverResult {
   if (n.includes("e^x") || n.includes("eˣ")) {
     return { steps: [{ number: 1, title: "Standard derivative", content: "d/dx[eˣ] = eˣ.", result: "eˣ" }], finalAnswer: "d/dx[eˣ] = eˣ" };
   }
+  // d/dx[e^(ax)]
+  const eaxDeriv = n.match(/e\^\(?(-?\d+)x\)?/);
+  if (eaxDeriv) {
+    const a = parseInt(eaxDeriv[1]);
+    return { steps: [
+      { number: 1, title: "Chain rule", content: `d/dx[e^(${a}x)] = ${a}·e^(${a}x).`, result: `${a}e^(${a}x)` },
+    ], finalAnswer: `d/dx[e^(${a}x)] = ${a}e^(${a}x)` };
+  }
   if (n.includes("lnx") || n.includes("ln(x)")) {
     return { steps: [{ number: 1, title: "Standard derivative", content: "d/dx[ln(x)] = 1/x.", result: "1/x" }], finalAnswer: "d/dx[ln(x)] = 1/x" };
   }
-  if (n.includes("x²") || n.includes("x^2")) {
-    return { steps: [{ number: 1, title: "Power rule", content: "d/dx[x²] = 2x.", result: "2x" }], finalAnswer: "d/dx[x²] = 2x" };
+  // d/dx[sin(ax)]
+  const sinDeriv = n.match(/sin\(?(\d+)x\)?/);
+  if (sinDeriv) {
+    const a = parseInt(sinDeriv[1]);
+    return { steps: [{ number: 1, title: "Chain rule", content: `d/dx[sin(${a}x)] = ${a}cos(${a}x).`, result: `${a}cos(${a}x)` }], finalAnswer: `d/dx[sin(${a}x)] = ${a}cos(${a}x)` };
   }
-  if (n.includes("x³") || n.includes("x^3")) {
-    return { steps: [{ number: 1, title: "Power rule", content: "d/dx[x³] = 3x².", result: "3x²" }], finalAnswer: "d/dx[x³] = 3x²" };
+  // d/dx[cos(ax)]
+  const cosDeriv = n.match(/cos\(?(\d+)x\)?/);
+  if (cosDeriv) {
+    const a = parseInt(cosDeriv[1]);
+    return { steps: [{ number: 1, title: "Chain rule", content: `d/dx[cos(${a}x)] = −${a}sin(${a}x).`, result: `−${a}sin(${a}x)` }], finalAnswer: `d/dx[cos(${a}x)] = −${a}sin(${a}x)` };
   }
   if (n.includes("arctan") || n.includes("atan")) {
     return { steps: [{ number: 1, title: "Standard derivative", content: "d/dx[arctan(x)] = 1/(1+x²).", result: "1/(1+x²)" }], finalAnswer: "d/dx[arctan(x)] = 1/(1+x²)" };
   }
   if (n.includes("arcsin") || n.includes("asin")) {
     return { steps: [{ number: 1, title: "Standard derivative", content: "d/dx[arcsin(x)] = 1/√(1−x²).", result: "1/√(1−x²)" }], finalAnswer: "d/dx[arcsin(x)] = 1/√(1−x²)" };
+  }
+  if (n.includes("arccos") || n.includes("acos")) {
+    return { steps: [{ number: 1, title: "Standard derivative", content: "d/dx[arccos(x)] = −1/√(1−x²).", result: "−1/√(1−x²)" }], finalAnswer: "d/dx[arccos(x)] = −1/√(1−x²)" };
   }
   if (n.includes("secx") || n.includes("sec(x)")) {
     return { steps: [{ number: 1, title: "Standard derivative", content: "d/dx[sec(x)] = sec(x)tan(x).", result: "sec(x)tan(x)" }], finalAnswer: "d/dx[sec(x)] = sec(x)tan(x)" };
@@ -778,6 +898,16 @@ function solveDerivative(eq: string, n: string): SolverResult {
   }
   if (n.includes("cotx") || n.includes("cot(x)")) {
     return { steps: [{ number: 1, title: "Standard derivative", content: "d/dx[cot(x)] = −csc²(x).", result: "−csc²(x)" }], finalAnswer: "d/dx[cot(x)] = −csc²(x)" };
+  }
+  // d/dx[√x]
+  if (n.includes("√x") || n.includes("sqrt(x)") || n.includes("sqrtx")) {
+    return { steps: [
+      { number: 1, title: "Rewrite and apply power rule", content: "√x = x^(1/2). d/dx[x^(1/2)] = (1/2)x^(−1/2) = 1/(2√x).", result: "1/(2√x)" },
+    ], finalAnswer: "d/dx[√x] = 1/(2√x)" };
+  }
+  // d/dx[1/x] = -1/x²
+  if (n.includes("1/x") && !n.includes("1/x²") && !n.includes("1/x^")) {
+    return { steps: [{ number: 1, title: "Power rule", content: "d/dx[x⁻¹] = −x⁻² = −1/x².", result: "−1/x²" }], finalAnswer: "d/dx[1/x] = −1/x²" };
   }
   return {
     steps: [

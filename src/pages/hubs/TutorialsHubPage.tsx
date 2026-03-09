@@ -56,7 +56,7 @@ const TutorialsHubPage = () => {
       <Helmet>
         <title>Differential Equations Tutorials & Methods | Learn Step by Step</title>
         <meta name="description" content="Free tutorials on differential equations — separation of variables, Laplace transforms, slope fields, logistic growth, variation of parameters, and more." />
-        <link rel="canonical" href="https://example.com/differential-equation-calculator/tutorials" />
+        <link rel="canonical" href="https://deqcalc.com/differential-equation-calculator/tutorials" />
       </Helmet>
       <SiteHeader />
       <main>

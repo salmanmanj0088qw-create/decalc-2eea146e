@@ -90,15 +90,15 @@ const PageTemplate = ({
   const breadcrumbSchema = useMemo(() => {
     const parts = canonicalPath.split("/").filter(Boolean);
     const items = [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://example.com/" },
-      { "@type": "ListItem", position: 2, name: "DE Calculator", item: "https://example.com/differential-equation-calculator" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://deqcalc.com/" },
+      { "@type": "ListItem", position: 2, name: "DE Calculator", item: "https://deqcalc.com/differential-equation-calculator" },
     ];
     if (parts.length > 1) {
       items.push({
         "@type": "ListItem",
         position: 3,
         name: h1,
-        item: `https://example.com${canonicalPath}`,
+        item: `https://deqcalc.com${canonicalPath}`,
       });
     }
     return {
@@ -138,11 +138,11 @@ const PageTemplate = ({
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDescription} />
-        <link rel="canonical" href={`https://example.com${canonicalPath}`} />
+        <link rel="canonical" href={`https://deqcalc.com${canonicalPath}`} />
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDescription} />
         <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://example.com${canonicalPath}`} />
+        <meta property="og:url" content={`https://deqcalc.com${canonicalPath}`} />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content={seoTitle} />
         <meta name="twitter:description" content={seoDescription} />

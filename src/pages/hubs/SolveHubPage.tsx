@@ -37,7 +37,7 @@ const SolveHubPage = () => {
       <Helmet>
         <title>Quick Solve — Instant Math Solutions | DE Calculator</title>
         <meta name="description" content="Get instant step-by-step solutions for specific derivatives, integrals, and equations. Quick solve pages for common math problems." />
-        <link rel="canonical" href="https://example.com/differential-equation-calculator/solve" />
+        <link rel="canonical" href="https://deqcalc.com/differential-equation-calculator/solve" />
       </Helmet>
       <SiteHeader />
       <main>
