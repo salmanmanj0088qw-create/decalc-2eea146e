@@ -15,6 +15,12 @@ export interface PageConfig {
   finalAnswer: string;
   explanationTitle: string;
   explanationContent: string;
+  // Extended rich content fields
+  detailedTheory?: string;
+  commonMistakes?: string[];
+  proTips?: string[];
+  realWorldApplications?: string;
+  additionalExamples?: { equation: string; answer: string; note: string }[];
   faqItems: FAQItem[];
   relatedLinks: RelatedLink[];
   keywords: string[];
