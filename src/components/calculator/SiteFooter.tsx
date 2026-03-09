@@ -1,7 +1,8 @@
+import { forwardRef } from "react";
 import { Link } from "react-router-dom";
 import { Calculator } from "lucide-react";
 
-const SiteFooter = () => {
+const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
   return (
     <footer className="border-t border-border bg-surface-elevated py-12">
       <div className="section-container">
