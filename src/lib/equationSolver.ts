@@ -15,9 +15,18 @@ interface SolverResult {
 
 const norm = (eq: string) => eq.replace(/\s+/g, "").toLowerCase();
 
+// Helper to clean natural language prefixes
+const cleanInput = (eq: string): string => {
+  return eq
+    .replace(/^(find|calculate|compute|solve|evaluate)\s+(the\s+)?(derivative|integral|solution|answer)?\s*(of|for)?\s*/i, "")
+    .replace(/^what\s+is\s+(the\s+)?/i, "")
+    .trim();
+};
+
 export function solveEquation(equation: string): SolverResult {
-  const n = norm(equation);
-  const trimmed = equation.trim();
+  const cleaned = cleanInput(equation);
+  const n = norm(cleaned || equation);
+  const trimmed = (cleaned || equation).trim();
 
   // ======== QUADRATIC: ax² + bx + c = 0 ========
   const quadMatch = tryParseQuadratic(trimmed, n);
