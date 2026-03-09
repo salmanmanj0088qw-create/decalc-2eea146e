@@ -1999,6 +1999,7 @@ import { batch2MissingPages } from "./configs/batch2MissingConfigs";
 import { batch3ExpansionPages } from "./configs/batch3ExpansionConfigs";
 import { batch4ExpansionPages } from "./configs/batch4ExpansionConfigs";
 import { batch5ExpansionPages } from "./configs/batch5ExpansionConfigs";
+import { batch6ExpansionPages } from "./configs/batch6ExpansionConfigs";
 
 // ======================================================================
 // LOOKUP FUNCTIONS
