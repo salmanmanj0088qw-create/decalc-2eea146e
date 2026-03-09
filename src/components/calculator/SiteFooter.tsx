@@ -4,7 +4,7 @@ import { Calculator } from "lucide-react";
 
 const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
   return (
-    <footer className="border-t border-border bg-surface-elevated py-12">
+    <footer ref={ref} className="border-t border-border bg-surface-elevated py-12">
       <div className="section-container">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
           <div>
@@ -57,6 +57,8 @@ const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
       </div>
     </footer>
   );
-};
+});
+
+SiteFooter.displayName = "SiteFooter";
 
 export default SiteFooter;

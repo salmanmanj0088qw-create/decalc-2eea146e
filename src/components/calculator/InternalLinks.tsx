@@ -73,7 +73,7 @@ const categories = [
 
 const InternalLinks = forwardRef<HTMLElement>((props, ref) => {
   return (
-    <section className="py-16 bg-surface-sunken" id="explore">
+    <section ref={ref} className="py-16 bg-surface-sunken" id="explore">
       <div className="section-container">
         <h2 className="text-3xl font-display font-bold text-foreground mb-2">
           Explore More Tools & Resources
@@ -116,6 +116,8 @@ const InternalLinks = forwardRef<HTMLElement>((props, ref) => {
       </div>
     </section>
   );
-};
+});
+
+InternalLinks.displayName = "InternalLinks";
 
 export default InternalLinks;
