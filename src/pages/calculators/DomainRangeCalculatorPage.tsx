@@ -26,10 +26,36 @@ const DomainRangeCalculatorPage = () => {
           <p>Understanding domain and range is critical for <strong className="text-foreground">differential equations</strong> — solutions are only valid on intervals where all functions involved are defined and continuous.</p>
         </div>
       }
+      detailedTheory="Finding the domain of a function requires systematically identifying all values of x where the function is undefined. The three primary sources of restriction are: (1) Division by zero — any value making a denominator zero must be excluded. (2) Even roots of negative numbers — expressions under square roots, fourth roots, etc. must be non-negative in the real number system. (3) Logarithms of non-positive numbers — the argument of log must be strictly positive. For composite functions f(g(x)), the domain is the set of x values where g(x) is defined AND g(x) is in the domain of f. For example, √(ln(x)) requires x > 0 (for ln) AND ln(x) ≥ 0 (for √), giving x ≥ 1. Finding the range is typically harder than finding the domain. Algebraic methods include: solving y = f(x) for x in terms of y, then determining which y-values give real solutions. Graphical methods involve sketching the function and reading off the y-values covered. Calculus methods use derivatives to find extrema, then evaluate endpoints and limits. For rational functions P(x)/Q(x), horizontal asymptotes indicate range boundaries. For trigonometric functions, amplitude and vertical shifts determine the range directly. In differential equations, domain analysis is crucial because solutions exist only on intervals where coefficient functions are continuous. The Existence and Uniqueness Theorem for y' + P(x)y = Q(x) guarantees a unique solution on any interval where P and Q are continuous. Singular points where P or Q blow up create boundaries between different solution branches. For example, the Euler-Cauchy equation x²y'' + xy' + y = 0 has a singular point at x = 0, so solutions are valid either on (0,∞) or (−∞,0), but not across zero."
+      commonMistakes={[
+        "Forgetting to check ALL sources of restriction — a function can have multiple domain limitations simultaneously",
+        "Using parentheses vs brackets incorrectly — use [ ] for included endpoints and ( ) for excluded ones",
+        "Assuming the range equals the codomain — the range is only the values actually achieved by the function",
+        "Not checking piecewise boundaries — each piece may have different domain/range contributions",
+        "Forgetting that even roots require non-negative arguments, while odd roots accept all real numbers",
+        "In DEs: ignoring singular points when stating the interval of validity for a solution"
+      ]}
+      proTips={[
+        "For rational functions, factor the denominator completely to find all excluded x-values",
+        "To find the range algebraically, set y = f(x), solve for x, and determine which y-values give real x",
+        "Graph the function as a sanity check — even a rough sketch reveals domain and range visually",
+        "For composite functions, work from the inside out: find the inner function's domain first",
+        "Remember: the natural domain is the largest possible domain unless otherwise specified",
+        "In DEs, always state the interval of validity — it's the largest interval containing the initial point where the solution exists"
+      ]}
+      realWorldApplications="Domain and range analysis is fundamental in engineering and science. In signal processing, the domain of a transfer function H(s) determines system stability — poles in the right half-plane indicate instability. In control theory, the range of a controller output determines whether the system can reach desired setpoints. In economics, production functions have natural domain restrictions (you can't use negative labor or capital), and their range determines achievable output levels. In physics, the domain of a potential energy function determines the region where a particle can exist (classically, kinetic energy must be non-negative). In computer science, understanding domain restrictions prevents division-by-zero errors, log-of-negative crashes, and NaN propagation. Database query optimization relies on range analysis to prune impossible conditions. For differential equations, the Picard-Lindelöf theorem guarantees solution existence only within the domain where f(x,y) and ∂f/∂y are continuous — making domain analysis a prerequisite for any rigorous DE solution."
+      additionalExamples={[
+        { equation: "f(x) = ln(x² − 4)", answer: "Domain: (−∞,−2) ∪ (2,∞), Range: (−∞,∞)", note: "Requires x² − 4 > 0, i.e., |x| > 2" },
+        { equation: "f(x) = 1/(x² + 1)", answer: "Domain: (−∞,∞), Range: (0,1]", note: "Denominator is always positive; maximum at x = 0 gives f(0) = 1" },
+        { equation: "f(x) = √(9 − x²)", answer: "Domain: [−3,3], Range: [0,3]", note: "Upper semicircle of radius 3 centered at origin" },
+      ]}
       faqItems={[
         { question: "What is the domain of a function?", answer: "The domain is the set of all x-values for which the function is defined. You find it by identifying values that cause division by zero, negative square roots, or undefined operations." },
         { question: "How do you find the range?", answer: "Find the range by analyzing what y-values the function can produce. Methods include algebraic analysis, graphing, or solving y = f(x) for x and finding valid y-values." },
         { question: "Why is domain important for differential equations?", answer: "The solution to a differential equation is only valid on intervals contained in the domain of all coefficient functions. Singularities in the domain can create multiple solution branches." },
+        { question: "What is interval notation?", answer: "Interval notation uses brackets and parentheses: [a,b] includes endpoints, (a,b) excludes them. Use ∪ for unions of disjoint intervals. ∞ always gets parentheses." },
+        { question: "How do you find the domain of a composite function?", answer: "For f(g(x)), find where g(x) is defined AND where g(x) falls in the domain of f. Both conditions must hold simultaneously." },
+        { question: "Can the domain be all real numbers?", answer: "Yes — polynomials, exponentials (eˣ), sine, and cosine all have domain (−∞,∞). No division, roots, or logarithms means no restrictions." },
       ]}
       relatedLinks={[
         { label: "Partial Derivative Calculator", href: "/differential-equation-calculator/calculators/partial-derivative-calculator" },
