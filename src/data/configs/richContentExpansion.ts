@@ -17,6 +17,8 @@ export interface RichContent {
 
 // Import additional topic-specific content
 import { additionalContentMap } from "./additionalRichContent";
+// Import programmatic slug-specific content generator
+import { generateSlugContent } from "./slugContentGenerator";
 
 // =====================================================================
 // CATEGORY-BASED DEFAULT RICH CONTENT
