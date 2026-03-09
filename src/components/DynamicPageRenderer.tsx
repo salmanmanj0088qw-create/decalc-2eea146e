@@ -4,6 +4,7 @@ import PageTemplate from "@/components/templates/PageTemplate";
 import { Calculator, Wrench, BookOpen, GraduationCap, Search } from "lucide-react";
 import NotFound from "@/pages/NotFound";
 import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
+import { mergeRichContent } from "@/data/configs/richContentExpansion";
 
 const badgeConfig: Record<PageType, { label: string; icon: React.ReactNode }> = {
   calculator: { label: "Calculator", icon: <Calculator className="h-3.5 w-3.5" /> },
@@ -77,6 +78,22 @@ const DynamicPageRenderer = ({ type }: DynamicPageRendererProps) => {
   const badge = badgeConfig[type];
   const showTool = type === "calculator" || type === "solver" || type === "solve";
 
+  // Merge rich content from expansion system
+  const richContent = mergeRichContent(slug, type);
+  
+  // Use page-specific content if available, otherwise use category defaults
+  const detailedTheory = page.detailedTheory || richContent.detailedTheory;
+  const commonMistakes = page.commonMistakes || richContent.commonMistakes;
+  const proTips = page.proTips || richContent.proTips;
+  const realWorldApplications = page.realWorldApplications || richContent.realWorldApplications;
+  const additionalExamples = page.additionalExamples || richContent.additionalExamples;
+  
+  // Merge FAQ items: page-specific + expansion extras
+  const combinedFaqItems = [
+    ...page.faqItems,
+    ...(richContent.extraFaqs || [])
+  ];
+
   return (
     <PageTemplate
       seoTitle={page.seoTitle}
@@ -92,12 +109,12 @@ const DynamicPageRenderer = ({ type }: DynamicPageRendererProps) => {
       finalAnswer={page.finalAnswer}
       explanationTitle={page.explanationTitle}
       explanationContent={page.explanationContent}
-      detailedTheory={page.detailedTheory}
-      commonMistakes={page.commonMistakes}
-      proTips={page.proTips}
-      realWorldApplications={page.realWorldApplications}
-      additionalExamples={page.additionalExamples}
-      faqItems={page.faqItems}
+      detailedTheory={detailedTheory}
+      commonMistakes={commonMistakes}
+      proTips={proTips}
+      realWorldApplications={realWorldApplications}
+      additionalExamples={additionalExamples}
+      faqItems={combinedFaqItems}
       relatedLinks={page.relatedLinks}
       jsonLd={jsonLdForType(type, page)}
     >
