@@ -1995,6 +1995,7 @@ import { basicCalculatorPages } from "./configs/basicCalculatorConfigs";
 import { advancedToolPages } from "./configs/advancedToolConfigs";
 import { cluster1to8MissingPages } from "./configs/cluster1to8MissingConfigs";
 import { cluster12to20MissingPages } from "./configs/cluster12to20MissingConfigs";
+import { batch2MissingPages } from "./configs/batch2MissingConfigs";
 
 // ======================================================================
 // LOOKUP FUNCTIONS
@@ -2020,6 +2021,7 @@ const allPages = (): PageConfig[] => [
   ...advancedToolPages,
   ...cluster1to8MissingPages,
   ...cluster12to20MissingPages,
+  ...batch2MissingPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
