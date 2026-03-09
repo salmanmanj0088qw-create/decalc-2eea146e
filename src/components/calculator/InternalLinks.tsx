@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Calculator, Wrench, BookOpen, GraduationCap, Cog, Search } from "lucide-react";
 
@@ -70,9 +71,9 @@ const categories = [
   },
 ];
 
-const InternalLinks = () => {
+const InternalLinks = forwardRef<HTMLElement>((props, ref) => {
   return (
-    <section className="py-16 bg-surface-sunken" id="explore">
+    <section ref={ref} className="py-16 bg-surface-sunken" id="explore">
       <div className="section-container">
         <h2 className="text-3xl font-display font-bold text-foreground mb-2">
           Explore More Tools & Resources
@@ -115,6 +116,8 @@ const InternalLinks = () => {
       </div>
     </section>
   );
-};
+});
+
+InternalLinks.displayName = "InternalLinks";
 
 export default InternalLinks;
