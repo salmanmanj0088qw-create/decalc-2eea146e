@@ -1,11 +1,7 @@
-import { useState } from "react";
 import CalculatorPageTemplate from "@/components/templates/CalculatorPageTemplate";
-import { Button } from "@/components/ui/button";
-import { Play } from "lucide-react";
+import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
 
 const ChainRuleCalculatorPage = () => {
-  const [equation, setEquation] = useState("");
-
   return (
     <CalculatorPageTemplate
       seoTitle="Chain Rule Derivative Calculator — Step-by-Step Solutions"
@@ -40,13 +36,7 @@ const ChainRuleCalculatorPage = () => {
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={
-        <div className="card-elevated p-6 sm:p-8">
-          <label className="block text-sm text-muted-foreground mb-2">Enter a composite function</label>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <input type="text" value={equation} onChange={(e) => setEquation(e.target.value)} placeholder="e.g., sin(x²)" className="flex-1 h-14 px-5 rounded-lg border border-input bg-background font-mono text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring transition-all" />
-            <Button variant="solve" size="xl"><Play className="h-5 w-5" /> Differentiate</Button>
-          </div>
-        </div>
+        <DynamicEquationInput placeholder="e.g., d/dx sin(x²) or chain rule e^(3x)" buttonLabel="Differentiate" />
       }
     />
   );

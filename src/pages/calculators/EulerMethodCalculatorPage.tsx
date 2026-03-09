@@ -1,11 +1,7 @@
-import { useState } from "react";
 import CalculatorPageTemplate from "@/components/templates/CalculatorPageTemplate";
-import { Button } from "@/components/ui/button";
-import { Play } from "lucide-react";
+import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
 
 const EulerMethodCalculatorPage = () => {
-  const [equation, setEquation] = useState("");
-
   return (
     <CalculatorPageTemplate
       seoTitle="Improved Euler Method Calculator — Heun's Method Step by Step"
@@ -25,14 +21,14 @@ const EulerMethodCalculatorPage = () => {
       explanationTitle="What Is the Improved Euler Method?"
       explanationContent={
         <div className="space-y-3">
-          <p>The <strong className="text-foreground">improved Euler method</strong> (also called Heun's method) is a second-order numerical method for solving ODEs. It improves on basic Euler's method by using a predictor-corrector approach: first predict using the slope at the current point, then correct using the average of slopes at both endpoints.</p>
-          <p>This makes it <strong className="text-foreground">second-order accurate</strong> (error proportional to h²) compared to Euler's first-order accuracy (error proportional to h). It's a good balance between simplicity and accuracy.</p>
+          <p>The <strong className="text-foreground">improved Euler method</strong> (also called Heun's method) is a second-order numerical method for solving ODEs. It improves on basic Euler's method by using a predictor-corrector approach.</p>
+          <p>This makes it <strong className="text-foreground">second-order accurate</strong> (error proportional to h²) compared to Euler's first-order accuracy (error proportional to h).</p>
         </div>
       }
       faqItems={[
-        { question: "What is the improved Euler method?", answer: "A numerical method that predicts y_{n+1} using Euler's method, then corrects using the average of slopes at x_n and x_{n+1}. It's second-order accurate, meaning errors decrease quadratically as step size shrinks." },
-        { question: "How does the improved Euler differ from regular Euler?", answer: "Regular Euler uses the slope at only the start point. Improved Euler averages the slope at the start and end points, giving much better accuracy for the same step size." },
-        { question: "Is the improved Euler method the same as Heun's method?", answer: "Yes, the improved Euler method and Heun's method refer to the same algorithm. It's also a specific case of a 2nd-order Runge-Kutta method." },
+        { question: "What is the improved Euler method?", answer: "A numerical method that predicts y_{n+1} using Euler's method, then corrects using the average of slopes at x_n and x_{n+1}." },
+        { question: "How does the improved Euler differ from regular Euler?", answer: "Regular Euler uses the slope at only the start point. Improved Euler averages the slope at the start and end points." },
+        { question: "Is the improved Euler method the same as Heun's method?", answer: "Yes, the improved Euler method and Heun's method refer to the same algorithm." },
       ]}
       relatedLinks={[
         { label: "General Solution Calculator", href: "/differential-equation-calculator/solvers/general-solution-calculator" },
@@ -41,13 +37,7 @@ const EulerMethodCalculatorPage = () => {
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={
-        <div className="card-elevated p-6 sm:p-8">
-          <label className="block text-sm text-muted-foreground mb-2">Enter dy/dx = f(x,y), initial condition, and step size</label>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <input type="text" value={equation} onChange={(e) => setEquation(e.target.value)} placeholder="e.g., y' = x + y, y(0) = 1, h = 0.1" className="flex-1 h-14 px-5 rounded-lg border border-input bg-background font-mono text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring transition-all" />
-            <Button variant="solve" size="xl"><Play className="h-5 w-5" /> Compute</Button>
-          </div>
-        </div>
+        <DynamicEquationInput placeholder="e.g., euler method y' = x + y, y(0)=1, h=0.1" buttonLabel="Compute" />
       }
     />
   );

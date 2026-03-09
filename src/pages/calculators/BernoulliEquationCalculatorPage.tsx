@@ -1,11 +1,7 @@
-import { useState } from "react";
 import CalculatorPageTemplate from "@/components/templates/CalculatorPageTemplate";
-import { Button } from "@/components/ui/button";
-import { Play } from "lucide-react";
+import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
 
 const BernoulliEquationCalculatorPage = () => {
-  const [equation, setEquation] = useState("");
-
   return (
     <CalculatorPageTemplate
       seoTitle="Bernoulli Equation Calculator — Solve Bernoulli DEs Online"
@@ -42,13 +38,7 @@ const BernoulliEquationCalculatorPage = () => {
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={
-        <div className="card-elevated p-6 sm:p-8">
-          <label className="block text-sm text-muted-foreground mb-2">Enter a Bernoulli equation</label>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <input type="text" value={equation} onChange={(e) => setEquation(e.target.value)} placeholder="e.g., y' + y/x = x·y²" className="flex-1 h-14 px-5 rounded-lg border border-input bg-background font-mono text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring transition-all" />
-            <Button variant="solve" size="xl"><Play className="h-5 w-5" /> Solve</Button>
-          </div>
-        </div>
+        <DynamicEquationInput placeholder="e.g., y' + y/x = x·y² (Bernoulli)" buttonLabel="Solve" />
       }
     />
   );
