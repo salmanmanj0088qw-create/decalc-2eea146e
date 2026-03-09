@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import { BookOpen, ArrowRight } from "lucide-react";
-import { examplePages, getCanonicalPath } from "@/data/pageConfigs";
+import { getPagesByType, getCanonicalPath } from "@/data/pageConfigs";
 
 const staticExamples = [
   { label: "Quadratic Discriminant Example", href: "/differential-equation-calculator/examples/quadratic-discriminant", desc: "Worked example computing the discriminant of a quadratic equation." },
