@@ -43,7 +43,7 @@ const CalculatorsHubPage = () => {
       <Helmet>
         <title>Free Math Calculators | Differential Equation Calculator</title>
         <meta name="description" content="Browse our complete collection of free math calculators — discriminant, partial derivative, integrating factor, chain rule, power series, and more." />
-        <link rel="canonical" href="https://example.com/differential-equation-calculator/calculators" />
+        <link rel="canonical" href="https://deqcalc.com/differential-equation-calculator/calculators" />
       </Helmet>
       <SiteHeader />
       <main>

@@ -47,7 +47,7 @@ const DifferentialEquationCalculator = () => {
           "@type": "WebApplication",
           name: "Differential Equation Calculator",
           description: "Free online differential equation calculator with step-by-step solutions. Solve first-order, second-order, linear and nonlinear ODEs and PDEs instantly.",
-          url: "https://example.com/differential-equation-calculator/",
+          url: "https://deqcalc.com/differential-equation-calculator/",
           applicationCategory: "EducationalApplication",
           operatingSystem: "Any",
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
