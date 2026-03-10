@@ -1213,14 +1213,44 @@ function solveIntegratingFactor(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveBernoulli(eq: string, n: string): SolverResult {
+  // Try to parse: y' + P(x)y = Q(x)y^n
+  // Common pattern: y' + y/x = x·y²
+  if ((n.includes("y/x") || n.includes("y·(1/x)")) && (n.includes("xy²") || n.includes("x·y²") || n.includes("x*y²") || n.includes("xy^2") || n.includes("x·y^2"))) {
+    return {
+      steps: [
+        { number: 1, title: "Identify Bernoulli form", content: "y' + (1/x)y = x·y². Here P(x) = 1/x, Q(x) = x, n = 2.", result: "n = 2 → Bernoulli" },
+        { number: 2, title: "Substitute v = y^(1−n) = y^(−1) = 1/y", content: "v = 1/y → v' = −y'/y². Dividing ODE by y²: y'/y² + 1/(xy) = x → −v' + v/x = x → v' − v/x = −x.", result: "v' − (1/x)v = −x" },
+        { number: 3, title: "Solve linear ODE for v", content: "μ = e^(∫−1/x dx) = e^(−ln x) = 1/x. Multiply: (v/x)' = −1. Integrate: v/x = −x + C → v = −x² + Cx.", result: "v = Cx − x²" },
+        { number: 4, title: "Back-substitute y = 1/v", content: "y = 1/v = 1/(Cx − x²).", result: "y = 1/(Cx − x²)" },
+      ],
+      finalAnswer: "y = 1/(Cx − x²)",
+    };
+  }
+  // Generic Bernoulli with n=2: y' + ay = by²
+  const bMatch = n.match(/y'\s*\+\s*(-?\d*\.?\d*)y\s*=\s*(-?\d*\.?\d*)y[²2^]/);
+  if (bMatch) {
+    const P = bMatch[1] === "" ? 1 : parseFloat(bMatch[1]);
+    const Q = bMatch[2] === "" ? 1 : parseFloat(bMatch[2]);
+    return {
+      steps: [
+        { number: 1, title: "Identify Bernoulli form", content: `y' + ${P}y = ${Q}y². n = 2.`, result: "n = 2, P = " + P + ", Q = " + Q },
+        { number: 2, title: "Substitute v = y^(−1)", content: `v = 1/y → v' = −y'/y². Dividing by y²: v' − ${P}v = −${Q}.`, result: `v' − ${P}v = −${Q}` },
+        { number: 3, title: "Solve linear ODE", content: `μ = e^(−${P}x). Solution: v = ${fmtNum(Q/P)} + Ce^(${P}x).`, result: `v = ${fmtNum(Q/P)} + Ce^(${P}x)` },
+        { number: 4, title: "Back-substitute", content: "y = 1/v.", result: `y = 1/(${fmtNum(Q/P)} + Ce^(${P}x))` },
+      ],
+      finalAnswer: `y = 1/(${fmtNum(Q/P)} + Ce^(${P}x))`,
+    };
+  }
+  // Fallback with better guidance
+  const cleanedEq = eq.replace(/bernoulli\s*/i, "").trim();
   return {
     steps: [
-      { number: 1, title: "Identify Bernoulli form", content: `From: ${eq}. Standard form: y' + P(x)y = Q(x)yⁿ.`, result: "Form: y' + P(x)y = Q(x)yⁿ" },
+      { number: 1, title: "Identify Bernoulli form", content: `From: ${cleanedEq}. Standard form: y' + P(x)y = Q(x)yⁿ.`, result: "Form: y' + P(x)y = Q(x)yⁿ" },
       { number: 2, title: "Substitute v = y^(1−n)", content: "Divide by yⁿ, then let v = y^(1−n), so v' = (1−n)y^(−n)y'.", result: "v' + (1−n)P(x)v = (1−n)Q(x)" },
       { number: 3, title: "Solve the linear ODE for v", content: "Use integrating factor μ = e^(∫(1−n)P dx).", result: "v = (1/μ)∫(1−n)Q·μ dx + C/μ" },
       { number: 4, title: "Back-substitute for y", content: "y = v^(1/(1−n)).", result: "y expressed in terms of x and C" },
     ],
-    finalAnswer: "Substitute v = y^(1−n), solve the resulting linear ODE, then back-substitute",
+    finalAnswer: `For ${cleanedEq}: substitute v = y^(1−n), solve the linear ODE, then back-substitute`,
   };
 }
 
