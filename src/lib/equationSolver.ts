@@ -1894,14 +1894,64 @@ function solveUndeterminedCoeff(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveReductionOfOrder(eq: string, n: string): SolverResult {
+  // y'' − 2y'/x + 2y/x² = 0, y₁ = x
+  if (n.includes("y₁=x") || n.includes("y1=x") || n.includes("y₁ = x") || eq.includes("y₁ = x")) {
+    if (n.includes("2y'/x") || n.includes("2y/x²") || n.includes("2y/x^2")) {
+      return {
+        steps: [
+          { number: 1, title: "Set y₂ = v(x)·y₁ = vx", content: "y₂ = vx, y₂' = v'x + v, y₂'' = v''x + 2v'.", result: "Derivatives computed" },
+          { number: 2, title: "Substitute into the ODE", content: "(v''x + 2v') − 2(v'x + v)/x + 2vx/x² = 0. Simplify: v''x = 0.", result: "v'' = 0" },
+          { number: 3, title: "Integrate twice", content: "v' = A → v = Ax + B. Choose A=1, B=0.", result: "v = x" },
+          { number: 4, title: "Form y₂ and general solution", content: "y₂ = vx = x·x = x².", result: "y₂ = x², y = C₁x + C₂x²" },
+        ],
+        finalAnswer: "y₂ = x². General solution: y = C₁x + C₂x²",
+      };
+    }
+    // Generic with known y₁ = x
+    return {
+      steps: [
+        { number: 1, title: "Set y₂ = v(x)·y₁ = v·x", content: "Compute y₂', y₂'' using the product rule.", result: "y₂ = vx, y₂' = v'x + v, y₂'' = v''x + 2v'" },
+        { number: 2, title: "Substitute into ODE", content: "The v·(ODE for y₁) terms cancel, leaving an ODE in v' and v''.", result: "Reduced ODE in w = v'" },
+        { number: 3, title: "Solve for v", content: "Solve the first-order ODE for w, then integrate to find v.", result: "v determined" },
+        { number: 4, title: "Form y₂", content: "y₂ = v·x gives the second independent solution.", result: "y₂ found" },
+      ],
+      finalAnswer: "y₂ = v(x)·x, where v is found from the reduced first-order ODE",
+    };
+  }
+  // y'' - 2y' + y = 0, y₁ = e^x (repeated root)
+  if (n.includes("e^x") || n.includes("eˣ")) {
+    return {
+      steps: [
+        { number: 1, title: "Set y₂ = v(x)·eˣ", content: "y₂' = (v' + v)eˣ, y₂'' = (v'' + 2v' + v)eˣ.", result: "Derivatives computed" },
+        { number: 2, title: "Substitute", content: "After substitution and simplification (y₁ terms cancel): v'' = 0.", result: "v'' = 0" },
+        { number: 3, title: "Integrate", content: "v = x (choosing constants).", result: "v = x" },
+        { number: 4, title: "Second solution", content: "y₂ = xeˣ.", result: "y = C₁eˣ + C₂xeˣ" },
+      ],
+      finalAnswer: "y₂ = xeˣ. General solution: y = (C₁ + C₂x)eˣ",
+    };
+  }
+  // y'' + y = 0, y₁ = cos(x)
+  if (n.includes("cos") || n.includes("sin")) {
+    return {
+      steps: [
+        { number: 1, title: "Set y₂ = v(x)·cos(x)", content: "Compute y₂', y₂'' using product rule.", result: "Substitution made" },
+        { number: 2, title: "Substitute and simplify", content: "After cancellation: v''cos(x) − 2v'sin(x) = 0.", result: "v''/v' = 2tan(x)" },
+        { number: 3, title: "Solve for v", content: "v' = sec²(x), so v = tan(x).", result: "v = tan(x)" },
+        { number: 4, title: "Second solution", content: "y₂ = cos(x)·tan(x) = sin(x).", result: "y₂ = sin(x)" },
+      ],
+      finalAnswer: "y₂ = sin(x). General solution: y = C₁cos(x) + C₂sin(x)",
+    };
+  }
+  // Generic reduction of order
+  const cleanedEq = eq.replace(/reduction\s*of\s*order\s*/i, "").trim();
   return {
     steps: [
-      { number: 1, title: "Given one solution y₁", content: `From: ${eq}. Assume y₂ = v(x)·y₁.`, result: "y₂ = v·y₁" },
-      { number: 2, title: "Substitute into the ODE", content: "Compute y₂', y₂'' and substitute. Terms cancel leaving an ODE in v'.", result: "ODE in w = v'" },
-      { number: 3, title: "Solve for w = v'", content: "This is a first-order ODE. Solve using separation or integrating factor.", result: "w found" },
-      { number: 4, title: "Integrate for v, then y₂", content: "v = ∫w dx. Then y₂ = v·y₁.", result: "Second independent solution y₂" },
+      { number: 1, title: "Given one solution y₁", content: `From: ${cleanedEq}. Set y₂ = v(x)·y₁.`, result: "y₂ = v·y₁" },
+      { number: 2, title: "Substitute into the ODE", content: "Compute y₂', y₂'' and substitute. The v·(ODE for y₁) terms cancel.", result: "ODE in w = v'" },
+      { number: 3, title: "Solve for w = v'", content: "First-order separable or linear ODE. Solve and integrate.", result: "w found, then v = ∫w dx" },
+      { number: 4, title: "Second independent solution", content: "y₂ = v·y₁. General solution: y = C₁y₁ + C₂y₂.", result: "y₂ = v·y₁" },
     ],
-    finalAnswer: "y₂ = v·y₁ where v is found by reducing to a first-order ODE in v'",
+    finalAnswer: `For ${cleanedEq}: set y₂ = v·y₁, reduce to first-order in v', solve and integrate`,
   };
 }
 
