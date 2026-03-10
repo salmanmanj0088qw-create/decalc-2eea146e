@@ -1160,29 +1160,51 @@ function solveUSubstitution(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveIntegratingFactor(eq: string, n: string): SolverResult {
+  // Normalize dy/dx to y' for matching
+  const normalized = eq.replace(/dy\/dx/gi, "y'");
+  const nn = norm(normalized);
+  
   // y' + ay = b  (constant coefficients)
-  const match = n.match(/y'\s*\+\s*(-?\d*\.?\d*)y\s*=\s*(-?\d+\.?\d*)/);
+  const match = nn.match(/y'\s*\+\s*(-?\d*\.?\d*)y\s*=\s*(-?\d+\.?\d*)(x?)/);
   if (match) {
     const a = match[1] === "" ? 1 : parseFloat(match[1]);
     const b = parseFloat(match[2]);
-    return {
-      steps: [
-        { number: 1, title: "Write in standard form", content: `y' + ${a}y = ${b}. Here P(x) = ${a}, Q(x) = ${b}.`, result: `P = ${a}, Q = ${b}` },
-        { number: 2, title: "Find the integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
-        { number: 3, title: "Multiply through by μ", content: `d/dx[e^(${a}x)·y] = ${b}·e^(${a}x).`, result: `Left side is exact derivative` },
-        { number: 4, title: "Integrate both sides", content: `e^(${a}x)·y = (${b}/${a})·e^(${a}x) + C. Divide by e^(${a}x).`, result: `y = ${fmtNum(b/a)} + Ce^(-${a}x)` },
-      ],
-      finalAnswer: `y(x) = ${fmtNum(b/a)} + Ce^(-${a}x)`,
-    };
+    const hasX = match[3] === "x";
+    
+    if (!hasX) {
+      return {
+        steps: [
+          { number: 1, title: "Write in standard form", content: `y' + ${a}y = ${b}. Here P(x) = ${a}, Q(x) = ${b}.`, result: `P = ${a}, Q = ${b}` },
+          { number: 2, title: "Find the integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
+          { number: 3, title: "Multiply through by μ", content: `d/dx[e^(${a}x)·y] = ${b}·e^(${a}x).`, result: `Left side is exact derivative` },
+          { number: 4, title: "Integrate both sides", content: `e^(${a}x)·y = (${b}/${a})·e^(${a}x) + C. Divide by e^(${a}x).`, result: `y = ${fmtNum(b/a)} + Ce^(-${a}x)` },
+        ],
+        finalAnswer: `y(x) = ${fmtNum(b/a)} + Ce^(-${a}x)`,
+      };
+    } else {
+      // y' + ay = bx
+      return {
+        steps: [
+          { number: 1, title: "Write in standard form", content: `y' + ${a}y = ${b}x. P = ${a}, Q = ${b}x.`, result: `Linear first-order ODE` },
+          { number: 2, title: "Find the integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
+          { number: 3, title: "Multiply and integrate", content: `d/dx[e^(${a}x)·y] = ${b}x·e^(${a}x). Integrate by parts.`, result: `Integration by parts applied` },
+          { number: 4, title: "General solution", content: `y = ${fmtNum(b/a)}x − ${fmtNum(b/(a*a))} + Ce^(-${a}x)`, result: `y = ${fmtNum(b/a)}x − ${fmtNum(b/(a*a))} + Ce^(-${a}x)` },
+        ],
+        finalAnswer: `y(x) = ${fmtNum(b/a)}x − ${fmtNum(b/(a*a))} + Ce^(-${a}x)`,
+      };
+    }
   }
+  
+  // Fallback with the input shown
+  const cleanedEq = eq.replace(/integrating\s*factor\s*/i, "").trim();
   return {
     steps: [
-      { number: 1, title: "Write in standard form", content: "Rewrite as y' + P(x)y = Q(x).", result: "Standard linear form" },
+      { number: 1, title: "Write in standard form", content: `Rewrite ${cleanedEq} as y' + P(x)y = Q(x).`, result: "Standard linear form" },
       { number: 2, title: "Find the integrating factor", content: "μ(x) = e^(∫P(x)dx).", result: "μ(x) = e^(∫P dx)" },
       { number: 3, title: "Multiply through", content: "Multiply both sides by μ(x). The left side becomes d/dx[μ·y].", result: "d/dx[μy] = μQ" },
       { number: 4, title: "Integrate both sides", content: "μy = ∫μQ dx + C → y = (1/μ)∫μQ dx + C/μ.", result: "y = (1/μ)[∫μQ dx + C]" },
     ],
-    finalAnswer: "Enter something like 'integrating factor y' + 3y = 6' for a computed solution",
+    finalAnswer: `For ${cleanedEq}: find μ = e^(∫P dx), then y = (1/μ)∫μQ dx + C/μ`,
   };
 }
 
