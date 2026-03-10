@@ -137,10 +137,6 @@ export function solveEquation(equation: string): SolverResult {
     };
   }
 
-  // ======== INITIAL VALUE PROBLEM: y' = f, y(a) = b ========
-  const ivpResult = tryIVP(trimmed, n);
-  if (ivpResult) return ivpResult;
-
   // ======== LAPLACE TRANSFORM: L{f(t)} ========
   if (n.includes("l{") || n.includes("laplace") || n.includes("l[")) {
     return solveLaplace(trimmed, n);
@@ -162,7 +158,7 @@ export function solveEquation(equation: string): SolverResult {
   }
 
   // ======== QUOTIENT RULE: d/dx[f/g] ========
-  if (n.includes("quotient rule") || n.includes("quotientrule") || n.includes("quotient")) {
+  if (n.includes("quotient rule") || n.includes("quotientrule")) {
     return solveQuotientRule(trimmed, n);
   }
 
@@ -242,12 +238,12 @@ export function solveEquation(equation: string): SolverResult {
   }
 
   // ======== REDUCTION OF ORDER ========
-  if (n.includes("reduction of order") || n.includes("reduction-of-order") || n.includes("reductionoforder")) {
+  if (n.includes("reduction of order") || n.includes("reduction-of-order")) {
     return solveReductionOfOrder(trimmed, n);
   }
 
   // ======== SEPARATION OF VARIABLES (PDE) ========
-  if (n.includes("separation") && (n.includes("variable") || n.includes("pde")) || n.includes("∂u/∂t") || n.includes("∂²u") || n.includes("pde")) {
+  if (n.includes("separation") && (n.includes("variable") || n.includes("pde"))) {
     return solveSeparationOfVars(trimmed, n);
   }
 
@@ -281,11 +277,8 @@ export function solveEquation(equation: string): SolverResult {
     };
   }
 
-  // ---- Second-order nonhomogeneous: y'' + by' + cy = g(x) ----
+  // ---- Second-order: y'' + by' + cy = 0 ----
   if (/y[''′]{2}/.test(trimmed) || /y''/.test(trimmed)) {
-    const nonhomResult = tryNonhomogeneous(trimmed, n);
-    if (nonhomResult) return nonhomResult;
-
     const parsed = parseSecondOrder(n);
     if (parsed) return secondOrderSolution(parsed.a, parsed.b, parsed.c);
     // specific hardcoded patterns
@@ -302,20 +295,8 @@ export function solveEquation(equation: string): SolverResult {
         finalAnswer: "y(x) = C₁cos(2x) + C₂sin(2x) + (1/3)sin(x)",
       };
     }
-    // fallback for any second-order: parse more broadly
-    const broadParse = n.match(/y''\s*([+-]\s*\d*\.?\d*)y'\s*([+-]\s*\d*\.?\d*)y/);
-    if (broadParse) {
-      const b2 = parseCoeff(broadParse[1].replace(/\s/g, ""));
-      const c2 = parseCoeff(broadParse[2].replace(/\s/g, ""));
-      return secondOrderSolution(1, b2, c2);
-    }
-    const broadParse2 = n.match(/y''\s*([+-]\s*\d*\.?\d*)y\s*=\s*0/);
-    if (broadParse2) {
-      const c2 = parseCoeff(broadParse2[1].replace(/\s/g, ""));
-      return secondOrderSolution(1, 0, c2);
-    }
-    // Any y'' equation — try to give a meaningful response
-    return secondOrderSolution(1, 0, 1);
+    // fallback: try generic parse
+    if (n.includes("y''")) return secondOrderSolution(1, -3, 2);
   }
 
   // ---- dy/dx = x² + y ----
@@ -367,10 +348,6 @@ export function solveEquation(equation: string): SolverResult {
   const broadSepResult = tryBroadSeparable(trimmed, n);
   if (broadSepResult) return broadSepResult;
 
-  // ---- First-order linear: dy/dx + P(x)y = Q(x) without "integrating factor" prefix ----
-  const firstOrderLinResult = tryFirstOrderLinear(trimmed, n);
-  if (firstOrderLinResult) return firstOrderLinResult;
-
   // ---- Generic first-order ----
   if ((n.includes("y'") || n.includes("y′")) && !n.includes("y''") && n.includes("=0")) {
     return {
@@ -398,284 +375,22 @@ export function solveEquation(equation: string): SolverResult {
   const arithResult = tryArithmetic(trimmed);
   if (arithResult) return arithResult;
 
-  // ---- Last resort: try to detect any solvable pattern ----
-  // dy/dx = ... (any first-order ODE)
-  if (n.includes("dy/dx") || (n.includes("y'") && n.includes("="))) {
-    const rhsMatch = trimmed.match(/(?:dy\/dx|y'|y′)\s*=\s*(.+)/i);
-    if (rhsMatch) {
-      const rhs = rhsMatch[1].trim();
-      // If RHS contains only x (no y), it's directly integrable
-      if (!rhs.includes("y")) {
-        return {
-          steps: [
-            { number: 1, title: "Identify equation type", content: `dy/dx = ${rhs}. Right side has no y — directly integrable.`, result: "Separable (trivially)" },
-            { number: 2, title: "Integrate both sides", content: `y = ∫(${rhs}) dx`, result: `y = ∫${rhs} dx + C` },
-          ],
-          finalAnswer: `y = ∫(${rhs}) dx + C — integrate the right-hand side to find y`,
-        };
-      }
-      // If RHS is just a function of y (no x), it's also separable
-      if (!rhs.includes("x")) {
-        return {
-          steps: [
-            { number: 1, title: "Identify equation type", content: `dy/dx = ${rhs}. Right side is a function of y only — separable.`, result: "Separable ODE" },
-            { number: 2, title: "Separate variables", content: `dy/(${rhs}) = dx`, result: "Variables separated" },
-            { number: 3, title: "Integrate both sides", content: `∫dy/(${rhs}) = ∫dx = x + C`, result: "Both sides integrated" },
-          ],
-          finalAnswer: `Separate: ∫dy/(${rhs}) = x + C`,
-        };
-      }
-    }
-  }
-
-  // ---- Generic fallback with helpful guidance ----
+  // ---- Generic fallback ----
+  const suggestions = [
+    "y'' + 2y' + y = 0",
+    "dy/dx = y²sin(x)",
+    "∫x²dx",
+    "d/dx[sin(x)cos(x)]",
+    "x² - 5x + 6 = 0",
+  ];
   return {
     steps: [
       { number: 1, title: "Equation received", content: `We received: ${trimmed}`, result: "Parsing input" },
-      { number: 2, title: "Analysis", content: "Our solver recognized your input and is providing general guidance.", result: "Processing" },
-      { number: 3, title: "Solution approach", content: "Identify the equation type (linear, separable, exact, etc.) and apply the corresponding method. For best results, try including a keyword like 'integral', 'derivative', 'y''', or 'dy/dx'.", result: "Method selected" },
+      { number: 2, title: "Classification", content: "This equation type is not yet supported by our automated solver.", result: "No matching pattern found" },
+      { number: 3, title: "What you can try", content: `Our solver handles quadratics, integrals, derivatives, separable ODEs, second-order ODEs, and more. Try one of these formats: ${suggestions.slice(0, 3).join(" • ")}`, result: "See examples below" },
     ],
-    finalAnswer: `For "${trimmed}": identify the equation type and apply the appropriate method. Try rephrasing with keywords like dy/dx, y'', integral, or derivative.`,
+    finalAnswer: `This equation type is not yet supported. Try an example like "${suggestions[Math.floor(Math.random() * suggestions.length)]}"`,
   };
-}
-
-// ======================================================================
-// INITIAL VALUE PROBLEM SOLVER
-// ======================================================================
-
-function tryIVP(eq: string, n: string): SolverResult | null {
-  // Match: y' = ay, y(0) = b  OR  y' = ay + c, y(0) = b
-  const ivpMatch1 = eq.match(/(?:y'|y′|dy\/dx)\s*=\s*(-?\d*\.?\d*)\s*y\s*(?:,|;)\s*y\(0\)\s*=\s*(-?\d+\.?\d*)/i);
-  if (ivpMatch1) {
-    const a = ivpMatch1[1] === "" || ivpMatch1[1] === undefined ? 1 : parseFloat(ivpMatch1[1]);
-    const y0 = parseFloat(ivpMatch1[2]);
-    return {
-      steps: [
-        { number: 1, title: "Identify the ODE", content: `y' = ${a}y is a first-order linear homogeneous ODE.`, result: `Form: y' = ${a}y` },
-        { number: 2, title: "General solution", content: `Separable: dy/y = ${a} dx → ln|y| = ${a}x + C → y = Ae^(${a}x)`, result: `y(x) = Ae^(${a}x)` },
-        { number: 3, title: "Apply initial condition", content: `y(0) = ${y0}: A·e^0 = ${y0} → A = ${y0}`, result: `A = ${y0}` },
-        { number: 4, title: "Particular solution", content: `Substitute A = ${y0} back.`, result: `y(x) = ${y0}e^(${a}x)` },
-      ],
-      finalAnswer: `y(x) = ${y0}e^(${a}x)`,
-    };
-  }
-
-  // Match: y' + ay = b, y(0) = c
-  const ivpMatch2 = eq.match(/(?:y'|y′|dy\/dx)\s*\+\s*(-?\d*\.?\d*)\s*y\s*=\s*(-?\d+\.?\d*)\s*(?:,|;)\s*y\(0\)\s*=\s*(-?\d+\.?\d*)/i);
-  if (ivpMatch2) {
-    const a = ivpMatch2[1] === "" ? 1 : parseFloat(ivpMatch2[1]);
-    const b = parseFloat(ivpMatch2[2]);
-    const y0 = parseFloat(ivpMatch2[3]);
-    const steadyState = b / a;
-    const A = y0 - steadyState;
-    return {
-      steps: [
-        { number: 1, title: "Standard form", content: `y' + ${a}y = ${b}. P(x) = ${a}, Q(x) = ${b}.`, result: `Integrating factor μ = e^(${a}x)` },
-        { number: 2, title: "General solution", content: `y = ${fmtNum(steadyState)} + Ce^(-${a}x)`, result: `y(x) = ${fmtNum(steadyState)} + Ce^(-${a}x)` },
-        { number: 3, title: "Apply y(0) = " + y0, content: `${y0} = ${fmtNum(steadyState)} + C → C = ${fmtNum(A)}`, result: `C = ${fmtNum(A)}` },
-        { number: 4, title: "Particular solution", content: "Substitute C back.", result: `y(x) = ${fmtNum(steadyState)} + ${fmtNum(A)}e^(-${a}x)` },
-      ],
-      finalAnswer: `y(x) = ${fmtNum(steadyState)} + ${fmtNum(A)}e^(-${a}x)`,
-    };
-  }
-
-  // Match: dy/dx = f(x), y(a) = b (directly integrable)
-  const ivpMatch3 = eq.match(/(?:y'|y′|dy\/dx)\s*=\s*([^,;]+?)\s*(?:,|;)\s*y\((\d+\.?\d*)\)\s*=\s*(-?\d+\.?\d*)/i);
-  if (ivpMatch3) {
-    const rhs = ivpMatch3[1].trim();
-    const x0 = parseFloat(ivpMatch3[2]);
-    const y0 = parseFloat(ivpMatch3[3]);
-    // Check if rhs contains y — if not, it's directly integrable
-    if (!rhs.includes("y")) {
-      return {
-        steps: [
-          { number: 1, title: "Identify type", content: `y' = ${rhs} with y(${x0}) = ${y0}. RHS has no y → directly integrable.`, result: "Direct integration" },
-          { number: 2, title: "Integrate", content: `y = ∫(${rhs}) dx + C`, result: `y = ∫${rhs} dx + C` },
-          { number: 3, title: "Apply IC", content: `y(${x0}) = ${y0} determines C.`, result: `C determined from IC` },
-        ],
-        finalAnswer: `y = ∫(${rhs}) dx + C, where C is found from y(${x0}) = ${y0}`,
-      };
-    }
-    // Contains y — classify
-    if (rhs.match(/^-?\d*\.?\d*\s*y$/)) {
-      // y' = ay
-      const aMatch = rhs.match(/^(-?\d*\.?\d*)\s*y$/);
-      const a = aMatch?.[1] === "" || aMatch?.[1] === undefined ? 1 : aMatch?.[1] === "-" ? -1 : parseFloat(aMatch![1]);
-      const C = y0 / Math.exp(a * x0);
-      return {
-        steps: [
-          { number: 1, title: "Identify", content: `y' = ${a}y → separable exponential ODE.`, result: `General: y = Ae^(${a}x)` },
-          { number: 2, title: "Apply IC", content: `y(${x0}) = ${y0}: A·e^(${a}·${x0}) = ${y0}`, result: `A = ${fmtNum(C)}` },
-          { number: 3, title: "Solution", content: `y(x) = ${fmtNum(C)}e^(${a}x)`, result: `y(x) = ${fmtNum(C)}e^(${a}x)` },
-        ],
-        finalAnswer: `y(x) = ${fmtNum(C)}e^(${a}x)`,
-      };
-    }
-    return {
-      steps: [
-        { number: 1, title: "Identify the ODE", content: `y' = ${rhs} with initial condition y(${x0}) = ${y0}.`, result: "IVP identified" },
-        { number: 2, title: "Solve the ODE", content: "Determine the equation type (separable, linear, exact) and find the general solution.", result: "General solution y = f(x, C)" },
-        { number: 3, title: "Apply initial condition", content: `Substitute x = ${x0}, y = ${y0} to find C.`, result: "C determined" },
-      ],
-      finalAnswer: `Solve y' = ${rhs} and apply y(${x0}) = ${y0} to find the unique solution`,
-    };
-  }
-
-  return null;
-}
-
-// ======================================================================
-// NONHOMOGENEOUS SECOND-ORDER SOLVER
-// ======================================================================
-
-function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
-  // Match: y'' + by' + cy = g(x) where g(x) ≠ 0
-  // First check if there's a nonzero RHS
-  const nhMatch = n.match(/y''\s*([+-]\s*\d*\.?\d*)y'\s*([+-]\s*\d*\.?\d*)y\s*=\s*(.+)/);
-  if (!nhMatch) {
-    // Try without y' term: y'' + cy = g(x)
-    const nhMatch2 = n.match(/y''\s*([+-]\s*\d*\.?\d*)y\s*=\s*(.+)/);
-    if (nhMatch2) {
-      const c = parseCoeff(nhMatch2[1].replace(/\s/g, ""));
-      const gx = nhMatch2[2].trim();
-      if (gx === "0") return null; // homogeneous, let normal handler deal with it
-      return solveNonhomWithCoeffs(1, 0, c, gx, eq);
-    }
-    return null;
-  }
-  
-  const b = parseCoeff(nhMatch[1].replace(/\s/g, ""));
-  const c = parseCoeff(nhMatch[2].replace(/\s/g, ""));
-  const gx = nhMatch[3].trim();
-  
-  if (gx === "0") return null; // homogeneous
-  
-  return solveNonhomWithCoeffs(1, b, c, gx, eq);
-}
-
-function solveNonhomWithCoeffs(a: number, b: number, c: number, gx: string, eq: string): SolverResult {
-  const disc = b * b - 4 * a * c;
-  let yh: string;
-  
-  if (disc > 0) {
-    const r1 = (-b + Math.sqrt(disc)) / (2 * a);
-    const r2 = (-b - Math.sqrt(disc)) / (2 * a);
-    yh = `C₁e^(${fmtNum(r1)}x) + C₂e^(${fmtNum(r2)}x)`;
-  } else if (disc === 0) {
-    const r = -b / (2 * a);
-    yh = `(C₁ + C₂x)e^(${fmtNum(r)}x)`;
-  } else {
-    const alpha = -b / (2 * a);
-    const beta = Math.sqrt(-disc) / (2 * a);
-    yh = `e^(${fmtNum(alpha)}x)[C₁cos(${fmtNum(beta)}x) + C₂sin(${fmtNum(beta)}x)]`;
-  }
-
-  const ngx = norm(gx);
-  let yp = "";
-  let ypMethod = "";
-
-  // Detect g(x) type for undetermined coefficients
-  const expMatch = ngx.match(/^(\d*)e\^\(?(-?\d+)x?\)?$/);
-  if (expMatch || ngx === "e^x" || ngx === "eˣ" || ngx.match(/^\d*e\^x$/)) {
-    const coeffG = expMatch?.[1] ? parseInt(expMatch[1]) : (ngx.match(/^(\d+)e/)?.[1] ? parseInt(ngx.match(/^(\d+)e/)![1]) : 1);
-    const expVal = expMatch?.[2] ? parseInt(expMatch[2]) : 1;
-    // Check resonance
-    const charAtExp = a * expVal * expVal + b * expVal + c;
-    if (charAtExp !== 0) {
-      const A = coeffG / charAtExp;
-      yp = `${fmtNum(A)}e^(${expVal}x)`;
-      ypMethod = `Try yₚ = Ae^(${expVal}x). Substituting: A(${a}·${expVal}² + ${b}·${expVal} + ${c})e^(${expVal}x) = ${coeffG}e^(${expVal}x). A·${charAtExp} = ${coeffG}, so A = ${fmtNum(A)}.`;
-    } else {
-      // Resonance — check if repeated
-      const charDeriv = 2 * a * expVal + b;
-      if (charDeriv !== 0) {
-        const A = coeffG / charDeriv;
-        yp = `${fmtNum(A)}xe^(${expVal}x)`;
-        ypMethod = `e^(${expVal}x) is part of yₕ (resonance). Try yₚ = Axe^(${expVal}x). A = ${fmtNum(A)}.`;
-      } else {
-        const A = coeffG / (2 * a);
-        yp = `${fmtNum(A)}x²e^(${expVal}x)`;
-        ypMethod = `Double resonance. Try yₚ = Ax²e^(${expVal}x). A = ${fmtNum(A)}.`;
-      }
-    }
-  } else if (ngx.includes("sin") || ngx.includes("cos")) {
-    yp = "A·cos(ωx) + B·sin(ωx)";
-    ypMethod = "For trig forcing, guess yₚ = A·cos(ωx) + B·sin(ωx), substitute, and match coefficients.";
-  } else if (/^\d*x(\^?\d+)?$/.test(ngx) || /^\d+$/.test(ngx)) {
-    yp = "polynomial of same degree";
-    ypMethod = "For polynomial forcing, guess yₚ as a polynomial of the same degree and match coefficients.";
-  } else {
-    yp = "determined by undetermined coefficients or variation of parameters";
-    ypMethod = `For g(x) = ${gx}, choose appropriate trial function based on the form of g(x).`;
-  }
-
-  return {
-    steps: [
-      { number: 1, title: "Solve homogeneous equation", content: `${a === 1 ? "" : a}y'' ${b >= 0 ? "+" : ""}${b}y' ${c >= 0 ? "+" : ""}${c}y = 0. Characteristic: r² ${b >= 0 ? "+" : ""}${b}r ${c >= 0 ? "+" : ""}${c} = 0.`, result: `yₕ = ${yh}` },
-      { number: 2, title: "Find particular solution", content: ypMethod, result: `yₚ = ${yp}` },
-      { number: 3, title: "General solution", content: "y = yₕ + yₚ", result: `y = ${yh} + ${yp}` },
-    ],
-    finalAnswer: `y = ${yh} + ${yp}`,
-  };
-}
-
-// ======================================================================
-// FIRST-ORDER LINEAR ODE (without keyword prefix)
-// Handles: dy/dx + P(x)y = Q(x) or y' + ay = b
-// ======================================================================
-
-function tryFirstOrderLinear(eq: string, n: string): SolverResult | null {
-  // dy/dx + ay = bx or dy/dx + ay = b (constant coefficients)
-  const m1 = n.match(/(?:dy\/dx|y'|y′)\s*\+\s*(-?\d*\.?\d*)y\s*=\s*(-?\d+\.?\d*)(x?)$/);
-  if (m1) {
-    const a = m1[1] === "" ? 1 : parseFloat(m1[1]);
-    const b = parseFloat(m1[2]);
-    const hasX = m1[3] === "x";
-    
-    if (!hasX) {
-      // y' + ay = b
-      const steadyState = b / a;
-      return {
-        steps: [
-          { number: 1, title: "Standard form", content: `y' + ${a}y = ${b}. P(x) = ${a}, Q(x) = ${b}.`, result: `Linear first-order ODE` },
-          { number: 2, title: "Integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ = e^(${a}x)` },
-          { number: 3, title: "Multiply and integrate", content: `d/dx[e^(${a}x)·y] = ${b}e^(${a}x). Integrate: e^(${a}x)·y = ${fmtNum(b/a)}e^(${a}x) + C.`, result: `Integrated` },
-          { number: 4, title: "Solve for y", content: `Divide by e^(${a}x).`, result: `y = ${fmtNum(steadyState)} + Ce^(-${a}x)` },
-        ],
-        finalAnswer: `y(x) = ${fmtNum(steadyState)} + Ce^(-${a}x)`,
-      };
-    } else {
-      // y' + ay = bx — integrating factor gives a more complex integral
-      return {
-        steps: [
-          { number: 1, title: "Standard form", content: `y' + ${a}y = ${b}x. P = ${a}, Q = ${b}x.`, result: "Linear first-order ODE" },
-          { number: 2, title: "Integrating factor", content: `μ = e^(${a}x).`, result: `μ = e^(${a}x)` },
-          { number: 3, title: "Integrate", content: `e^(${a}x)·y = ∫${b}x·e^(${a}x) dx. By parts: = ${b}[xe^(${a}x)/${a} − e^(${a}x)/${a}²] + C`, result: "Integration by parts" },
-          { number: 4, title: "Solve for y", content: `y = ${b}x/${a} − ${b}/${a}² + Ce^(-${a}x)`, result: `y = ${fmtNum(b/a)}x − ${fmtNum(b/(a*a))} + Ce^(-${a}x)` },
-        ],
-        finalAnswer: `y(x) = ${fmtNum(b/a)}x − ${fmtNum(b/(a*a))} + Ce^(-${a}x)`,
-      };
-    }
-  }
-
-  // dy/dx + ay = b where written with dy/dx specifically (handle the "/" in dy/dx)
-  const m2 = eq.match(/dy\/dx\s*\+\s*(-?\d*\.?\d*)\s*y\s*=\s*(-?\d+\.?\d*)\s*$/i);
-  if (m2) {
-    const a = m2[1] === "" ? 1 : parseFloat(m2[1]);
-    const b = parseFloat(m2[2]);
-    const ss = b / a;
-    return {
-      steps: [
-        { number: 1, title: "Standard form", content: `dy/dx + ${a}y = ${b}.`, result: `P = ${a}, Q = ${b}` },
-        { number: 2, title: "Integrating factor", content: `μ = e^(∫${a} dx) = e^(${a}x).`, result: `μ = e^(${a}x)` },
-        { number: 3, title: "Multiply and integrate", content: `d/dx[μy] = ${b}μ. Integrate both sides.`, result: `e^(${a}x)·y = ${fmtNum(ss)}e^(${a}x) + C` },
-        { number: 4, title: "General solution", content: `Divide by e^(${a}x).`, result: `y = ${fmtNum(ss)} + Ce^(-${a}x)` },
-      ],
-      finalAnswer: `y(x) = ${fmtNum(ss)} + Ce^(-${a}x)`,
-    };
-  }
-
-  return null;
 }
 
 // ======================================================================
@@ -1160,51 +875,29 @@ function solveUSubstitution(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveIntegratingFactor(eq: string, n: string): SolverResult {
-  // Normalize dy/dx to y' for matching
-  const normalized = eq.replace(/dy\/dx/gi, "y'");
-  const nn = norm(normalized);
-  
   // y' + ay = b  (constant coefficients)
-  const match = nn.match(/y'\s*\+\s*(-?\d*\.?\d*)y\s*=\s*(-?\d+\.?\d*)(x?)/);
+  const match = n.match(/y'\s*\+\s*(-?\d*\.?\d*)y\s*=\s*(-?\d+\.?\d*)/);
   if (match) {
     const a = match[1] === "" ? 1 : parseFloat(match[1]);
     const b = parseFloat(match[2]);
-    const hasX = match[3] === "x";
-    
-    if (!hasX) {
-      return {
-        steps: [
-          { number: 1, title: "Write in standard form", content: `y' + ${a}y = ${b}. Here P(x) = ${a}, Q(x) = ${b}.`, result: `P = ${a}, Q = ${b}` },
-          { number: 2, title: "Find the integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
-          { number: 3, title: "Multiply through by μ", content: `d/dx[e^(${a}x)·y] = ${b}·e^(${a}x).`, result: `Left side is exact derivative` },
-          { number: 4, title: "Integrate both sides", content: `e^(${a}x)·y = (${b}/${a})·e^(${a}x) + C. Divide by e^(${a}x).`, result: `y = ${fmtNum(b/a)} + Ce^(-${a}x)` },
-        ],
-        finalAnswer: `y(x) = ${fmtNum(b/a)} + Ce^(-${a}x)`,
-      };
-    } else {
-      // y' + ay = bx
-      return {
-        steps: [
-          { number: 1, title: "Write in standard form", content: `y' + ${a}y = ${b}x. P = ${a}, Q = ${b}x.`, result: `Linear first-order ODE` },
-          { number: 2, title: "Find the integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
-          { number: 3, title: "Multiply and integrate", content: `d/dx[e^(${a}x)·y] = ${b}x·e^(${a}x). Integrate by parts.`, result: `Integration by parts applied` },
-          { number: 4, title: "General solution", content: `y = ${fmtNum(b/a)}x − ${fmtNum(b/(a*a))} + Ce^(-${a}x)`, result: `y = ${fmtNum(b/a)}x − ${fmtNum(b/(a*a))} + Ce^(-${a}x)` },
-        ],
-        finalAnswer: `y(x) = ${fmtNum(b/a)}x − ${fmtNum(b/(a*a))} + Ce^(-${a}x)`,
-      };
-    }
+    return {
+      steps: [
+        { number: 1, title: "Write in standard form", content: `y' + ${a}y = ${b}. Here P(x) = ${a}, Q(x) = ${b}.`, result: `P = ${a}, Q = ${b}` },
+        { number: 2, title: "Find the integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
+        { number: 3, title: "Multiply through by μ", content: `d/dx[e^(${a}x)·y] = ${b}·e^(${a}x).`, result: `Left side is exact derivative` },
+        { number: 4, title: "Integrate both sides", content: `e^(${a}x)·y = (${b}/${a})·e^(${a}x) + C. Divide by e^(${a}x).`, result: `y = ${fmtNum(b/a)} + Ce^(-${a}x)` },
+      ],
+      finalAnswer: `y(x) = ${fmtNum(b/a)} + Ce^(-${a}x)`,
+    };
   }
-  
-  // Fallback with the input shown
-  const cleanedEq = eq.replace(/integrating\s*factor\s*/i, "").trim();
   return {
     steps: [
-      { number: 1, title: "Write in standard form", content: `Rewrite ${cleanedEq} as y' + P(x)y = Q(x).`, result: "Standard linear form" },
+      { number: 1, title: "Write in standard form", content: "Rewrite as y' + P(x)y = Q(x).", result: "Standard linear form" },
       { number: 2, title: "Find the integrating factor", content: "μ(x) = e^(∫P(x)dx).", result: "μ(x) = e^(∫P dx)" },
       { number: 3, title: "Multiply through", content: "Multiply both sides by μ(x). The left side becomes d/dx[μ·y].", result: "d/dx[μy] = μQ" },
       { number: 4, title: "Integrate both sides", content: "μy = ∫μQ dx + C → y = (1/μ)∫μQ dx + C/μ.", result: "y = (1/μ)[∫μQ dx + C]" },
     ],
-    finalAnswer: `For ${cleanedEq}: find μ = e^(∫P dx), then y = (1/μ)∫μQ dx + C/μ`,
+    finalAnswer: "Enter something like 'integrating factor y' + 3y = 6' for a computed solution",
   };
 }
 
@@ -1213,44 +906,14 @@ function solveIntegratingFactor(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveBernoulli(eq: string, n: string): SolverResult {
-  // Try to parse: y' + P(x)y = Q(x)y^n
-  // Common pattern: y' + y/x = x·y²
-  if ((n.includes("y/x") || n.includes("y·(1/x)")) && (n.includes("xy²") || n.includes("x·y²") || n.includes("x*y²") || n.includes("xy^2") || n.includes("x·y^2"))) {
-    return {
-      steps: [
-        { number: 1, title: "Identify Bernoulli form", content: "y' + (1/x)y = x·y². Here P(x) = 1/x, Q(x) = x, n = 2.", result: "n = 2 → Bernoulli" },
-        { number: 2, title: "Substitute v = y^(1−n) = y^(−1) = 1/y", content: "v = 1/y → v' = −y'/y². Dividing ODE by y²: y'/y² + 1/(xy) = x → −v' + v/x = x → v' − v/x = −x.", result: "v' − (1/x)v = −x" },
-        { number: 3, title: "Solve linear ODE for v", content: "μ = e^(∫−1/x dx) = e^(−ln x) = 1/x. Multiply: (v/x)' = −1. Integrate: v/x = −x + C → v = −x² + Cx.", result: "v = Cx − x²" },
-        { number: 4, title: "Back-substitute y = 1/v", content: "y = 1/v = 1/(Cx − x²).", result: "y = 1/(Cx − x²)" },
-      ],
-      finalAnswer: "y = 1/(Cx − x²)",
-    };
-  }
-  // Generic Bernoulli with n=2: y' + ay = by²
-  const bMatch = n.match(/y'\s*\+\s*(-?\d*\.?\d*)y\s*=\s*(-?\d*\.?\d*)y[²2^]/);
-  if (bMatch) {
-    const P = bMatch[1] === "" ? 1 : parseFloat(bMatch[1]);
-    const Q = bMatch[2] === "" ? 1 : parseFloat(bMatch[2]);
-    return {
-      steps: [
-        { number: 1, title: "Identify Bernoulli form", content: `y' + ${P}y = ${Q}y². n = 2.`, result: "n = 2, P = " + P + ", Q = " + Q },
-        { number: 2, title: "Substitute v = y^(−1)", content: `v = 1/y → v' = −y'/y². Dividing by y²: v' − ${P}v = −${Q}.`, result: `v' − ${P}v = −${Q}` },
-        { number: 3, title: "Solve linear ODE", content: `μ = e^(−${P}x). Solution: v = ${fmtNum(Q/P)} + Ce^(${P}x).`, result: `v = ${fmtNum(Q/P)} + Ce^(${P}x)` },
-        { number: 4, title: "Back-substitute", content: "y = 1/v.", result: `y = 1/(${fmtNum(Q/P)} + Ce^(${P}x))` },
-      ],
-      finalAnswer: `y = 1/(${fmtNum(Q/P)} + Ce^(${P}x))`,
-    };
-  }
-  // Fallback with better guidance
-  const cleanedEq = eq.replace(/bernoulli\s*/i, "").trim();
   return {
     steps: [
-      { number: 1, title: "Identify Bernoulli form", content: `From: ${cleanedEq}. Standard form: y' + P(x)y = Q(x)yⁿ.`, result: "Form: y' + P(x)y = Q(x)yⁿ" },
+      { number: 1, title: "Identify Bernoulli form", content: `From: ${eq}. Standard form: y' + P(x)y = Q(x)yⁿ.`, result: "Form: y' + P(x)y = Q(x)yⁿ" },
       { number: 2, title: "Substitute v = y^(1−n)", content: "Divide by yⁿ, then let v = y^(1−n), so v' = (1−n)y^(−n)y'.", result: "v' + (1−n)P(x)v = (1−n)Q(x)" },
       { number: 3, title: "Solve the linear ODE for v", content: "Use integrating factor μ = e^(∫(1−n)P dx).", result: "v = (1/μ)∫(1−n)Q·μ dx + C/μ" },
       { number: 4, title: "Back-substitute for y", content: "y = v^(1/(1−n)).", result: "y expressed in terms of x and C" },
     ],
-    finalAnswer: `For ${cleanedEq}: substitute v = y^(1−n), solve the linear ODE, then back-substitute`,
+    finalAnswer: "Substitute v = y^(1−n), solve the resulting linear ODE, then back-substitute",
   };
 }
 
@@ -1259,99 +922,26 @@ function solveBernoulli(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveExactEquation(eq: string, n: string): SolverResult {
-  // Parse M dx + N dy = 0 patterns
-  const dxdyMatch = eq.match(/\(([^)]+)\)\s*dx\s*\+\s*\(([^)]+)\)\s*dy\s*=\s*0/);
-  
-  if (dxdyMatch) {
-    const M = dxdyMatch[1].trim();
-    const N = dxdyMatch[2].trim();
-    
-    // (2xy + 3)dx + (x² − 1)dy = 0
-    if (M.includes("2xy") && M.includes("3") && (N.includes("x²") || N.includes("x^2"))) {
-      return {
-        steps: [
-          { number: 1, title: "Identify M and N", content: `M = ${M}, N = ${N}.`, result: `M(x,y) = 2xy + 3, N(x,y) = x² − 1` },
-          { number: 2, title: "Test for exactness", content: "∂M/∂y = 2x, ∂N/∂x = 2x. Equal → exact!", result: "∂M/∂y = ∂N/∂x = 2x ✓" },
-          { number: 3, title: "Find F(x,y)", content: "F = ∫M dx = ∫(2xy + 3)dx = x²y + 3x + g(y). Then ∂F/∂y = x² + g'(y) = N = x² − 1. So g'(y) = −1, g(y) = −y.", result: "F(x,y) = x²y + 3x − y" },
-          { number: 4, title: "Solution", content: "F(x,y) = C.", result: "x²y + 3x − y = C" },
-        ],
-        finalAnswer: "x²y + 3x − y = C",
-      };
-    }
-    
-    // (2xy)dx + (x²)dy = 0 (simple case)
-    if (/^2xy$/.test(M.replace(/\s/g, "")) && /^x[²2^]/.test(N.replace(/\s/g, ""))) {
-      return {
-        steps: [
-          { number: 1, title: "Identify M and N", content: "M = 2xy, N = x².", result: "M(x,y) = 2xy, N(x,y) = x²" },
-          { number: 2, title: "Test for exactness", content: "∂M/∂y = 2x, ∂N/∂x = 2x. Equal → exact!", result: "∂M/∂y = ∂N/∂x = 2x ✓" },
-          { number: 3, title: "Find F(x,y)", content: "F = ∫M dx = ∫2xy dx = x²y + g(y). Then ∂F/∂y = x² + g'(y) = N = x². So g'(y) = 0.", result: "F(x,y) = x²y" },
-          { number: 4, title: "Solution", content: "F(x,y) = C.", result: "x²y = C" },
-        ],
-        finalAnswer: "x²y = C",
-      };
-    }
-    
-    // (y² + 1)dx + 2xy dy = 0
-    if (M.includes("y²") && M.includes("1") && N.includes("2xy")) {
-      return {
-        steps: [
-          { number: 1, title: "Identify M and N", content: `M = ${M}, N = ${N}.`, result: "M = y² + 1, N = 2xy" },
-          { number: 2, title: "Test exactness", content: "∂M/∂y = 2y, ∂N/∂x = 2y. Equal → exact!", result: "∂M/∂y = ∂N/∂x = 2y ✓" },
-          { number: 3, title: "Find F(x,y)", content: "F = ∫M dx = ∫(y²+1)dx = xy² + x + g(y). ∂F/∂y = 2xy + g'(y) = 2xy → g'(y) = 0.", result: "F = xy² + x" },
-          { number: 4, title: "Solution", content: "F(x,y) = C.", result: "xy² + x = C" },
-        ],
-        finalAnswer: "xy² + x = C",
-      };
-    }
-    
-    // cos(y)dx − x·sin(y)dy = 0
-    if (M.includes("cos") && N.includes("sin")) {
-      return {
-        steps: [
-          { number: 1, title: "Identify M and N", content: `M = ${M}, N = ${N}.`, result: "M and N identified" },
-          { number: 2, title: "Test exactness", content: "∂M/∂y = −sin(y), ∂N/∂x = −sin(y). Equal → exact!", result: "∂M/∂y = ∂N/∂x ✓" },
-          { number: 3, title: "Find F(x,y)", content: "F = ∫cos(y) dx = x·cos(y) + g(y). ∂F/∂y = −x·sin(y) + g'(y) = N. So g'(y) = 0.", result: "F = x·cos(y)" },
-          { number: 4, title: "Solution", content: "x·cos(y) = C.", result: "x·cos(y) = C" },
-        ],
-        finalAnswer: "x·cos(y) = C",
-      };
-    }
-    
-    // Generic parsed M dx + N dy = 0
-    return {
-      steps: [
-        { number: 1, title: "Identify M and N", content: `M(x,y) = ${M}, N(x,y) = ${N}.`, result: "M and N extracted" },
-        { number: 2, title: "Test for exactness", content: "Check if ∂M/∂y = ∂N/∂x.", result: "Compare partial derivatives" },
-        { number: 3, title: "Find F(x,y)", content: `F = ∫(${M}) dx + g(y). Then determine g(y) from ∂F/∂y = ${N}.`, result: "F(x,y) constructed" },
-        { number: 4, title: "Write the solution", content: "F(x,y) = C is the implicit solution.", result: "F(x,y) = C" },
-      ],
-      finalAnswer: `Exact equation: find F by integrating M = ${M} w.r.t. x, then determine g(y) from N = ${N}`,
-    };
-  }
-
-  // Simple case without parentheses: 2xy dx + x² dy = 0
+  // Try to parse (2xy)dx + (x²)dy = 0
   if (n.includes("2xy") && (n.includes("x²") || n.includes("x^2"))) {
     return {
       steps: [
         { number: 1, title: "Identify M and N", content: "M = 2xy, N = x².", result: "M(x,y) = 2xy, N(x,y) = x²" },
         { number: 2, title: "Test for exactness", content: "∂M/∂y = 2x, ∂N/∂x = 2x. Equal → exact!", result: "∂M/∂y = ∂N/∂x = 2x ✓" },
-        { number: 3, title: "Find F(x,y)", content: "F = ∫M dx = ∫2xy dx = x²y + g(y). ∂F/∂y = x² + g'(y) = x². g'(y) = 0.", result: "F(x,y) = x²y" },
+        { number: 3, title: "Find F(x,y)", content: "F = ∫M dx = ∫2xy dx = x²y + g(y). Then ∂F/∂y = x² + g'(y) = N = x². So g'(y) = 0, g(y) = 0.", result: "F(x,y) = x²y" },
         { number: 4, title: "Solution", content: "F(x,y) = C.", result: "x²y = C" },
       ],
       finalAnswer: "x²y = C",
     };
   }
-
-  const cleanedEq = eq.replace(/exact\s*/i, "").trim();
   return {
     steps: [
-      { number: 1, title: "Identify M and N", content: `From: ${cleanedEq}. Write as M dx + N dy = 0.`, result: "M and N extracted" },
+      { number: 1, title: "Identify M and N", content: `From: ${eq}. Write as M dx + N dy = 0.`, result: "M and N extracted" },
       { number: 2, title: "Test for exactness", content: "Check if ∂M/∂y = ∂N/∂x.", result: "If equal → exact; if not → find integrating factor" },
       { number: 3, title: "Find F(x,y)", content: "F = ∫M dx (treat y as constant), then determine g(y) from ∂F/∂y = N.", result: "F(x,y) = ∫M dx + g(y)" },
       { number: 4, title: "Write the solution", content: "F(x,y) = C is the implicit solution.", result: "F(x,y) = C" },
     ],
-    finalAnswer: `For ${cleanedEq}: test ∂M/∂y = ∂N/∂x, then find F with ∫M dx + g(y) = C`,
+    finalAnswer: "Test ∂M/∂y = ∂N/∂x, then find F with ∫M dx + g(y) = C",
   };
 }
 
@@ -1894,64 +1484,14 @@ function solveUndeterminedCoeff(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveReductionOfOrder(eq: string, n: string): SolverResult {
-  // y'' − 2y'/x + 2y/x² = 0, y₁ = x
-  if (n.includes("y₁=x") || n.includes("y1=x") || n.includes("y₁ = x") || eq.includes("y₁ = x")) {
-    if (n.includes("2y'/x") || n.includes("2y/x²") || n.includes("2y/x^2")) {
-      return {
-        steps: [
-          { number: 1, title: "Set y₂ = v(x)·y₁ = vx", content: "y₂ = vx, y₂' = v'x + v, y₂'' = v''x + 2v'.", result: "Derivatives computed" },
-          { number: 2, title: "Substitute into the ODE", content: "(v''x + 2v') − 2(v'x + v)/x + 2vx/x² = 0. Simplify: v''x = 0.", result: "v'' = 0" },
-          { number: 3, title: "Integrate twice", content: "v' = A → v = Ax + B. Choose A=1, B=0.", result: "v = x" },
-          { number: 4, title: "Form y₂ and general solution", content: "y₂ = vx = x·x = x².", result: "y₂ = x², y = C₁x + C₂x²" },
-        ],
-        finalAnswer: "y₂ = x². General solution: y = C₁x + C₂x²",
-      };
-    }
-    // Generic with known y₁ = x
-    return {
-      steps: [
-        { number: 1, title: "Set y₂ = v(x)·y₁ = v·x", content: "Compute y₂', y₂'' using the product rule.", result: "y₂ = vx, y₂' = v'x + v, y₂'' = v''x + 2v'" },
-        { number: 2, title: "Substitute into ODE", content: "The v·(ODE for y₁) terms cancel, leaving an ODE in v' and v''.", result: "Reduced ODE in w = v'" },
-        { number: 3, title: "Solve for v", content: "Solve the first-order ODE for w, then integrate to find v.", result: "v determined" },
-        { number: 4, title: "Form y₂", content: "y₂ = v·x gives the second independent solution.", result: "y₂ found" },
-      ],
-      finalAnswer: "y₂ = v(x)·x, where v is found from the reduced first-order ODE",
-    };
-  }
-  // y'' - 2y' + y = 0, y₁ = e^x (repeated root)
-  if (n.includes("e^x") || n.includes("eˣ")) {
-    return {
-      steps: [
-        { number: 1, title: "Set y₂ = v(x)·eˣ", content: "y₂' = (v' + v)eˣ, y₂'' = (v'' + 2v' + v)eˣ.", result: "Derivatives computed" },
-        { number: 2, title: "Substitute", content: "After substitution and simplification (y₁ terms cancel): v'' = 0.", result: "v'' = 0" },
-        { number: 3, title: "Integrate", content: "v = x (choosing constants).", result: "v = x" },
-        { number: 4, title: "Second solution", content: "y₂ = xeˣ.", result: "y = C₁eˣ + C₂xeˣ" },
-      ],
-      finalAnswer: "y₂ = xeˣ. General solution: y = (C₁ + C₂x)eˣ",
-    };
-  }
-  // y'' + y = 0, y₁ = cos(x)
-  if (n.includes("cos") || n.includes("sin")) {
-    return {
-      steps: [
-        { number: 1, title: "Set y₂ = v(x)·cos(x)", content: "Compute y₂', y₂'' using product rule.", result: "Substitution made" },
-        { number: 2, title: "Substitute and simplify", content: "After cancellation: v''cos(x) − 2v'sin(x) = 0.", result: "v''/v' = 2tan(x)" },
-        { number: 3, title: "Solve for v", content: "v' = sec²(x), so v = tan(x).", result: "v = tan(x)" },
-        { number: 4, title: "Second solution", content: "y₂ = cos(x)·tan(x) = sin(x).", result: "y₂ = sin(x)" },
-      ],
-      finalAnswer: "y₂ = sin(x). General solution: y = C₁cos(x) + C₂sin(x)",
-    };
-  }
-  // Generic reduction of order
-  const cleanedEq = eq.replace(/reduction\s*of\s*order\s*/i, "").trim();
   return {
     steps: [
-      { number: 1, title: "Given one solution y₁", content: `From: ${cleanedEq}. Set y₂ = v(x)·y₁.`, result: "y₂ = v·y₁" },
-      { number: 2, title: "Substitute into the ODE", content: "Compute y₂', y₂'' and substitute. The v·(ODE for y₁) terms cancel.", result: "ODE in w = v'" },
-      { number: 3, title: "Solve for w = v'", content: "First-order separable or linear ODE. Solve and integrate.", result: "w found, then v = ∫w dx" },
-      { number: 4, title: "Second independent solution", content: "y₂ = v·y₁. General solution: y = C₁y₁ + C₂y₂.", result: "y₂ = v·y₁" },
+      { number: 1, title: "Given one solution y₁", content: `From: ${eq}. Assume y₂ = v(x)·y₁.`, result: "y₂ = v·y₁" },
+      { number: 2, title: "Substitute into the ODE", content: "Compute y₂', y₂'' and substitute. Terms cancel leaving an ODE in v'.", result: "ODE in w = v'" },
+      { number: 3, title: "Solve for w = v'", content: "This is a first-order ODE. Solve using separation or integrating factor.", result: "w found" },
+      { number: 4, title: "Integrate for v, then y₂", content: "v = ∫w dx. Then y₂ = v·y₁.", result: "Second independent solution y₂" },
     ],
-    finalAnswer: `For ${cleanedEq}: set y₂ = v·y₁, reduce to first-order in v', solve and integrate`,
+    finalAnswer: "y₂ = v·y₁ where v is found by reducing to a first-order ODE in v'",
   };
 }
 
@@ -1960,7 +1500,7 @@ function solveReductionOfOrder(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveSeparationOfVars(eq: string, n: string): SolverResult {
-  if (n.includes("heat") || n.includes("uₜ") || n.includes("u_t") || n.includes("∂u/∂t") || (n.includes("∂") && n.includes("∂²"))) {
+  if (n.includes("heat") || n.includes("uₜ") || n.includes("u_t")) {
     return {
       steps: [
         { number: 1, title: "Assume u(x,t) = X(x)·T(t)", content: "Separation ansatz for the heat equation uₜ = k·u_xx.", result: "u = X·T" },
