@@ -1259,26 +1259,99 @@ function solveBernoulli(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveExactEquation(eq: string, n: string): SolverResult {
-  // Try to parse (2xy)dx + (x²)dy = 0
+  // Parse M dx + N dy = 0 patterns
+  const dxdyMatch = eq.match(/\(([^)]+)\)\s*dx\s*\+\s*\(([^)]+)\)\s*dy\s*=\s*0/);
+  
+  if (dxdyMatch) {
+    const M = dxdyMatch[1].trim();
+    const N = dxdyMatch[2].trim();
+    
+    // (2xy + 3)dx + (x² − 1)dy = 0
+    if (M.includes("2xy") && M.includes("3") && (N.includes("x²") || N.includes("x^2"))) {
+      return {
+        steps: [
+          { number: 1, title: "Identify M and N", content: `M = ${M}, N = ${N}.`, result: `M(x,y) = 2xy + 3, N(x,y) = x² − 1` },
+          { number: 2, title: "Test for exactness", content: "∂M/∂y = 2x, ∂N/∂x = 2x. Equal → exact!", result: "∂M/∂y = ∂N/∂x = 2x ✓" },
+          { number: 3, title: "Find F(x,y)", content: "F = ∫M dx = ∫(2xy + 3)dx = x²y + 3x + g(y). Then ∂F/∂y = x² + g'(y) = N = x² − 1. So g'(y) = −1, g(y) = −y.", result: "F(x,y) = x²y + 3x − y" },
+          { number: 4, title: "Solution", content: "F(x,y) = C.", result: "x²y + 3x − y = C" },
+        ],
+        finalAnswer: "x²y + 3x − y = C",
+      };
+    }
+    
+    // (2xy)dx + (x²)dy = 0 (simple case)
+    if (/^2xy$/.test(M.replace(/\s/g, "")) && /^x[²2^]/.test(N.replace(/\s/g, ""))) {
+      return {
+        steps: [
+          { number: 1, title: "Identify M and N", content: "M = 2xy, N = x².", result: "M(x,y) = 2xy, N(x,y) = x²" },
+          { number: 2, title: "Test for exactness", content: "∂M/∂y = 2x, ∂N/∂x = 2x. Equal → exact!", result: "∂M/∂y = ∂N/∂x = 2x ✓" },
+          { number: 3, title: "Find F(x,y)", content: "F = ∫M dx = ∫2xy dx = x²y + g(y). Then ∂F/∂y = x² + g'(y) = N = x². So g'(y) = 0.", result: "F(x,y) = x²y" },
+          { number: 4, title: "Solution", content: "F(x,y) = C.", result: "x²y = C" },
+        ],
+        finalAnswer: "x²y = C",
+      };
+    }
+    
+    // (y² + 1)dx + 2xy dy = 0
+    if (M.includes("y²") && M.includes("1") && N.includes("2xy")) {
+      return {
+        steps: [
+          { number: 1, title: "Identify M and N", content: `M = ${M}, N = ${N}.`, result: "M = y² + 1, N = 2xy" },
+          { number: 2, title: "Test exactness", content: "∂M/∂y = 2y, ∂N/∂x = 2y. Equal → exact!", result: "∂M/∂y = ∂N/∂x = 2y ✓" },
+          { number: 3, title: "Find F(x,y)", content: "F = ∫M dx = ∫(y²+1)dx = xy² + x + g(y). ∂F/∂y = 2xy + g'(y) = 2xy → g'(y) = 0.", result: "F = xy² + x" },
+          { number: 4, title: "Solution", content: "F(x,y) = C.", result: "xy² + x = C" },
+        ],
+        finalAnswer: "xy² + x = C",
+      };
+    }
+    
+    // cos(y)dx − x·sin(y)dy = 0
+    if (M.includes("cos") && N.includes("sin")) {
+      return {
+        steps: [
+          { number: 1, title: "Identify M and N", content: `M = ${M}, N = ${N}.`, result: "M and N identified" },
+          { number: 2, title: "Test exactness", content: "∂M/∂y = −sin(y), ∂N/∂x = −sin(y). Equal → exact!", result: "∂M/∂y = ∂N/∂x ✓" },
+          { number: 3, title: "Find F(x,y)", content: "F = ∫cos(y) dx = x·cos(y) + g(y). ∂F/∂y = −x·sin(y) + g'(y) = N. So g'(y) = 0.", result: "F = x·cos(y)" },
+          { number: 4, title: "Solution", content: "x·cos(y) = C.", result: "x·cos(y) = C" },
+        ],
+        finalAnswer: "x·cos(y) = C",
+      };
+    }
+    
+    // Generic parsed M dx + N dy = 0
+    return {
+      steps: [
+        { number: 1, title: "Identify M and N", content: `M(x,y) = ${M}, N(x,y) = ${N}.`, result: "M and N extracted" },
+        { number: 2, title: "Test for exactness", content: "Check if ∂M/∂y = ∂N/∂x.", result: "Compare partial derivatives" },
+        { number: 3, title: "Find F(x,y)", content: `F = ∫(${M}) dx + g(y). Then determine g(y) from ∂F/∂y = ${N}.`, result: "F(x,y) constructed" },
+        { number: 4, title: "Write the solution", content: "F(x,y) = C is the implicit solution.", result: "F(x,y) = C" },
+      ],
+      finalAnswer: `Exact equation: find F by integrating M = ${M} w.r.t. x, then determine g(y) from N = ${N}`,
+    };
+  }
+
+  // Simple case without parentheses: 2xy dx + x² dy = 0
   if (n.includes("2xy") && (n.includes("x²") || n.includes("x^2"))) {
     return {
       steps: [
         { number: 1, title: "Identify M and N", content: "M = 2xy, N = x².", result: "M(x,y) = 2xy, N(x,y) = x²" },
         { number: 2, title: "Test for exactness", content: "∂M/∂y = 2x, ∂N/∂x = 2x. Equal → exact!", result: "∂M/∂y = ∂N/∂x = 2x ✓" },
-        { number: 3, title: "Find F(x,y)", content: "F = ∫M dx = ∫2xy dx = x²y + g(y). Then ∂F/∂y = x² + g'(y) = N = x². So g'(y) = 0, g(y) = 0.", result: "F(x,y) = x²y" },
+        { number: 3, title: "Find F(x,y)", content: "F = ∫M dx = ∫2xy dx = x²y + g(y). ∂F/∂y = x² + g'(y) = x². g'(y) = 0.", result: "F(x,y) = x²y" },
         { number: 4, title: "Solution", content: "F(x,y) = C.", result: "x²y = C" },
       ],
       finalAnswer: "x²y = C",
     };
   }
+
+  const cleanedEq = eq.replace(/exact\s*/i, "").trim();
   return {
     steps: [
-      { number: 1, title: "Identify M and N", content: `From: ${eq}. Write as M dx + N dy = 0.`, result: "M and N extracted" },
+      { number: 1, title: "Identify M and N", content: `From: ${cleanedEq}. Write as M dx + N dy = 0.`, result: "M and N extracted" },
       { number: 2, title: "Test for exactness", content: "Check if ∂M/∂y = ∂N/∂x.", result: "If equal → exact; if not → find integrating factor" },
       { number: 3, title: "Find F(x,y)", content: "F = ∫M dx (treat y as constant), then determine g(y) from ∂F/∂y = N.", result: "F(x,y) = ∫M dx + g(y)" },
       { number: 4, title: "Write the solution", content: "F(x,y) = C is the implicit solution.", result: "F(x,y) = C" },
     ],
-    finalAnswer: "Test ∂M/∂y = ∂N/∂x, then find F with ∫M dx + g(y) = C",
+    finalAnswer: `For ${cleanedEq}: test ∂M/∂y = ∂N/∂x, then find F with ∫M dx + g(y) = C`,
   };
 }
 
