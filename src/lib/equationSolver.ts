@@ -1960,7 +1960,7 @@ function solveReductionOfOrder(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveSeparationOfVars(eq: string, n: string): SolverResult {
-  if (n.includes("heat") || n.includes("uₜ") || n.includes("u_t")) {
+  if (n.includes("heat") || n.includes("uₜ") || n.includes("u_t") || n.includes("∂u/∂t") || (n.includes("∂") && n.includes("∂²"))) {
     return {
       steps: [
         { number: 1, title: "Assume u(x,t) = X(x)·T(t)", content: "Separation ansatz for the heat equation uₜ = k·u_xx.", result: "u = X·T" },
