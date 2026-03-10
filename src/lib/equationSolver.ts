@@ -440,6 +440,245 @@ export function solveEquation(equation: string): SolverResult {
 }
 
 // ======================================================================
+// INITIAL VALUE PROBLEM SOLVER
+// ======================================================================
+
+function tryIVP(eq: string, n: string): SolverResult | null {
+  // Match: y' = ay, y(0) = b  OR  y' = ay + c, y(0) = b
+  const ivpMatch1 = eq.match(/(?:y'|y′|dy\/dx)\s*=\s*(-?\d*\.?\d*)\s*y\s*(?:,|;)\s*y\(0\)\s*=\s*(-?\d+\.?\d*)/i);
+  if (ivpMatch1) {
+    const a = ivpMatch1[1] === "" || ivpMatch1[1] === undefined ? 1 : parseFloat(ivpMatch1[1]);
+    const y0 = parseFloat(ivpMatch1[2]);
+    return {
+      steps: [
+        { number: 1, title: "Identify the ODE", content: `y' = ${a}y is a first-order linear homogeneous ODE.`, result: `Form: y' = ${a}y` },
+        { number: 2, title: "General solution", content: `Separable: dy/y = ${a} dx → ln|y| = ${a}x + C → y = Ae^(${a}x)`, result: `y(x) = Ae^(${a}x)` },
+        { number: 3, title: "Apply initial condition", content: `y(0) = ${y0}: A·e^0 = ${y0} → A = ${y0}`, result: `A = ${y0}` },
+        { number: 4, title: "Particular solution", content: `Substitute A = ${y0} back.`, result: `y(x) = ${y0}e^(${a}x)` },
+      ],
+      finalAnswer: `y(x) = ${y0}e^(${a}x)`,
+    };
+  }
+
+  // Match: y' + ay = b, y(0) = c
+  const ivpMatch2 = eq.match(/(?:y'|y′|dy\/dx)\s*\+\s*(-?\d*\.?\d*)\s*y\s*=\s*(-?\d+\.?\d*)\s*(?:,|;)\s*y\(0\)\s*=\s*(-?\d+\.?\d*)/i);
+  if (ivpMatch2) {
+    const a = ivpMatch2[1] === "" ? 1 : parseFloat(ivpMatch2[1]);
+    const b = parseFloat(ivpMatch2[2]);
+    const y0 = parseFloat(ivpMatch2[3]);
+    const steadyState = b / a;
+    const A = y0 - steadyState;
+    return {
+      steps: [
+        { number: 1, title: "Standard form", content: `y' + ${a}y = ${b}. P(x) = ${a}, Q(x) = ${b}.`, result: `Integrating factor μ = e^(${a}x)` },
+        { number: 2, title: "General solution", content: `y = ${fmtNum(steadyState)} + Ce^(-${a}x)`, result: `y(x) = ${fmtNum(steadyState)} + Ce^(-${a}x)` },
+        { number: 3, title: "Apply y(0) = " + y0, content: `${y0} = ${fmtNum(steadyState)} + C → C = ${fmtNum(A)}`, result: `C = ${fmtNum(A)}` },
+        { number: 4, title: "Particular solution", content: "Substitute C back.", result: `y(x) = ${fmtNum(steadyState)} + ${fmtNum(A)}e^(-${a}x)` },
+      ],
+      finalAnswer: `y(x) = ${fmtNum(steadyState)} + ${fmtNum(A)}e^(-${a}x)`,
+    };
+  }
+
+  // Match: dy/dx = f(x), y(a) = b (directly integrable)
+  const ivpMatch3 = eq.match(/(?:y'|y′|dy\/dx)\s*=\s*([^,;]+?)\s*(?:,|;)\s*y\((\d+\.?\d*)\)\s*=\s*(-?\d+\.?\d*)/i);
+  if (ivpMatch3) {
+    const rhs = ivpMatch3[1].trim();
+    const x0 = parseFloat(ivpMatch3[2]);
+    const y0 = parseFloat(ivpMatch3[3]);
+    // Check if rhs contains y — if not, it's directly integrable
+    if (!rhs.includes("y")) {
+      return {
+        steps: [
+          { number: 1, title: "Identify type", content: `y' = ${rhs} with y(${x0}) = ${y0}. RHS has no y → directly integrable.`, result: "Direct integration" },
+          { number: 2, title: "Integrate", content: `y = ∫(${rhs}) dx + C`, result: `y = ∫${rhs} dx + C` },
+          { number: 3, title: "Apply IC", content: `y(${x0}) = ${y0} determines C.`, result: `C determined from IC` },
+        ],
+        finalAnswer: `y = ∫(${rhs}) dx + C, where C is found from y(${x0}) = ${y0}`,
+      };
+    }
+    // Contains y — classify
+    if (rhs.match(/^-?\d*\.?\d*\s*y$/)) {
+      // y' = ay
+      const aMatch = rhs.match(/^(-?\d*\.?\d*)\s*y$/);
+      const a = aMatch?.[1] === "" || aMatch?.[1] === undefined ? 1 : aMatch?.[1] === "-" ? -1 : parseFloat(aMatch![1]);
+      const C = y0 / Math.exp(a * x0);
+      return {
+        steps: [
+          { number: 1, title: "Identify", content: `y' = ${a}y → separable exponential ODE.`, result: `General: y = Ae^(${a}x)` },
+          { number: 2, title: "Apply IC", content: `y(${x0}) = ${y0}: A·e^(${a}·${x0}) = ${y0}`, result: `A = ${fmtNum(C)}` },
+          { number: 3, title: "Solution", content: `y(x) = ${fmtNum(C)}e^(${a}x)`, result: `y(x) = ${fmtNum(C)}e^(${a}x)` },
+        ],
+        finalAnswer: `y(x) = ${fmtNum(C)}e^(${a}x)`,
+      };
+    }
+    return {
+      steps: [
+        { number: 1, title: "Identify the ODE", content: `y' = ${rhs} with initial condition y(${x0}) = ${y0}.`, result: "IVP identified" },
+        { number: 2, title: "Solve the ODE", content: "Determine the equation type (separable, linear, exact) and find the general solution.", result: "General solution y = f(x, C)" },
+        { number: 3, title: "Apply initial condition", content: `Substitute x = ${x0}, y = ${y0} to find C.`, result: "C determined" },
+      ],
+      finalAnswer: `Solve y' = ${rhs} and apply y(${x0}) = ${y0} to find the unique solution`,
+    };
+  }
+
+  return null;
+}
+
+// ======================================================================
+// NONHOMOGENEOUS SECOND-ORDER SOLVER
+// ======================================================================
+
+function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
+  // Match: y'' + by' + cy = g(x) where g(x) ≠ 0
+  // First check if there's a nonzero RHS
+  const nhMatch = n.match(/y''\s*([+-]\s*\d*\.?\d*)y'\s*([+-]\s*\d*\.?\d*)y\s*=\s*(.+)/);
+  if (!nhMatch) {
+    // Try without y' term: y'' + cy = g(x)
+    const nhMatch2 = n.match(/y''\s*([+-]\s*\d*\.?\d*)y\s*=\s*(.+)/);
+    if (nhMatch2) {
+      const c = parseCoeff(nhMatch2[1].replace(/\s/g, ""));
+      const gx = nhMatch2[2].trim();
+      if (gx === "0") return null; // homogeneous, let normal handler deal with it
+      return solveNonhomWithCoeffs(1, 0, c, gx, eq);
+    }
+    return null;
+  }
+  
+  const b = parseCoeff(nhMatch[1].replace(/\s/g, ""));
+  const c = parseCoeff(nhMatch[2].replace(/\s/g, ""));
+  const gx = nhMatch[3].trim();
+  
+  if (gx === "0") return null; // homogeneous
+  
+  return solveNonhomWithCoeffs(1, b, c, gx, eq);
+}
+
+function solveNonhomWithCoeffs(a: number, b: number, c: number, gx: string, eq: string): SolverResult {
+  const disc = b * b - 4 * a * c;
+  let yh: string;
+  
+  if (disc > 0) {
+    const r1 = (-b + Math.sqrt(disc)) / (2 * a);
+    const r2 = (-b - Math.sqrt(disc)) / (2 * a);
+    yh = `C₁e^(${fmtNum(r1)}x) + C₂e^(${fmtNum(r2)}x)`;
+  } else if (disc === 0) {
+    const r = -b / (2 * a);
+    yh = `(C₁ + C₂x)e^(${fmtNum(r)}x)`;
+  } else {
+    const alpha = -b / (2 * a);
+    const beta = Math.sqrt(-disc) / (2 * a);
+    yh = `e^(${fmtNum(alpha)}x)[C₁cos(${fmtNum(beta)}x) + C₂sin(${fmtNum(beta)}x)]`;
+  }
+
+  const ngx = norm(gx);
+  let yp = "";
+  let ypMethod = "";
+
+  // Detect g(x) type for undetermined coefficients
+  const expMatch = ngx.match(/^(\d*)e\^\(?(-?\d+)x?\)?$/);
+  if (expMatch || ngx === "e^x" || ngx === "eˣ" || ngx.match(/^\d*e\^x$/)) {
+    const coeffG = expMatch?.[1] ? parseInt(expMatch[1]) : (ngx.match(/^(\d+)e/)?.[1] ? parseInt(ngx.match(/^(\d+)e/)![1]) : 1);
+    const expVal = expMatch?.[2] ? parseInt(expMatch[2]) : 1;
+    // Check resonance
+    const charAtExp = a * expVal * expVal + b * expVal + c;
+    if (charAtExp !== 0) {
+      const A = coeffG / charAtExp;
+      yp = `${fmtNum(A)}e^(${expVal}x)`;
+      ypMethod = `Try yₚ = Ae^(${expVal}x). Substituting: A(${a}·${expVal}² + ${b}·${expVal} + ${c})e^(${expVal}x) = ${coeffG}e^(${expVal}x). A·${charAtExp} = ${coeffG}, so A = ${fmtNum(A)}.`;
+    } else {
+      // Resonance — check if repeated
+      const charDeriv = 2 * a * expVal + b;
+      if (charDeriv !== 0) {
+        const A = coeffG / charDeriv;
+        yp = `${fmtNum(A)}xe^(${expVal}x)`;
+        ypMethod = `e^(${expVal}x) is part of yₕ (resonance). Try yₚ = Axe^(${expVal}x). A = ${fmtNum(A)}.`;
+      } else {
+        const A = coeffG / (2 * a);
+        yp = `${fmtNum(A)}x²e^(${expVal}x)`;
+        ypMethod = `Double resonance. Try yₚ = Ax²e^(${expVal}x). A = ${fmtNum(A)}.`;
+      }
+    }
+  } else if (ngx.includes("sin") || ngx.includes("cos")) {
+    yp = "A·cos(ωx) + B·sin(ωx)";
+    ypMethod = "For trig forcing, guess yₚ = A·cos(ωx) + B·sin(ωx), substitute, and match coefficients.";
+  } else if (/^\d*x(\^?\d+)?$/.test(ngx) || /^\d+$/.test(ngx)) {
+    yp = "polynomial of same degree";
+    ypMethod = "For polynomial forcing, guess yₚ as a polynomial of the same degree and match coefficients.";
+  } else {
+    yp = "determined by undetermined coefficients or variation of parameters";
+    ypMethod = `For g(x) = ${gx}, choose appropriate trial function based on the form of g(x).`;
+  }
+
+  return {
+    steps: [
+      { number: 1, title: "Solve homogeneous equation", content: `${a === 1 ? "" : a}y'' ${b >= 0 ? "+" : ""}${b}y' ${c >= 0 ? "+" : ""}${c}y = 0. Characteristic: r² ${b >= 0 ? "+" : ""}${b}r ${c >= 0 ? "+" : ""}${c} = 0.`, result: `yₕ = ${yh}` },
+      { number: 2, title: "Find particular solution", content: ypMethod, result: `yₚ = ${yp}` },
+      { number: 3, title: "General solution", content: "y = yₕ + yₚ", result: `y = ${yh} + ${yp}` },
+    ],
+    finalAnswer: `y = ${yh} + ${yp}`,
+  };
+}
+
+// ======================================================================
+// FIRST-ORDER LINEAR ODE (without keyword prefix)
+// Handles: dy/dx + P(x)y = Q(x) or y' + ay = b
+// ======================================================================
+
+function tryFirstOrderLinear(eq: string, n: string): SolverResult | null {
+  // dy/dx + ay = bx or dy/dx + ay = b (constant coefficients)
+  const m1 = n.match(/(?:dy\/dx|y'|y′)\s*\+\s*(-?\d*\.?\d*)y\s*=\s*(-?\d+\.?\d*)(x?)$/);
+  if (m1) {
+    const a = m1[1] === "" ? 1 : parseFloat(m1[1]);
+    const b = parseFloat(m1[2]);
+    const hasX = m1[3] === "x";
+    
+    if (!hasX) {
+      // y' + ay = b
+      const steadyState = b / a;
+      return {
+        steps: [
+          { number: 1, title: "Standard form", content: `y' + ${a}y = ${b}. P(x) = ${a}, Q(x) = ${b}.`, result: `Linear first-order ODE` },
+          { number: 2, title: "Integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ = e^(${a}x)` },
+          { number: 3, title: "Multiply and integrate", content: `d/dx[e^(${a}x)·y] = ${b}e^(${a}x). Integrate: e^(${a}x)·y = ${fmtNum(b/a)}e^(${a}x) + C.`, result: `Integrated` },
+          { number: 4, title: "Solve for y", content: `Divide by e^(${a}x).`, result: `y = ${fmtNum(steadyState)} + Ce^(-${a}x)` },
+        ],
+        finalAnswer: `y(x) = ${fmtNum(steadyState)} + Ce^(-${a}x)`,
+      };
+    } else {
+      // y' + ay = bx — integrating factor gives a more complex integral
+      return {
+        steps: [
+          { number: 1, title: "Standard form", content: `y' + ${a}y = ${b}x. P = ${a}, Q = ${b}x.`, result: "Linear first-order ODE" },
+          { number: 2, title: "Integrating factor", content: `μ = e^(${a}x).`, result: `μ = e^(${a}x)` },
+          { number: 3, title: "Integrate", content: `e^(${a}x)·y = ∫${b}x·e^(${a}x) dx. By parts: = ${b}[xe^(${a}x)/${a} − e^(${a}x)/${a}²] + C`, result: "Integration by parts" },
+          { number: 4, title: "Solve for y", content: `y = ${b}x/${a} − ${b}/${a}² + Ce^(-${a}x)`, result: `y = ${fmtNum(b/a)}x − ${fmtNum(b/(a*a))} + Ce^(-${a}x)` },
+        ],
+        finalAnswer: `y(x) = ${fmtNum(b/a)}x − ${fmtNum(b/(a*a))} + Ce^(-${a}x)`,
+      };
+    }
+  }
+
+  // dy/dx + ay = b where written with dy/dx specifically (handle the "/" in dy/dx)
+  const m2 = eq.match(/dy\/dx\s*\+\s*(-?\d*\.?\d*)\s*y\s*=\s*(-?\d+\.?\d*)\s*$/i);
+  if (m2) {
+    const a = m2[1] === "" ? 1 : parseFloat(m2[1]);
+    const b = parseFloat(m2[2]);
+    const ss = b / a;
+    return {
+      steps: [
+        { number: 1, title: "Standard form", content: `dy/dx + ${a}y = ${b}.`, result: `P = ${a}, Q = ${b}` },
+        { number: 2, title: "Integrating factor", content: `μ = e^(∫${a} dx) = e^(${a}x).`, result: `μ = e^(${a}x)` },
+        { number: 3, title: "Multiply and integrate", content: `d/dx[μy] = ${b}μ. Integrate both sides.`, result: `e^(${a}x)·y = ${fmtNum(ss)}e^(${a}x) + C` },
+        { number: 4, title: "General solution", content: `Divide by e^(${a}x).`, result: `y = ${fmtNum(ss)} + Ce^(-${a}x)` },
+      ],
+      finalAnswer: `y(x) = ${fmtNum(ss)} + Ce^(-${a}x)`,
+    };
+  }
+
+  return null;
+}
+
+// ======================================================================
 // HELPER FUNCTIONS
 // ======================================================================
 
