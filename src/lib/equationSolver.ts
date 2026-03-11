@@ -399,7 +399,6 @@ export function solveEquation(equation: string): SolverResult {
       { number: 3, title: "Suggestions", content: `Our solver handles: quadratics, linear equations, derivatives, integrals, first/second-order ODEs, separable/exact/Bernoulli/Cauchy-Euler equations, Laplace transforms, and more.`, result: `Try: ${suggestions.slice(0, 3).join(" • ")}` },
     ],
     finalAnswer: `Could not solve "${trimmed}". Try: ${suggestions[Math.floor(Math.random() * suggestions.length)]}`,
-    finalAnswer: `This equation type is not yet supported. Try an example like "${suggestions[Math.floor(Math.random() * suggestions.length)]}"`,
   };
 }
 
