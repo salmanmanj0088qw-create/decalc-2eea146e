@@ -903,6 +903,35 @@ function solveIntegratingFactor(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveBernoulli(eq: string, n: string): SolverResult {
+  // Try to parse y' + Py = Qy² (n=2 case)
+  const clean = n.replace(/−/g, "-").replace(/\s/g, "");
+  const m1 = clean.match(/y'([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)y[²2^]/);
+  if (m1) {
+    const P = parseCoeff(m1[1]);
+    const Q = m1[2] === "" || m1[2] === "+" ? 1 : m1[2] === "-" ? -1 : parseFloat(m1[2]);
+    const equil = P !== 0 ? fmtNum(Q / P) : "0";
+    return {
+      steps: [
+        { number: 1, title: "Identify Bernoulli form", content: `y' + ${P}y = ${Q}y². This is Bernoulli with n = 2.`, result: "Substitute v = 1/y" },
+        { number: 2, title: "Transform to linear ODE", content: `v = 1/y → v' = -y⁻²y'. Divide original by y²: v' - ${P}v = -${Q}`, result: `v' - ${P}v = ${-Q}` },
+        { number: 3, title: "Solve linear ODE for v", content: `Integrating factor μ = e^(${-P}x).`, result: `v = ${equil} + Ce^(${P}x)` },
+        { number: 4, title: "Back-substitute y = 1/v", content: `y = 1/(${equil} + Ce^(${P}x))`, result: `y = 1/(${equil} + Ce^(${P}x))` },
+      ],
+      finalAnswer: `y = 1/(${equil} + Ce^(${P}x))`,
+    };
+  }
+  // y' + y = y² (common textbook)
+  if (clean.includes("y'+y=y") && (clean.includes("y²") || clean.includes("y^2") || clean.includes("y2"))) {
+    return {
+      steps: [
+        { number: 1, title: "Identify Bernoulli form", content: "y' + y = y². Here P = 1, Q = 1, n = 2.", result: "v = 1/y" },
+        { number: 2, title: "Transform", content: "v' - v = -1 (first-order linear in v).", result: "v' - v = -1" },
+        { number: 3, title: "Solve for v", content: "Integrating factor e^(-x): v = 1 + Ce^x.", result: "v = 1 + Ceˣ" },
+        { number: 4, title: "Back-substitute", content: "y = 1/v = 1/(1 + Ceˣ).", result: "y = 1/(1 + Ceˣ)" },
+      ],
+      finalAnswer: "y = 1/(1 + Ceˣ)",
+    };
+  }
   return {
     steps: [
       { number: 1, title: "Identify Bernoulli form", content: `From: ${eq}. Standard form: y' + P(x)y = Q(x)yⁿ.`, result: "Form: y' + P(x)y = Q(x)yⁿ" },
