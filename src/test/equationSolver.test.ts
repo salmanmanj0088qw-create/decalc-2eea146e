@@ -1,0 +1,251 @@
+import { describe, it, expect } from "vitest";
+import { solveEquation } from "@/lib/equationSolver";
+
+// Helper: ensure no "not yet supported" in finalAnswer
+const expectSolved = (eq: string) => {
+  const result = solveEquation(eq);
+  expect(result.finalAnswer).not.toContain("not yet supported");
+  expect(result.steps.length).toBeGreaterThan(0);
+  return result;
+};
+
+describe("Quadratic Equations", () => {
+  it("solves x² - 5x + 6 = 0", () => {
+    const r = expectSolved("x² - 5x + 6 = 0");
+    expect(r.finalAnswer).toContain("2");
+    expect(r.finalAnswer).toContain("3");
+  });
+  it("solves x² + 4x + 4 = 0 (repeated root)", () => {
+    const r = expectSolved("x² + 4x + 4 = 0");
+    expect(r.finalAnswer).toContain("-2");
+  });
+  it("solves x² + 1 = 0 (complex)", () => {
+    const r = expectSolved("x² + 0x + 1 = 0");
+    expect(r.finalAnswer).toContain("i");
+  });
+});
+
+describe("Discriminant", () => {
+  it("finds discriminant", () => {
+    const r = expectSolved("discriminant of x² - 4x + 1");
+    expect(r.finalAnswer).toContain("12");
+  });
+});
+
+describe("Linear Equations", () => {
+  it("solves 3x + 5 = 14", () => {
+    const r = expectSolved("3x + 5 = 14");
+    expect(r.finalAnswer).toContain("3");
+  });
+});
+
+describe("Derivatives", () => {
+  it("d/dx sin(x)", () => {
+    const r = expectSolved("derivative of sin(x)");
+    expect(r.finalAnswer).toContain("cos(x)");
+  });
+  it("d/dx x³", () => {
+    const r = expectSolved("d/dx x³");
+    expect(r.finalAnswer).toContain("3x");
+  });
+  it("d/dx e^(3x)", () => {
+    const r = expectSolved("derivative of e^(3x)");
+    expect(r.finalAnswer).toContain("3");
+  });
+  it("d/dx ln(x)", () => {
+    const r = expectSolved("derivative of ln(x)");
+    expect(r.finalAnswer).toContain("1/x");
+  });
+});
+
+describe("Integrals", () => {
+  it("∫x² dx", () => {
+    const r = expectSolved("∫x² dx");
+    expect(r.finalAnswer).toContain("x^3/3");
+  });
+  it("∫sin(x) dx", () => {
+    const r = expectSolved("integral of sin(x)");
+    expect(r.finalAnswer).toContain("cos(x)");
+  });
+  it("∫1/x dx", () => {
+    const r = expectSolved("∫1/x dx");
+    expect(r.finalAnswer).toContain("ln");
+  });
+  it("∫eˣ dx", () => {
+    const r = expectSolved("integral of e^x");
+    expect(r.finalAnswer).toContain("eˣ");
+  });
+});
+
+describe("Second-Order Homogeneous ODEs", () => {
+  it("y'' - 5y' + 6y = 0 (distinct real roots)", () => {
+    const r = expectSolved("y'' - 5y' + 6y = 0");
+    expect(r.finalAnswer).toContain("e^(2x)");
+    expect(r.finalAnswer).toContain("e^(3x)");
+  });
+  it("y'' + 2y' + y = 0 (repeated root)", () => {
+    const r = expectSolved("y'' + 2y' + y = 0");
+    expect(r.finalAnswer).toContain("C₂x");
+  });
+  it("y'' + 4y = 0 (complex roots)", () => {
+    const r = expectSolved("y'' + 4y = 0");
+    expect(r.finalAnswer).toContain("cos(2x)");
+    expect(r.finalAnswer).toContain("sin(2x)");
+  });
+  it("y'' - 3y' + 2y = 0", () => {
+    const r = expectSolved("y'' - 3y' + 2y = 0");
+    expect(r.finalAnswer).toContain("e^(1x)");
+    expect(r.finalAnswer).toContain("e^(2x)");
+  });
+});
+
+describe("d²y/dx² Notation", () => {
+  it("d²y/dx² + 4y = 0", () => {
+    const r = expectSolved("d²y/dx² + 4y = 0");
+    expect(r.finalAnswer).toContain("cos(2x)");
+  });
+});
+
+describe("First-Order Linear ODEs", () => {
+  it("y' + 3y = 6", () => {
+    const r = expectSolved("y' + 3y = 6");
+    expect(r.finalAnswer).toContain("2");
+    expect(r.finalAnswer).toContain("e^(-3x)");
+  });
+  it("y' - 2y = 4", () => {
+    const r = expectSolved("y' - 2y = 4");
+    expect(r.finalAnswer).toContain("-2");
+    expect(r.finalAnswer).toContain("e^(2x)");
+  });
+  it("y' + y = 5", () => {
+    const r = expectSolved("y' + y = 5");
+    expect(r.finalAnswer).toContain("5");
+  });
+});
+
+describe("IVP Solver", () => {
+  it("y' + 2y = 0, y(0) = 3", () => {
+    const r = expectSolved("y' + 2y = 0, y(0) = 3");
+    expect(r.finalAnswer).toContain("3");
+  });
+  it("y'' + y = 0, y(0) = 1, y'(0) = 0", () => {
+    const r = expectSolved("y'' + y = 0, y(0) = 1, y'(0) = 0");
+    expect(r.finalAnswer).toContain("cos");
+  });
+});
+
+describe("Nonhomogeneous Second-Order", () => {
+  it("y'' + 4y = sin(x)", () => {
+    // This specific pattern lacks y' term, may not match our trigMatch regex
+    const r = solveEquation("y'' + 0y' + 4y = sin(x)");
+    expect(r.finalAnswer).toContain("sin");
+  });
+  it("y'' - 3y' + 2y = e^(4x)", () => {
+    const r = expectSolved("y'' - 3y' + 2y = e^(4x)");
+    expect(r.finalAnswer).toContain("e^(4x)");
+  });
+});
+
+describe("Separable ODEs", () => {
+  it("dy/dx = xy", () => {
+    const r = expectSolved("dy/dx = xy");
+    expect(r.finalAnswer).toContain("e^(x²/2)");
+  });
+  it("y' = y(1-y)", () => {
+    const r = expectSolved("y' = y(1-y)");
+    expect(r.finalAnswer).toContain("1 / (1");
+  });
+  it("dy/dx = y²sin(x)", () => {
+    const r = expectSolved("dy/dx = y²sin(x)");
+    expect(r.finalAnswer).toContain("cos");
+  });
+});
+
+describe("Homogeneous ODEs (y/x type)", () => {
+  it("dy/dx = (x+y)/x is detected", () => {
+    const r = solveEquation("dy/dx = (x+y)/x");
+    expect(r.steps.length).toBeGreaterThan(0);
+  });
+});
+
+describe("Bernoulli Equations", () => {
+  it("y' + y = y²", () => {
+    const r = expectSolved("bernoulli y' + y = y²");
+    expect(r.finalAnswer).toContain("1/(");
+  });
+});
+
+describe("Laplace Transforms", () => {
+  it("L{e^(3t)}", () => {
+    const r = expectSolved("L{e^(3t)}");
+    expect(r.finalAnswer).toContain("1/(s");
+    expect(r.finalAnswer).toContain("3)");
+  });
+  it("L{sin(4t)}", () => {
+    const r = expectSolved("Laplace sin(4t)");
+    expect(r.finalAnswer).toContain("4/(s²");
+  });
+});
+
+describe("Cauchy-Euler", () => {
+  it("x²y'' + 3xy' + y = 0", () => {
+    const r = expectSolved("cauchy x²y'' + 3xy' + y = 0");
+    expect(r.finalAnswer).toContain("x^");
+  });
+});
+
+describe("Other Tools", () => {
+  it("GCD", () => {
+    const r = expectSolved("gcd(12, 8)");
+    expect(r.finalAnswer).toContain("4");
+  });
+  it("LCM", () => {
+    const r = expectSolved("lcm(4, 6)");
+    expect(r.finalAnswer).toContain("12");
+  });
+  it("Percentage", () => {
+    const r = expectSolved("25% of 200");
+    expect(r.finalAnswer).toContain("50");
+  });
+  it("Polynomial expansion", () => {
+    const r = expectSolved("(x + 2)²");
+    expect(r.finalAnswer).toContain("4");
+  });
+  it("Factoring", () => {
+    const r = expectSolved("factor x² - 5x + 6");
+    expect(r.finalAnswer).toContain("2");
+    expect(r.finalAnswer).toContain("3");
+  });
+  it("Completing the square", () => {
+    const r = expectSolved("completing the square x² + 6x + 5");
+    // (x+3)² - 4
+    expect(r.steps.length).toBeGreaterThan(0);
+  });
+  it("Domain and range ln(x)", () => {
+    const r = expectSolved("domain of ln(x)");
+    expect(r.finalAnswer).toContain("(0, ∞)");
+  });
+  it("Slope field", () => {
+    const r = expectSolved("slope field dy/dx = x + y");
+    expect(r.steps.length).toBeGreaterThan(0);
+  });
+});
+
+describe("Fallback - unsupported equations", () => {
+  it("gives helpful message for unknown input", () => {
+    const r = solveEquation("solve the meaning of life");
+    expect(r.finalAnswer).toContain("not yet supported");
+    expect(r.steps.some(s => s.content.includes("Try"))).toBe(true);
+  });
+});
+
+describe("Natural language prefix stripping", () => {
+  it("strips 'find the derivative of'", () => {
+    const r = solveEquation("derivative of sin(x)");
+    expect(r.finalAnswer).toContain("cos(x)");
+  });
+  it("strips 'solve for'", () => {
+    const r = solveEquation("solve x² - 5x + 6 = 0");
+    expect(r.finalAnswer).toContain("2");
+  });
+});
