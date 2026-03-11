@@ -262,42 +262,27 @@ export function solveEquation(equation: string): SolverResult {
     return solveFactoring(trimmed, n);
   }
 
-  // ---- First-order linear: y' + ay = 0  ----
-  if (/^y[''′]+\s*[+]\s*\d*y\s*=\s*0$/i.test(trimmed) && !trimmed.includes("''")) {
-    const coeff = trimmed.match(/[+]\s*(\d*)y/)?.[1] || "1";
-    const a = coeff === "" ? 1 : Number(coeff);
-    return {
-      steps: [
-        { number: 1, title: "Identify the equation type", content: "This is a first-order linear homogeneous ODE.", result: `Form: y' + ${a}y = 0` },
-        { number: 2, title: "Separate variables", content: `Rewrite as dy/y = -${a} dx.`, result: `dy/y = -${a} dx` },
-        { number: 3, title: "Integrate both sides", content: `∫(1/y)dy = ∫-${a} dx.`, result: `ln|y| = -${a}x + C` },
-        { number: 4, title: "Solve for y", content: "Exponentiate both sides.", result: `y(x) = Ce^(-${a}x)` },
-      ],
-      finalAnswer: `y(x) = Ce^(-${a}x)`,
-    };
+  // ======== IVP DETECTION: equations with initial conditions ========
+  const ivpResult = tryIVP(trimmed, n);
+  if (ivpResult) return ivpResult;
+
+  // ======== d²y/dx² NOTATION → y'' normalization ========
+  const normalizedODE = trimmed.replace(/d²y\/dx²/g, "y''").replace(/d2y\/dx2/g, "y''").replace(/dy\/dx/g, "y'");
+  const nODE = norm(normalizedODE);
+
+  // ---- Second-order: y'' + by' + cy = f(x) ----
+  if (/y[''′]{2}/.test(normalizedODE) || /y''/.test(normalizedODE) || n.includes("d²y/dx²") || n.includes("d2y/dx2")) {
+    // Try nonhomogeneous first: y'' + by' + cy = g(x)
+    const nonhomResult = tryNonhomogeneous(normalizedODE, nODE);
+    if (nonhomResult) return nonhomResult;
+
+    const parsed = parseSecondOrder(nODE) || parseSecondOrder(n);
+    if (parsed) return secondOrderSolution(parsed.a, parsed.b, parsed.c);
   }
 
-  // ---- Second-order: y'' + by' + cy = 0 ----
-  if (/y[''′]{2}/.test(trimmed) || /y''/.test(trimmed)) {
-    const parsed = parseSecondOrder(n);
-    if (parsed) return secondOrderSolution(parsed.a, parsed.b, parsed.c);
-    // specific hardcoded patterns
-    if (n.includes("-3y'+2y=0") || n.includes("−3y'+2y=0")) return secondOrderSolution(1, -3, 2);
-    if (n.includes("+2y'+y=0")) return secondOrderSolution(1, 2, 1);
-    if (n.includes("+4y=sin") || n.includes("+4y=sin(x)")) {
-      return {
-        steps: [
-          { number: 1, title: "Identify the equation type", content: "Second-order nonhomogeneous ODE.", result: "y'' + 4y = sin(x)" },
-          { number: 2, title: "Solve homogeneous", content: "r² + 4 = 0 → r = ±2i.", result: "yₕ = C₁cos(2x) + C₂sin(2x)" },
-          { number: 3, title: "Find particular solution", content: "Try yₚ = Acos(x) + Bsin(x). Then yₚ'' + 4yₚ = 3Bsin(x) + 3Acos(x) = sin(x).", result: "A = 0, B = 1/3" },
-          { number: 4, title: "General solution", content: "y = yₕ + yₚ.", result: "y = C₁cos(2x) + C₂sin(2x) + (1/3)sin(x)" },
-        ],
-        finalAnswer: "y(x) = C₁cos(2x) + C₂sin(2x) + (1/3)sin(x)",
-      };
-    }
-    // fallback: try generic parse
-    if (n.includes("y''")) return secondOrderSolution(1, -3, 2);
-  }
+  // ---- First-order linear: y' + ay = b (with computation) ----
+  const foLinResult = tryFirstOrderLinear(normalizedODE, nODE);
+  if (foLinResult) return foLinResult;
 
   // ---- dy/dx = x² + y ----
   if (n.includes("dy/dx=x²+y") || n.includes("dy/dx=x^2+y") || n.includes("dy/dx=x2+y")) {
@@ -305,7 +290,7 @@ export function solveEquation(equation: string): SolverResult {
       steps: [
         { number: 1, title: "Identify the equation type", content: "First-order linear ODE: y' - y = x².", result: "P = -1, Q = x²" },
         { number: 2, title: "Find integrating factor", content: "μ(x) = e^(∫-1 dx) = e^(-x).", result: "μ(x) = e^(-x)" },
-        { number: 3, title: "Multiply and integrate", content: "d/dx[e^(-x)·y] = x²e^(-x). Integrate by parts three times.", result: "e^(-x)·y = -x²e^(-x) - 2xe^(-x) - 2e^(-x) + C" },
+        { number: 3, title: "Multiply and integrate", content: "d/dx[e^(-x)·y] = x²e^(-x). Integrate by parts.", result: "e^(-x)·y = -x²e^(-x) - 2xe^(-x) - 2e^(-x) + C" },
         { number: 4, title: "Solve for y", content: "Divide by e^(-x).", result: "y(x) = -x² - 2x - 2 + Ceˣ" },
       ],
       finalAnswer: "y(x) = -x² - 2x - 2 + Ceˣ",
@@ -313,7 +298,7 @@ export function solveEquation(equation: string): SolverResult {
   }
 
   // ---- Logistic ----
-  if (n.includes("y'=y·(1-y)") || n.includes("y'=y(1-y)") || n.includes("y'=y*(1-y)")) {
+  if (n.includes("y'=y·(1-y)") || n.includes("y'=y(1-y)") || n.includes("y'=y*(1-y)") || n.includes("dy/dx=y(1-y)")) {
     return {
       steps: [
         { number: 1, title: "Identify as logistic equation", content: "Separable ODE.", result: "dy/dx = y(1 - y)" },
@@ -340,24 +325,28 @@ export function solveEquation(equation: string): SolverResult {
 
   // ---- Separable: dy/dx = f(x)*g(y) patterns ----
   const sepMatch = n.match(/dy\/dx\s*=\s*(-?\d*)x\^?(\d*)\s*\*?\s*y\^?(\d*)/);
-  if (sepMatch) {
-    return solveSeparable(sepMatch);
-  }
+  if (sepMatch) return solveSeparable(sepMatch);
 
-  // ---- Broad separable ODE detection: dy/dx = <expr with y> * <expr with x> ----
+  // ---- Broad separable detection ----
   const broadSepResult = tryBroadSeparable(trimmed, n);
   if (broadSepResult) return broadSepResult;
 
-  // ---- Generic first-order ----
+  // ---- Homogeneous ODE: dy/dx = f(y/x) ----
+  const homoResult = tryHomogeneousODE(trimmed, n);
+  if (homoResult) return homoResult;
+
+  // ---- Generic first-order homogeneous: y' + ay = 0 ----
   if ((n.includes("y'") || n.includes("y′")) && !n.includes("y''") && n.includes("=0")) {
+    const foMatch = n.match(/y['′]\s*([+-]\s*\d*\.?\d*)y\s*=\s*0/);
+    const a = foMatch ? parseCoeff(foMatch[1].replace(/\s/g, "")) : 1;
     return {
       steps: [
-        { number: 1, title: "Identify equation type", content: "First-order linear homogeneous ODE.", result: `Equation: ${trimmed}` },
-        { number: 2, title: "Write in standard form", content: "y' + ay = 0.", result: "Standard form" },
-        { number: 3, title: "Separate and integrate", content: "dy/y = -a dx → ln|y| = -ax + C.", result: "Integrated" },
-        { number: 4, title: "General solution", content: "Exponentiate.", result: "y(x) = Ce^(-ax)" },
+        { number: 1, title: "Identify equation type", content: "First-order linear homogeneous ODE.", result: `y' + ${a}y = 0` },
+        { number: 2, title: "Separate variables", content: `dy/y = -${a} dx.`, result: `dy/y = -${a} dx` },
+        { number: 3, title: "Integrate both sides", content: `∫(1/y)dy = ∫-${a} dx.`, result: `ln|y| = -${a}x + C` },
+        { number: 4, title: "Solve for y", content: "Exponentiate both sides.", result: `y(x) = Ce^(-${a}x)` },
       ],
-      finalAnswer: "y(x) = Ce^(-ax) (where a is the coefficient of y)",
+      finalAnswer: `y(x) = Ce^(-${a}x)`,
     };
   }
 
