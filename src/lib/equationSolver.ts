@@ -1,16 +1,21 @@
 // Comprehensive equation classifier and solver engine
 // Handles 40+ equation patterns with real computed step-by-step solutions
+// Enhanced with mathjs + algebrite CAS libraries for symbolic computation
 
-interface SolverStep {
+import { tryCAS } from './casEngine';
+
+export interface SolverStep {
   number: number;
   title: string;
   content: string;
   result?: string;
 }
 
-interface SolverResult {
+export interface SolverResult {
   steps: SolverStep[];
   finalAnswer: string;
+  equationType?: string;
+  method?: string;
 }
 
 const norm = (eq: string) => eq.replace(/\s+/g, "").toLowerCase();
@@ -39,6 +44,8 @@ export function solveEquation(equation: string): SolverResult {
     const a = qm?.a ?? 1, b = qm?.b ?? -4, c = qm?.c ?? 1;
     const disc = b * b - 4 * a * c;
     return {
+      equationType: "Discriminant",
+      method: "Quadratic discriminant formula: Δ = b² − 4ac",
       steps: [
         { number: 1, title: "Identify coefficients", content: `From the quadratic expression.`, result: `a = ${a}, b = ${b}, c = ${c}` },
         { number: 2, title: "Apply discriminant formula", content: `Δ = b² − 4ac = (${b})² − 4(${a})(${c}).`, result: `Δ = ${b * b} − ${4 * a * c} = ${disc}` },
@@ -364,6 +371,21 @@ export function solveEquation(equation: string): SolverResult {
   const arithResult = tryArithmetic(trimmed);
   if (arithResult) return arithResult;
 
+  // ======== CAS FALLBACK: Use mathjs/algebrite before giving up ========
+  try {
+    const casResult = tryCAS(trimmed);
+    if (casResult && casResult.success) {
+      return {
+        steps: casResult.steps || [
+          { number: 1, title: "CAS Engine", content: `Processed: ${trimmed}`, result: casResult.result || "" },
+        ],
+        finalAnswer: (casResult as any).finalAnswer || casResult.result || "",
+        equationType: casResult.equationType || "Expression",
+        method: casResult.method || "Computer Algebra System",
+      };
+    }
+  } catch {}
+
   // ---- Generic fallback ----
   const suggestions = [
     "y'' + 2y' + y = 0",
@@ -375,10 +397,10 @@ export function solveEquation(equation: string): SolverResult {
   return {
     steps: [
       { number: 1, title: "Equation received", content: `We received: ${trimmed}`, result: "Parsing input" },
-      { number: 2, title: "Classification", content: "This equation type is not yet supported by our automated solver.", result: "No matching pattern found" },
-      { number: 3, title: "What you can try", content: `Our solver handles quadratics, integrals, derivatives, separable ODEs, second-order ODEs, and more. Try one of these formats: ${suggestions.slice(0, 3).join(" • ")}`, result: "See examples below" },
+      { number: 2, title: "Analysis", content: "Our pattern matching and CAS engine could not classify this equation. This may be an unsupported format.", result: "Try reformatting" },
+      { number: 3, title: "Suggestions", content: `Our solver handles: quadratics, linear equations, derivatives, integrals, first/second-order ODEs, separable/exact/Bernoulli/Cauchy-Euler equations, Laplace transforms, and more.`, result: `Try: ${suggestions.slice(0, 3).join(" • ")}` },
     ],
-    finalAnswer: `This equation type is not yet supported. Try an example like "${suggestions[Math.floor(Math.random() * suggestions.length)]}"`,
+    finalAnswer: `Could not solve "${trimmed}". Try: ${suggestions[Math.floor(Math.random() * suggestions.length)]}`,
   };
 }
 
@@ -750,6 +772,8 @@ function solveQuadratic(a: number, b: number, c: number): SolverResult {
     const x1 = (-b + Math.sqrt(disc)) / (2 * a);
     const x2 = (-b - Math.sqrt(disc)) / (2 * a);
     return {
+      equationType: "Quadratic equation",
+      method: "Quadratic formula: x = (-b ± √Δ) / 2a",
       steps: [
         { number: 1, title: "Identify coefficients", content: `From ${a}x² + ${b}x + ${c} = 0.`, result: `a = ${a}, b = ${b}, c = ${c}` },
         { number: 2, title: "Compute discriminant", content: `Δ = b² − 4ac = (${b})² − 4(${a})(${c}).`, result: `Δ = ${disc} > 0 → two real roots` },
@@ -2554,6 +2578,8 @@ function secondOrderSolution(a: number, b: number, c: number): SolverResult {
     const r1 = (-b + Math.sqrt(disc)) / (2 * a);
     const r2 = (-b - Math.sqrt(disc)) / (2 * a);
     return {
+      equationType: "Second-order linear homogeneous ODE",
+      method: "Characteristic equation (distinct real roots)",
       steps: [
         { number: 1, title: "Identify equation type", content: "Second-order linear homogeneous ODE with constant coefficients.", result: `${a === 1 ? "" : a}y'' ${b >= 0 ? "+" : ""}${b}y' ${c >= 0 ? "+" : ""}${c}y = 0` },
         { number: 2, title: "Characteristic equation", content: "Replace y'' → r², y' → r, y → 1.", result: `${a === 1 ? "" : a}r² ${b >= 0 ? "+" : ""}${b}r ${c >= 0 ? "+" : ""}${c} = 0` },
@@ -2565,6 +2591,8 @@ function secondOrderSolution(a: number, b: number, c: number): SolverResult {
   } else if (disc === 0) {
     const r = -b / (2 * a);
     return {
+      equationType: "Second-order linear homogeneous ODE",
+      method: "Characteristic equation (repeated root)",
       steps: [
         { number: 1, title: "Identify equation type", content: "Second-order homogeneous ODE.", result: `Coefficients: a=${a}, b=${b}, c=${c}` },
         { number: 2, title: "Characteristic equation", content: `${a === 1 ? "" : a}r² ${b >= 0 ? "+" : ""}${b}r ${c >= 0 ? "+" : ""}${c} = 0.`, result: `Quadratic in r` },
@@ -2577,6 +2605,8 @@ function secondOrderSolution(a: number, b: number, c: number): SolverResult {
     const alpha = -b / (2 * a);
     const beta = Math.sqrt(-disc) / (2 * a);
     return {
+      equationType: "Second-order linear homogeneous ODE",
+      method: "Characteristic equation (complex conjugate roots)",
       steps: [
         { number: 1, title: "Identify equation type", content: "Second-order homogeneous ODE.", result: `Coefficients: a=${a}, b=${b}, c=${c}` },
         { number: 2, title: "Characteristic equation", content: `${a === 1 ? "" : a}r² ${b >= 0 ? "+" : ""}${b}r ${c >= 0 ? "+" : ""}${c} = 0.`, result: `Quadratic in r` },
