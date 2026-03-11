@@ -153,7 +153,7 @@ describe("Separable ODEs", () => {
   });
   it("y' = y(1-y)", () => {
     const r = expectSolved("y' = y(1-y)");
-    expect(r.finalAnswer).toContain("1/(1");
+    expect(r.finalAnswer).toContain("1 / (1");
   });
   it("dy/dx = y²sin(x)", () => {
     const r = expectSolved("dy/dx = y²sin(x)");
