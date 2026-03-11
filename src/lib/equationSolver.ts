@@ -383,6 +383,282 @@ export function solveEquation(equation: string): SolverResult {
 }
 
 // ======================================================================
+// NEW SOLVER FUNCTIONS: IVP, First-order linear, Nonhomogeneous, Homogeneous
+// ======================================================================
+
+function tryIVP(eq: string, n: string): SolverResult | null {
+  // Detect equations with initial conditions like y(0)=1
+  const icMatch = eq.match(/y\((\d+)\)\s*=\s*(-?\d+\.?\d*)/);
+  const icMatch2 = eq.match(/y'\((\d+)\)\s*=\s*(-?\d+\.?\d*)/);
+  if (!icMatch) return null;
+
+  const x0 = parseFloat(icMatch[1]);
+  const y0 = parseFloat(icMatch[2]);
+  const yp0 = icMatch2 ? parseFloat(icMatch2[2]) : null;
+
+  // Remove IC parts to get the DE
+  const dePart = eq.replace(/,?\s*y'\?\(\d+\)\s*=\s*-?\d+\.?\d*/g, "").replace(/,?\s*y\(\d+\)\s*=\s*-?\d+\.?\d*/g, "").trim();
+  const nDE = norm(dePart);
+
+  // First-order: y' + ay = b with y(x0) = y0
+  const foMatch = nDE.replace(/−/g,"-").replace(/\s/g,"").match(/y'([+-]\d*\.?\d*)y=(-?\d*\.?\d*)/);
+  if (foMatch && yp0 === null) {
+    const a = parseCoeff(foMatch[1]);
+    const b = foMatch[2] === "" ? 0 : parseFloat(foMatch[2]);
+    const equil = a !== 0 ? b / a : 0;
+    const C = y0 - equil;
+    const solution = a !== 0 ? `${fmtNum(equil)} + ${fmtNum(C)}e^(${fmtNum(-a)}(x - ${x0}))` : `${y0} + ${b}(x - ${x0})`;
+    return {
+      steps: [
+        { number: 1, title: "Identify equation type", content: `First-order linear ODE with IC: y' + ${a}y = ${b}, y(${x0}) = ${y0}.`, result: `P = ${a}, Q = ${b}` },
+        { number: 2, title: "General solution", content: `Using integrating factor e^(${a}x): y = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x).`, result: `y = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)` },
+        { number: 3, title: "Apply initial condition", content: `y(${x0}) = ${y0}: ${y0} = ${fmtNum(equil)} + C·e^(${fmtNum(-a * x0)}). C = ${fmtNum(C)}.`, result: `C = ${fmtNum(C)}` },
+        { number: 4, title: "Particular solution", content: `Substitute C back.`, result: `y(x) = ${solution}` },
+      ],
+      finalAnswer: `y(x) = ${solution}`,
+    };
+  }
+
+  // Second-order: y'' + by' + cy = 0 with y(0) = y0, y'(0) = yp0
+  const soMatch = nDE.replace(/−/g,"-").replace(/\s/g,"").match(/y''([+-]\d*\.?\d*)y'([+-]\d*\.?\d*)y=0/);
+  const soMatch2 = nDE.replace(/−/g,"-").replace(/\s/g,"").match(/y''([+-]\d*\.?\d*)y=0/);
+  if ((soMatch || soMatch2) && yp0 !== null) {
+    const b = soMatch ? parseCoeff(soMatch[1]) : 0;
+    const c = soMatch ? parseCoeff(soMatch[2]) : (soMatch2 ? parseCoeff(soMatch2![1]) : 0);
+    const disc = b * b - 4 * c;
+    if (disc > 0) {
+      const r1 = (-b + Math.sqrt(disc)) / 2;
+      const r2 = (-b - Math.sqrt(disc)) / 2;
+      // C1 + C2 = y0, C1*r1 + C2*r2 = yp0
+      const C2 = (yp0 - r1 * y0) / (r2 - r1);
+      const C1 = y0 - C2;
+      return {
+        steps: [
+          { number: 1, title: "Characteristic equation", content: `r² + ${b}r + ${c} = 0. Δ = ${disc} > 0.`, result: `r₁ = ${fmtNum(r1)}, r₂ = ${fmtNum(r2)}` },
+          { number: 2, title: "General solution", content: `y = C₁e^(${fmtNum(r1)}x) + C₂e^(${fmtNum(r2)}x).`, result: `General form` },
+          { number: 3, title: "Apply ICs", content: `y(${x0}) = ${y0} → C₁ + C₂ = ${y0}. y'(${x0}) = ${yp0} → ${fmtNum(r1)}C₁ + ${fmtNum(r2)}C₂ = ${yp0}.`, result: `C₁ = ${fmtNum(C1)}, C₂ = ${fmtNum(C2)}` },
+          { number: 4, title: "Particular solution", content: `Substitute constants.`, result: `y = ${fmtNum(C1)}e^(${fmtNum(r1)}x) + ${fmtNum(C2)}e^(${fmtNum(r2)}x)` },
+        ],
+        finalAnswer: `y(x) = ${fmtNum(C1)}e^(${fmtNum(r1)}x) + ${fmtNum(C2)}e^(${fmtNum(r2)}x)`,
+      };
+    } else if (disc === 0) {
+      const r = -b / 2;
+      // C1 = y0, C2 = yp0 - r*y0
+      const C1 = y0;
+      const C2 = yp0 - r * y0;
+      return {
+        steps: [
+          { number: 1, title: "Characteristic equation", content: `r² + ${b}r + ${c} = 0. Δ = 0 → repeated root.`, result: `r = ${fmtNum(r)}` },
+          { number: 2, title: "General solution", content: `y = (C₁ + C₂x)e^(${fmtNum(r)}x).`, result: `Repeated root form` },
+          { number: 3, title: "Apply ICs", content: `C₁ = ${fmtNum(C1)}, C₂ = ${fmtNum(C2)}.`, result: `Constants determined` },
+          { number: 4, title: "Particular solution", content: `y = (${fmtNum(C1)} + ${fmtNum(C2)}x)e^(${fmtNum(r)}x)`, result: `y = (${fmtNum(C1)} + ${fmtNum(C2)}x)e^(${fmtNum(r)}x)` },
+        ],
+        finalAnswer: `y(x) = (${fmtNum(C1)} + ${fmtNum(C2)}x)e^(${fmtNum(r)}x)`,
+      };
+    } else {
+      const alpha = -b / 2;
+      const beta = Math.sqrt(-disc) / 2;
+      const C1 = y0;
+      const C2 = (yp0 - alpha * y0) / beta;
+      return {
+        steps: [
+          { number: 1, title: "Characteristic equation", content: `r² + ${b}r + ${c} = 0. Δ = ${disc} < 0.`, result: `r = ${fmtNum(alpha)} ± ${fmtNum(beta)}i` },
+          { number: 2, title: "General solution", content: `y = e^(${fmtNum(alpha)}x)[C₁cos(${fmtNum(beta)}x) + C₂sin(${fmtNum(beta)}x)].`, result: `Complex root form` },
+          { number: 3, title: "Apply ICs", content: `C₁ = ${fmtNum(C1)}, C₂ = ${fmtNum(C2)}.`, result: `Constants determined` },
+          { number: 4, title: "Particular solution", content: `Substitute.`, result: `y = e^(${fmtNum(alpha)}x)[${fmtNum(C1)}cos(${fmtNum(beta)}x) + ${fmtNum(C2)}sin(${fmtNum(beta)}x)]` },
+        ],
+        finalAnswer: `y(x) = e^(${fmtNum(alpha)}x)[${fmtNum(C1)}cos(${fmtNum(beta)}x) + ${fmtNum(C2)}sin(${fmtNum(beta)}x)]`,
+      };
+    }
+  }
+
+  return null;
+}
+
+function tryFirstOrderLinear(eq: string, n: string): SolverResult | null {
+  // Match y' + ay = b  or  y' - ay = b  (constant coefficients, non-zero RHS)
+  const clean = n.replace(/−/g, "-").replace(/\s/g, "");
+  // y' + ay = b where b != 0
+  const m = clean.match(/^y'([+-]\d*\.?\d*)y=([+-]?\d+\.?\d*)$/);
+  if (!m) return null;
+  const a = parseCoeff(m[1]);
+  const b = parseFloat(m[2]);
+  if (b === 0) return null; // Let homogeneous handler take it
+  const equil = a !== 0 ? b / a : 0;
+  return {
+    steps: [
+      { number: 1, title: "Identify equation type", content: `First-order linear ODE: y' + ${a}y = ${b}.`, result: `P = ${a}, Q = ${b}` },
+      { number: 2, title: "Find integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
+      { number: 3, title: "Multiply and integrate", content: `d/dx[e^(${a}x)·y] = ${b}e^(${a}x). Integrate: e^(${a}x)·y = ${fmtNum(equil)}·e^(${a}x) + C.`, result: `Integrated both sides` },
+      { number: 4, title: "Solve for y", content: `Divide by e^(${a}x).`, result: `y(x) = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)` },
+    ],
+    finalAnswer: `y(x) = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)`,
+  };
+}
+
+function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
+  // y'' + by' + cy = g(x) where g(x) is not zero
+  const clean = n.replace(/−/g, "-").replace(/\s/g, "");
+  
+  // y'' + by' + cy = ke^(ax) 
+  const expMatch = clean.match(/y''([+-]\d*\.?\d*)y'([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)e\^?\(?(-?\d*\.?\d*)x\)?/);
+  if (expMatch) {
+    const b = parseCoeff(expMatch[1]);
+    const c = parseCoeff(expMatch[2]);
+    const k = expMatch[3] === "" || expMatch[3] === "+" ? 1 : expMatch[3] === "-" ? -1 : parseFloat(expMatch[3]);
+    const alpha = expMatch[4] === "" || expMatch[4] === "+" ? 1 : expMatch[4] === "-" ? -1 : parseFloat(expMatch[4]);
+    
+    const disc = b * b - 4 * c;
+    const r1 = (-b + Math.sqrt(Math.abs(disc))) / 2;
+    const r2 = (-b - Math.sqrt(Math.abs(disc))) / 2;
+    
+    let homSol: string;
+    if (disc > 0) homSol = `C₁e^(${fmtNum(r1)}x) + C₂e^(${fmtNum(r2)}x)`;
+    else if (disc === 0) homSol = `(C₁ + C₂x)e^(${fmtNum(r1)}x)`;
+    else { const al = -b/2, be = Math.sqrt(-disc)/2; homSol = `e^(${fmtNum(al)}x)[C₁cos(${fmtNum(be)}x) + C₂sin(${fmtNum(be)}x)]`; }
+
+    // Check resonance
+    const charVal = alpha * alpha + b * alpha + c;
+    let yp: string, mult = 0;
+    if (Math.abs(charVal) > 0.001) {
+      const A = k / charVal;
+      yp = `${fmtNum(A)}e^(${fmtNum(alpha)}x)`;
+    } else {
+      // Resonance: multiply by x
+      const charDeriv = 2 * alpha + b;
+      if (Math.abs(charDeriv) > 0.001) {
+        mult = 1;
+        const A = k / charDeriv;
+        yp = `${fmtNum(A)}xe^(${fmtNum(alpha)}x)`;
+      } else {
+        mult = 2;
+        const A = k / 2;
+        yp = `${fmtNum(A)}x²e^(${fmtNum(alpha)}x)`;
+      }
+    }
+    
+    return {
+      steps: [
+        { number: 1, title: "Solve homogeneous", content: `r² + ${b}r + ${c} = 0.`, result: `yₕ = ${homSol}` },
+        { number: 2, title: "Guess particular solution", content: `g(x) = ${k}e^(${fmtNum(alpha)}x). ${mult > 0 ? `Resonance detected (multiply by x${mult > 1 ? "²" : ""}).` : "No resonance."} Try yₚ = A${mult > 0 ? "x" : ""}${mult > 1 ? "²" : ""}e^(${fmtNum(alpha)}x).`, result: `Undetermined coefficient method` },
+        { number: 3, title: "Substitute and solve for A", content: `Substituting yₚ into the ODE and matching coefficients.`, result: `yₚ = ${yp}` },
+        { number: 4, title: "General solution", content: `y = yₕ + yₚ`, result: `y = ${homSol} + ${yp}` },
+      ],
+      finalAnswer: `y = ${homSol} + ${yp}`,
+    };
+  }
+  
+  // y'' + by' + cy = k*sin(wx) or k*cos(wx)
+  const trigMatch = clean.match(/y''([+-]\d*\.?\d*)y'?([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)(sin|cos)\(?(\d*\.?\d*)x\)?/);
+  if (trigMatch) {
+    const hasYp = clean.includes("y'");
+    const b = hasYp ? parseCoeff(trigMatch[1]) : 0;
+    const c = hasYp ? parseCoeff(trigMatch[2]) : parseCoeff(trigMatch[1]);
+    const k = trigMatch[3] === "" || trigMatch[3] === "+" ? 1 : trigMatch[3] === "-" ? -1 : parseFloat(trigMatch[3]);
+    const trig = trigMatch[4];
+    const w = trigMatch[5] === "" ? 1 : parseFloat(trigMatch[5]);
+    
+    const disc = b * b - 4 * c;
+    let homSol: string;
+    if (disc > 0) { const r1=(-b+Math.sqrt(disc))/2, r2=(-b-Math.sqrt(disc))/2; homSol = `C₁e^(${fmtNum(r1)}x) + C₂e^(${fmtNum(r2)}x)`; }
+    else if (disc === 0) { const r=-b/2; homSol = `(C₁ + C₂x)e^(${fmtNum(r)}x)`; }
+    else { const al=-b/2, be=Math.sqrt(-disc)/2; homSol = `e^(${fmtNum(al)}x)[C₁cos(${fmtNum(be)}x) + C₂sin(${fmtNum(be)}x)]`; }
+
+    // yp = A*cos(wx) + B*sin(wx), substitute: (-w²+c)A + bwB = (trig=cos ? k : 0), -bwA + (-w²+c)B = (trig=sin ? k : 0)
+    const D = (-w*w + c) * (-w*w + c) + (b*w) * (b*w);
+    const rhs_cos = trig === "cos" ? k : 0;
+    const rhs_sin = trig === "sin" ? k : 0;
+    const A = ((-w*w+c)*rhs_cos + b*w*rhs_sin) / D;
+    const B = ((-w*w+c)*rhs_sin - b*w*rhs_cos) / D;
+    const yp = `${fmtNum(A)}cos(${fmtNum(w)}x) + ${fmtNum(B)}sin(${fmtNum(w)}x)`;
+    
+    return {
+      steps: [
+        { number: 1, title: "Solve homogeneous", content: `r² + ${b}r + ${c} = 0.`, result: `yₕ = ${homSol}` },
+        { number: 2, title: "Guess yₚ", content: `For ${trig}(${fmtNum(w)}x) forcing: try yₚ = Acos(${fmtNum(w)}x) + Bsin(${fmtNum(w)}x).`, result: `Undetermined coefficients` },
+        { number: 3, title: "Solve for A and B", content: `Substitute, match cos and sin coefficients.`, result: `A = ${fmtNum(A)}, B = ${fmtNum(B)}` },
+        { number: 4, title: "General solution", content: `y = yₕ + yₚ`, result: `y = ${homSol} + ${yp}` },
+      ],
+      finalAnswer: `y = ${homSol} + ${yp}`,
+    };
+  }
+
+  // y'' + by' + cy = k (constant RHS)
+  const constMatch = clean.match(/y''([+-]\d*\.?\d*)y'?([+-]\d*\.?\d*)y=([+-]?\d+\.?\d*)$/);
+  if (constMatch) {
+    const hasYp = clean.includes("y'") && !clean.match(/y''[+-]/)?.[0]?.endsWith("y=");
+    const b = hasYp ? parseCoeff(constMatch[1]) : 0;
+    const c = hasYp ? parseCoeff(constMatch[2]) : parseCoeff(constMatch[1]);
+    const k = parseFloat(constMatch[3]);
+    
+    if (c !== 0) {
+      const yp = k / c;
+      const disc = b * b - 4 * c;
+      let homSol: string;
+      if (disc > 0) { const r1=(-b+Math.sqrt(disc))/2, r2=(-b-Math.sqrt(disc))/2; homSol = `C₁e^(${fmtNum(r1)}x) + C₂e^(${fmtNum(r2)}x)`; }
+      else if (disc === 0) { const r=-b/2; homSol = `(C₁ + C₂x)e^(${fmtNum(r)}x)`; }
+      else { const al=-b/2, be=Math.sqrt(-disc)/2; homSol = `e^(${fmtNum(al)}x)[C₁cos(${fmtNum(be)}x) + C₂sin(${fmtNum(be)}x)]`; }
+
+      return {
+        steps: [
+          { number: 1, title: "Solve homogeneous", content: `r² + ${b}r + ${c} = 0.`, result: `yₕ = ${homSol}` },
+          { number: 2, title: "Particular solution", content: `For constant RHS, try yₚ = A. Then cA = ${k}.`, result: `A = ${fmtNum(yp)}` },
+          { number: 3, title: "General solution", content: `y = yₕ + yₚ`, result: `y = ${homSol} + ${fmtNum(yp)}` },
+        ],
+        finalAnswer: `y = ${homSol} + ${fmtNum(yp)}`,
+      };
+    }
+  }
+
+  return null;
+}
+
+function tryHomogeneousODE(eq: string, n: string): SolverResult | null {
+  // Detect dy/dx = y/x, dy/dx = (x+y)/x, dy/dx = (y²+xy)/x², etc.
+  const rhsMatch = eq.match(/(?:dy\/dx|y'|y′)\s*=\s*(.+)/i);
+  if (!rhsMatch) return null;
+  const rhs = rhsMatch[1].trim();
+  const nr = norm(rhs);
+
+  // dy/dx = y/x
+  if (nr === "y/x") {
+    return {
+      steps: [
+        { number: 1, title: "Identify as homogeneous ODE", content: "dy/dx = y/x = f(y/x). Let v = y/x, so y = vx.", result: "v = y/x" },
+        { number: 2, title: "Substitute", content: "y' = v + xv'. So v + xv' = v → xv' = 0.", result: "v' = 0" },
+        { number: 3, title: "Integrate", content: "v = C → y/x = C → y = Cx.", result: "y = Cx" },
+      ],
+      finalAnswer: "y = Cx",
+    };
+  }
+  // dy/dx = (x+y)/x = 1 + y/x
+  if (nr === "(x+y)/x" || nr === "1+y/x" || nr === "(y+x)/x") {
+    return {
+      steps: [
+        { number: 1, title: "Identify as homogeneous ODE", content: "dy/dx = 1 + y/x. Let v = y/x.", result: "v = y/x" },
+        { number: 2, title: "Substitute", content: "v + xv' = 1 + v → xv' = 1.", result: "v' = 1/x" },
+        { number: 3, title: "Integrate", content: "v = ln|x| + C → y = x(ln|x| + C).", result: "y = x·ln|x| + Cx" },
+      ],
+      finalAnswer: "y = x·ln|x| + Cx",
+    };
+  }
+  // dy/dx = (x²+y²)/(2xy)
+  if (nr.includes("x²+y²") && nr.includes("2xy") || nr.includes("(x^2+y^2)/(2xy)")) {
+    return {
+      steps: [
+        { number: 1, title: "Identify as homogeneous ODE", content: "Divide top and bottom by x²: dy/dx = (1 + (y/x)²)/(2(y/x)).", result: "v = y/x substitution" },
+        { number: 2, title: "Substitute v = y/x", content: "v + xv' = (1+v²)/(2v) → xv' = (1-v²)/(2v).", result: "Separable in v" },
+        { number: 3, title: "Separate and integrate", content: "∫2v/(1-v²) dv = ∫dx/x → -ln|1-v²| = ln|x| + C.", result: "Integrated" },
+        { number: 4, title: "Back-substitute", content: "x(1-(y/x)²) = C → x² - y² = Cx.", result: "x² - y² = Cx" },
+      ],
+      finalAnswer: "x² - y² = Cx",
+    };
+  }
+
+  return null;
+}
+
+// ======================================================================
 // HELPER FUNCTIONS
 // ======================================================================
 
