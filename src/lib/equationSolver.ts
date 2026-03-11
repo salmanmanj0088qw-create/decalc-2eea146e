@@ -440,19 +440,27 @@ function tryParseQuadratic(eq: string, n: string): QuadCoeffs | null {
 }
 
 function parseSecondOrder(n: string): QuadCoeffs | null {
-  // y'' + by' + cy = 0
-  const m1 = n.match(/y''\s*([+-]\s*\d*\.?\d*)y'\s*([+-]\s*\d*\.?\d*)y\s*=\s*0/);
+  // y'' + by' + cy = 0 (with unicode minus support)
+  const clean = n.replace(/−/g, "-").replace(/\s/g, "");
+  const m1 = clean.match(/y''\s*([+-]\d*\.?\d*)y'\s*([+-]\d*\.?\d*)y\s*=\s*0/);
   if (m1) {
-    const b = parseCoeff(m1[1].replace(/\s/g, ""));
-    const c = parseCoeff(m1[2].replace(/\s/g, ""));
+    const b = parseCoeff(m1[1]);
+    const c = parseCoeff(m1[2]);
     return { a: 1, b, c };
   }
+  // ay'' + by' + cy = 0
+  const m3 = clean.match(/(\d+)y''\s*([+-]\d*\.?\d*)y'\s*([+-]\d*\.?\d*)y\s*=\s*0/);
+  if (m3) {
+    return { a: parseInt(m3[1]), b: parseCoeff(m3[2]), c: parseCoeff(m3[3]) };
+  }
   // y'' + cy = 0 (no y' term)
-  const m2 = n.match(/y''\s*([+-]\s*\d*\.?\d*)y\s*=\s*0/);
+  const m2 = clean.match(/y''\s*([+-]\d*\.?\d*)y\s*=\s*0/);
   if (m2) {
-    const c = parseCoeff(m2[1].replace(/\s/g, ""));
+    const c = parseCoeff(m2[1]);
     return { a: 1, b: 0, c };
   }
+  // y'' = 0 (trivial)
+  if (clean === "y''=0") return { a: 1, b: 0, c: 0 };
   return null;
 }
 
