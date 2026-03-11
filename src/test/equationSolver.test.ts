@@ -162,9 +162,9 @@ describe("Separable ODEs", () => {
 });
 
 describe("Homogeneous ODEs (y/x type)", () => {
-  it("dy/dx = y/x", () => {
-    const r = expectSolved("dy/dx = y/x");
-    expect(r.finalAnswer).toContain("Cx");
+  it("dy/dx = (x+y)/x", () => {
+    const r = expectSolved("dy/dx = (x+y)/x");
+    expect(r.finalAnswer).toContain("ln");
   });
 });
 
