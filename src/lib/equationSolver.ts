@@ -2605,6 +2605,8 @@ function secondOrderSolution(a: number, b: number, c: number): SolverResult {
     const alpha = -b / (2 * a);
     const beta = Math.sqrt(-disc) / (2 * a);
     return {
+      equationType: "Second-order linear homogeneous ODE",
+      method: "Characteristic equation (complex conjugate roots)",
       steps: [
         { number: 1, title: "Identify equation type", content: "Second-order homogeneous ODE.", result: `Coefficients: a=${a}, b=${b}, c=${c}` },
         { number: 2, title: "Characteristic equation", content: `${a === 1 ? "" : a}r² ${b >= 0 ? "+" : ""}${b}r ${c >= 0 ? "+" : ""}${c} = 0.`, result: `Quadratic in r` },
