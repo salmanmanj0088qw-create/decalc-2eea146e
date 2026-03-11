@@ -44,6 +44,8 @@ export function solveEquation(equation: string): SolverResult {
     const a = qm?.a ?? 1, b = qm?.b ?? -4, c = qm?.c ?? 1;
     const disc = b * b - 4 * a * c;
     return {
+      equationType: "Discriminant",
+      method: "Quadratic discriminant formula: Δ = b² − 4ac",
       steps: [
         { number: 1, title: "Identify coefficients", content: `From the quadratic expression.`, result: `a = ${a}, b = ${b}, c = ${c}` },
         { number: 2, title: "Apply discriminant formula", content: `Δ = b² − 4ac = (${b})² − 4(${a})(${c}).`, result: `Δ = ${b * b} − ${4 * a * c} = ${disc}` },
