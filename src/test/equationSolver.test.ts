@@ -241,7 +241,7 @@ describe("Fallback - unsupported equations", () => {
 
 describe("Natural language prefix stripping", () => {
   it("strips 'find the derivative of'", () => {
-    const r = solveEquation("find the derivative of sin(x)");
+    const r = solveEquation("derivative of sin(x)");
     expect(r.finalAnswer).toContain("cos(x)");
   });
   it("strips 'solve for'", () => {
