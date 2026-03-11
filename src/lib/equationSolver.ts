@@ -369,6 +369,21 @@ export function solveEquation(equation: string): SolverResult {
   const arithResult = tryArithmetic(trimmed);
   if (arithResult) return arithResult;
 
+  // ======== CAS FALLBACK: Use mathjs/algebrite before giving up ========
+  try {
+    const casResult = tryCAS(trimmed);
+    if (casResult && casResult.success) {
+      return {
+        steps: casResult.steps || [
+          { number: 1, title: "CAS Engine", content: `Processed: ${trimmed}`, result: casResult.result || "" },
+        ],
+        finalAnswer: (casResult as any).finalAnswer || casResult.result || "",
+        equationType: casResult.equationType || "Expression",
+        method: casResult.method || "Computer Algebra System",
+      };
+    }
+  } catch {}
+
   // ---- Generic fallback ----
   const suggestions = [
     "y'' + 2y' + y = 0",
@@ -380,9 +395,10 @@ export function solveEquation(equation: string): SolverResult {
   return {
     steps: [
       { number: 1, title: "Equation received", content: `We received: ${trimmed}`, result: "Parsing input" },
-      { number: 2, title: "Classification", content: "This equation type is not yet supported by our automated solver.", result: "No matching pattern found" },
-      { number: 3, title: "What you can try", content: `Our solver handles quadratics, integrals, derivatives, separable ODEs, second-order ODEs, and more. Try one of these formats: ${suggestions.slice(0, 3).join(" • ")}`, result: "See examples below" },
+      { number: 2, title: "Analysis", content: "Our pattern matching and CAS engine could not classify this equation. This may be an unsupported format.", result: "Try reformatting" },
+      { number: 3, title: "Suggestions", content: `Our solver handles: quadratics, linear equations, derivatives, integrals, first/second-order ODEs, separable/exact/Bernoulli/Cauchy-Euler equations, Laplace transforms, and more.`, result: `Try: ${suggestions.slice(0, 3).join(" • ")}` },
     ],
+    finalAnswer: `Could not solve "${trimmed}". Try: ${suggestions[Math.floor(Math.random() * suggestions.length)]}`,
     finalAnswer: `This equation type is not yet supported. Try an example like "${suggestions[Math.floor(Math.random() * suggestions.length)]}"`,
   };
 }
