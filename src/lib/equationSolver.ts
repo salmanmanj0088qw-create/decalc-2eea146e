@@ -1,16 +1,21 @@
 // Comprehensive equation classifier and solver engine
 // Handles 40+ equation patterns with real computed step-by-step solutions
+// Enhanced with mathjs + algebrite CAS libraries for symbolic computation
 
-interface SolverStep {
+import { tryCAS } from './casEngine';
+
+export interface SolverStep {
   number: number;
   title: string;
   content: string;
   result?: string;
 }
 
-interface SolverResult {
+export interface SolverResult {
   steps: SolverStep[];
   finalAnswer: string;
+  equationType?: string;
+  method?: string;
 }
 
 const norm = (eq: string) => eq.replace(/\s+/g, "").toLowerCase();
