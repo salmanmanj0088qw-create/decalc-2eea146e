@@ -774,6 +774,7 @@ function solveQuadratic(a: number, b: number, c: number): SolverResult {
     return {
       equationType: "Quadratic equation",
       method: "Quadratic formula: x = (-b ± √Δ) / 2a",
+      steps: [
         { number: 1, title: "Identify coefficients", content: `From ${a}x² + ${b}x + ${c} = 0.`, result: `a = ${a}, b = ${b}, c = ${c}` },
         { number: 2, title: "Compute discriminant", content: `Δ = b² − 4ac = (${b})² − 4(${a})(${c}).`, result: `Δ = ${disc} > 0 → two real roots` },
         { number: 3, title: "Apply quadratic formula", content: `x = (−b ± √Δ) / 2a = (${-b} ± √${disc}) / ${2 * a}.`, result: `x = (${-b} ± ${fmtNum(Math.sqrt(disc))}) / ${2 * a}` },
