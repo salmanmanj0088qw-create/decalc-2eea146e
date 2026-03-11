@@ -2578,6 +2578,8 @@ function secondOrderSolution(a: number, b: number, c: number): SolverResult {
     const r1 = (-b + Math.sqrt(disc)) / (2 * a);
     const r2 = (-b - Math.sqrt(disc)) / (2 * a);
     return {
+      equationType: "Second-order linear homogeneous ODE",
+      method: "Characteristic equation (distinct real roots)",
       steps: [
         { number: 1, title: "Identify equation type", content: "Second-order linear homogeneous ODE with constant coefficients.", result: `${a === 1 ? "" : a}y'' ${b >= 0 ? "+" : ""}${b}y' ${c >= 0 ? "+" : ""}${c}y = 0` },
         { number: 2, title: "Characteristic equation", content: "Replace y'' → r², y' → r, y → 1.", result: `${a === 1 ? "" : a}r² ${b >= 0 ? "+" : ""}${b}r ${c >= 0 ? "+" : ""}${c} = 0` },
