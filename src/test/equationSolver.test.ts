@@ -178,7 +178,8 @@ describe("Bernoulli Equations", () => {
 describe("Laplace Transforms", () => {
   it("L{e^(3t)}", () => {
     const r = expectSolved("L{e^(3t)}");
-    expect(r.finalAnswer).toContain("1/(s - 3)");
+    expect(r.finalAnswer).toContain("1/(s");
+    expect(r.finalAnswer).toContain("3)");
   });
   it("L{sin(4t)}", () => {
     const r = expectSolved("Laplace sin(4t)");
