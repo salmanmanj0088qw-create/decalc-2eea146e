@@ -2828,7 +2828,7 @@ function solveHigherOrderODE(eq: string, n: string): SolverResult {
   const charEqStr = charEqParts.join(" ") + " = 0";
   
   steps.push({
-    number: 1, title: `Identify ${order}th-order ODE`, content: `Constant coefficient homogeneous ODE of order ${order}.`, result: `Coefficients: [${coeffs.join(", ")}]`
+    number: 1, title: `Identify ${ordinal(order)}-order ODE`, content: `Constant coefficient homogeneous ODE of order ${order}.`, result: `Coefficients: [${coeffs.join(", ")}]`
   });
   steps.push({
     number: 2, title: "Form characteristic equation", content: `Assume y = eʳˣ.`, result: charEqStr
