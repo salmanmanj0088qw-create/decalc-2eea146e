@@ -189,6 +189,21 @@ export function solveEquation(equation: string): SolverResult {
     return solveExactEquation(trimmed, n);
   }
 
+  // ======== RICCATI EQUATION: y' = P + Qy + Ry² ========
+  if (n.includes("riccati") || /y'\s*=.*y\s*[²2^]/.test(trimmed) || /y'\s*=.*y\^2/.test(trimmed)) {
+    return solveRiccati(trimmed, n);
+  }
+
+  // ======== CLAIRAUT EQUATION: y = xy' + f(y') ========
+  if (n.includes("clairaut") || /y\s*=\s*x\s*y'/.test(trimmed) || /y\s*=\s*xy'/.test(n)) {
+    return solveClairaut(trimmed, n);
+  }
+
+  // ======== HIGHER-ORDER ODEs (3rd/4th order) ========
+  if (n.includes("y'''") || n.includes("y''''") || n.includes("d³y/dx³") || n.includes("d⁴y/dx⁴") || n.includes("d3y/dx3") || n.includes("d4y/dx4") || /y\({3,4}\)/.test(n)) {
+    return solveHigherOrderODE(trimmed, n);
+  }
+
   // ======== CAUCHY-EULER / EULER-CAUCHY ========
   if (n.includes("cauchy") || n.includes("euler-cauchy") || /x\s*[²2]\s*y''/.test(trimmed) || /x²y''/.test(n)) {
     return solveCauchyEuler(trimmed, n);
