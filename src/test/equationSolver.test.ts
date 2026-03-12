@@ -276,6 +276,41 @@ describe("Higher-Order ODEs (3rd/4th order)", () => {
   });
 });
 
+describe("Abel Equations", () => {
+  it("detects abel keyword", () => {
+    const r = solveEquation("abel y' = y^3");
+    expect(r.equationType).toContain("Abel");
+    expect(r.steps.length).toBeGreaterThan(0);
+  });
+  it("abel y' = 1 + y + y² + y³", () => {
+    const r = solveEquation("abel y' = 1 +1y +1y² +1y³");
+    expect(r.equationType).toContain("Abel");
+  });
+});
+
+describe("Limits", () => {
+  it("lim x→0 sin(x)/x = 1", () => {
+    const r = solveEquation("limit x→0 sin(x)/x");
+    expect(r.equationType).toContain("Limit");
+    expect(r.finalAnswer).toContain("1");
+  });
+  it("lim x→∞ 1/x = 0", () => {
+    const r = solveEquation("limit x→∞ 1/x");
+    expect(r.equationType).toContain("Limit");
+    expect(r.finalAnswer).toContain("0");
+  });
+  it("lim x→2 x^2 = 4 (direct substitution)", () => {
+    const r = solveEquation("limit x→2 x^2");
+    expect(r.equationType).toContain("Limit");
+    expect(r.finalAnswer).toContain("4");
+  });
+  it("lim x→0 (e^x-1)/x = 1", () => {
+    const r = solveEquation("limit x→0 (e^x-1)/x");
+    expect(r.equationType).toContain("Limit");
+    expect(r.finalAnswer).toContain("1");
+  });
+});
+
 describe("Fallback - unsupported equations", () => {
   it("gives some result for unknown input (CAS fallback or error message)", () => {
     const r = solveEquation("solve the meaning of life");
