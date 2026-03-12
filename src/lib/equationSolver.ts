@@ -2634,6 +2634,447 @@ function secondOrderSolution(a: number, b: number, c: number): SolverResult {
 }
 
 // ======================================================================
+// RICCATI EQUATION SOLVER: y' = P(x) + Q(x)y + R(x)y²
+// ======================================================================
+
+function solveRiccati(eq: string, n: string): SolverResult {
+  // Try to parse y' = a + by + cy² (constant coefficient case)
+  const cleaned = eq.replace(/riccati\s*/i, "").trim();
+  const normalized = cleaned.replace(/[²]/g, "^2").replace(/[³]/g, "^3");
+  
+  // Match: y' = P + Qy + Ry^2  or  y' + ... = ...y^2
+  // Constant coefficient: y' = a + b*y + c*y²
+  const m1 = normalized.match(/y'\s*=\s*(-?\d*\.?\d+)\s*([+-]\s*\d*\.?\d*)\s*y\s*([+-]\s*\d*\.?\d*)\s*y\^2/);
+  const m2 = normalized.match(/y'\s*=\s*(-?\d*\.?\d+)\s*([+-]\s*\d*\.?\d*)\s*y\s*([+-]\s*\d*\.?\d*)\s*y\s*[²2]/);
+  const m3 = normalized.match(/y'\s*=\s*([+-]?\d*\.?\d*)\s*y\^2\s*([+-]\s*\d*\.?\d*)\s*y\s*([+-]\s*\d*\.?\d+)/);
+  
+  const match = m1 || m2 || m3;
+  
+  let P = 0, Q = 0, R = 1;
+  if (match) {
+    if (m3) {
+      R = parseCoeff(match[1].replace(/\s/g, "") || "1");
+      Q = parseCoeff(match[2].replace(/\s/g, "") || "0");
+      P = parseFloat(match[3].replace(/\s/g, ""));
+    } else {
+      P = parseFloat(match[1]);
+      Q = parseCoeff(match[2].replace(/\s/g, "") || "0");
+      R = parseCoeff(match[3].replace(/\s/g, "") || "1");
+    }
+  }
+  
+  // For constant coefficients, if we can find a particular solution y₁ (equilibrium: P + Qy₁ + Ry₁² = 0)
+  const disc = Q * Q - 4 * R * P;
+  let y1: number | null = null;
+  let y2: number | null = null;
+  
+  if (disc >= 0) {
+    y1 = (-Q + Math.sqrt(disc)) / (2 * R);
+    y2 = (-Q - Math.sqrt(disc)) / (2 * R);
+  }
+  
+  const steps: SolverStep[] = [
+    { number: 1, title: "Identify Riccati equation", content: `y' = P(x) + Q(x)y + R(x)y² where P = ${P}, Q = ${Q}, R = ${R}.`, result: "Riccati form confirmed" },
+    { number: 2, title: "Find particular solutions (equilibria)", content: `Solve P + Qy₁ + Ry₁² = 0: ${P} + ${Q}y + ${R}y² = 0.`, result: disc >= 0 ? `Δ = ${fmtNum(disc)} ≥ 0 → y₁ = ${fmtNum(y1!)}, y₂ = ${fmtNum(y2!)}` : `Δ = ${fmtNum(disc)} < 0 → no real equilibria` },
+    { number: 3, title: "Substitution y = y₁ + 1/v", content: y1 !== null ? `Let y = ${fmtNum(y1)} + 1/v. Then y' = -v'/v². Substituting transforms to a Bernoulli/linear ODE in v.` : "Without a particular solution, numerical methods are needed.", result: y1 !== null ? `v' + (Q + 2Ry₁)v = -R → v' + ${fmtNum(Q + 2 * R * y1!)}v = ${fmtNum(-R)}` : "Particular solution required" },
+  ];
+
+  if (y1 !== null) {
+    const a = Q + 2 * R * y1;
+    const equilV = -R / a;
+    steps.push({
+      number: 4, title: "Solve the linear ODE for v", content: `v' + ${fmtNum(a)}v = ${fmtNum(-R)}. Using integrating factor.`, result: `v(x) = ${fmtNum(equilV)} + Ce^(${fmtNum(-a)}x)`
+    });
+    steps.push({
+      number: 5, title: "Back-substitute", content: `y = ${fmtNum(y1)} + 1/v`, result: `y(x) = ${fmtNum(y1)} + 1/(${fmtNum(equilV)} + Ce^(${fmtNum(-a)}x))`
+    });
+    
+    return {
+      equationType: "Riccati equation",
+      method: "Particular solution + substitution y = y₁ + 1/v",
+      steps,
+      finalAnswer: `y(x) = ${fmtNum(y1)} + 1/(${fmtNum(equilV)} + Ce^(${fmtNum(-a)}x))`,
+    };
+  }
+  
+  return {
+    equationType: "Riccati equation",
+    method: "Riccati equation analysis",
+    steps,
+    finalAnswer: `Riccati equation y' = ${P} + ${Q}y + ${R}y² — equilibria: ${disc >= 0 ? `y = ${fmtNum(y1!)}, ${fmtNum(y2!)}` : "no real equilibria (complex dynamics)"}`,
+  };
+}
+
+// ======================================================================
+// CLAIRAUT EQUATION SOLVER: y = xy' + f(y')
+// ======================================================================
+
+function solveClairaut(eq: string, n: string): SolverResult {
+  const cleaned = eq.replace(/clairaut\s*/i, "").trim();
+  const normalized = cleaned.replace(/[²]/g, "^2").replace(/[³]/g, "^3");
+  
+  // Match y = xy' + g(y') patterns
+  // Common form: y = xy' + (y')^2 or y = xy' + a(y')^n
+  const sqMatch = normalized.match(/y\s*=\s*x\s*y'\s*([+-]\s*\(?\s*y'\s*\)?\s*\^?\s*(\d+))/);
+  const constMatch = normalized.match(/y\s*=\s*x\s*y'\s*([+-]\s*\d*\.?\d+)/);
+  
+  let fDesc = "f(y')";
+  let fExpr = "(y')²";
+  let power = 2;
+  let constTerm = 0;
+  let hasConst = false;
+  
+  if (sqMatch) {
+    power = sqMatch[2] ? parseInt(sqMatch[2]) : 2;
+    fExpr = `(y')^${power}`;
+    fDesc = `(y')^${power}`;
+  } else if (constMatch) {
+    constTerm = parseFloat(constMatch[1].replace(/\s/g, ""));
+    fExpr = `${constTerm}`;
+    fDesc = `${constTerm}`;
+    hasConst = true;
+  }
+  
+  const steps: SolverStep[] = [
+    { number: 1, title: "Identify Clairaut equation", content: `y = xy' + f(y') where f(y') = ${fDesc}.`, result: "Clairaut form: y = xp + f(p), where p = y'" },
+    { number: 2, title: "Differentiate both sides", content: `y' = y' + xy'' + f'(y')y'' → 0 = y''(x + f'(y')).`, result: "Two cases: y'' = 0 or x + f'(p) = 0" },
+    { number: 3, title: "Case 1: General solution (y'' = 0)", content: `If y'' = 0 then y' = C (constant), so y = Cx + f(C).`, result: hasConst ? `y = Cx + ${constTerm} (family of lines)` : `y = Cx + C^${power} (family of lines)` },
+    { number: 4, title: "Case 2: Singular solution", content: `From x + f'(p) = 0, solve for p in terms of x, then substitute back.`, result: hasConst ? "No singular solution (f is constant in p)" : `x = -${power}p^${power - 1}, substitute into y = xp + p^${power}` },
+  ];
+
+  if (!hasConst && power === 2) {
+    // Singular: x = -2p → p = -x/2, y = x(-x/2) + (-x/2)² = -x²/2 + x²/4 = -x²/4
+    steps.push({
+      number: 5, title: "Compute singular solution", content: `p = -x/2. y = x(-x/2) + (-x/2)² = -x²/2 + x²/4 = -x²/4.`, result: "y = -x²/4 (envelope of the family)"
+    });
+    return {
+      equationType: "Clairaut equation",
+      method: "Clairaut's method (differentiation + singular solution)",
+      steps,
+      finalAnswer: `General: y = Cx + C² (family of lines). Singular: y = -x²/4 (envelope)`,
+    };
+  }
+
+  return {
+    equationType: "Clairaut equation",
+    method: "Clairaut's method (differentiation)",
+    steps,
+    finalAnswer: hasConst ? `y = Cx + ${constTerm} (family of lines)` : `General: y = Cx + C^${power}. Singular solution from x + ${power}p^${power - 1} = 0.`,
+  };
+}
+
+// ======================================================================
+// HIGHER-ORDER ODE SOLVER (3rd/4th order constant coefficients)
+// ======================================================================
+
+function solveHigherOrderODE(eq: string, n: string): SolverResult {
+  // Normalize notation
+  const normalized = eq
+    .replace(/d⁴y\/dx⁴/g, "y''''").replace(/d4y\/dx4/g, "y''''")
+    .replace(/d³y\/dx³/g, "y'''").replace(/d3y\/dx3/g, "y'''")
+    .replace(/d²y\/dx²/g, "y''").replace(/d2y\/dx2/g, "y''")
+    .replace(/dy\/dx/g, "y'");
+  
+  const nn = norm(normalized);
+  const order = nn.includes("y''''") ? 4 : 3;
+  
+  // Parse constant-coefficient form: ay'''' + by''' + cy'' + dy' + ey = 0
+  // For order 3: ay''' + by'' + cy' + dy = 0
+  // For order 4: ay'''' + by''' + cy'' + dy' + ey = 0
+  
+  let coeffs: number[] = [];
+  
+  if (order === 3) {
+    coeffs = parseThirdOrderCoeffs(nn);
+  } else {
+    coeffs = parseFourthOrderCoeffs(nn);
+  }
+  
+  if (coeffs.length === 0) {
+    // Fallback: provide general method explanation
+    return {
+      equationType: `${order}th-order ODE`,
+      method: "Characteristic equation method",
+      steps: [
+        { number: 1, title: "Identify equation order", content: `This is a ${order}th-order ODE.`, result: `Order: ${order}` },
+        { number: 2, title: "Method", content: `For constant coefficients, form the characteristic equation of degree ${order} and find its roots.`, result: `r^${order} + ... = 0` },
+        { number: 3, title: "Solution structure", content: `Real distinct roots → Ceʳˣ terms. Repeated roots → multiply by x. Complex roots → eᵅˣ(cos βx, sin βx).`, result: "Combine all fundamental solutions" },
+      ],
+      finalAnswer: `${order}th-order ODE: solve characteristic equation r^${order} + ... = 0 to find general solution.`,
+    };
+  }
+  
+  // Solve characteristic polynomial
+  const roots = findPolynomialRoots(coeffs);
+  const steps: SolverStep[] = [];
+  
+  // Build characteristic equation string
+  const charEqParts: string[] = [];
+  for (let i = 0; i < coeffs.length; i++) {
+    const power = coeffs.length - 1 - i;
+    const c = coeffs[i];
+    if (c === 0 && power < coeffs.length - 1) continue;
+    if (power === 0) charEqParts.push(`${c >= 0 && charEqParts.length > 0 ? "+" : ""}${c}`);
+    else if (power === 1) charEqParts.push(`${c >= 0 && charEqParts.length > 0 ? "+" : ""}${c === 1 ? "" : c === -1 ? "-" : c}r`);
+    else charEqParts.push(`${c >= 0 && charEqParts.length > 0 ? "+" : ""}${c === 1 ? "" : c === -1 ? "-" : c}r^${power}`);
+  }
+  const charEqStr = charEqParts.join(" ") + " = 0";
+  
+  steps.push({
+    number: 1, title: `Identify ${order}th-order ODE`, content: `Constant coefficient homogeneous ODE of order ${order}.`, result: `Coefficients: [${coeffs.join(", ")}]`
+  });
+  steps.push({
+    number: 2, title: "Form characteristic equation", content: `Assume y = eʳˣ.`, result: charEqStr
+  });
+  
+  // Build solution from roots
+  const solutionParts: string[] = [];
+  let partIdx = 1;
+  const rootDescriptions: string[] = [];
+  
+  for (const root of roots) {
+    if (root.type === "real") {
+      for (let m = 0; m < root.multiplicity; m++) {
+        const xPart = m > 0 ? `x${m > 1 ? `^${m}` : ""}·` : "";
+        if (root.value === 0) {
+          solutionParts.push(`C${subscript(partIdx)}${m > 0 ? `x${m > 1 ? `^${m}` : ""}` : ""}`);
+        } else {
+          solutionParts.push(`C${subscript(partIdx)}${xPart}e^(${fmtNum(root.value)}x)`);
+        }
+        partIdx++;
+      }
+      rootDescriptions.push(root.multiplicity > 1 ? `r = ${fmtNum(root.value)} (multiplicity ${root.multiplicity})` : `r = ${fmtNum(root.value)}`);
+    } else {
+      for (let m = 0; m < root.multiplicity; m++) {
+        const xPart = m > 0 ? `x${m > 1 ? `^${m}` : ""}·` : "";
+        const ePart = root.alpha !== 0 ? `e^(${fmtNum(root.alpha)}x)` : "";
+        solutionParts.push(`${xPart}${ePart}[C${subscript(partIdx)}cos(${fmtNum(root.beta)}x) + C${subscript(partIdx + 1)}sin(${fmtNum(root.beta)}x)]`);
+        partIdx += 2;
+      }
+      rootDescriptions.push(`r = ${fmtNum(root.alpha)} ± ${fmtNum(root.beta)}i${root.multiplicity > 1 ? ` (multiplicity ${root.multiplicity})` : ""}`);
+    }
+  }
+  
+  steps.push({
+    number: 3, title: "Find roots", content: `Solve the characteristic equation.`, result: rootDescriptions.join(", ")
+  });
+  
+  const solution = solutionParts.join(" + ");
+  steps.push({
+    number: 4, title: "General solution", content: `Combine fundamental solutions.`, result: `y(x) = ${solution}`
+  });
+  
+  return {
+    equationType: `${order}th-order linear homogeneous ODE`,
+    method: "Characteristic equation (polynomial roots)",
+    steps,
+    finalAnswer: `y(x) = ${solution}`,
+  };
+}
+
+function subscript(n: number): string {
+  const subs = ["₀","₁","₂","₃","₄","₅","₆","₇","₈","₉"];
+  return String(n).split("").map(d => subs[parseInt(d)]).join("");
+}
+
+function parseThirdOrderCoeffs(n: string): number[] {
+  // y''' + ay'' + by' + cy = 0
+  const cleaned = n.replace(/−/g, "-").replace(/\s/g, "");
+  
+  // Try: y''' [+a]y'' [+b]y' [+c]y = 0
+  const m = cleaned.match(/y'''([+-]?\d*\.?\d*)y''([+-]?\d*\.?\d*)y'([+-]?\d*\.?\d*)y=0/);
+  if (m) {
+    return [1, parseCoeff(m[1] || "+1"), parseCoeff(m[2] || "+1"), parseCoeff(m[3] || "+1")];
+  }
+  
+  // y''' + ay'' + by = 0 (no y' term)
+  const m2 = cleaned.match(/y'''([+-]?\d*\.?\d*)y''([+-]?\d*\.?\d*)y=0/);
+  if (m2) {
+    return [1, parseCoeff(m2[1] || "+1"), 0, parseCoeff(m2[2] || "+1")];
+  }
+  
+  // y''' + by' + cy = 0 (no y'' term)
+  const m3 = cleaned.match(/y'''([+-]?\d*\.?\d*)y'([+-]?\d*\.?\d*)y=0/);
+  if (m3) {
+    return [1, 0, parseCoeff(m3[1] || "+1"), parseCoeff(m3[2] || "+1")];
+  }
+  
+  // y''' + cy = 0
+  const m4 = cleaned.match(/y'''([+-]?\d*\.?\d*)y=0/);
+  if (m4) {
+    return [1, 0, 0, parseCoeff(m4[1] || "+1")];
+  }
+  
+  // y''' = 0
+  if (cleaned.match(/y'''=0/)) {
+    return [1, 0, 0, 0];
+  }
+  
+  return [];
+}
+
+function parseFourthOrderCoeffs(n: string): number[] {
+  const cleaned = n.replace(/−/g, "-").replace(/\s/g, "");
+  
+  // y'''' + ay''' + by'' + cy' + dy = 0
+  const m = cleaned.match(/y''''([+-]?\d*\.?\d*)y'''([+-]?\d*\.?\d*)y''([+-]?\d*\.?\d*)y'([+-]?\d*\.?\d*)y=0/);
+  if (m) {
+    return [1, parseCoeff(m[1]), parseCoeff(m[2]), parseCoeff(m[3]), parseCoeff(m[4])];
+  }
+  
+  // y'''' + ay'' + by = 0
+  const m2 = cleaned.match(/y''''([+-]?\d*\.?\d*)y''([+-]?\d*\.?\d*)y=0/);
+  if (m2) {
+    return [1, 0, parseCoeff(m2[1]), 0, parseCoeff(m2[2])];
+  }
+  
+  // y'''' + ay = 0
+  const m3 = cleaned.match(/y''''([+-]?\d*\.?\d*)y=0/);
+  if (m3) {
+    return [1, 0, 0, 0, parseCoeff(m3[1])];
+  }
+  
+  // y'''' = 0
+  if (cleaned.match(/y''''=0/)) {
+    return [1, 0, 0, 0, 0];
+  }
+  
+  return [];
+}
+
+interface PolyRoot {
+  type: "real" | "complex";
+  value: number;
+  alpha: number;
+  beta: number;
+  multiplicity: number;
+}
+
+function findPolynomialRoots(coeffs: number[]): PolyRoot[] {
+  const degree = coeffs.length - 1;
+  
+  if (degree === 3) {
+    return findCubicRoots(coeffs[0], coeffs[1], coeffs[2], coeffs[3]);
+  } else if (degree === 4) {
+    return findQuarticRoots(coeffs);
+  }
+  return [];
+}
+
+function findCubicRoots(a: number, b: number, c: number, d: number): PolyRoot[] {
+  // Normalize: divide by a
+  const p = b / a, q = c / a, r = d / a;
+  
+  // Depressed cubic: t³ + pt² + qt + r = 0, substitution t = x - p/3
+  // Use numerical approach via companion eigenvalue or Cardano
+  // For simplicity, use rational root theorem + synthetic division
+  
+  // Try rational roots: factors of |d/a| / factors of |a/a|=1
+  const candidates = getFactors(Math.abs(Math.round(r * a))).flatMap(f => [f / Math.abs(a), -f / Math.abs(a)]);
+  candidates.push(0);
+  
+  for (const root of candidates) {
+    const val = root * root * root + p * root * root + q * root + r;
+    if (Math.abs(val) < 1e-8) {
+      // Found a real root, factor it out
+      // (x - root)(x² + ex + f) = x³ + px² + qx + r
+      const e = p + root;
+      const f = q + root * e;
+      const disc = e * e - 4 * f;
+      const results: PolyRoot[] = [{ type: "real", value: root, alpha: root, beta: 0, multiplicity: 1 }];
+      
+      if (Math.abs(disc) < 1e-10) {
+        const r2 = -e / 2;
+        if (Math.abs(r2 - root) < 1e-8) {
+          results[0].multiplicity = 3;
+        } else {
+          results.push({ type: "real", value: r2, alpha: r2, beta: 0, multiplicity: 2 });
+        }
+      } else if (disc > 0) {
+        const r1 = (-e + Math.sqrt(disc)) / 2;
+        const r2 = (-e - Math.sqrt(disc)) / 2;
+        if (Math.abs(r1 - root) < 1e-8) results[0].multiplicity++;
+        else results.push({ type: "real", value: r1, alpha: r1, beta: 0, multiplicity: 1 });
+        if (Math.abs(r2 - root) < 1e-8) results[0].multiplicity++;
+        else {
+          const existing = results.find(rr => Math.abs(rr.value - r2) < 1e-8);
+          if (existing) existing.multiplicity++;
+          else results.push({ type: "real", value: r2, alpha: r2, beta: 0, multiplicity: 1 });
+        }
+      } else {
+        const alpha = -e / 2;
+        const beta = Math.sqrt(-disc) / 2;
+        results.push({ type: "complex", value: 0, alpha, beta, multiplicity: 1 });
+      }
+      return results;
+    }
+  }
+  
+  // Numerical fallback using Newton's method
+  let x = -p / 3;
+  for (let i = 0; i < 50; i++) {
+    const fx = x * x * x + p * x * x + q * x + r;
+    const fpx = 3 * x * x + 2 * p * x + q;
+    if (Math.abs(fpx) < 1e-14) break;
+    x -= fx / fpx;
+  }
+  const root = Math.round(x * 1e8) / 1e8;
+  const e = p + root;
+  const f = q + root * e;
+  const disc = e * e - 4 * f;
+  const results: PolyRoot[] = [{ type: "real", value: root, alpha: root, beta: 0, multiplicity: 1 }];
+  if (disc >= 0) {
+    results.push({ type: "real", value: (-e + Math.sqrt(disc)) / 2, alpha: (-e + Math.sqrt(disc)) / 2, beta: 0, multiplicity: 1 });
+    results.push({ type: "real", value: (-e - Math.sqrt(disc)) / 2, alpha: (-e - Math.sqrt(disc)) / 2, beta: 0, multiplicity: 1 });
+  } else {
+    results.push({ type: "complex", value: 0, alpha: -e / 2, beta: Math.sqrt(-disc) / 2, multiplicity: 1 });
+  }
+  return results;
+}
+
+function findQuarticRoots(coeffs: number[]): PolyRoot[] {
+  // Normalize
+  const [a, b, c, d, e] = coeffs.map(x => x / coeffs[0]);
+  // Try rational roots first
+  const candidates = getFactors(Math.abs(Math.round(e * 100)) || 1).flatMap(f => [f, -f, f/2, -f/2]);
+  candidates.push(0, 1, -1, 2, -2);
+  
+  for (const root of [...new Set(candidates)]) {
+    const val = root ** 4 + b * root ** 3 + c * root ** 2 + d * root + e;
+    if (Math.abs(val) < 1e-8) {
+      // Synthetic division to get cubic
+      const c3 = 1;
+      const c2 = b + root;
+      const c1 = c + root * c2;
+      const c0 = d + root * c1;
+      const cubicRoots = findCubicRoots(c3, c2, c1, c0);
+      
+      // Check if root is among cubic roots
+      const existing = cubicRoots.find(rr => rr.type === "real" && Math.abs(rr.value - root) < 1e-8);
+      if (existing) existing.multiplicity++;
+      else cubicRoots.unshift({ type: "real", value: root, alpha: root, beta: 0, multiplicity: 1 });
+      
+      return cubicRoots;
+    }
+  }
+  
+  // Factor as product of two quadratics via numerical approach
+  // (r² + pr + q)(r² + sr + t) with constraints
+  // Fallback: return empty and let the generic message handle it
+  return [];
+}
+
+function getFactors(n: number): number[] {
+  if (n === 0) return [0, 1];
+  const abs = Math.abs(n);
+  const factors: number[] = [];
+  for (let i = 1; i <= Math.min(abs, 20); i++) {
+    if (abs % i === 0) factors.push(i);
+  }
+  return factors;
+}
+
+// ======================================================================
 // SIMPLE ARITHMETIC EVALUATOR
 // ======================================================================
 
