@@ -231,10 +231,54 @@ describe("Other Tools", () => {
   });
 });
 
+describe("Riccati Equations", () => {
+  it("y' = 1 + y + y² (constant coefficients)", () => {
+    const r = solveEquation("riccati y' = 1 +1y +1y²");
+    expect(r.equationType).toContain("Riccati");
+    expect(r.steps.length).toBeGreaterThan(0);
+  });
+  it("detects riccati keyword", () => {
+    const r = solveEquation("riccati y' = 2 - y + y^2");
+    expect(r.equationType).toContain("Riccati");
+  });
+});
+
+describe("Clairaut Equations", () => {
+  it("y = xy' + (y')² gives general and singular", () => {
+    const r = solveEquation("clairaut y = xy' + (y')^2");
+    expect(r.equationType).toContain("Clairaut");
+    expect(r.finalAnswer).toContain("Cx + C²");
+    expect(r.finalAnswer).toContain("-x²/4");
+  });
+  it("detects clairaut keyword", () => {
+    const r = solveEquation("clairaut y = xy' + 3");
+    expect(r.equationType).toContain("Clairaut");
+  });
+});
+
+describe("Higher-Order ODEs (3rd/4th order)", () => {
+  it("y''' - 6y'' + 11y' - 6y = 0 (3 distinct real roots)", () => {
+    const r = expectSolved("y''' - 6y'' + 11y' - 6y = 0");
+    expect(r.equationType).toContain("3rd-order");
+    expect(r.finalAnswer).toContain("e^(1x)");
+    expect(r.finalAnswer).toContain("e^(2x)");
+    expect(r.finalAnswer).toContain("e^(3x)");
+  });
+  it("y''' + y = 0", () => {
+    const r = solveEquation("y''' + y = 0");
+    expect(r.equationType).toContain("3rd-order");
+    expect(r.steps.length).toBeGreaterThan(0);
+  });
+  it("y'''' - y = 0 (4th order)", () => {
+    const r = solveEquation("y'''' - y = 0");
+    expect(r.equationType).toContain("4th-order");
+    expect(r.steps.length).toBeGreaterThan(0);
+  });
+});
+
 describe("Fallback - unsupported equations", () => {
   it("gives some result for unknown input (CAS fallback or error message)", () => {
     const r = solveEquation("solve the meaning of life");
-    // With CAS enabled, the engine may attempt to compute something rather than fail
     expect(r.finalAnswer).toBeTruthy();
     expect(r.steps.length).toBeGreaterThan(0);
   });
