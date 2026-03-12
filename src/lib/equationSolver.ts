@@ -2800,14 +2800,14 @@ function solveHigherOrderODE(eq: string, n: string): SolverResult {
   if (coeffs.length === 0) {
     // Fallback: provide general method explanation
     return {
-      equationType: `${order}th-order ODE`,
+      equationType: `${ordinal(order)}-order ODE`,
       method: "Characteristic equation method",
       steps: [
-        { number: 1, title: "Identify equation order", content: `This is a ${order}th-order ODE.`, result: `Order: ${order}` },
+        { number: 1, title: "Identify equation order", content: `This is a ${ordinal(order)}-order ODE.`, result: `Order: ${order}` },
         { number: 2, title: "Method", content: `For constant coefficients, form the characteristic equation of degree ${order} and find its roots.`, result: `r^${order} + ... = 0` },
         { number: 3, title: "Solution structure", content: `Real distinct roots → Ceʳˣ terms. Repeated roots → multiply by x. Complex roots → eᵅˣ(cos βx, sin βx).`, result: "Combine all fundamental solutions" },
       ],
-      finalAnswer: `${order}th-order ODE: solve characteristic equation r^${order} + ... = 0 to find general solution.`,
+      finalAnswer: `${ordinal(order)}-order ODE: solve characteristic equation r^${order} + ... = 0 to find general solution.`,
     };
   }
   
