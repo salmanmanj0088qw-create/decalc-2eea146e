@@ -2872,7 +2872,7 @@ function solveHigherOrderODE(eq: string, n: string): SolverResult {
   });
   
   return {
-    equationType: `${order}th-order linear homogeneous ODE`,
+    equationType: `${ordinal(order)}-order linear homogeneous ODE`,
     method: "Characteristic equation (polynomial roots)",
     steps,
     finalAnswer: `y(x) = ${solution}`,
