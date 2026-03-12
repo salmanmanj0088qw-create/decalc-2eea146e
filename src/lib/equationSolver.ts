@@ -189,14 +189,14 @@ export function solveEquation(equation: string): SolverResult {
     return solveExactEquation(trimmed, n);
   }
 
-  // ======== RICCATI EQUATION: y' = P + Qy + Ry² ========
-  if (n.includes("riccati") || /y'\s*=.*y\s*[²2^]/.test(trimmed) || /y'\s*=.*y\^2/.test(trimmed)) {
-    return solveRiccati(trimmed, n);
+  // ======== ABEL EQUATION: y' = f₀ + f₁y + f₂y² + f₃y³ (must be before Riccati) ========
+  if (n.includes("abel") || /y'\s*=.*y\s*[³]/.test(trimmed) || /y'\s*=.*y\^3/.test(trimmed)) {
+    return solveAbel(trimmed, n);
   }
 
-  // ======== ABEL EQUATION: y' = f₀ + f₁y + f₂y² + f₃y³ ========
-  if (n.includes("abel") || /y'\s*=.*y\s*[³3^]/.test(trimmed) || /y'\s*=.*y\^3/.test(trimmed)) {
-    return solveAbel(trimmed, n);
+  // ======== RICCATI EQUATION: y' = P + Qy + Ry² ========
+  if (n.includes("riccati") || /y'\s*=.*y\s*[²]/.test(trimmed) || /y'\s*=.*y\^2/.test(trimmed)) {
+    return solveRiccati(trimmed, n);
   }
 
   if (n.includes("clairaut") || /y\s*=\s*x\s*y'/.test(trimmed) || /y\s*=\s*xy'/.test(n)) {
