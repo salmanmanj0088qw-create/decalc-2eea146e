@@ -3091,6 +3091,384 @@ function getFactors(n: number): number[] {
 }
 
 // ======================================================================
+// ABEL EQUATION SOLVER: y' = f₀(x) + f₁(x)y + f₂(x)y² + f₃(x)y³
+// ======================================================================
+
+function solveAbel(eq: string, n: string): SolverResult {
+  const cleaned = eq.replace(/abel\s*/i, "").trim();
+  const normalized = cleaned.replace(/[²]/g, "^2").replace(/[³]/g, "^3");
+
+  // Parse y' = a + by + cy² + dy³ (constant coefficient case)
+  // Try several patterns
+  let f0 = 0, f1 = 0, f2 = 0, f3 = 1;
+  let parsed = false;
+
+  // Pattern: y' = a + by + cy^2 + dy^3
+  const m = normalized.replace(/\s/g, "").match(/y'=([+-]?\d*\.?\d+)?([+-]\d*\.?\d*)?y([+-]\d*\.?\d*)y\^2([+-]\d*\.?\d*)y\^3/);
+  if (m) {
+    f0 = m[1] ? parseFloat(m[1]) : 0;
+    f1 = m[2] ? parseCoeff(m[2]) : 0;
+    f2 = m[3] ? parseCoeff(m[3]) : 0;
+    f3 = m[4] ? parseCoeff(m[4]) : 1;
+    parsed = true;
+  }
+
+  // Simpler: y' = y^3 + ... or y' = ay³ + by² + cy + d
+  if (!parsed) {
+    const m2 = normalized.replace(/\s/g, "").match(/y'=([+-]?\d*\.?\d*)y\^3/);
+    if (m2) {
+      f3 = parseCoeff(m2[1] || "+1");
+      // Check for additional terms
+      const rest = normalized.replace(/\s/g, "").replace(/y'=/, "").replace(/[+-]?\d*\.?\d*y\^3/, "");
+      const ySquare = rest.match(/([+-]\d*\.?\d*)y\^2/);
+      const yLinear = rest.match(/([+-]\d*\.?\d*)y(?!\^)/);
+      const constant = rest.match(/([+-]\d+\.?\d*)(?![xy])/);
+      if (ySquare) f2 = parseCoeff(ySquare[1]);
+      if (yLinear) f1 = parseCoeff(yLinear[1]);
+      if (constant) f0 = parseFloat(constant[1]);
+      parsed = true;
+    }
+  }
+
+  // Equilibria: f₀ + f₁y + f₂y² + f₃y³ = 0
+  // For the cubic, attempt to find real roots numerically
+  const equilibria: number[] = [];
+  // Try rational candidates
+  const candidates = [-5,-4,-3,-2,-1,-0.5,0,0.5,1,2,3,4,5];
+  for (const c of candidates) {
+    const val = f0 + f1 * c + f2 * c * c + f3 * c * c * c;
+    if (Math.abs(val) < 1e-6) equilibria.push(c);
+  }
+  // Newton refinement for a root near 0
+  if (equilibria.length === 0) {
+    let x = -f0 / (f1 || 1);
+    for (let i = 0; i < 30; i++) {
+      const fx = f0 + f1 * x + f2 * x * x + f3 * x * x * x;
+      const fpx = f1 + 2 * f2 * x + 3 * f3 * x * x;
+      if (Math.abs(fpx) < 1e-14) break;
+      x -= fx / fpx;
+    }
+    const val = f0 + f1 * x + f2 * x * x + f3 * x * x * x;
+    if (Math.abs(val) < 1e-4) equilibria.push(Math.round(x * 1e6) / 1e6);
+  }
+
+  const steps: SolverStep[] = [
+    { number: 1, title: "Identify Abel equation", content: `y' = f₀ + f₁y + f₂y² + f₃y³ where f₀=${f0}, f₁=${f1}, f₂=${f2}, f₃=${f3}.`, result: "Abel equation of the first kind" },
+    { number: 2, title: "Analyze structure", content: `Abel equations generalize Riccati equations with a cubic nonlinearity. No general closed-form solution exists.`, result: "Nonlinear ODE — special methods required" },
+    { number: 3, title: "Find equilibria", content: `Solve f₀ + f₁y + f₂y² + f₃y³ = 0.`, result: equilibria.length > 0 ? `Equilibria: y = ${equilibria.map(e => fmtNum(e)).join(", ")}` : "No simple equilibria found" },
+  ];
+
+  // If f0 = 0, the equation is y' = f₁y + f₂y² + f₃y³ → separable
+  if (Math.abs(f0) < 1e-10) {
+    steps.push({
+      number: 4, title: "Special case: f₀ = 0 (separable)", content: `y' = y(f₁ + f₂y + f₃y²). Separate: dy/[y(${f1} + ${f2}y + ${f3}y²)] = dx.`, result: "Integrate using partial fractions"
+    });
+    steps.push({
+      number: 5, title: "Partial fraction decomposition", content: `Decompose 1/[y(${f1} + ${f2}y + ${f3}y²)] and integrate each term.`, result: "Solution in implicit form"
+    });
+    return {
+      equationType: "Abel equation (first kind, separable case)",
+      method: "Separation of variables + partial fractions",
+      steps,
+      finalAnswer: `Abel equation y' = ${f1}y + ${f2}y² + ${f3}y³ is separable. Separate and integrate: ∫dy/[y(${f1}+${f2}y+${f3}y²)] = x + C.`,
+    };
+  }
+
+  // General case: provide qualitative analysis
+  steps.push({
+    number: 4, title: "Solution approach", content: `For constant-coefficient Abel equations, substitution v = 1/y reduces order in some cases. Otherwise, power series or numerical methods apply.`, result: `Try v = 1/y substitution or numerical integration`
+  });
+
+  if (equilibria.length > 0) {
+    const eq0 = equilibria[0];
+    const slope = f1 + 2 * f2 * eq0 + 3 * f3 * eq0 * eq0;
+    const stability = slope < 0 ? "stable" : slope > 0 ? "unstable" : "neutral";
+    steps.push({
+      number: 5, title: "Stability analysis", content: `At y* = ${fmtNum(eq0)}: f'(y*) = ${fmtNum(slope)}.`, result: `Equilibrium y = ${fmtNum(eq0)} is ${stability}`
+    });
+  }
+
+  return {
+    equationType: "Abel equation (first kind)",
+    method: "Qualitative analysis + equilibrium classification",
+    steps,
+    finalAnswer: `Abel equation y' = ${f0} + ${f1}y + ${f2}y² + ${f3}y³. ${equilibria.length > 0 ? `Equilibria at y = ${equilibria.map(e => fmtNum(e)).join(", ")}.` : "No closed-form solution; numerical methods recommended."} General Abel equations have no universal closed-form solution.`,
+  };
+}
+
+// ======================================================================
+// LIMIT EVALUATOR
+// ======================================================================
+
+function solveLimit(eq: string, n: string): SolverResult {
+  const cleaned = eq
+    .replace(/^(find|calculate|compute|evaluate)\s+(the\s+)?/i, "")
+    .replace(/^lim(it)?\s*/i, "")
+    .replace(/as\s+x\s*(→|->|approaches)\s*/i, "→")
+    .replace(/x\s*(→|->)\s*/g, "→")
+    .trim();
+
+  // Parse: expression → point   or   expression, x→point
+  let expr = "", pointStr = "0", variable = "x";
+
+  // Pattern: f(x) as x→a  or  lim x→a f(x)
+  const m1 = cleaned.match(/^(.*?)\s*→\s*(.+)$/);
+  const m2 = cleaned.match(/→\s*([^\s,]+)\s+(.+)/);
+
+  if (m2) {
+    pointStr = m2[1].trim();
+    expr = m2[2].trim();
+  } else if (m1) {
+    // Could be "x→a expr" or "expr x→a"  
+    const left = m1[1].trim();
+    const right = m1[2].trim();
+    // If left looks like just x or is short, point is right and we need more context
+    if (left === "x" || left === variable) {
+      // lim x→a of expr — expr should be after
+      const parts = right.split(/\s+/);
+      pointStr = parts[0];
+      expr = parts.slice(1).join(" ") || right;
+    } else if (/^[0-9∞inf+-]+$/.test(right.replace(/\s/g, ""))) {
+      expr = left;
+      pointStr = right;
+    } else {
+      expr = left;
+      pointStr = right;
+    }
+  } else {
+    expr = cleaned;
+  }
+
+  // Clean expression
+  expr = expr.replace(/^(of\s+)/i, "").trim();
+  if (!expr) expr = cleaned;
+
+  // Determine the point
+  let point: number | "inf" | "-inf" = 0;
+  const ps = pointStr.replace(/\s/g, "").toLowerCase();
+  if (ps === "∞" || ps === "inf" || ps === "infinity" || ps === "+inf" || ps === "+∞") {
+    point = "inf";
+  } else if (ps === "-∞" || ps === "-inf" || ps === "-infinity") {
+    point = "-inf";
+  } else {
+    point = parseFloat(ps) || 0;
+  }
+
+  const pointDisplay = point === "inf" ? "∞" : point === "-inf" ? "-∞" : String(point);
+  const steps: SolverStep[] = [];
+
+  steps.push({
+    number: 1, title: "Identify the limit", content: `lim(x→${pointDisplay}) ${expr}`, result: `Evaluate as x approaches ${pointDisplay}`
+  });
+
+  // Try direct substitution first (for finite points)
+  if (typeof point === "number") {
+    const directResult = evaluateExprAt(expr, point);
+    if (directResult !== null && isFinite(directResult)) {
+      steps.push({
+        number: 2, title: "Direct substitution", content: `Substitute x = ${point} into ${expr}.`, result: `= ${fmtNum(directResult)}`
+      });
+      return {
+        equationType: "Limit",
+        method: "Direct substitution",
+        steps,
+        finalAnswer: `lim(x→${pointDisplay}) ${expr} = ${fmtNum(directResult)}`,
+      };
+    }
+
+    // 0/0 indeterminate → try L'Hôpital's rule
+    steps.push({
+      number: 2, title: "Direct substitution yields indeterminate form", content: `Substituting x = ${point} gives 0/0 or ∞/∞.`, result: "Apply L'Hôpital's Rule"
+    });
+
+    // Check if it's a fraction
+    const fracMatch = expr.match(/^\(?(.+?)\)?\s*\/\s*\(?(.+?)\)?$/);
+    if (fracMatch) {
+      const num = fracMatch[1], den = fracMatch[2];
+      steps.push({
+        number: 3, title: "L'Hôpital's Rule", content: `lim f/g = lim f'/g' where f = ${num}, g = ${den}.`, result: "Differentiate numerator and denominator"
+      });
+
+      // Try known derivative patterns for common limits
+      const result = tryCommonLimit(expr, num, den, point);
+      if (result !== null) {
+        steps.push({
+          number: 4, title: "Evaluate the new limit", content: `After differentiation, evaluate at x = ${point}.`, result: `= ${fmtNum(result)}`
+        });
+        return {
+          equationType: "Limit",
+          method: "L'Hôpital's Rule",
+          steps,
+          finalAnswer: `lim(x→${pointDisplay}) ${expr} = ${fmtNum(result)}`,
+        };
+      }
+    }
+
+    // Special known limits
+    const known = tryKnownLimits(expr, point);
+    if (known !== null) {
+      steps.push({
+        number: 3, title: "Apply known limit formula", content: known.method, result: `= ${known.display}`
+      });
+      return {
+        equationType: "Limit",
+        method: known.rule,
+        steps,
+        finalAnswer: `lim(x→${pointDisplay}) ${expr} = ${known.display}`,
+      };
+    }
+  }
+
+  // Limits at infinity
+  if (point === "inf" || point === "-inf") {
+    const infResult = tryLimitAtInfinity(expr, point);
+    if (infResult !== null) {
+      steps.push({
+        number: 2, title: "Analyze behavior at infinity", content: infResult.method, result: `= ${infResult.display}`
+      });
+      return {
+        equationType: "Limit",
+        method: infResult.rule,
+        steps,
+        finalAnswer: `lim(x→${pointDisplay}) ${expr} = ${infResult.display}`,
+      };
+    }
+  }
+
+  // Fallback
+  steps.push({
+    number: 2, title: "Analysis", content: `Evaluate using algebraic techniques, series expansion, or L'Hôpital's Rule as needed.`, result: "Further analysis required"
+  });
+  return {
+    equationType: "Limit",
+    method: "Limit evaluation",
+    steps,
+    finalAnswer: `lim(x→${pointDisplay}) ${expr} — try direct substitution, factoring, or L'Hôpital's Rule.`,
+  };
+}
+
+function evaluateExprAt(expr: string, x: number): number | null {
+  try {
+    const prepared = expr
+      .replace(/\bsin\b/g, "Math.sin").replace(/\bcos\b/g, "Math.cos").replace(/\btan\b/g, "Math.tan")
+      .replace(/\bln\b/g, "Math.log").replace(/\blog\b/g, "Math.log10")
+      .replace(/\bsqrt\b/g, "Math.sqrt").replace(/\babs\b/g, "Math.abs")
+      .replace(/\be\^/g, "Math.exp(").replace(/\bexp\b/g, "Math.exp")
+      .replace(/\bpi\b/g, "Math.PI")
+      .replace(/\^/g, "**")
+      .replace(/(\d)x/g, "$1*x").replace(/x(\d)/g, "x*$1")
+      .replace(/\bx\b/g, `(${x})`);
+    const result = Function(`"use strict"; return (${prepared})`)();
+    return typeof result === "number" ? result : null;
+  } catch { return null; }
+}
+
+function tryCommonLimit(expr: string, num: string, den: string, point: number): number | null {
+  // sin(x)/x → 1 as x→0
+  if (point === 0) {
+    const nn = num.replace(/\s/g, "").toLowerCase();
+    const dn = den.replace(/\s/g, "").toLowerCase();
+    if (nn === "sin(x)" && dn === "x") return 1;
+    if (nn === "x" && dn === "sin(x)") return 1;
+    if (nn === "tan(x)" && dn === "x") return 1;
+    if (nn === "1-cos(x)" && dn === "x^2") return 0.5;
+    if (nn === "1-cos(x)" && dn === "x") return 0;
+    if (nn === "e^x-1" && dn === "x") return 1;
+    if (nn === "ln(1+x)" && dn === "x") return 1;
+    // (x^n - a^n)/(x - a) pattern at x=a handled separately
+  }
+  // Try numerical L'Hôpital: approximate derivatives
+  const h = 1e-8;
+  const numAt = evaluateExprAt(num, point);
+  const denAt = evaluateExprAt(den, point);
+  if (numAt !== null && denAt !== null && Math.abs(numAt) < 1e-6 && Math.abs(denAt) < 1e-6) {
+    const numDeriv = ((evaluateExprAt(num, point + h) ?? 0) - (evaluateExprAt(num, point - h) ?? 0)) / (2 * h);
+    const denDeriv = ((evaluateExprAt(den, point + h) ?? 0) - (evaluateExprAt(den, point - h) ?? 0)) / (2 * h);
+    if (Math.abs(denDeriv) > 1e-10) {
+      return Math.round((numDeriv / denDeriv) * 1e8) / 1e8;
+    }
+  }
+  return null;
+}
+
+function tryKnownLimits(expr: string, point: number): { display: string; method: string; rule: string } | null {
+  const e = expr.replace(/\s/g, "").toLowerCase();
+  if (point === 0) {
+    if (e === "sin(x)/x" || e === "sinx/x") return { display: "1", method: "Standard limit: lim(x→0) sin(x)/x = 1", rule: "Fundamental trigonometric limit" };
+    if (e === "(1-cos(x))/x^2" || e === "(1-cosx)/x^2") return { display: "1/2", method: "Standard limit using Taylor: cos(x) ≈ 1 - x²/2", rule: "Taylor series expansion" };
+    if (e === "(e^x-1)/x" || e === "(exp(x)-1)/x") return { display: "1", method: "Standard limit: lim(x→0) (eˣ-1)/x = 1", rule: "Fundamental exponential limit" };
+    if (e === "ln(1+x)/x") return { display: "1", method: "Standard limit: lim(x→0) ln(1+x)/x = 1", rule: "Fundamental logarithmic limit" };
+  }
+  return null;
+}
+
+function tryLimitAtInfinity(expr: string, direction: "inf" | "-inf"): { display: string; method: string; rule: string } | null {
+  const e = expr.replace(/\s/g, "").toLowerCase();
+
+  // Polynomial ratio: leading coefficients
+  const fracMatch = e.match(/^(.+)\/(.+)$/);
+  if (fracMatch) {
+    const numDeg = getLeadingDegree(fracMatch[1]);
+    const denDeg = getLeadingDegree(fracMatch[2]);
+    if (numDeg !== null && denDeg !== null) {
+      if (numDeg < denDeg) return { display: "0", method: `Degree of numerator (${numDeg}) < degree of denominator (${denDeg}).`, rule: "Rational function limit at infinity" };
+      if (numDeg === denDeg) {
+        const numCoeff = getLeadingCoeff(fracMatch[1]);
+        const denCoeff = getLeadingCoeff(fracMatch[2]);
+        if (numCoeff !== null && denCoeff !== null) {
+          return { display: fmtNum(numCoeff / denCoeff), method: `Same degree → ratio of leading coefficients: ${numCoeff}/${denCoeff}.`, rule: "Rational function limit at infinity" };
+        }
+      }
+      if (numDeg > denDeg) {
+        const sign = direction === "-inf" && (numDeg - denDeg) % 2 === 1 ? "-" : "";
+        return { display: `${sign}∞`, method: `Degree of numerator (${numDeg}) > degree of denominator (${denDeg}).`, rule: "Rational function limit at infinity" };
+      }
+    }
+  }
+
+  // 1/x → 0
+  if (e === "1/x" || e === "1/x^2") return { display: "0", method: "1/xⁿ → 0 as x → ±∞.", rule: "Power function decay" };
+
+  // e^x → ∞ or 0
+  if (e === "e^x" || e === "exp(x)") {
+    return direction === "inf"
+      ? { display: "∞", method: "eˣ grows without bound as x → ∞.", rule: "Exponential growth" }
+      : { display: "0", method: "eˣ → 0 as x → -∞.", rule: "Exponential decay" };
+  }
+
+  // e^(-x)
+  if (e === "e^(-x)" || e === "exp(-x)") {
+    return direction === "inf"
+      ? { display: "0", method: "e^(-x) → 0 as x → ∞.", rule: "Exponential decay" }
+      : { display: "∞", method: "e^(-x) → ∞ as x → -∞.", rule: "Exponential growth" };
+  }
+
+  return null;
+}
+
+function getLeadingDegree(expr: string): number | null {
+  const terms = expr.match(/x\^(\d+)/g);
+  if (!terms) return expr.includes("x") ? 1 : 0;
+  return Math.max(...terms.map(t => parseInt(t.replace("x^", ""))));
+}
+
+function getLeadingCoeff(expr: string): number | null {
+  const deg = getLeadingDegree(expr);
+  if (deg === null) return null;
+  if (deg === 0) {
+    const m = expr.match(/([+-]?\d+\.?\d*)/);
+    return m ? parseFloat(m[1]) : null;
+  }
+  const pattern = deg === 1 ? /([+-]?\d*\.?\d*)x(?!\^)/ : new RegExp(`([+-]?\\d*\\.?\\d*)x\\^${deg}`);
+  const m = expr.match(pattern);
+  if (!m) return 1;
+  const c = m[1];
+  if (!c || c === "+" || c === "") return 1;
+  if (c === "-") return -1;
+  return parseFloat(c);
+}
+
+// ======================================================================
 // SIMPLE ARITHMETIC EVALUATOR
 // ======================================================================
 
