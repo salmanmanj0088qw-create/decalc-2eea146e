@@ -376,6 +376,11 @@ export function solveEquation(equation: string): SolverResult {
     };
   }
 
+  // ---- Limits ----
+  if (n.includes("limit") || n.includes("lim ") || n.startsWith("lim(") || n.includes("lim→") || n.includes("→") || n.includes("->")) {
+    return solveLimit(trimmed, n);
+  }
+
   // ---- Integral patterns ----
   if (n.includes("integral") || n.includes("∫") || n.startsWith("int")) {
     return solveIntegral(trimmed, n);
