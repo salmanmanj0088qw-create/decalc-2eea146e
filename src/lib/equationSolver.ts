@@ -194,7 +194,11 @@ export function solveEquation(equation: string): SolverResult {
     return solveRiccati(trimmed, n);
   }
 
-  // ======== CLAIRAUT EQUATION: y = xy' + f(y') ========
+  // ======== ABEL EQUATION: y' = f₀ + f₁y + f₂y² + f₃y³ ========
+  if (n.includes("abel") || /y'\s*=.*y\s*[³3^]/.test(trimmed) || /y'\s*=.*y\^3/.test(trimmed)) {
+    return solveAbel(trimmed, n);
+  }
+
   if (n.includes("clairaut") || /y\s*=\s*x\s*y'/.test(trimmed) || /y\s*=\s*xy'/.test(n)) {
     return solveClairaut(trimmed, n);
   }
