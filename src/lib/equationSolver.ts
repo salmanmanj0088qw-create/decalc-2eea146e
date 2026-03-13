@@ -1788,7 +1788,7 @@ function solveDomainRange(eq: string, n: string): SolverResult {
 
 function solveInflectionPoint(eq: string, n: string): SolverResult {
   // Try x³ + bx² + cx + d
-  const cubicMatch = n.match(/(-?\d*)x[³3^]\s*([+-]\s*\d*\.?\d*)x[²2^]\s*([+-]\s*\d*\.?\d*)x/);
+  const cubicMatch = n.match(/(-?\d*)x(?:\^3|³|3)\s*([+-]\s*\d*\.?\d*)x(?:\^2|²|2)\s*([+-]\s*\d*\.?\d*)x/);
   if (cubicMatch) {
     const a = cubicMatch[1] === "" || cubicMatch[1] === "+" ? 1 : cubicMatch[1] === "-" ? -1 : parseFloat(cubicMatch[1]);
     const b = parseFloat(cubicMatch[2].replace(/\s/g, ""));
