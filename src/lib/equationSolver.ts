@@ -3,7 +3,7 @@
 // Pattern matching provides structured step-by-step fallback
 // Supports 50+ equation types with real symbolic answers
 
-import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix } from './casEngine';
+import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, casDefiniteIntegral, casTrigEquation, casLogExpEquation, casSummation, casSystemOfEquations, casHyperbolicDerivative } from './casEngine';
 
 export interface SolverStep {
   number: number;
