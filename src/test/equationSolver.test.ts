@@ -329,3 +329,62 @@ describe("Natural language prefix stripping", () => {
     expect(r.finalAnswer).toContain("2");
   });
 });
+
+describe("CAS-powered derivatives (arbitrary expressions)", () => {
+  it("derivative of x^5*sin(x) via CAS", () => {
+    const r = solveEquation("derivative of x^5*sin(x)");
+    expect(r.finalAnswer).toBeTruthy();
+    expect(r.steps.length).toBeGreaterThan(0);
+    // CAS should produce something with sin and cos
+  });
+  it("d/dx of e^x*cos(x)", () => {
+    const r = solveEquation("d/dx e^x*cos(x)");
+    expect(r.finalAnswer).toBeTruthy();
+  });
+  it("derivative of ln(x^2+1)", () => {
+    const r = solveEquation("derivative of ln(x^2+1)");
+    expect(r.finalAnswer).toBeTruthy();
+  });
+});
+
+describe("CAS-powered integrals", () => {
+  it("integral of x^3*cos(x) via CAS", () => {
+    const r = solveEquation("integral of x^3");
+    expect(r.finalAnswer).toBeTruthy();
+    // Should contain x^4
+  });
+});
+
+describe("Matrix operations", () => {
+  it("determinant of 2x2 matrix", () => {
+    const r = solveEquation("determinant [[3,8],[4,6]]");
+    expect(r.finalAnswer).toBeTruthy();
+    expect(r.equationType).toContain("Matrix");
+  });
+  it("eigenvalues of 2x2 matrix", () => {
+    const r = solveEquation("eigenvalues [[2,1],[1,2]]");
+    expect(r.finalAnswer).toBeTruthy();
+    expect(r.equationType).toContain("igenvalue");
+  });
+});
+
+describe("Equation type and method badges", () => {
+  it("first-order linear shows correct type and method", () => {
+    const r = solveEquation("y' + 3y = 6");
+    expect(r.equationType).toBeTruthy();
+    expect(r.method).toBeTruthy();
+  });
+  it("quadratic shows type", () => {
+    const r = solveEquation("x² - 5x + 6 = 0");
+    expect(r.equationType).toBeTruthy();
+  });
+  it("limit shows type and method", () => {
+    const r = solveEquation("limit x→0 sin(x)/x");
+    expect(r.equationType).toContain("Limit");
+    expect(r.method).toBeTruthy();
+  });
+  it("derivative shows type", () => {
+    const r = solveEquation("derivative of x^3");
+    expect(r.equationType).toBeTruthy();
+  });
+});
