@@ -1302,6 +1302,8 @@ function solveBernoulli(eq: string, n: string): SolverResult {
   // y' + y = y² (common textbook)
   if (clean.includes("y'+y=y") && (clean.includes("y²") || clean.includes("y^2") || clean.includes("y2"))) {
     return {
+      equationType: "Bernoulli equation (n = 2)",
+      method: "Substitution v = 1/y",
       steps: [
         { number: 1, title: "Identify Bernoulli form", content: "y' + y = y². Here P = 1, Q = 1, n = 2.", result: "v = 1/y" },
         { number: 2, title: "Transform", content: "v' - v = -1 (first-order linear in v).", result: "v' - v = -1" },
