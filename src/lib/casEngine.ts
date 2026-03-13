@@ -113,7 +113,7 @@ export function casDerivative(expr: string, variable = 'x'): CASResult {
   const mathjsExpr = normalizeFunctions(cleaned);
   // Try mathjs first (more reliable for derivatives)
   try {
-    const node = math.parse(cleaned);
+    const node = math.parse(mathjsExpr);
     const derivative = math.derivative(node, variable);
     const simplified = math.simplify(derivative);
     const result = simplified.toString();
