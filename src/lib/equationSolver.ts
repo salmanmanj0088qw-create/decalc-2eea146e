@@ -29,10 +29,106 @@ const cleanInput = (eq: string): string => {
     .trim();
 };
 
+/**
+ * Comprehensive input normalizer — handles all function synonyms, notations,
+ * Greek letters, auto-multiplication, and derivative shorthands.
+ */
+function normalizeInput(raw: string): string {
+  let s = raw;
+
+  // Unicode superscripts → caret notation
+  s = s.replace(/[⁰]/g, '^0').replace(/[¹]/g, '^1').replace(/[²]/g, '^2').replace(/[³]/g, '^3')
+    .replace(/[⁴]/g, '^4').replace(/[⁵]/g, '^5').replace(/[⁶]/g, '^6')
+    .replace(/[⁷]/g, '^7').replace(/[⁸]/g, '^8').replace(/[⁹]/g, '^9');
+
+  // Unicode minus/dash → standard minus
+  s = s.replace(/−/g, '-').replace(/–/g, '-');
+
+  // Derivative notation: y'3 → y''', y'5 → y'''''
+  s = s.replace(/y'(\d)/g, (_m, d) => "y" + "'".repeat(parseInt(d)));
+
+  // d^2y/dx^2 or d2y/dx2 → y''
+  s = s.replace(/d\^?(\d)y\/dx\^?(\d)/g, (_m, n1) => {
+    const order = parseInt(n1);
+    return "y" + "'".repeat(order);
+  });
+  // d²y/dx² → y''
+  s = s.replace(/d²y\/dx²/g, "y''");
+  s = s.replace(/d³y\/dx³/g, "y'''");
+  s = s.replace(/d⁴y\/dx⁴/g, "y''''");
+
+  // ** → ^ (Python-style exponents)
+  s = s.replace(/\*\*/g, '^');
+
+  // Inverse trig synonyms → standard names
+  s = s.replace(/\basin\b/gi, 'arcsin').replace(/\barsin\b/gi, 'arcsin').replace(/\bsin\^-1\b/gi, 'arcsin');
+  s = s.replace(/\bacos\b(?!\()/gi, 'arccos').replace(/\barcos\b/gi, 'arccos').replace(/\bcos\^-1\b/gi, 'arccos');
+  s = s.replace(/\batan\b/gi, 'arctan').replace(/\bartan\b/gi, 'arctan').replace(/\btan\^-1\b/gi, 'arctan');
+  s = s.replace(/\bacot\b/gi, 'arccot').replace(/\barcot\b/gi, 'arccot').replace(/\bcot\^-1\b/gi, 'arccot');
+  s = s.replace(/\basec\b/gi, 'arcsec').replace(/\bsec\^-1\b/gi, 'arcsec');
+  s = s.replace(/\bacsc\b/gi, 'arccsc').replace(/\bcsc\^-1\b/gi, 'arccsc');
+
+  // Inverse hyperbolic synonyms
+  s = s.replace(/\barsinh\b/gi, 'arcsinh').replace(/\bsinh\^-1\b/gi, 'arcsinh');
+  s = s.replace(/\barcosh\b/gi, 'arccosh').replace(/\bcosh\^-1\b/gi, 'arccosh');
+  s = s.replace(/\bartanh\b/gi, 'arctanh').replace(/\btanh\^-1\b/gi, 'arctanh');
+  s = s.replace(/\barcoth\b/gi, 'arccoth').replace(/\bcoth\^-1\b/gi, 'arccoth');
+  s = s.replace(/\barsech\b/gi, 'arcsech').replace(/\bsech\^-1\b/gi, 'arcsech');
+  s = s.replace(/\barcsch\b/gi, 'arccsch').replace(/\bcsch\^-1\b/gi, 'arccsch');
+
+  // root/sqrt synonyms: sqrt7(x) → x^(1/7), sqrt(n,x) → x^(1/n)
+  s = s.replace(/sqrt(\d+)\(([^)]+)\)/gi, (_m, n, x) => `(${x})^(1/${n})`);
+  s = s.replace(/sqrt\((\d+),\s*([^)]+)\)/gi, (_m, n, x) => `(${x})^(1/${n})`);
+  s = s.replace(/\broot\(([^)]+)\)/gi, 'sqrt($1)');
+
+  // log synonyms: lg(x) → log10(x), log3(x) → log(3,x), log(a,x) → log(a,x)
+  s = s.replace(/\blg\(([^)]+)\)/gi, 'log10($1)');
+  s = s.replace(/log(\d+)\(([^)]+)\)/gi, (_m, base, x) => `log(${base},${x})`);
+
+  // Squared functions: ln^2(x) or ln(x)^2 → (ln(x))^2
+  s = s.replace(/(sin|cos|tan|cot|sec|csc|ln|log)\^(\d+)\(([^)]+)\)/gi, '($1($3))^$2');
+
+  // abs(x) and |x|
+  s = s.replace(/\|([^|]+)\|/g, 'abs($1)');
+
+  // d(x), dy → differential notation (keep as-is for ODE context)
+
+  // Greek letters (keep as symbolic names for display)
+  s = s.replace(/\balpha\b/gi, 'α').replace(/\bbeta\b/gi, 'β');
+  s = s.replace(/\bsigma\b/gi, 'σ').replace(/\bgamma\b/gi, 'γ');
+  s = s.replace(/\bnu\b(?!m)/gi, 'ν').replace(/\bmu\b/gi, 'μ');
+  s = s.replace(/\bphi\b/gi, 'φ').replace(/\bpsi\b/gi, 'ψ');
+  s = s.replace(/\btau\b/gi, 'τ').replace(/\beta\b/gi, 'η');
+  s = s.replace(/\brho\b/gi, 'ρ');
+
+  // Auto-multiplication: 2sinx → 2*sin(x), 3x → 3*x, xy → x*y
+  // Insert * between digit and letter (but not inside function names)
+  s = s.replace(/(\d)(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|coth|sech|csch|arcsin|arccos|arctan|arccot|arcsec|arccsc|arcsinh|arccosh|arctanh|arccoth|arcsech|arccsch|ln|log|exp|sqrt|abs)/gi, '$1*$2');
+  s = s.replace(/(\d)([a-wyz])/gi, '$1*$2'); // 3x → 3*x but not into function names
+  // Insert * between ) and ( or letter
+  s = s.replace(/\)(\()/g, ')*(');
+  s = s.replace(/\)([a-zA-Z])/g, ')*$1');
+  s = s.replace(/([a-zA-Z])\(/g, (match, ch) => {
+    // Don't add * before function calls
+    const funcs = ['sin','cos','tan','cot','sec','csc','sinh','cosh','tanh','coth','sech','csch',
+      'arcsin','arccos','arctan','arccot','arcsec','arccsc','arcsinh','arccosh','arctanh','arccoth','arcsech','arccsch',
+      'ln','log','log10','exp','sqrt','abs','d','gcd','lcm','det'];
+    // Check if the preceding text ends with a function name
+    if (funcs.some(f => f.endsWith(ch))) return match;
+    return ch + '*(';
+  });
+
+  // Subscript notation: a123 → a₁₂₃, x_n → xₙ
+  // (keep as-is — these are display concerns handled by KaTeX)
+
+  return s;
+}
+
 export function solveEquation(equation: string): SolverResult {
-  const cleaned = cleanInput(equation);
-  const n = norm(cleaned || equation);
-  const trimmed = (cleaned || equation).trim();
+  const normalized = normalizeInput(equation);
+  const cleaned = cleanInput(normalized);
+  const n = norm(cleaned || normalized);
+  const trimmed = (cleaned || normalized).trim();
 
   // ======== QUADRATIC: ax² + bx + c = 0 ========
   const quadMatch = tryParseQuadratic(trimmed, n);
