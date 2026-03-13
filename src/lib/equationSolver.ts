@@ -475,6 +475,8 @@ function tryIVP(eq: string, n: string): SolverResult | null {
     const C = y0 - equil;
     const solution = a !== 0 ? `${fmtNum(equil)} + ${fmtNum(C)}e^(${fmtNum(-a)}(x - ${x0}))` : `${y0} + ${b}(x - ${x0})`;
     return {
+      equationType: "Initial Value Problem (1st-order linear)",
+      method: "Integrating factor + initial condition",
       steps: [
         { number: 1, title: "Identify equation type", content: `First-order linear ODE with IC: y' + ${a}y = ${b}, y(${x0}) = ${y0}.`, result: `P = ${a}, Q = ${b}` },
         { number: 2, title: "General solution", content: `Using integrating factor e^(${a}x): y = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x).`, result: `y = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)` },
