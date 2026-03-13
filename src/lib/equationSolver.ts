@@ -1373,6 +1373,8 @@ function solveCauchyEuler(eq: string, n: string): SolverResult {
       const r1 = (-B + Math.sqrt(disc)) / 2;
       const r2 = (-B - Math.sqrt(disc)) / 2;
       return {
+        equationType: "Cauchy-Euler equation",
+        method: "Indicial equation (y = xʳ substitution)",
         steps: [
           { number: 1, title: "Identify Cauchy-Euler form", content: `x²y'' + ${b}xy' + ${c}y = 0. Try y = xʳ.`, result: "Substituting y = xʳ" },
           { number: 2, title: "Form indicial equation", content: `r(r−1) + ${b}r + ${c} = 0 → r² + ${B}r + ${c} = 0`, result: `r² + ${B}r + ${c} = 0` },
