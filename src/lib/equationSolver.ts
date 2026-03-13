@@ -1,8 +1,9 @@
 // Comprehensive equation classifier and solver engine
-// Handles 40+ equation patterns with real computed step-by-step solutions
-// Enhanced with mathjs + algebrite CAS libraries for symbolic computation
+// CAS-first architecture: mathjs + Algebrite symbolic computation as PRIMARY solver
+// Pattern matching provides structured step-by-step fallback
+// Supports 50+ equation types with real symbolic answers
 
-import { tryCAS } from './casEngine';
+import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix } from './casEngine';
 
 export interface SolverStep {
   number: number;
