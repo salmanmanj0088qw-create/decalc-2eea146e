@@ -2192,15 +2192,15 @@ function tryBroadSeparable(eq: string, n: string): SolverResult | null {
 
   // Known separable patterns: product of f(x) and g(y)
   const patterns: { regex: RegExp; gY: string; fX: string; intGY: string; intFX: string; solution: string }[] = [
-    // y²sin(x)
-    { regex: /y[²2^]\s*[\*·]?\s*sin\s*\(?x\)?/i, gY: "y²", fX: "sin(x)", intGY: "∫dy/y² = −1/y", intFX: "∫sin(x)dx = −cos(x)", solution: "y = 1/(cos(x) + C)" },
-    { regex: /sin\s*\(?x\)?\s*[\*·]?\s*y[²2^]/i, gY: "y²", fX: "sin(x)", intGY: "∫dy/y² = −1/y", intFX: "∫sin(x)dx = −cos(x)", solution: "y = 1/(cos(x) + C)" },
+    // y²sin(x) — matches y^2, y², y2
+    { regex: /y(?:\^2|²|2)\s*[\*·]?\s*sin\s*\(?x\)?/i, gY: "y²", fX: "sin(x)", intGY: "∫dy/y² = −1/y", intFX: "∫sin(x)dx = −cos(x)", solution: "y = 1/(cos(x) + C)" },
+    { regex: /sin\s*\(?x\)?\s*[\*·]?\s*y(?:\^2|²|2)/i, gY: "y²", fX: "sin(x)", intGY: "∫dy/y² = −1/y", intFX: "∫sin(x)dx = −cos(x)", solution: "y = 1/(cos(x) + C)" },
     // y²cos(x)
-    { regex: /y[²2^]\s*[\*·]?\s*cos\s*\(?x\)?/i, gY: "y²", fX: "cos(x)", intGY: "∫dy/y² = −1/y", intFX: "∫cos(x)dx = sin(x)", solution: "y = −1/(sin(x) + C)" },
-    { regex: /cos\s*\(?x\)?\s*[\*·]?\s*y[²2^]/i, gY: "y²", fX: "cos(x)", intGY: "∫dy/y² = −1/y", intFX: "∫cos(x)dx = sin(x)", solution: "y = −1/(sin(x) + C)" },
+    { regex: /y(?:\^2|²|2)\s*[\*·]?\s*cos\s*\(?x\)?/i, gY: "y²", fX: "cos(x)", intGY: "∫dy/y² = −1/y", intFX: "∫cos(x)dx = sin(x)", solution: "y = −1/(sin(x) + C)" },
+    { regex: /cos\s*\(?x\)?\s*[\*·]?\s*y(?:\^2|²|2)/i, gY: "y²", fX: "cos(x)", intGY: "∫dy/y² = −1/y", intFX: "∫cos(x)dx = sin(x)", solution: "y = −1/(sin(x) + C)" },
     // y²e^x
-    { regex: /y[²2^]\s*[\*·]?\s*e\^?\s*x/i, gY: "y²", fX: "eˣ", intGY: "∫dy/y² = −1/y", intFX: "∫eˣdx = eˣ", solution: "y = −1/(eˣ + C)" },
-    { regex: /e\^?\s*x\s*[\*·]?\s*y[²2^]/i, gY: "y²", fX: "eˣ", intGY: "∫dy/y² = −1/y", intFX: "∫eˣdx = eˣ", solution: "y = −1/(eˣ + C)" },
+    { regex: /y(?:\^2|²|2)\s*[\*·]?\s*e\^?\s*x/i, gY: "y²", fX: "eˣ", intGY: "∫dy/y² = −1/y", intFX: "∫eˣdx = eˣ", solution: "y = −1/(eˣ + C)" },
+    { regex: /e\^?\s*x\s*[\*·]?\s*y(?:\^2|²|2)/i, gY: "y²", fX: "eˣ", intGY: "∫dy/y² = −1/y", intFX: "∫eˣdx = eˣ", solution: "y = −1/(eˣ + C)" },
     // y·sin(x) or sin(x)·y
     { regex: /^y\s*[\*·]?\s*sin\s*\(?x\)?$/i, gY: "y", fX: "sin(x)", intGY: "∫dy/y = ln|y|", intFX: "∫sin(x)dx = −cos(x)", solution: "y = Ae^(−cos(x))" },
     { regex: /^sin\s*\(?x\)?\s*[\*·]?\s*y$/i, gY: "y", fX: "sin(x)", intGY: "∫dy/y = ln|y|", intFX: "∫sin(x)dx = −cos(x)", solution: "y = Ae^(−cos(x))" },
@@ -2216,8 +2216,8 @@ function tryBroadSeparable(eq: string, n: string): SolverResult | null {
     // y(1-y) — logistic-like
     { regex: /y\s*\(\s*1\s*-\s*y\s*\)/i, gY: "y(1−y)", fX: "1", intGY: "∫dy/[y(1−y)] = ln|y/(1−y)|", intFX: "∫dx = x", solution: "y = 1/(1 + Ce^(−x))" },
     // 1+y² — arctan family
-    { regex: /^1\s*\+\s*y[²2^]$/i, gY: "1+y²", fX: "1", intGY: "∫dy/(1+y²) = arctan(y)", intFX: "∫dx = x", solution: "y = tan(x + C)" },
-    { regex: /x\s*[\*·]?\s*\(\s*1\s*\+\s*y[²2^]\s*\)/i, gY: "1+y²", fX: "x", intGY: "∫dy/(1+y²) = arctan(y)", intFX: "∫x dx = x²/2", solution: "y = tan(x²/2 + C)" },
+    { regex: /^1\s*\+\s*y(?:\^2|²|2)$/i, gY: "1+y²", fX: "1", intGY: "∫dy/(1+y²) = arctan(y)", intFX: "∫dx = x", solution: "y = tan(x + C)" },
+    { regex: /x\s*[\*·]?\s*\(\s*1\s*\+\s*y(?:\^2|²|2)\s*\)/i, gY: "1+y²", fX: "x", intGY: "∫dy/(1+y²) = arctan(y)", intFX: "∫x dx = x²/2", solution: "y = tan(x²/2 + C)" },
     // sqrt(y)·x or x·sqrt(y)
     { regex: /x\s*[\*·]?\s*(?:√|sqrt)\s*\(?\s*y\s*\)?/i, gY: "√y", fX: "x", intGY: "∫dy/√y = 2√y", intFX: "∫x dx = x²/2", solution: "2√y = x²/2 + C → y = (x²/4 + C)²" },
     { regex: /(?:√|sqrt)\s*\(?\s*y\s*\)?\s*[\*·]?\s*x/i, gY: "√y", fX: "x", intGY: "∫dy/√y = 2√y", intFX: "∫x dx = x²/2", solution: "2√y = x²/2 + C → y = (x²/4 + C)²" },
