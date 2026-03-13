@@ -680,6 +680,8 @@ function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
       else { const al=-b/2, be=Math.sqrt(-disc)/2; homSol = `e^(${fmtNum(al)}x)[C₁cos(${fmtNum(be)}x) + C₂sin(${fmtNum(be)}x)]`; }
 
       return {
+        equationType: "Second-order nonhomogeneous ODE (constant forcing)",
+        method: "Undetermined coefficients",
         steps: [
           { number: 1, title: "Solve homogeneous", content: `r² + ${b}r + ${c} = 0.`, result: `yₕ = ${homSol}` },
           { number: 2, title: "Particular solution", content: `For constant RHS, try yₚ = A. Then cA = ${k}.`, result: `A = ${fmtNum(yp)}` },
