@@ -731,6 +731,8 @@ function tryHomogeneousODE(eq: string, n: string): SolverResult | null {
   // dy/dx = (x²+y²)/(2xy)
   if (nr.includes("x²+y²") && nr.includes("2xy") || nr.includes("(x^2+y^2)/(2xy)")) {
     return {
+      equationType: "Homogeneous ODE",
+      method: "Substitution v = y/x",
       steps: [
         { number: 1, title: "Identify as homogeneous ODE", content: "Divide top and bottom by x²: dy/dx = (1 + (y/x)²)/(2(y/x)).", result: "v = y/x substitution" },
         { number: 2, title: "Substitute v = y/x", content: "v + xv' = (1+v²)/(2v) → xv' = (1-v²)/(2v).", result: "Separable in v" },
