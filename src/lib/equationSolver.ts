@@ -1,8 +1,9 @@
 // Comprehensive equation classifier and solver engine
-// Handles 40+ equation patterns with real computed step-by-step solutions
-// Enhanced with mathjs + algebrite CAS libraries for symbolic computation
+// CAS-first architecture: mathjs + Algebrite symbolic computation as PRIMARY solver
+// Pattern matching provides structured step-by-step fallback
+// Supports 50+ equation types with real symbolic answers
 
-import { tryCAS } from './casEngine';
+import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix } from './casEngine';
 
 export interface SolverStep {
   number: number;
@@ -153,6 +154,25 @@ export function solveEquation(equation: string): SolverResult {
         { number: 2, title: "Divide both by GCD", content: `${num}/${den} = ${num / g}/${den / g}.`, result: `${num / g}/${den / g}` },
       ],
       finalAnswer: `${num}/${den} = ${num / g}/${den / g}`,
+    };
+  }
+
+  // ======== PARTIAL FRACTIONS (CAS) ========
+  if (n.includes("partial fraction") || n.includes("partfrac")) {
+    const pfResult = casPartialFractions(trimmed);
+    if (pfResult.success) return {
+      steps: pfResult.steps || [], finalAnswer: pfResult.finalAnswer || '',
+      equationType: pfResult.equationType, method: pfResult.method,
+    };
+  }
+
+  // ======== MATRIX OPERATIONS (CAS) ========
+  if (n.includes("matrix") || n.includes("determinant") || n.includes("det(") || n.includes("det [") ||
+      (n.includes("eigenvalue") || n.includes("eigen")) || (n.includes("inverse") && n.includes("["))) {
+    const matResult = casMatrix(trimmed);
+    if (matResult.success) return {
+      steps: matResult.steps || [], finalAnswer: matResult.finalAnswer || '',
+      equationType: matResult.equationType, method: matResult.method,
     };
   }
 
@@ -401,13 +421,27 @@ export function solveEquation(equation: string): SolverResult {
     return solveLimit(trimmed, n);
   }
 
-  // ---- Integral patterns ----
+  // ---- Integral patterns (CAS-first) ----
   if (n.includes("integral") || n.includes("∫") || n.startsWith("int")) {
+    // Try CAS symbolic integration first
+    const casResult = casIntegral(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+    // Fall back to pattern matching for step-by-step
     return solveIntegral(trimmed, n);
   }
 
-  // ---- Derivative patterns ----
+  // ---- Derivative patterns (CAS-first) ----
   if (n.includes("derivative") || n.includes("d/dx") || n.includes("differentiate")) {
+    // Try CAS symbolic differentiation first
+    const casResult = casDerivative(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+    // Fall back to pattern matching
     return solveDerivative(trimmed, n);
   }
 
