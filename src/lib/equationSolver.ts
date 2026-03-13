@@ -858,6 +858,8 @@ function solveQuadratic(a: number, b: number, c: number): SolverResult {
   } else if (disc === 0) {
     const x = -b / (2 * a);
     return {
+      equationType: "Quadratic equation",
+      method: "Quadratic formula: x = (-b ± √Δ) / 2a",
       steps: [
         { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified` },
         { number: 2, title: "Compute discriminant", content: `Δ = ${b * b} − ${4 * a * c} = 0.`, result: `Δ = 0 → one repeated root` },
