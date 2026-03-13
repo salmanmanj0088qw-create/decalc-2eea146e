@@ -325,6 +325,8 @@ export function solveEquation(equation: string): SolverResult {
   // ---- dy/dx = x² + y ----
   if (n.includes("dy/dx=x²+y") || n.includes("dy/dx=x^2+y") || n.includes("dy/dx=x2+y")) {
     return {
+      equationType: "First-order linear ODE",
+      method: "Integrating factor",
       steps: [
         { number: 1, title: "Identify the equation type", content: "First-order linear ODE: y' - y = x².", result: "P = -1, Q = x²" },
         { number: 2, title: "Find integrating factor", content: "μ(x) = e^(∫-1 dx) = e^(-x).", result: "μ(x) = e^(-x)" },
