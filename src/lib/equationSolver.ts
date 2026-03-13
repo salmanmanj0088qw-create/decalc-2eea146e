@@ -62,6 +62,8 @@ export function solveEquation(equation: string): SolverResult {
     const val = parseFloat(pctMatch[2]);
     const result = (pct / 100) * val;
     return {
+      equationType: "Percentage calculation",
+      method: "Convert to decimal and multiply",
       steps: [
         { number: 1, title: "Convert percentage to decimal", content: `${pct}% = ${pct}/100 = ${pct / 100}.`, result: `${pct / 100}` },
         { number: 2, title: "Multiply by the value", content: `${pct / 100} × ${val}.`, result: `= ${result}` },
@@ -77,6 +79,8 @@ export function solveEquation(equation: string): SolverResult {
     const whole = parseFloat(whatPctMatch[2]);
     const pct = (part / whole) * 100;
     return {
+      equationType: "Percentage calculation",
+      method: "Ratio formula: (part/whole) × 100",
       steps: [
         { number: 1, title: "Set up the ratio", content: `Percentage = (part / whole) × 100.`, result: `(${part} / ${whole}) × 100` },
         { number: 2, title: "Calculate", content: `= ${pct.toFixed(2)}%.`, result: `${pct.toFixed(2)}%` },
@@ -92,6 +96,8 @@ export function solveEquation(equation: string): SolverResult {
     const g = gcd(x, y);
     const gcdSteps = euclideanSteps(x, y);
     return {
+      equationType: "Greatest Common Divisor",
+      method: "Euclidean algorithm",
       steps: [
         { number: 1, title: "Apply Euclidean algorithm", content: `Find GCD(${x}, ${y}).`, result: gcdSteps },
         { number: 2, title: "Result", content: `GCD(${x}, ${y}) = ${g}.`, result: `GCD = ${g}` },
@@ -105,6 +111,8 @@ export function solveEquation(equation: string): SolverResult {
     const g = gcd(x, y);
     const l = (x * y) / g;
     return {
+      equationType: "Least Common Multiple",
+      method: "LCM = (a × b) / GCD(a, b)",
       steps: [
         { number: 1, title: "Find GCD first", content: `GCD(${x}, ${y}) = ${g}.`, result: `GCD = ${g}` },
         { number: 2, title: "Apply LCM formula", content: `LCM = (${x} × ${y}) / GCD = ${x * y} / ${g}.`, result: `LCM = ${l}` },
@@ -121,6 +129,8 @@ export function solveEquation(equation: string): SolverResult {
     const c = parseFloat(linMatch[3]);
     const x = (c - b) / a;
     return {
+      equationType: "Linear equation",
+      method: "Algebraic isolation",
       steps: [
         { number: 1, title: "Identify the equation", content: `${a}x + ${b} = ${c}.`, result: `Linear equation in x` },
         { number: 2, title: "Isolate x", content: `${a}x = ${c} − (${b}) = ${c - b}.`, result: `${a}x = ${c - b}` },
@@ -136,6 +146,8 @@ export function solveEquation(equation: string): SolverResult {
     const num = parseInt(fracSimplify[1]), den = parseInt(fracSimplify[2]);
     const g = gcd(num, den);
     return {
+      equationType: "Fraction simplification",
+      method: "GCD division",
       steps: [
         { number: 1, title: "Find GCD", content: `GCD(${num}, ${den}) = ${g}.`, result: `GCD = ${g}` },
         { number: 2, title: "Divide both by GCD", content: `${num}/${den} = ${num / g}/${den / g}.`, result: `${num / g}/${den / g}` },
@@ -313,6 +325,8 @@ export function solveEquation(equation: string): SolverResult {
   // ---- dy/dx = x² + y ----
   if (n.includes("dy/dx=x²+y") || n.includes("dy/dx=x^2+y") || n.includes("dy/dx=x2+y")) {
     return {
+      equationType: "First-order linear ODE",
+      method: "Integrating factor",
       steps: [
         { number: 1, title: "Identify the equation type", content: "First-order linear ODE: y' - y = x².", result: "P = -1, Q = x²" },
         { number: 2, title: "Find integrating factor", content: "μ(x) = e^(∫-1 dx) = e^(-x).", result: "μ(x) = e^(-x)" },
@@ -326,6 +340,8 @@ export function solveEquation(equation: string): SolverResult {
   // ---- Logistic ----
   if (n.includes("y'=y·(1-y)") || n.includes("y'=y(1-y)") || n.includes("y'=y*(1-y)") || n.includes("dy/dx=y(1-y)")) {
     return {
+      equationType: "Separable ODE (Logistic equation)",
+      method: "Separation of variables + partial fractions",
       steps: [
         { number: 1, title: "Identify as logistic equation", content: "Separable ODE.", result: "dy/dx = y(1 - y)" },
         { number: 2, title: "Separate and use partial fractions", content: "[1/y + 1/(1-y)]dy = dx.", result: "Partial fractions applied" },
@@ -339,6 +355,8 @@ export function solveEquation(equation: string): SolverResult {
   // ---- Separable: dy/dx = xy ----
   if (n.includes("dy/dx=xy") || n.includes("y'=xy")) {
     return {
+      equationType: "Separable ODE",
+      method: "Separation of variables",
       steps: [
         { number: 1, title: "Separable ODE", content: "dy/dx = xy.", result: "dy/y = x dx" },
         { number: 2, title: "Separate variables", content: "Move y left, x right.", result: "dy/y = x dx" },
@@ -366,6 +384,8 @@ export function solveEquation(equation: string): SolverResult {
     const foMatch = n.match(/y['′]\s*([+-]\s*\d*\.?\d*)y\s*=\s*0/);
     const a = foMatch ? parseCoeff(foMatch[1].replace(/\s/g, "")) : 1;
     return {
+      equationType: "First-order linear homogeneous ODE",
+      method: "Separation of variables",
       steps: [
         { number: 1, title: "Identify equation type", content: "First-order linear homogeneous ODE.", result: `y' + ${a}y = 0` },
         { number: 2, title: "Separate variables", content: `dy/y = -${a} dx.`, result: `dy/y = -${a} dx` },
@@ -455,6 +475,8 @@ function tryIVP(eq: string, n: string): SolverResult | null {
     const C = y0 - equil;
     const solution = a !== 0 ? `${fmtNum(equil)} + ${fmtNum(C)}e^(${fmtNum(-a)}(x - ${x0}))` : `${y0} + ${b}(x - ${x0})`;
     return {
+      equationType: "Initial Value Problem (1st-order linear)",
+      method: "Integrating factor + initial condition",
       steps: [
         { number: 1, title: "Identify equation type", content: `First-order linear ODE with IC: y' + ${a}y = ${b}, y(${x0}) = ${y0}.`, result: `P = ${a}, Q = ${b}` },
         { number: 2, title: "General solution", content: `Using integrating factor e^(${a}x): y = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x).`, result: `y = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)` },
@@ -479,6 +501,8 @@ function tryIVP(eq: string, n: string): SolverResult | null {
       const C2 = (yp0 - r1 * y0) / (r2 - r1);
       const C1 = y0 - C2;
       return {
+        equationType: "Initial Value Problem (2nd-order, distinct real roots)",
+        method: "Characteristic equation + initial conditions",
         steps: [
           { number: 1, title: "Characteristic equation", content: `r² + ${b}r + ${c} = 0. Δ = ${disc} > 0.`, result: `r₁ = ${fmtNum(r1)}, r₂ = ${fmtNum(r2)}` },
           { number: 2, title: "General solution", content: `y = C₁e^(${fmtNum(r1)}x) + C₂e^(${fmtNum(r2)}x).`, result: `General form` },
@@ -493,6 +517,8 @@ function tryIVP(eq: string, n: string): SolverResult | null {
       const C1 = y0;
       const C2 = yp0 - r * y0;
       return {
+        equationType: "Initial Value Problem (2nd-order, repeated root)",
+        method: "Characteristic equation + initial conditions",
         steps: [
           { number: 1, title: "Characteristic equation", content: `r² + ${b}r + ${c} = 0. Δ = 0 → repeated root.`, result: `r = ${fmtNum(r)}` },
           { number: 2, title: "General solution", content: `y = (C₁ + C₂x)e^(${fmtNum(r)}x).`, result: `Repeated root form` },
@@ -507,6 +533,8 @@ function tryIVP(eq: string, n: string): SolverResult | null {
       const C1 = y0;
       const C2 = (yp0 - alpha * y0) / beta;
       return {
+        equationType: "Initial Value Problem (2nd-order, complex roots)",
+        method: "Characteristic equation + initial conditions",
         steps: [
           { number: 1, title: "Characteristic equation", content: `r² + ${b}r + ${c} = 0. Δ = ${disc} < 0.`, result: `r = ${fmtNum(alpha)} ± ${fmtNum(beta)}i` },
           { number: 2, title: "General solution", content: `y = e^(${fmtNum(alpha)}x)[C₁cos(${fmtNum(beta)}x) + C₂sin(${fmtNum(beta)}x)].`, result: `Complex root form` },
@@ -532,6 +560,8 @@ function tryFirstOrderLinear(eq: string, n: string): SolverResult | null {
   if (b === 0) return null; // Let homogeneous handler take it
   const equil = a !== 0 ? b / a : 0;
   return {
+    equationType: "First-order linear ODE",
+    method: "Integrating factor",
     steps: [
       { number: 1, title: "Identify equation type", content: `First-order linear ODE: y' + ${a}y = ${b}.`, result: `P = ${a}, Q = ${b}` },
       { number: 2, title: "Find integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
@@ -584,6 +614,8 @@ function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
     }
     
     return {
+      equationType: "Second-order nonhomogeneous ODE (exponential forcing)",
+      method: "Undetermined coefficients",
       steps: [
         { number: 1, title: "Solve homogeneous", content: `r² + ${b}r + ${c} = 0.`, result: `yₕ = ${homSol}` },
         { number: 2, title: "Guess particular solution", content: `g(x) = ${k}e^(${fmtNum(alpha)}x). ${mult > 0 ? `Resonance detected (multiply by x${mult > 1 ? "²" : ""}).` : "No resonance."} Try yₚ = A${mult > 0 ? "x" : ""}${mult > 1 ? "²" : ""}e^(${fmtNum(alpha)}x).`, result: `Undetermined coefficient method` },
@@ -619,6 +651,8 @@ function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
     const yp = `${fmtNum(A)}cos(${fmtNum(w)}x) + ${fmtNum(B)}sin(${fmtNum(w)}x)`;
     
     return {
+      equationType: "Second-order nonhomogeneous ODE (trigonometric forcing)",
+      method: "Undetermined coefficients",
       steps: [
         { number: 1, title: "Solve homogeneous", content: `r² + ${b}r + ${c} = 0.`, result: `yₕ = ${homSol}` },
         { number: 2, title: "Guess yₚ", content: `For ${trig}(${fmtNum(w)}x) forcing: try yₚ = Acos(${fmtNum(w)}x) + Bsin(${fmtNum(w)}x).`, result: `Undetermined coefficients` },
@@ -646,6 +680,8 @@ function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
       else { const al=-b/2, be=Math.sqrt(-disc)/2; homSol = `e^(${fmtNum(al)}x)[C₁cos(${fmtNum(be)}x) + C₂sin(${fmtNum(be)}x)]`; }
 
       return {
+        equationType: "Second-order nonhomogeneous ODE (constant forcing)",
+        method: "Undetermined coefficients",
         steps: [
           { number: 1, title: "Solve homogeneous", content: `r² + ${b}r + ${c} = 0.`, result: `yₕ = ${homSol}` },
           { number: 2, title: "Particular solution", content: `For constant RHS, try yₚ = A. Then cA = ${k}.`, result: `A = ${fmtNum(yp)}` },
@@ -669,6 +705,8 @@ function tryHomogeneousODE(eq: string, n: string): SolverResult | null {
   // dy/dx = y/x
   if (nr === "y/x") {
     return {
+      equationType: "Homogeneous ODE",
+      method: "Substitution v = y/x",
       steps: [
         { number: 1, title: "Identify as homogeneous ODE", content: "dy/dx = y/x = f(y/x). Let v = y/x, so y = vx.", result: "v = y/x" },
         { number: 2, title: "Substitute", content: "y' = v + xv'. So v + xv' = v → xv' = 0.", result: "v' = 0" },
@@ -680,6 +718,8 @@ function tryHomogeneousODE(eq: string, n: string): SolverResult | null {
   // dy/dx = (x+y)/x = 1 + y/x
   if (nr === "(x+y)/x" || nr === "1+y/x" || nr === "(y+x)/x") {
     return {
+      equationType: "Homogeneous ODE",
+      method: "Substitution v = y/x",
       steps: [
         { number: 1, title: "Identify as homogeneous ODE", content: "dy/dx = 1 + y/x. Let v = y/x.", result: "v = y/x" },
         { number: 2, title: "Substitute", content: "v + xv' = 1 + v → xv' = 1.", result: "v' = 1/x" },
@@ -691,6 +731,8 @@ function tryHomogeneousODE(eq: string, n: string): SolverResult | null {
   // dy/dx = (x²+y²)/(2xy)
   if (nr.includes("x²+y²") && nr.includes("2xy") || nr.includes("(x^2+y^2)/(2xy)")) {
     return {
+      equationType: "Homogeneous ODE",
+      method: "Substitution v = y/x",
       steps: [
         { number: 1, title: "Identify as homogeneous ODE", content: "Divide top and bottom by x²: dy/dx = (1 + (y/x)²)/(2(y/x)).", result: "v = y/x substitution" },
         { number: 2, title: "Substitute v = y/x", content: "v + xv' = (1+v²)/(2v) → xv' = (1-v²)/(2v).", result: "Separable in v" },
@@ -816,6 +858,8 @@ function solveQuadratic(a: number, b: number, c: number): SolverResult {
   } else if (disc === 0) {
     const x = -b / (2 * a);
     return {
+      equationType: "Quadratic equation",
+      method: "Quadratic formula: x = (-b ± √Δ) / 2a",
       steps: [
         { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified` },
         { number: 2, title: "Compute discriminant", content: `Δ = ${b * b} − ${4 * a * c} = 0.`, result: `Δ = 0 → one repeated root` },
@@ -827,6 +871,8 @@ function solveQuadratic(a: number, b: number, c: number): SolverResult {
     const real = -b / (2 * a);
     const imag = Math.sqrt(-disc) / (2 * a);
     return {
+      equationType: "Quadratic equation",
+      method: "Quadratic formula: x = (-b ± √Δ) / 2a",
       steps: [
         { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified` },
         { number: 2, title: "Compute discriminant", content: `Δ = ${disc} < 0 → complex roots.`, result: `Δ = ${disc}` },
@@ -1242,6 +1288,8 @@ function solveBernoulli(eq: string, n: string): SolverResult {
     const Q = m1[2] === "" || m1[2] === "+" ? 1 : m1[2] === "-" ? -1 : parseFloat(m1[2]);
     const equil = P !== 0 ? fmtNum(Q / P) : "0";
     return {
+      equationType: "Bernoulli equation (n = 2)",
+      method: "Substitution v = y^(1-n)",
       steps: [
         { number: 1, title: "Identify Bernoulli form", content: `y' + ${P}y = ${Q}y². This is Bernoulli with n = 2.`, result: "Substitute v = 1/y" },
         { number: 2, title: "Transform to linear ODE", content: `v = 1/y → v' = -y⁻²y'. Divide original by y²: v' - ${P}v = -${Q}`, result: `v' - ${P}v = ${-Q}` },
@@ -1254,6 +1302,8 @@ function solveBernoulli(eq: string, n: string): SolverResult {
   // y' + y = y² (common textbook)
   if (clean.includes("y'+y=y") && (clean.includes("y²") || clean.includes("y^2") || clean.includes("y2"))) {
     return {
+      equationType: "Bernoulli equation (n = 2)",
+      method: "Substitution v = 1/y",
       steps: [
         { number: 1, title: "Identify Bernoulli form", content: "y' + y = y². Here P = 1, Q = 1, n = 2.", result: "v = 1/y" },
         { number: 2, title: "Transform", content: "v' - v = -1 (first-order linear in v).", result: "v' - v = -1" },
@@ -1282,6 +1332,8 @@ function solveExactEquation(eq: string, n: string): SolverResult {
   // Try to parse (2xy)dx + (x²)dy = 0
   if (n.includes("2xy") && (n.includes("x²") || n.includes("x^2"))) {
     return {
+      equationType: "Exact equation",
+      method: "Potential function F(x,y) = C",
       steps: [
         { number: 1, title: "Identify M and N", content: "M = 2xy, N = x².", result: "M(x,y) = 2xy, N(x,y) = x²" },
         { number: 2, title: "Test for exactness", content: "∂M/∂y = 2x, ∂N/∂x = 2x. Equal → exact!", result: "∂M/∂y = ∂N/∂x = 2x ✓" },
@@ -1321,6 +1373,8 @@ function solveCauchyEuler(eq: string, n: string): SolverResult {
       const r1 = (-B + Math.sqrt(disc)) / 2;
       const r2 = (-B - Math.sqrt(disc)) / 2;
       return {
+        equationType: "Cauchy-Euler equation",
+        method: "Indicial equation (y = xʳ substitution)",
         steps: [
           { number: 1, title: "Identify Cauchy-Euler form", content: `x²y'' + ${b}xy' + ${c}y = 0. Try y = xʳ.`, result: "Substituting y = xʳ" },
           { number: 2, title: "Form indicial equation", content: `r(r−1) + ${b}r + ${c} = 0 → r² + ${B}r + ${c} = 0`, result: `r² + ${B}r + ${c} = 0` },
