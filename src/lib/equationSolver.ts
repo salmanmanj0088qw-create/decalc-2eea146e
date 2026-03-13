@@ -505,6 +505,54 @@ export function solveEquation(equation: string): SolverResult {
     };
   }
 
+  // ======== TRIGONOMETRIC EQUATIONS: sin(x) = k, cos(x) = k, tan(x) = k ========
+  if ((n.includes("sin(x)=") || n.includes("cos(x)=") || n.includes("tan(x)=") ||
+       n.includes("sin(x) =") || n.includes("cos(x) =") || n.includes("tan(x) =")) &&
+      !n.includes("y'") && !n.includes("y''")) {
+    const casResult = casTrigEquation(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+  }
+
+  // ======== LOGARITHMIC/EXPONENTIAL EQUATIONS ========
+  if ((n.includes("e^x=") || n.includes("e^x =") || n.includes("ln(x)=") || n.includes("ln(x) =") ||
+       n.includes("log(x)=") || /\d+\^x\s*=/.test(n)) && !n.includes("y'")) {
+    const casResult = casLogExpEquation(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+  }
+
+  // ======== SUMMATION: Σ, sum ========
+  if (n.includes("sum") || n.includes("σ") || n.includes("summation") || n.includes("Σ")) {
+    const casResult = casSummation(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+  }
+
+  // ======== SYSTEMS OF LINEAR EQUATIONS ========
+  if ((n.includes("system") || (trimmed.split("=").length > 2 && trimmed.includes(","))) && !n.includes("y'")) {
+    const casResult = casSystemOfEquations(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+  }
+
+  // ======== DEFINITE INTEGRAL ========
+  if ((n.includes("integral") || n.includes("∫")) && (n.includes("to") || n.includes("[") || n.includes("_"))) {
+    const casResult = casDefiniteIntegral(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+  }
+
   // ---- Limits ----
   if (n.includes("limit") || n.includes("lim ") || n.startsWith("lim(") || n.includes("lim→") || n.includes("→") || n.includes("->")) {
     return solveLimit(trimmed, n);
