@@ -157,6 +157,25 @@ export function solveEquation(equation: string): SolverResult {
     };
   }
 
+  // ======== PARTIAL FRACTIONS (CAS) ========
+  if (n.includes("partial fraction") || n.includes("partfrac")) {
+    const pfResult = casPartialFractions(trimmed);
+    if (pfResult.success) return {
+      steps: pfResult.steps || [], finalAnswer: pfResult.finalAnswer || '',
+      equationType: pfResult.equationType, method: pfResult.method,
+    };
+  }
+
+  // ======== MATRIX OPERATIONS (CAS) ========
+  if (n.includes("matrix") || n.includes("determinant") || n.includes("det(") || n.includes("det [") ||
+      (n.includes("eigenvalue") || n.includes("eigen")) || (n.includes("inverse") && n.includes("["))) {
+    const matResult = casMatrix(trimmed);
+    if (matResult.success) return {
+      steps: matResult.steps || [], finalAnswer: matResult.finalAnswer || '',
+      equationType: matResult.equationType, method: matResult.method,
+    };
+  }
+
   // ======== LAPLACE TRANSFORM: L{f(t)} ========
   if (n.includes("l{") || n.includes("laplace") || n.includes("l[")) {
     return solveLaplace(trimmed, n);
