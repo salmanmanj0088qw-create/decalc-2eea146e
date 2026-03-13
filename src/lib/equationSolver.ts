@@ -705,6 +705,8 @@ function tryHomogeneousODE(eq: string, n: string): SolverResult | null {
   // dy/dx = y/x
   if (nr === "y/x") {
     return {
+      equationType: "Homogeneous ODE",
+      method: "Substitution v = y/x",
       steps: [
         { number: 1, title: "Identify as homogeneous ODE", content: "dy/dx = y/x = f(y/x). Let v = y/x, so y = vx.", result: "v = y/x" },
         { number: 2, title: "Substitute", content: "y' = v + xv'. So v + xv' = v → xv' = 0.", result: "v' = 0" },
