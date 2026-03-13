@@ -501,6 +501,8 @@ function tryIVP(eq: string, n: string): SolverResult | null {
       const C2 = (yp0 - r1 * y0) / (r2 - r1);
       const C1 = y0 - C2;
       return {
+        equationType: "Initial Value Problem (2nd-order, distinct real roots)",
+        method: "Characteristic equation + initial conditions",
         steps: [
           { number: 1, title: "Characteristic equation", content: `r² + ${b}r + ${c} = 0. Δ = ${disc} > 0.`, result: `r₁ = ${fmtNum(r1)}, r₂ = ${fmtNum(r2)}` },
           { number: 2, title: "General solution", content: `y = C₁e^(${fmtNum(r1)}x) + C₂e^(${fmtNum(r2)}x).`, result: `General form` },
