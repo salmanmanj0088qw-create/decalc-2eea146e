@@ -578,6 +578,12 @@ export function solveEquation(equation: string): SolverResult {
       steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
       equationType: casResult.equationType, method: casResult.method,
     };
+    // Try hyperbolic derivative patterns
+    const hypResult = casHyperbolicDerivative(trimmed);
+    if (hypResult.success) return {
+      steps: hypResult.steps || [], finalAnswer: hypResult.finalAnswer || '',
+      equationType: hypResult.equationType, method: hypResult.method,
+    };
     // Fall back to pattern matching
     return solveDerivative(trimmed, n);
   }
