@@ -560,6 +560,8 @@ function tryFirstOrderLinear(eq: string, n: string): SolverResult | null {
   if (b === 0) return null; // Let homogeneous handler take it
   const equil = a !== 0 ? b / a : 0;
   return {
+    equationType: "First-order linear ODE",
+    method: "Integrating factor",
     steps: [
       { number: 1, title: "Identify equation type", content: `First-order linear ODE: y' + ${a}y = ${b}.`, result: `P = ${a}, Q = ${b}` },
       { number: 2, title: "Find integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
