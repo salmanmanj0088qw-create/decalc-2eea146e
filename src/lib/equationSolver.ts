@@ -96,6 +96,8 @@ export function solveEquation(equation: string): SolverResult {
     const g = gcd(x, y);
     const gcdSteps = euclideanSteps(x, y);
     return {
+      equationType: "Greatest Common Divisor",
+      method: "Euclidean algorithm",
       steps: [
         { number: 1, title: "Apply Euclidean algorithm", content: `Find GCD(${x}, ${y}).`, result: gcdSteps },
         { number: 2, title: "Result", content: `GCD(${x}, ${y}) = ${g}.`, result: `GCD = ${g}` },
