@@ -1027,7 +1027,8 @@ export function casSystemOfEquations(expr: string): CASResult {
       const parts = eq.split('=');
       if (parts.length !== 2) return null;
       const rhs = parseFloat(parts[1].trim());
-      const lhs = parts[0].trim();
+      // Normalize: remove spaces around signs for easier parsing
+      const lhs = parts[0].trim().replace(/\s*([+-])\s*/g, '$1');
       const xMatch = lhs.match(/([+-]?\d*\.?\d*)\s*x/);
       const yMatch = lhs.match(/([+-]?\d*\.?\d*)\s*y/);
       const a = xMatch ? (xMatch[1] === '' || xMatch[1] === '+' ? 1 : xMatch[1] === '-' ? -1 : parseFloat(xMatch[1])) : 0;
