@@ -756,12 +756,27 @@ function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
     };
   }
   
-  // y'' + by' + cy = k*sin(wx) or k*cos(wx)
-  const trigMatch = clean.match(/y''([+-]\d*\.?\d*)y'?([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)(sin|cos)\(?(\d*\.?\d*)x\)?/);
+  // y'' + by' + cy = k*sin(wx) or k*cos(wx) — also handles missing y' term
+  // Pattern 1: with y' term: y'' + by' + cy = sin(wx)
+  const trigMatchFull = clean.match(/y''([+-]\d*\.?\d*)y'([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)(sin|cos)\(?(\d*\.?\d*)x\)?/);
+  // Pattern 2: without y' term: y'' + cy = sin(wx)  
+  const trigMatchNoYp = clean.match(/y''([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)(sin|cos)\(?(\d*\.?\d*)x\)?/);
+  const trigMatch = trigMatchFull || trigMatchNoYp;
   if (trigMatch) {
-    const hasYp = clean.includes("y'");
-    const b = hasYp ? parseCoeff(trigMatch[1]) : 0;
-    const c = hasYp ? parseCoeff(trigMatch[2]) : parseCoeff(trigMatch[1]);
+    let b: number, c: number, k: number, trig: string, w: number;
+    if (trigMatchFull) {
+      b = parseCoeff(trigMatchFull[1]);
+      c = parseCoeff(trigMatchFull[2]);
+      k = trigMatchFull[3] === "" || trigMatchFull[3] === "+" ? 1 : trigMatchFull[3] === "-" ? -1 : parseFloat(trigMatchFull[3]);
+      trig = trigMatchFull[4];
+      w = trigMatchFull[5] === "" ? 1 : parseFloat(trigMatchFull[5]);
+    } else {
+      b = 0;
+      c = parseCoeff(trigMatchNoYp![1]);
+      k = trigMatchNoYp![2] === "" || trigMatchNoYp![2] === "+" ? 1 : trigMatchNoYp![2] === "-" ? -1 : parseFloat(trigMatchNoYp![2]);
+      trig = trigMatchNoYp![3];
+      w = trigMatchNoYp![4] === "" ? 1 : parseFloat(trigMatchNoYp![4]);
+    }
     const k = trigMatch[3] === "" || trigMatch[3] === "+" ? 1 : trigMatch[3] === "-" ? -1 : parseFloat(trigMatch[3]);
     const trig = trigMatch[4];
     const w = trigMatch[5] === "" ? 1 : parseFloat(trigMatch[5]);
