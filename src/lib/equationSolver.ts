@@ -29,10 +29,99 @@ const cleanInput = (eq: string): string => {
     .trim();
 };
 
+/**
+ * Comprehensive input normalizer — handles all function synonyms, notations,
+ * Greek letters, auto-multiplication, and derivative shorthands.
+ */
+function normalizeInput(raw: string): string {
+  let s = raw;
+
+  // Unicode superscripts → caret notation
+  s = s.replace(/[⁰]/g, '^0').replace(/[¹]/g, '^1').replace(/[²]/g, '^2').replace(/[³]/g, '^3')
+    .replace(/[⁴]/g, '^4').replace(/[⁵]/g, '^5').replace(/[⁶]/g, '^6')
+    .replace(/[⁷]/g, '^7').replace(/[⁸]/g, '^8').replace(/[⁹]/g, '^9');
+
+  // Unicode minus/dash → standard minus
+  s = s.replace(/−/g, '-').replace(/–/g, '-');
+
+  // Derivative notation: y'3 → y''', y'5 → y'''''
+  s = s.replace(/y'(\d)/g, (_m, d) => "y" + "'".repeat(parseInt(d)));
+
+  // d^2y/dx^2 or d2y/dx2 → y''
+  s = s.replace(/d\^?(\d)y\/dx\^?(\d)/g, (_m, n1) => {
+    const order = parseInt(n1);
+    return "y" + "'".repeat(order);
+  });
+  // d²y/dx² → y''
+  s = s.replace(/d²y\/dx²/g, "y''");
+  s = s.replace(/d³y\/dx³/g, "y'''");
+  s = s.replace(/d⁴y\/dx⁴/g, "y''''");
+
+  // ** → ^ (Python-style exponents)
+  s = s.replace(/\*\*/g, '^');
+
+  // Inverse trig synonyms → standard names
+  s = s.replace(/\basin\b/gi, 'arcsin').replace(/\barsin\b/gi, 'arcsin').replace(/\bsin\^-1\b/gi, 'arcsin');
+  s = s.replace(/\bacos\b(?!\()/gi, 'arccos').replace(/\barcos\b/gi, 'arccos').replace(/\bcos\^-1\b/gi, 'arccos');
+  s = s.replace(/\batan\b/gi, 'arctan').replace(/\bartan\b/gi, 'arctan').replace(/\btan\^-1\b/gi, 'arctan');
+  s = s.replace(/\bacot\b/gi, 'arccot').replace(/\barcot\b/gi, 'arccot').replace(/\bcot\^-1\b/gi, 'arccot');
+  s = s.replace(/\basec\b/gi, 'arcsec').replace(/\bsec\^-1\b/gi, 'arcsec');
+  s = s.replace(/\bacsc\b/gi, 'arccsc').replace(/\bcsc\^-1\b/gi, 'arccsc');
+
+  // Inverse hyperbolic synonyms
+  s = s.replace(/\barsinh\b/gi, 'arcsinh').replace(/\bsinh\^-1\b/gi, 'arcsinh');
+  s = s.replace(/\barcosh\b/gi, 'arccosh').replace(/\bcosh\^-1\b/gi, 'arccosh');
+  s = s.replace(/\bartanh\b/gi, 'arctanh').replace(/\btanh\^-1\b/gi, 'arctanh');
+  s = s.replace(/\barcoth\b/gi, 'arccoth').replace(/\bcoth\^-1\b/gi, 'arccoth');
+  s = s.replace(/\barsech\b/gi, 'arcsech').replace(/\bsech\^-1\b/gi, 'arcsech');
+  s = s.replace(/\barcsch\b/gi, 'arccsch').replace(/\bcsch\^-1\b/gi, 'arccsch');
+
+  // root/sqrt synonyms: sqrt7(x) → x^(1/7), sqrt(n,x) → x^(1/n)
+  s = s.replace(/sqrt(\d+)\(([^)]+)\)/gi, (_m, n, x) => `(${x})^(1/${n})`);
+  s = s.replace(/sqrt\((\d+),\s*([^)]+)\)/gi, (_m, n, x) => `(${x})^(1/${n})`);
+  s = s.replace(/\broot\(([^)]+)\)/gi, 'sqrt($1)');
+
+  // log synonyms: lg(x) → log10(x), log3(x) → log(3,x), log(a,x) → log(a,x)
+  s = s.replace(/\blg\(([^)]+)\)/gi, 'log10($1)');
+  s = s.replace(/log(\d+)\(([^)]+)\)/gi, (_m, base, x) => `log(${base},${x})`);
+
+  // Squared functions: ln^2(x) or ln(x)^2 → (ln(x))^2
+  s = s.replace(/(sin|cos|tan|cot|sec|csc|ln|log)\^(\d+)\(([^)]+)\)/gi, '($1($3))^$2');
+
+  // abs(x) and |x|
+  s = s.replace(/\|([^|]+)\|/g, 'abs($1)');
+
+  // d(x), dy → differential notation (keep as-is for ODE context)
+
+  // Greek letters (keep as symbolic names for display)
+  s = s.replace(/\balpha\b/gi, 'α').replace(/\bbeta\b/gi, 'β');
+  s = s.replace(/\bsigma\b/gi, 'σ').replace(/\bgamma\b/gi, 'γ');
+  s = s.replace(/\bnu\b(?!m)/gi, 'ν').replace(/\bmu\b/gi, 'μ');
+  s = s.replace(/\bphi\b/gi, 'φ').replace(/\bpsi\b/gi, 'ψ');
+  s = s.replace(/\btau\b/gi, 'τ').replace(/\beta\b/gi, 'η');
+  s = s.replace(/\brho\b/gi, 'ρ');
+
+  // Auto-multiplication: 2sinx → 2*sin(x), 3x → 3*x
+  // Only apply for non-ODE contexts (ODE notation like 6y, 3y' must stay intact)
+  const isODE = /y'|y''|dy\/dx|d\^?\dy/.test(s);
+  if (!isODE) {
+    s = s.replace(/(\d)(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|coth|sech|csch|arcsin|arccos|arctan|arccot|arcsec|arccsc|arcsinh|arccosh|arctanh|arccoth|arcsech|arccsch|ln|log|exp|sqrt|abs)/gi, '$1*$2');
+    s = s.replace(/(\d)([a-wyz])/gi, '$1*$2'); // 3x → 3*x but not y
+    s = s.replace(/\)(\()/g, ')*(');
+    s = s.replace(/\)([a-zA-Z])/g, ')*$1');
+  }
+
+  // Subscript notation: a123 → a₁₂₃, x_n → xₙ
+  // (keep as-is — these are display concerns handled by KaTeX)
+
+  return s;
+}
+
 export function solveEquation(equation: string): SolverResult {
-  const cleaned = cleanInput(equation);
-  const n = norm(cleaned || equation);
-  const trimmed = (cleaned || equation).trim();
+  const normalized = normalizeInput(equation);
+  const cleaned = cleanInput(normalized);
+  const n = norm(cleaned || normalized);
+  const trimmed = (cleaned || normalized).trim();
 
   // ======== QUADRATIC: ax² + bx + c = 0 ========
   const quadMatch = tryParseQuadratic(trimmed, n);
@@ -660,16 +749,27 @@ function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
     };
   }
   
-  // y'' + by' + cy = k*sin(wx) or k*cos(wx)
-  const trigMatch = clean.match(/y''([+-]\d*\.?\d*)y'?([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)(sin|cos)\(?(\d*\.?\d*)x\)?/);
+  // y'' + by' + cy = k*sin(wx) or k*cos(wx) — also handles missing y' term
+  // Pattern 1: with y' term: y'' + by' + cy = sin(wx)
+  const trigMatchFull = clean.match(/y''([+-]\d*\.?\d*)y'([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)(sin|cos)\(?(\d*\.?\d*)x\)?/);
+  // Pattern 2: without y' term: y'' + cy = sin(wx)  
+  const trigMatchNoYp = clean.match(/y''([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)(sin|cos)\(?(\d*\.?\d*)x\)?/);
+  const trigMatch = trigMatchFull || trigMatchNoYp;
   if (trigMatch) {
-    const hasYp = clean.includes("y'");
-    const b = hasYp ? parseCoeff(trigMatch[1]) : 0;
-    const c = hasYp ? parseCoeff(trigMatch[2]) : parseCoeff(trigMatch[1]);
-    const k = trigMatch[3] === "" || trigMatch[3] === "+" ? 1 : trigMatch[3] === "-" ? -1 : parseFloat(trigMatch[3]);
-    const trig = trigMatch[4];
-    const w = trigMatch[5] === "" ? 1 : parseFloat(trigMatch[5]);
-    
+    let b: number, c: number, k: number, trig: string, w: number;
+    if (trigMatchFull) {
+      b = parseCoeff(trigMatchFull[1]);
+      c = parseCoeff(trigMatchFull[2]);
+      k = trigMatchFull[3] === "" || trigMatchFull[3] === "+" ? 1 : trigMatchFull[3] === "-" ? -1 : parseFloat(trigMatchFull[3]);
+      trig = trigMatchFull[4];
+      w = trigMatchFull[5] === "" ? 1 : parseFloat(trigMatchFull[5]);
+    } else {
+      b = 0;
+      c = parseCoeff(trigMatchNoYp![1]);
+      k = trigMatchNoYp![2] === "" || trigMatchNoYp![2] === "+" ? 1 : trigMatchNoYp![2] === "-" ? -1 : parseFloat(trigMatchNoYp![2]);
+      trig = trigMatchNoYp![3];
+      w = trigMatchNoYp![4] === "" ? 1 : parseFloat(trigMatchNoYp![4]);
+    }
     const disc = b * b - 4 * c;
     let homSol: string;
     if (disc > 0) { const r1=(-b+Math.sqrt(disc))/2, r2=(-b-Math.sqrt(disc))/2; homSol = `C₁e^(${fmtNum(r1)}x) + C₂e^(${fmtNum(r2)}x)`; }
@@ -834,7 +934,7 @@ function tryParseQuadratic(eq: string, n: string): QuadCoeffs | null {
       if (!isNaN(a) && !isNaN(b) && !isNaN(c)) return { a, b, c };
     }
   }
-  const simple = n.match(/(-?\d*)x[²2^]\s*([+-]\d*\.?\d*)x\s*([+-]\d+\.?\d*)\s*=\s*0/);
+  const simple = n.match(/(-?\d*)x(?:\^2|²|2)\s*([+-]\d*\.?\d*)x\s*([+-]\d+\.?\d*)\s*=\s*0/);
   if (simple) {
     const a = simple[1] === "" || simple[1] === undefined ? 1 : simple[1] === "-" ? -1 : parseFloat(simple[1]);
     const b = simple[2] === "+" ? 1 : simple[2] === "-" ? -1 : parseFloat(simple[2]);
@@ -1031,7 +1131,7 @@ function binomial(n: number, k: number): number {
 
 function solveCompleteSquare(eq: string, n: string): SolverResult {
   // Try to parse ax² + bx + c
-  const match = n.match(/(-?\d*\.?\d*)x[²2^]\s*([+-]\s*\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)/);
+  const match = n.match(/(-?\d*\.?\d*)x(?:\^2|²|2)\s*([+-]\s*\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)/);
   if (match) {
     const a = match[1] === "" || match[1] === "+" ? 1 : match[1] === "-" ? -1 : parseFloat(match[1]);
     const b = parseFloat(match[2].replace(/\s/g, ""));
@@ -1067,7 +1167,7 @@ function solveCompleteSquare(eq: string, n: string): SolverResult {
 
 function solveFactoring(eq: string, n: string): SolverResult {
   // Parse ax² + bx + c
-  const match = n.match(/(-?\d*\.?\d*)x[²2^]\s*([+-]\s*\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)/);
+  const match = n.match(/(-?\d*\.?\d*)x(?:\^2|²|2)\s*([+-]\s*\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)/);
   if (match) {
     const a = match[1] === "" || match[1] === "+" ? 1 : match[1] === "-" ? -1 : parseFloat(match[1]);
     const b = parseFloat(match[2].replace(/\s/g, ""));
@@ -1394,7 +1494,7 @@ function solveExactEquation(eq: string, n: string): SolverResult {
 
 function solveCauchyEuler(eq: string, n: string): SolverResult {
   // x²y'' + bxy' + cy = 0
-  const match = n.match(/x[²2]y''\s*([+-]\s*\d*\.?\d*)xy'\s*([+-]\s*\d*\.?\d*)y\s*=\s*0/);
+  const match = n.match(/x(?:\^2|²|2)y''\s*([+-]\s*\d*\.?\d*)xy'\s*([+-]\s*\d*\.?\d*)y\s*=\s*0/);
   if (match) {
     const a = 1;
     const b = parseCoeff(match[1].replace(/\s/g, ""));
@@ -1688,7 +1788,7 @@ function solveDomainRange(eq: string, n: string): SolverResult {
 
 function solveInflectionPoint(eq: string, n: string): SolverResult {
   // Try x³ + bx² + cx + d
-  const cubicMatch = n.match(/(-?\d*)x[³3^]\s*([+-]\s*\d*\.?\d*)x[²2^]\s*([+-]\s*\d*\.?\d*)x/);
+  const cubicMatch = n.match(/(-?\d*)x(?:\^3|³|3)\s*([+-]\s*\d*\.?\d*)x(?:\^2|²|2)\s*([+-]\s*\d*\.?\d*)x/);
   if (cubicMatch) {
     const a = cubicMatch[1] === "" || cubicMatch[1] === "+" ? 1 : cubicMatch[1] === "-" ? -1 : parseFloat(cubicMatch[1]);
     const b = parseFloat(cubicMatch[2].replace(/\s/g, ""));
@@ -2092,15 +2192,15 @@ function tryBroadSeparable(eq: string, n: string): SolverResult | null {
 
   // Known separable patterns: product of f(x) and g(y)
   const patterns: { regex: RegExp; gY: string; fX: string; intGY: string; intFX: string; solution: string }[] = [
-    // y²sin(x)
-    { regex: /y[²2^]\s*[\*·]?\s*sin\s*\(?x\)?/i, gY: "y²", fX: "sin(x)", intGY: "∫dy/y² = −1/y", intFX: "∫sin(x)dx = −cos(x)", solution: "y = 1/(cos(x) + C)" },
-    { regex: /sin\s*\(?x\)?\s*[\*·]?\s*y[²2^]/i, gY: "y²", fX: "sin(x)", intGY: "∫dy/y² = −1/y", intFX: "∫sin(x)dx = −cos(x)", solution: "y = 1/(cos(x) + C)" },
+    // y²sin(x) — matches y^2, y², y2
+    { regex: /y(?:\^2|²|2)\s*[\*·]?\s*sin\s*\(?x\)?/i, gY: "y²", fX: "sin(x)", intGY: "∫dy/y² = −1/y", intFX: "∫sin(x)dx = −cos(x)", solution: "y = 1/(cos(x) + C)" },
+    { regex: /sin\s*\(?x\)?\s*[\*·]?\s*y(?:\^2|²|2)/i, gY: "y²", fX: "sin(x)", intGY: "∫dy/y² = −1/y", intFX: "∫sin(x)dx = −cos(x)", solution: "y = 1/(cos(x) + C)" },
     // y²cos(x)
-    { regex: /y[²2^]\s*[\*·]?\s*cos\s*\(?x\)?/i, gY: "y²", fX: "cos(x)", intGY: "∫dy/y² = −1/y", intFX: "∫cos(x)dx = sin(x)", solution: "y = −1/(sin(x) + C)" },
-    { regex: /cos\s*\(?x\)?\s*[\*·]?\s*y[²2^]/i, gY: "y²", fX: "cos(x)", intGY: "∫dy/y² = −1/y", intFX: "∫cos(x)dx = sin(x)", solution: "y = −1/(sin(x) + C)" },
+    { regex: /y(?:\^2|²|2)\s*[\*·]?\s*cos\s*\(?x\)?/i, gY: "y²", fX: "cos(x)", intGY: "∫dy/y² = −1/y", intFX: "∫cos(x)dx = sin(x)", solution: "y = −1/(sin(x) + C)" },
+    { regex: /cos\s*\(?x\)?\s*[\*·]?\s*y(?:\^2|²|2)/i, gY: "y²", fX: "cos(x)", intGY: "∫dy/y² = −1/y", intFX: "∫cos(x)dx = sin(x)", solution: "y = −1/(sin(x) + C)" },
     // y²e^x
-    { regex: /y[²2^]\s*[\*·]?\s*e\^?\s*x/i, gY: "y²", fX: "eˣ", intGY: "∫dy/y² = −1/y", intFX: "∫eˣdx = eˣ", solution: "y = −1/(eˣ + C)" },
-    { regex: /e\^?\s*x\s*[\*·]?\s*y[²2^]/i, gY: "y²", fX: "eˣ", intGY: "∫dy/y² = −1/y", intFX: "∫eˣdx = eˣ", solution: "y = −1/(eˣ + C)" },
+    { regex: /y(?:\^2|²|2)\s*[\*·]?\s*e\^?\s*x/i, gY: "y²", fX: "eˣ", intGY: "∫dy/y² = −1/y", intFX: "∫eˣdx = eˣ", solution: "y = −1/(eˣ + C)" },
+    { regex: /e\^?\s*x\s*[\*·]?\s*y(?:\^2|²|2)/i, gY: "y²", fX: "eˣ", intGY: "∫dy/y² = −1/y", intFX: "∫eˣdx = eˣ", solution: "y = −1/(eˣ + C)" },
     // y·sin(x) or sin(x)·y
     { regex: /^y\s*[\*·]?\s*sin\s*\(?x\)?$/i, gY: "y", fX: "sin(x)", intGY: "∫dy/y = ln|y|", intFX: "∫sin(x)dx = −cos(x)", solution: "y = Ae^(−cos(x))" },
     { regex: /^sin\s*\(?x\)?\s*[\*·]?\s*y$/i, gY: "y", fX: "sin(x)", intGY: "∫dy/y = ln|y|", intFX: "∫sin(x)dx = −cos(x)", solution: "y = Ae^(−cos(x))" },
@@ -2116,8 +2216,8 @@ function tryBroadSeparable(eq: string, n: string): SolverResult | null {
     // y(1-y) — logistic-like
     { regex: /y\s*\(\s*1\s*-\s*y\s*\)/i, gY: "y(1−y)", fX: "1", intGY: "∫dy/[y(1−y)] = ln|y/(1−y)|", intFX: "∫dx = x", solution: "y = 1/(1 + Ce^(−x))" },
     // 1+y² — arctan family
-    { regex: /^1\s*\+\s*y[²2^]$/i, gY: "1+y²", fX: "1", intGY: "∫dy/(1+y²) = arctan(y)", intFX: "∫dx = x", solution: "y = tan(x + C)" },
-    { regex: /x\s*[\*·]?\s*\(\s*1\s*\+\s*y[²2^]\s*\)/i, gY: "1+y²", fX: "x", intGY: "∫dy/(1+y²) = arctan(y)", intFX: "∫x dx = x²/2", solution: "y = tan(x²/2 + C)" },
+    { regex: /^1\s*\+\s*y(?:\^2|²|2)$/i, gY: "1+y²", fX: "1", intGY: "∫dy/(1+y²) = arctan(y)", intFX: "∫dx = x", solution: "y = tan(x + C)" },
+    { regex: /x\s*[\*·]?\s*\(\s*1\s*\+\s*y(?:\^2|²|2)\s*\)/i, gY: "1+y²", fX: "x", intGY: "∫dy/(1+y²) = arctan(y)", intFX: "∫x dx = x²/2", solution: "y = tan(x²/2 + C)" },
     // sqrt(y)·x or x·sqrt(y)
     { regex: /x\s*[\*·]?\s*(?:√|sqrt)\s*\(?\s*y\s*\)?/i, gY: "√y", fX: "x", intGY: "∫dy/√y = 2√y", intFX: "∫x dx = x²/2", solution: "2√y = x²/2 + C → y = (x²/4 + C)²" },
     { regex: /(?:√|sqrt)\s*\(?\s*y\s*\)?\s*[\*·]?\s*x/i, gY: "√y", fX: "x", intGY: "∫dy/√y = 2√y", intFX: "∫x dx = x²/2", solution: "2√y = x²/2 + C → y = (x²/4 + C)²" },
