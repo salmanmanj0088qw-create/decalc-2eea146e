@@ -1332,6 +1332,8 @@ function solveExactEquation(eq: string, n: string): SolverResult {
   // Try to parse (2xy)dx + (x²)dy = 0
   if (n.includes("2xy") && (n.includes("x²") || n.includes("x^2"))) {
     return {
+      equationType: "Exact equation",
+      method: "Potential function F(x,y) = C",
       steps: [
         { number: 1, title: "Identify M and N", content: "M = 2xy, N = x².", result: "M(x,y) = 2xy, N(x,y) = x²" },
         { number: 2, title: "Test for exactness", content: "∂M/∂y = 2x, ∂N/∂x = 2x. Equal → exact!", result: "∂M/∂y = ∂N/∂x = 2x ✓" },
