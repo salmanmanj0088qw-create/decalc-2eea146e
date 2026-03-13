@@ -101,22 +101,15 @@ function normalizeInput(raw: string): string {
   s = s.replace(/\btau\b/gi, 'τ').replace(/\beta\b/gi, 'η');
   s = s.replace(/\brho\b/gi, 'ρ');
 
-  // Auto-multiplication: 2sinx → 2*sin(x), 3x → 3*x, xy → x*y
-  // Insert * between digit and letter (but not inside function names)
-  s = s.replace(/(\d)(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|coth|sech|csch|arcsin|arccos|arctan|arccot|arcsec|arccsc|arcsinh|arccosh|arctanh|arccoth|arcsech|arccsch|ln|log|exp|sqrt|abs)/gi, '$1*$2');
-  s = s.replace(/(\d)([a-wyz])/gi, '$1*$2'); // 3x → 3*x but not into function names
-  // Insert * between ) and ( or letter
-  s = s.replace(/\)(\()/g, ')*(');
-  s = s.replace(/\)([a-zA-Z])/g, ')*$1');
-  s = s.replace(/([a-zA-Z])\(/g, (match, ch) => {
-    // Don't add * before function calls
-    const funcs = ['sin','cos','tan','cot','sec','csc','sinh','cosh','tanh','coth','sech','csch',
-      'arcsin','arccos','arctan','arccot','arcsec','arccsc','arcsinh','arccosh','arctanh','arccoth','arcsech','arccsch',
-      'ln','log','log10','exp','sqrt','abs','d','gcd','lcm','det'];
-    // Check if the preceding text ends with a function name
-    if (funcs.some(f => f.endsWith(ch))) return match;
-    return ch + '*(';
-  });
+  // Auto-multiplication: 2sinx → 2*sin(x), 3x → 3*x
+  // Only apply for non-ODE contexts (ODE notation like 6y, 3y' must stay intact)
+  const isODE = /y'|y''|dy\/dx|d\^?\dy/.test(s);
+  if (!isODE) {
+    s = s.replace(/(\d)(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|coth|sech|csch|arcsin|arccos|arctan|arccot|arcsec|arccsc|arcsinh|arccosh|arctanh|arccoth|arcsech|arccsch|ln|log|exp|sqrt|abs)/gi, '$1*$2');
+    s = s.replace(/(\d)([a-wyz])/gi, '$1*$2'); // 3x → 3*x but not y
+    s = s.replace(/\)(\()/g, ')*(');
+    s = s.replace(/\)([a-zA-Z])/g, ')*$1');
+  }
 
   // Subscript notation: a123 → a₁₂₃, x_n → xₙ
   // (keep as-is — these are display concerns handled by KaTeX)
