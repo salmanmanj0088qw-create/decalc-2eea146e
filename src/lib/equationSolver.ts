@@ -651,6 +651,8 @@ function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
     const yp = `${fmtNum(A)}cos(${fmtNum(w)}x) + ${fmtNum(B)}sin(${fmtNum(w)}x)`;
     
     return {
+      equationType: "Second-order nonhomogeneous ODE (trigonometric forcing)",
+      method: "Undetermined coefficients",
       steps: [
         { number: 1, title: "Solve homogeneous", content: `r² + ${b}r + ${c} = 0.`, result: `yₕ = ${homSol}` },
         { number: 2, title: "Guess yₚ", content: `For ${trig}(${fmtNum(w)}x) forcing: try yₚ = Acos(${fmtNum(w)}x) + Bsin(${fmtNum(w)}x).`, result: `Undetermined coefficients` },
