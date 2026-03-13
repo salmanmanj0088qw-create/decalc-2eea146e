@@ -355,6 +355,8 @@ export function solveEquation(equation: string): SolverResult {
   // ---- Separable: dy/dx = xy ----
   if (n.includes("dy/dx=xy") || n.includes("y'=xy")) {
     return {
+      equationType: "Separable ODE",
+      method: "Separation of variables",
       steps: [
         { number: 1, title: "Separable ODE", content: "dy/dx = xy.", result: "dy/y = x dx" },
         { number: 2, title: "Separate variables", content: "Move y left, x right.", result: "dy/y = x dx" },
