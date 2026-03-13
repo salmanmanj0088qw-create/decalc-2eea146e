@@ -533,6 +533,8 @@ function tryIVP(eq: string, n: string): SolverResult | null {
       const C1 = y0;
       const C2 = (yp0 - alpha * y0) / beta;
       return {
+        equationType: "Initial Value Problem (2nd-order, complex roots)",
+        method: "Characteristic equation + initial conditions",
         steps: [
           { number: 1, title: "Characteristic equation", content: `r² + ${b}r + ${c} = 0. Δ = ${disc} < 0.`, result: `r = ${fmtNum(alpha)} ± ${fmtNum(beta)}i` },
           { number: 2, title: "General solution", content: `y = e^(${fmtNum(alpha)}x)[C₁cos(${fmtNum(beta)}x) + C₂sin(${fmtNum(beta)}x)].`, result: `Complex root form` },
