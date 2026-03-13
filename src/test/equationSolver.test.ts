@@ -54,7 +54,7 @@ describe("Derivatives", () => {
   });
   it("d/dx ln(x)", () => {
     const r = expectSolved("derivative of ln(x)");
-    expect(r.finalAnswer).toContain("1/x");
+    expect(r.finalAnswer).toMatch(/1\s*\/\s*x/);
   });
 });
 
