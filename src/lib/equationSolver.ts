@@ -517,6 +517,8 @@ function tryIVP(eq: string, n: string): SolverResult | null {
       const C1 = y0;
       const C2 = yp0 - r * y0;
       return {
+        equationType: "Initial Value Problem (2nd-order, repeated root)",
+        method: "Characteristic equation + initial conditions",
         steps: [
           { number: 1, title: "Characteristic equation", content: `r² + ${b}r + ${c} = 0. Δ = 0 → repeated root.`, result: `r = ${fmtNum(r)}` },
           { number: 2, title: "General solution", content: `y = (C₁ + C₂x)e^(${fmtNum(r)}x).`, result: `Repeated root form` },
