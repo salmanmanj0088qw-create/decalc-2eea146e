@@ -777,10 +777,6 @@ function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
       trig = trigMatchNoYp![3];
       w = trigMatchNoYp![4] === "" ? 1 : parseFloat(trigMatchNoYp![4]);
     }
-    const k = trigMatch[3] === "" || trigMatch[3] === "+" ? 1 : trigMatch[3] === "-" ? -1 : parseFloat(trigMatch[3]);
-    const trig = trigMatch[4];
-    const w = trigMatch[5] === "" ? 1 : parseFloat(trigMatch[5]);
-    
     const disc = b * b - 4 * c;
     let homSol: string;
     if (disc > 0) { const r1=(-b+Math.sqrt(disc))/2, r2=(-b-Math.sqrt(disc))/2; homSol = `C₁e^(${fmtNum(r1)}x) + C₂e^(${fmtNum(r2)}x)`; }
