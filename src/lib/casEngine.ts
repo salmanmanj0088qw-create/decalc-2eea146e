@@ -2,10 +2,25 @@
  * Computer Algebra System (CAS) Engine — PRIMARY symbolic computation layer.
  * Uses mathjs for derivatives/simplification and Algebrite for integrals/factoring/solving.
  * This is the FIRST solver attempted for all expressions; pattern matching is the fallback.
+ * 
+ * Supported functions:
+ *   Trig: sin, cos, tan, cot, sec, csc
+ *   Inverse trig: arcsin, arccos, arctan, arccot, arcsec, arccsc
+ *   Hyperbolic: sinh, cosh, tanh, coth, sech, csch
+ *   Inverse hyperbolic: arcsinh, arccosh, arctanh, arccoth, arcsech, arccsch
+ *   Logarithmic: ln, log, log10, log(base,x)
+ *   Exponential: exp, e^x
+ *   Other: sqrt, abs, sign, floor, ceil, round, factorial
+ *   Constants: pi, e, phi (golden ratio), i (imaginary unit)
  */
 import { create, all, MathNode } from 'mathjs';
 
 const math = create(all);
+
+// Register additional constants
+math.import({
+  phi: (1 + Math.sqrt(5)) / 2,  // Golden ratio
+}, { override: false });
 
 // ---- Algebrite (lazy loaded) ----
 let algebriteModule: any = null;
@@ -43,6 +58,24 @@ export interface CASResult {
 }
 
 // ---- Helpers ----
+
+/** Normalize function names for CAS consumption */
+function normalizeFunctions(s: string): string {
+  return s
+    // Inverse hyperbolic → mathjs names
+    .replace(/\barcsinh\b/gi, 'asinh').replace(/\barccosh\b/gi, 'acosh')
+    .replace(/\barctanh\b/gi, 'atanh').replace(/\barccoth\b/gi, 'acoth')
+    .replace(/\barcsech\b/gi, 'asech').replace(/\barccsch\b/gi, 'acsch')
+    // Inverse trig → mathjs names
+    .replace(/\barcsin\b/gi, 'asin').replace(/\barccos\b/gi, 'acos')
+    .replace(/\barctan\b/gi, 'atan').replace(/\barccot\b/gi, 'acot')
+    .replace(/\barcsec\b/gi, 'asec').replace(/\barccsc\b/gi, 'acsc')
+    // ln → log (mathjs uses log for natural log)
+    .replace(/\bln\b/gi, 'log')
+    // log10 → log10
+    .replace(/\blog10\b/gi, 'log10');
+}
+
 function cleanExpr(raw: string, ...prefixes: RegExp[]): string {
   let s = raw;
   for (const p of prefixes) s = s.replace(p, '');
