@@ -614,6 +614,8 @@ function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
     }
     
     return {
+      equationType: "Second-order nonhomogeneous ODE (exponential forcing)",
+      method: "Undetermined coefficients",
       steps: [
         { number: 1, title: "Solve homogeneous", content: `r² + ${b}r + ${c} = 0.`, result: `yₕ = ${homSol}` },
         { number: 2, title: "Guess particular solution", content: `g(x) = ${k}e^(${fmtNum(alpha)}x). ${mult > 0 ? `Resonance detected (multiply by x${mult > 1 ? "²" : ""}).` : "No resonance."} Try yₚ = A${mult > 0 ? "x" : ""}${mult > 1 ? "²" : ""}e^(${fmtNum(alpha)}x).`, result: `Undetermined coefficient method` },
