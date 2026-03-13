@@ -3,7 +3,7 @@
 // Pattern matching provides structured step-by-step fallback
 // Supports 50+ equation types with real symbolic answers
 
-import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix } from './casEngine';
+import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, casDefiniteIntegral, casTrigEquation, casLogExpEquation, casSummation, casSystemOfEquations, casHyperbolicDerivative } from './casEngine';
 
 export interface SolverStep {
   number: number;
@@ -104,7 +104,8 @@ function normalizeInput(raw: string): string {
   // Auto-multiplication: 2sinx → 2*sin(x), 3x → 3*x
   // Only apply for non-ODE contexts (ODE notation like 6y, 3y' must stay intact)
   const isODE = /y'|y''|dy\/dx|d\^?\dy/.test(s);
-  if (!isODE) {
+  const isSpecial = /\bsumm|system|limit|lim\b/i.test(s);
+  if (!isODE && !isSpecial) {
     s = s.replace(/(\d)(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|coth|sech|csch|arcsin|arccos|arctan|arccot|arcsec|arccsc|arcsinh|arccosh|arctanh|arccoth|arcsech|arccsch|ln|log|exp|sqrt|abs)/gi, '$1*$2');
     s = s.replace(/(\d)([a-wyz])/gi, '$1*$2'); // 3x → 3*x but not y
     s = s.replace(/\)(\()/g, ')*(');
@@ -505,6 +506,54 @@ export function solveEquation(equation: string): SolverResult {
     };
   }
 
+  // ======== TRIGONOMETRIC EQUATIONS: sin(x) = k, cos(x) = k, tan(x) = k ========
+  if ((n.includes("sin(x)=") || n.includes("cos(x)=") || n.includes("tan(x)=") ||
+       n.includes("sin(x) =") || n.includes("cos(x) =") || n.includes("tan(x) =")) &&
+      !n.includes("y'") && !n.includes("y''")) {
+    const casResult = casTrigEquation(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+  }
+
+  // ======== LOGARITHMIC/EXPONENTIAL EQUATIONS ========
+  if ((n.includes("e^x=") || n.includes("e^x =") || n.includes("ln(x)=") || n.includes("ln(x) =") ||
+       n.includes("log(x)=") || /\d+\^x\s*=/.test(n)) && !n.includes("y'")) {
+    const casResult = casLogExpEquation(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+  }
+
+  // ======== SUMMATION: Σ, sum ========
+  if (n.includes("sum") || n.includes("σ") || n.includes("summation") || n.includes("Σ")) {
+    const casResult = casSummation(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+  }
+
+  // ======== SYSTEMS OF LINEAR EQUATIONS ========
+  if ((n.includes("system") || (trimmed.split("=").length > 2 && trimmed.includes(","))) && !n.includes("y'")) {
+    const casResult = casSystemOfEquations(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+  }
+
+  // ======== DEFINITE INTEGRAL ========
+  if ((n.includes("integral") || n.includes("∫")) && (n.includes("to") || n.includes("[") || n.includes("_"))) {
+    const casResult = casDefiniteIntegral(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+  }
+
   // ---- Limits ----
   if (n.includes("limit") || n.includes("lim ") || n.startsWith("lim(") || n.includes("lim→") || n.includes("→") || n.includes("->")) {
     return solveLimit(trimmed, n);
@@ -529,6 +578,12 @@ export function solveEquation(equation: string): SolverResult {
     if (casResult.success) return {
       steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
       equationType: casResult.equationType, method: casResult.method,
+    };
+    // Try hyperbolic derivative patterns
+    const hypResult = casHyperbolicDerivative(trimmed);
+    if (hypResult.success) return {
+      steps: hypResult.steps || [], finalAnswer: hypResult.finalAnswer || '',
+      equationType: hypResult.equationType, method: hypResult.method,
     };
     // Fall back to pattern matching
     return solveDerivative(trimmed, n);

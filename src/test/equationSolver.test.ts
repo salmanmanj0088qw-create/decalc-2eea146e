@@ -54,7 +54,7 @@ describe("Derivatives", () => {
   });
   it("d/dx ln(x)", () => {
     const r = expectSolved("derivative of ln(x)");
-    expect(r.finalAnswer).toContain("1/x");
+    expect(r.finalAnswer).toMatch(/1\s*\/\s*x/);
   });
 });
 
@@ -386,5 +386,83 @@ describe("Equation type and method badges", () => {
   it("derivative shows type", () => {
     const r = solveEquation("derivative of x^3");
     expect(r.equationType).toBeTruthy();
+  });
+});
+
+describe("Trigonometric Equations", () => {
+  it("sin(x) = 1/2", () => {
+    const r = solveEquation("sin(x) = 0.5");
+    expect(r.equationType).toContain("Trigonometric");
+    expect(r.finalAnswer).toContain("π/6");
+  });
+  it("cos(x) = 0", () => {
+    const r = solveEquation("cos(x) = 0");
+    expect(r.equationType).toContain("Trigonometric");
+    expect(r.finalAnswer).toContain("π/2");
+  });
+  it("tan(x) = 1", () => {
+    const r = solveEquation("tan(x) = 1");
+    expect(r.equationType).toContain("Trigonometric");
+    expect(r.finalAnswer).toContain("π/4");
+  });
+});
+
+describe("Logarithmic/Exponential Equations", () => {
+  it("e^x = 5", () => {
+    const r = solveEquation("e^x = 5");
+    expect(r.equationType).toContain("Exponential");
+    expect(r.finalAnswer).toContain("ln");
+  });
+  it("ln(x) = 2", () => {
+    const r = solveEquation("ln(x) = 2");
+    expect(r.equationType).toContain("Logarithmic");
+    expect(r.finalAnswer).toContain("e^2");
+  });
+  it("2^x = 8", () => {
+    const r = solveEquation("2^x = 8");
+    expect(r.equationType).toContain("Exponential");
+    expect(r.finalAnswer).toContain("3");
+  });
+});
+
+describe("Systems of Linear Equations", () => {
+  it("2x + 3y = 7, x - y = 1", () => {
+    const r = solveEquation("2x + 3y = 7, x - y = 1");
+    expect(r.finalAnswer).toBeTruthy();
+    expect(r.steps.length).toBeGreaterThan(0);
+  });
+});
+
+describe("Summation", () => {
+  it("sum i=1 to 5 of i^2", () => {
+    const r = solveEquation("summation i = 1 to 5 of i ^ 2");
+    expect(r.steps.length).toBeGreaterThan(0);
+  });
+});
+
+describe("Hyperbolic Functions", () => {
+  it("derivative of sinh(x)", () => {
+    const r = solveEquation("derivative of sinh(x)");
+    expect(r.finalAnswer).toContain("cosh");
+  });
+  it("derivative of cosh(x)", () => {
+    const r = solveEquation("derivative of cosh(x)");
+    expect(r.finalAnswer).toContain("sinh");
+  });
+});
+
+describe("Input normalization", () => {
+  it("handles y'3 notation", () => {
+    const r = solveEquation("y'3 - 6y'' + 11y' - 6y = 0");
+    expect(r.equationType).toContain("3rd-order");
+  });
+  it("handles ** exponent notation", () => {
+    const r = solveEquation("x**2 - 5x + 6 = 0");
+    expect(r.finalAnswer).toContain("2");
+    expect(r.finalAnswer).toContain("3");
+  });
+  it("handles d2y/dx2 notation", () => {
+    const r = solveEquation("d2y/dx2 + 4y = 0");
+    expect(r.finalAnswer).toContain("cos(2x)");
   });
 });
