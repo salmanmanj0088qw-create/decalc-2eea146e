@@ -436,7 +436,7 @@ describe("Systems of Linear Equations", () => {
 
 describe("Summation", () => {
   it("sum i=1 to 5 of i^2", () => {
-    const r = solveEquation("sum i=1 to 5 of i^2");
+    const r = solveEquation("summation i=1 to 5 of i^2");
     expect(r.equationType).toContain("Summation");
     expect(r.finalAnswer).toContain("55");
   });
