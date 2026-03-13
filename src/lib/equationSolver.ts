@@ -62,6 +62,8 @@ export function solveEquation(equation: string): SolverResult {
     const val = parseFloat(pctMatch[2]);
     const result = (pct / 100) * val;
     return {
+      equationType: "Percentage calculation",
+      method: "Convert to decimal and multiply",
       steps: [
         { number: 1, title: "Convert percentage to decimal", content: `${pct}% = ${pct}/100 = ${pct / 100}.`, result: `${pct / 100}` },
         { number: 2, title: "Multiply by the value", content: `${pct / 100} × ${val}.`, result: `= ${result}` },
