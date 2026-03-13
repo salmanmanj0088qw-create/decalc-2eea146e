@@ -1167,7 +1167,7 @@ function solveCompleteSquare(eq: string, n: string): SolverResult {
 
 function solveFactoring(eq: string, n: string): SolverResult {
   // Parse ax² + bx + c
-  const match = n.match(/(-?\d*\.?\d*)x[²2^]\s*([+-]\s*\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)/);
+  const match = n.match(/(-?\d*\.?\d*)x(?:\^2|²|2)\s*([+-]\s*\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)/);
   if (match) {
     const a = match[1] === "" || match[1] === "+" ? 1 : match[1] === "-" ? -1 : parseFloat(match[1]);
     const b = parseFloat(match[2].replace(/\s/g, ""));
