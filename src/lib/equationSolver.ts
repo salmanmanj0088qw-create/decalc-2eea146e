@@ -871,6 +871,8 @@ function solveQuadratic(a: number, b: number, c: number): SolverResult {
     const real = -b / (2 * a);
     const imag = Math.sqrt(-disc) / (2 * a);
     return {
+      equationType: "Quadratic equation",
+      method: "Quadratic formula: x = (-b ± √Δ) / 2a",
       steps: [
         { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified` },
         { number: 2, title: "Compute discriminant", content: `Δ = ${disc} < 0 → complex roots.`, result: `Δ = ${disc}` },
