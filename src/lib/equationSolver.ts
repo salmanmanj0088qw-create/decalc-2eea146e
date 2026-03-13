@@ -79,6 +79,8 @@ export function solveEquation(equation: string): SolverResult {
     const whole = parseFloat(whatPctMatch[2]);
     const pct = (part / whole) * 100;
     return {
+      equationType: "Percentage calculation",
+      method: "Ratio formula: (part/whole) × 100",
       steps: [
         { number: 1, title: "Set up the ratio", content: `Percentage = (part / whole) × 100.`, result: `(${part} / ${whole}) × 100` },
         { number: 2, title: "Calculate", content: `= ${pct.toFixed(2)}%.`, result: `${pct.toFixed(2)}%` },
