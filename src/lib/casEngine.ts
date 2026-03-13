@@ -694,6 +694,12 @@ export function tryCAS(input: string): CASResult | null {
     if (r.success) return r;
   }
 
+  // Definite integral detection
+  if ((n.includes('integral') || n.includes('∫')) && (n.includes('to') || n.includes('[') || n.includes('_'))) {
+    const r = casDefiniteIntegral(input);
+    if (r.success) return r;
+  }
+
   // Integral detection
   if (n.includes('integral') || n.includes('∫') || n.startsWith('int ') || n.includes('antiderivative')) {
     const r = casIntegral(input);
@@ -718,10 +724,34 @@ export function tryCAS(input: string): CASResult | null {
     if (r.success) return r;
   }
 
+  // Summation
+  if (n.includes('sum') || n.includes('Σ') || n.includes('summation')) {
+    const r = casSummation(input);
+    if (r.success) return r;
+  }
+
   // Simplify
   if (n.includes('simplify')) {
     const cleaned = input.replace(/simplify\s*/i, '').trim();
     const r = casSimplify(cleaned);
+    if (r.success) return r;
+  }
+
+  // Trigonometric equations: sin(x) = k, cos(x) = k, tan(x) = k
+  if ((n.includes('sin') || n.includes('cos') || n.includes('tan')) && n.includes('=') && !n.includes("y'") && !n.includes("y''")) {
+    const r = casTrigEquation(input);
+    if (r.success) return r;
+  }
+
+  // Logarithmic/exponential equations
+  if ((n.includes('ln') || n.includes('log') || n.includes('e^') || /\d+\^x/.test(n)) && n.includes('=')) {
+    const r = casLogExpEquation(input);
+    if (r.success) return r;
+  }
+
+  // Systems of equations
+  if (n.includes('system') || (n.split('=').length > 2) || (n.includes(',') && n.includes('='))) {
+    const r = casSystemOfEquations(input);
     if (r.success) return r;
   }
 
