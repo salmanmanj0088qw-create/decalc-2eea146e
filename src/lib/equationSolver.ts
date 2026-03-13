@@ -1494,7 +1494,7 @@ function solveExactEquation(eq: string, n: string): SolverResult {
 
 function solveCauchyEuler(eq: string, n: string): SolverResult {
   // x²y'' + bxy' + cy = 0
-  const match = n.match(/x[²2]y''\s*([+-]\s*\d*\.?\d*)xy'\s*([+-]\s*\d*\.?\d*)y\s*=\s*0/);
+  const match = n.match(/x(?:\^2|²|2)y''\s*([+-]\s*\d*\.?\d*)xy'\s*([+-]\s*\d*\.?\d*)y\s*=\s*0/);
   if (match) {
     const a = 1;
     const b = parseCoeff(match[1].replace(/\s/g, ""));
