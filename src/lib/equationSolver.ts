@@ -146,6 +146,8 @@ export function solveEquation(equation: string): SolverResult {
     const num = parseInt(fracSimplify[1]), den = parseInt(fracSimplify[2]);
     const g = gcd(num, den);
     return {
+      equationType: "Fraction simplification",
+      method: "GCD division",
       steps: [
         { number: 1, title: "Find GCD", content: `GCD(${num}, ${den}) = ${g}.`, result: `GCD = ${g}` },
         { number: 2, title: "Divide both by GCD", content: `${num}/${den} = ${num / g}/${den / g}.`, result: `${num / g}/${den / g}` },
