@@ -421,13 +421,27 @@ export function solveEquation(equation: string): SolverResult {
     return solveLimit(trimmed, n);
   }
 
-  // ---- Integral patterns ----
+  // ---- Integral patterns (CAS-first) ----
   if (n.includes("integral") || n.includes("∫") || n.startsWith("int")) {
+    // Try CAS symbolic integration first
+    const casResult = casIntegral(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+    // Fall back to pattern matching for step-by-step
     return solveIntegral(trimmed, n);
   }
 
-  // ---- Derivative patterns ----
+  // ---- Derivative patterns (CAS-first) ----
   if (n.includes("derivative") || n.includes("d/dx") || n.includes("differentiate")) {
+    // Try CAS symbolic differentiation first
+    const casResult = casDerivative(trimmed);
+    if (casResult.success) return {
+      steps: casResult.steps || [], finalAnswer: casResult.finalAnswer || '',
+      equationType: casResult.equationType, method: casResult.method,
+    };
+    // Fall back to pattern matching
     return solveDerivative(trimmed, n);
   }
 
