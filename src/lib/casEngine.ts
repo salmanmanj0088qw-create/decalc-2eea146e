@@ -1015,7 +1015,8 @@ export function casSummation(expr: string): CASResult {
 // ==================== SYSTEMS OF LINEAR EQUATIONS ====================
 export function casSystemOfEquations(expr: string): CASResult {
   // Parse system: 2x + 3y = 7, x - y = 1  OR  {2x+3y=7, x-y=1}
-  const cleaned = expr.replace(/system\s*(of\s*equations?)?\s*/i, '').replace(/solve\s*/i, '').replace(/[{}]/g, '').trim();
+  // Strip * from auto-multiplication (normalizer may produce 2*x)
+  const cleaned = expr.replace(/system\s*(of\s*equations?)?\s*/i, '').replace(/solve\s*/i, '').replace(/[{}]/g, '').replace(/\*/g, '').trim();
   const eqns = cleaned.split(/[,;]|\band\b/i).map(s => s.trim()).filter(s => s.includes('='));
   
   if (eqns.length < 2 || eqns.length > 4) return { success: false };
