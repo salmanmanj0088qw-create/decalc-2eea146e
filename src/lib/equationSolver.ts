@@ -384,6 +384,8 @@ export function solveEquation(equation: string): SolverResult {
     const foMatch = n.match(/y['′]\s*([+-]\s*\d*\.?\d*)y\s*=\s*0/);
     const a = foMatch ? parseCoeff(foMatch[1].replace(/\s/g, "")) : 1;
     return {
+      equationType: "First-order linear homogeneous ODE",
+      method: "Separation of variables",
       steps: [
         { number: 1, title: "Identify equation type", content: "First-order linear homogeneous ODE.", result: `y' + ${a}y = 0` },
         { number: 2, title: "Separate variables", content: `dy/y = -${a} dx.`, result: `dy/y = -${a} dx` },
