@@ -1288,6 +1288,8 @@ function solveBernoulli(eq: string, n: string): SolverResult {
     const Q = m1[2] === "" || m1[2] === "+" ? 1 : m1[2] === "-" ? -1 : parseFloat(m1[2]);
     const equil = P !== 0 ? fmtNum(Q / P) : "0";
     return {
+      equationType: "Bernoulli equation (n = 2)",
+      method: "Substitution v = y^(1-n)",
       steps: [
         { number: 1, title: "Identify Bernoulli form", content: `y' + ${P}y = ${Q}y². This is Bernoulli with n = 2.`, result: "Substitute v = 1/y" },
         { number: 2, title: "Transform to linear ODE", content: `v = 1/y → v' = -y⁻²y'. Divide original by y²: v' - ${P}v = -${Q}`, result: `v' - ${P}v = ${-Q}` },
