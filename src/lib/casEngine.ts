@@ -17,10 +17,7 @@ import { create, all, MathNode } from 'mathjs';
 
 const math = create(all);
 
-// Register additional constants
-math.import({
-  phi: (1 + Math.sqrt(5)) / 2,  // Golden ratio
-}, { override: false });
+// mathjs already includes phi (golden ratio), pi, e, i as built-in constants
 
 // ---- Algebrite (lazy loaded) ----
 let algebriteModule: any = null;
