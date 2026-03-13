@@ -718,6 +718,8 @@ function tryHomogeneousODE(eq: string, n: string): SolverResult | null {
   // dy/dx = (x+y)/x = 1 + y/x
   if (nr === "(x+y)/x" || nr === "1+y/x" || nr === "(y+x)/x") {
     return {
+      equationType: "Homogeneous ODE",
+      method: "Substitution v = y/x",
       steps: [
         { number: 1, title: "Identify as homogeneous ODE", content: "dy/dx = 1 + y/x. Let v = y/x.", result: "v = y/x" },
         { number: 2, title: "Substitute", content: "v + xv' = 1 + v → xv' = 1.", result: "v' = 1/x" },
