@@ -340,6 +340,8 @@ export function solveEquation(equation: string): SolverResult {
   // ---- Logistic ----
   if (n.includes("y'=y·(1-y)") || n.includes("y'=y(1-y)") || n.includes("y'=y*(1-y)") || n.includes("dy/dx=y(1-y)")) {
     return {
+      equationType: "Separable ODE (Logistic equation)",
+      method: "Separation of variables + partial fractions",
       steps: [
         { number: 1, title: "Identify as logistic equation", content: "Separable ODE.", result: "dy/dx = y(1 - y)" },
         { number: 2, title: "Separate and use partial fractions", content: "[1/y + 1/(1-y)]dy = dx.", result: "Partial fractions applied" },
