@@ -129,6 +129,8 @@ export function solveEquation(equation: string): SolverResult {
     const c = parseFloat(linMatch[3]);
     const x = (c - b) / a;
     return {
+      equationType: "Linear equation",
+      method: "Algebraic isolation",
       steps: [
         { number: 1, title: "Identify the equation", content: `${a}x + ${b} = ${c}.`, result: `Linear equation in x` },
         { number: 2, title: "Isolate x", content: `${a}x = ${c} − (${b}) = ${c - b}.`, result: `${a}x = ${c - b}` },
