@@ -110,7 +110,7 @@ export function casDerivative(expr: string, variable = 'x'): CASResult {
     /differentiate\s*/i, /^d\/d[a-z]\s*/i
   );
   if (!cleaned) return { success: false };
-
+  const mathjsExpr = normalizeFunctions(cleaned);
   // Try mathjs first (more reliable for derivatives)
   try {
     const node = math.parse(cleaned);
