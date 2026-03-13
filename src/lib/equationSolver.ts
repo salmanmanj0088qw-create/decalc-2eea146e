@@ -111,6 +111,8 @@ export function solveEquation(equation: string): SolverResult {
     const g = gcd(x, y);
     const l = (x * y) / g;
     return {
+      equationType: "Least Common Multiple",
+      method: "LCM = (a × b) / GCD(a, b)",
       steps: [
         { number: 1, title: "Find GCD first", content: `GCD(${x}, ${y}) = ${g}.`, result: `GCD = ${g}` },
         { number: 2, title: "Apply LCM formula", content: `LCM = (${x} × ${y}) / GCD = ${x * y} / ${g}.`, result: `LCM = ${l}` },
