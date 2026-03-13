@@ -934,7 +934,7 @@ function tryParseQuadratic(eq: string, n: string): QuadCoeffs | null {
       if (!isNaN(a) && !isNaN(b) && !isNaN(c)) return { a, b, c };
     }
   }
-  const simple = n.match(/(-?\d*)x[²2^]\s*([+-]\d*\.?\d*)x\s*([+-]\d+\.?\d*)\s*=\s*0/);
+  const simple = n.match(/(-?\d*)x(?:\^2|²|2)\s*([+-]\d*\.?\d*)x\s*([+-]\d+\.?\d*)\s*=\s*0/);
   if (simple) {
     const a = simple[1] === "" || simple[1] === undefined ? 1 : simple[1] === "-" ? -1 : parseFloat(simple[1]);
     const b = simple[2] === "+" ? 1 : simple[2] === "-" ? -1 : parseFloat(simple[2]);
