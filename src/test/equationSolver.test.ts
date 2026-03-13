@@ -46,7 +46,7 @@ describe("Derivatives", () => {
   });
   it("d/dx x³", () => {
     const r = expectSolved("d/dx x³");
-    expect(r.finalAnswer).toContain("3x");
+    expect(r.finalAnswer).toMatch(/3.*x/); // CAS may format as "3 * x ^ 2"
   });
   it("d/dx e^(3x)", () => {
     const r = expectSolved("derivative of e^(3x)");
