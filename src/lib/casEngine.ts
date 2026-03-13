@@ -1079,8 +1079,6 @@ export function casHyperbolicDerivative(expr: string): CASResult {
   return { success: false };
 }
 
-  return null;
-}
 
 // ==================== UTILITIES ====================
 export function mathjsDerivative(expr: string, variable = 'x'): string | null {
