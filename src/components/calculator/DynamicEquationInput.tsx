@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 
@@ -10,10 +10,36 @@ interface DynamicEquationInputProps {
   onSolved?: (result: SolverResult) => void;
 }
 
+const SYMBOL_GROUPS = [
+  { label: "Operators", symbols: ["+", "−", "×", "÷", "^", "√", "!", "%", "=", "≠", "≤", "≥"] },
+  { label: "Calculus", symbols: ["∫", "∂", "d/dx", "∑", "∏", "lim", "→", "∞"] },
+  { label: "Trig", symbols: ["sin(", "cos(", "tan(", "cot(", "sec(", "csc(", "arcsin(", "arccos(", "arctan("] },
+  { label: "Functions", symbols: ["ln(", "log(", "exp(", "sqrt(", "abs(", "sinh(", "cosh(", "tanh("] },
+  { label: "Greek", symbols: ["π", "α", "β", "γ", "σ", "μ", "φ", "ψ", "τ", "λ", "ε", "δ"] },
+  { label: "DE", symbols: ["y'", "y''", "y'''", "dy/dx", "d²y/dx²", "∂u/∂x"] },
+  { label: "Constants", symbols: ["π", "e", "i", "φ", "∞"] },
+  { label: "Matrix", symbols: ["[[", "]]", ",", ";", "det(", "inv(", "eigen(", "trace("] },
+];
+
+const EXAMPLE_EQUATIONS = [
+  "x² - 5x + 6 = 0",
+  "y'' + 4y = sin(x)",
+  "derivative of x³·sin(x)",
+  "∫x²dx",
+  "limit x→0 sin(x)/x",
+  "determinant [[3,8],[4,6]]",
+  "dy/dx = xy",
+  "L{e^(3t)}",
+  "mean [1,2,3,4,5]",
+  "Gamma(5)",
+];
+
 const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved }: DynamicEquationInputProps) => {
   const [equation, setEquation] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SolverResult | null>(null);
+  const [showToolbar, setShowToolbar] = useState(false);
+  const [showExamples, setShowExamples] = useState(false);
 
   const handleSolve = useCallback(() => {
     const input = equation.trim();
@@ -31,8 +57,12 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     if (e.key === "Enter") handleSolve();
   };
 
+  const insertSymbol = (sym: string) => {
+    setEquation(prev => prev + sym);
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="card-elevated p-6 sm:p-8">
         <label htmlFor="dynamic-equation-input" className="block text-sm font-medium text-muted-foreground mb-2">
           Enter your equation
@@ -63,12 +93,69 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             {isLoading ? "Solving..." : buttonLabel}
           </Button>
         </div>
+
+        {/* Toolbar toggle buttons */}
+        <div className="flex gap-2 mt-3">
+          <button
+            onClick={() => { setShowToolbar(!showToolbar); setShowExamples(false); }}
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
+          >
+            {showToolbar ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            Math Symbols
+          </button>
+          <button
+            onClick={() => { setShowExamples(!showExamples); setShowToolbar(false); }}
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
+          >
+            {showExamples ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            Examples
+          </button>
+        </div>
+
+        {/* Math symbol toolbar */}
+        {showToolbar && (
+          <div className="mt-3 space-y-2 animate-fade-in">
+            {SYMBOL_GROUPS.map(group => (
+              <div key={group.label}>
+                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{group.label}</span>
+                <div className="flex flex-wrap gap-1 mt-0.5">
+                  {group.symbols.map(sym => (
+                    <button
+                      key={sym}
+                      onClick={() => insertSymbol(sym)}
+                      className="px-2 py-1 text-xs font-mono rounded border border-border bg-background hover:bg-primary/10 hover:border-primary/30 hover:text-primary transition-colors"
+                    >
+                      {sym}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Example equations */}
+        {showExamples && (
+          <div className="mt-3 animate-fade-in">
+            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Try these:</span>
+            <div className="flex flex-wrap gap-1.5 mt-1">
+              {EXAMPLE_EQUATIONS.map(ex => (
+                <button
+                  key={ex}
+                  onClick={() => setEquation(ex)}
+                  className="px-2.5 py-1 text-xs font-mono rounded-full border border-border bg-background hover:bg-accent/10 hover:border-accent/30 transition-colors"
+                >
+                  {ex}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Live result display */}
       {result && (
         <div className="card-elevated p-6 sm:p-8 border-l-4 border-l-primary animate-fade-in">
-          {/* Equation type & method badges */}
           {(result.equationType || result.method) && (
             <div className="flex flex-wrap gap-2 mb-4">
               {result.equationType && (
