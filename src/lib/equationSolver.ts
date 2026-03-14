@@ -3,7 +3,7 @@
 // Pattern matching provides structured step-by-step fallback
 // Supports 50+ equation types with real symbolic answers
 
-import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, casDefiniteIntegral, casTrigEquation, casLogExpEquation, casSummation, casSystemOfEquations, casHyperbolicDerivative } from './casEngine';
+import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, casDefiniteIntegral, casTrigEquation, casLogExpEquation, casSummation, casSystemOfEquations, casHyperbolicDerivative, casInverseLaplace, casFourierTransform, casZTransform, casNewtonRaphson, casRungeKutta, casFiniteDifference, casPDE, casLagrangeMultiplier, casGradientDescent, casLinearProgramming, casIntegralEquation, casRecurrence, casSpecialFunction, casStatistics, casProduct } from './casEngine';
 
 export interface SolverStep {
   number: number;
@@ -245,6 +245,96 @@ export function solveEquation(equation: string): SolverResult {
       ],
       finalAnswer: `${num}/${den} = ${num / g}/${den / g}`,
     };
+  }
+
+  // ======== SPECIAL FUNCTIONS (Gamma, Beta, erf, LambertW, factorial) ========
+  if (n.includes("gamma(") || n.includes("beta(") || n.includes("erf(") || n.includes("lambertw") || /\d+\s*!/.test(n)) {
+    const sfResult = casSpecialFunction(trimmed);
+    if (sfResult.success) return { steps: sfResult.steps || [], finalAnswer: sfResult.finalAnswer || '', equationType: sfResult.equationType, method: sfResult.method };
+  }
+
+  // ======== STATISTICS (mean, median, variance, std) ========
+  if (n.includes("mean") || n.includes("median") || n.includes("variance") || n.includes("standard deviation") || n.includes("std ")) {
+    const statResult = casStatistics(trimmed);
+    if (statResult.success) return { steps: statResult.steps || [], finalAnswer: statResult.finalAnswer || '', equationType: statResult.equationType, method: statResult.method };
+  }
+
+  // ======== PDE (heat, wave, laplace equation) ========
+  if (n.includes("heat equation") || n.includes("wave equation") || n.includes("laplace equation") || n.includes("pde") || (n.includes("u_t") && n.includes("u_xx"))) {
+    const pdeResult = casPDE(trimmed);
+    if (pdeResult.success) return { steps: pdeResult.steps || [], finalAnswer: pdeResult.finalAnswer || '', equationType: pdeResult.equationType, method: pdeResult.method };
+  }
+
+  // ======== INVERSE LAPLACE TRANSFORM ========
+  if (n.includes("inverse laplace") || n.includes("l^-1") || n.includes("l⁻¹")) {
+    const ilResult = casInverseLaplace(trimmed);
+    if (ilResult.success) return { steps: ilResult.steps || [], finalAnswer: ilResult.finalAnswer || '', equationType: ilResult.equationType, method: ilResult.method };
+  }
+
+  // ======== FOURIER TRANSFORM ========
+  if (n.includes("fourier")) {
+    const ftResult = casFourierTransform(trimmed);
+    if (ftResult.success) return { steps: ftResult.steps || [], finalAnswer: ftResult.finalAnswer || '', equationType: ftResult.equationType, method: ftResult.method };
+  }
+
+  // ======== Z-TRANSFORM ========
+  if (n.includes("z-transform") || n.includes("z transform") || n.includes("z{")) {
+    const ztResult = casZTransform(trimmed);
+    if (ztResult.success) return { steps: ztResult.steps || [], finalAnswer: ztResult.finalAnswer || '', equationType: ztResult.equationType, method: ztResult.method };
+  }
+
+  // ======== NEWTON-RAPHSON ========
+  if (n.includes("newton") && n.includes("raphson")) {
+    const nrResult = casNewtonRaphson(trimmed);
+    if (nrResult.success) return { steps: nrResult.steps || [], finalAnswer: nrResult.finalAnswer || '', equationType: nrResult.equationType, method: nrResult.method };
+  }
+
+  // ======== RUNGE-KUTTA ========
+  if (n.includes("runge") || n.includes("rk4")) {
+    const rkResult = casRungeKutta(trimmed);
+    if (rkResult.success) return { steps: rkResult.steps || [], finalAnswer: rkResult.finalAnswer || '', equationType: rkResult.equationType, method: rkResult.method };
+  }
+
+  // ======== FINITE DIFFERENCE ========
+  if (n.includes("finite difference")) {
+    const fdResult = casFiniteDifference(trimmed);
+    if (fdResult.success) return { steps: fdResult.steps || [], finalAnswer: fdResult.finalAnswer || '', equationType: fdResult.equationType, method: fdResult.method };
+  }
+
+  // ======== LAGRANGE MULTIPLIER ========
+  if (n.includes("lagrange") && n.includes("multi")) {
+    const lmResult = casLagrangeMultiplier(trimmed);
+    if (lmResult.success) return { steps: lmResult.steps || [], finalAnswer: lmResult.finalAnswer || '', equationType: lmResult.equationType, method: lmResult.method };
+  }
+
+  // ======== GRADIENT DESCENT ========
+  if (n.includes("gradient") && (n.includes("descent") || n.includes("optimization"))) {
+    const gdResult = casGradientDescent(trimmed);
+    if (gdResult.success) return { steps: gdResult.steps || [], finalAnswer: gdResult.finalAnswer || '', equationType: gdResult.equationType, method: gdResult.method };
+  }
+
+  // ======== LINEAR PROGRAMMING ========
+  if (n.includes("linear programming") || n.includes("simplex")) {
+    const lpResult = casLinearProgramming(trimmed);
+    if (lpResult.success) return { steps: lpResult.steps || [], finalAnswer: lpResult.finalAnswer || '', equationType: lpResult.equationType, method: lpResult.method };
+  }
+
+  // ======== INTEGRAL EQUATIONS (Fredholm, Volterra) ========
+  if (n.includes("fredholm") || n.includes("volterra") || n.includes("integral equation")) {
+    const ieResult = casIntegralEquation(trimmed);
+    if (ieResult.success) return { steps: ieResult.steps || [], finalAnswer: ieResult.finalAnswer || '', equationType: ieResult.equationType, method: ieResult.method };
+  }
+
+  // ======== RECURRENCE / DIFFERENCE EQUATIONS ========
+  if (n.includes("recurrence") || n.includes("difference equation") || n.includes("fibonacci") || n.match(/a\(n\+1\)/)) {
+    const recResult = casRecurrence(trimmed);
+    if (recResult.success) return { steps: recResult.steps || [], finalAnswer: recResult.finalAnswer || '', equationType: recResult.equationType, method: recResult.method };
+  }
+
+  // ======== PRODUCT (Π) ========
+  if (n.includes("product") && (n.includes("to") || n.includes("∏"))) {
+    const prResult = casProduct(trimmed);
+    if (prResult.success) return { steps: prResult.steps || [], finalAnswer: prResult.finalAnswer || '', equationType: prResult.equationType, method: prResult.method };
   }
 
   // ======== PARTIAL FRACTIONS (CAS) ========
