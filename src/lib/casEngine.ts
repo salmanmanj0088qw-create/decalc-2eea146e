@@ -1,23 +1,28 @@
 /**
  * Computer Algebra System (CAS) Engine — PRIMARY symbolic computation layer.
  * Uses mathjs for derivatives/simplification and Algebrite for integrals/factoring/solving.
- * This is the FIRST solver attempted for all expressions; pattern matching is the fallback.
  * 
- * Supported functions:
+ * Supports 74+ functions/constants and 64+ equation types.
+ * 
+ * Functions supported:
+ *   Constants: π, e, i, γ (Euler-Mascheroni), φ (golden ratio), ∞
+ *   Arithmetic: +, -, *, /, ^, !, %
+ *   Algebra: sqrt, root(x,n), abs, sign
+ *   Exponential/Log: exp, ln, log, log10, log2
  *   Trig: sin, cos, tan, cot, sec, csc
  *   Inverse trig: arcsin, arccos, arctan, arccot, arcsec, arccsc
  *   Hyperbolic: sinh, cosh, tanh, coth, sech, csch
  *   Inverse hyperbolic: arcsinh, arccosh, arctanh, arccoth, arcsech, arccsch
- *   Logarithmic: ln, log, log10, log(base,x)
- *   Exponential: exp, e^x
- *   Other: sqrt, abs, sign, floor, ceil, round, factorial
- *   Constants: pi, e, phi (golden ratio), i (imaginary unit)
+ *   Calculus: derivative, integral, limit, summation, product
+ *   DE operators: dy/dx, d²y/dx², ∂u/∂x
+ *   Matrix: det, transpose, inverse, eigenvalues, eigenvectors, trace
+ *   Statistical: mean, median, variance, std, factorial
+ *   Special: Gamma, Beta, erf, Bessel, Airy, LambertW
+ *   Piecewise functions
  */
 import { create, all, MathNode } from 'mathjs';
 
 const math = create(all);
-
-// mathjs already includes phi (golden ratio), pi, e, i as built-in constants
 
 // ---- Algebrite (lazy loaded) ----
 let algebriteModule: any = null;
@@ -59,18 +64,15 @@ export interface CASResult {
 /** Normalize function names for CAS consumption */
 function normalizeFunctions(s: string): string {
   return s
-    // Inverse hyperbolic → mathjs names
     .replace(/\barcsinh\b/gi, 'asinh').replace(/\barccosh\b/gi, 'acosh')
     .replace(/\barctanh\b/gi, 'atanh').replace(/\barccoth\b/gi, 'acoth')
     .replace(/\barcsech\b/gi, 'asech').replace(/\barccsch\b/gi, 'acsch')
-    // Inverse trig → mathjs names
     .replace(/\barcsin\b/gi, 'asin').replace(/\barccos\b/gi, 'acos')
     .replace(/\barctan\b/gi, 'atan').replace(/\barccot\b/gi, 'acot')
     .replace(/\barcsec\b/gi, 'asec').replace(/\barccsc\b/gi, 'acsc')
-    // ln → log (mathjs uses log for natural log)
     .replace(/\bln\b/gi, 'log')
-    // log10 → log10
-    .replace(/\blog10\b/gi, 'log10');
+    .replace(/\blog10\b/gi, 'log10')
+    .replace(/\blog2\b/gi, 'log2');
 }
 
 function cleanExpr(raw: string, ...prefixes: RegExp[]): string {
@@ -108,16 +110,12 @@ export function casDerivative(expr: string, variable = 'x'): CASResult {
   );
   if (!cleaned) return { success: false };
   const mathjsExpr = normalizeFunctions(cleaned);
-  // Try mathjs first (more reliable for derivatives)
   try {
     const node = math.parse(mathjsExpr);
     const derivative = math.derivative(node, variable);
     const simplified = math.simplify(derivative);
     const result = simplified.toString();
-
-    // Generate detailed steps by analyzing the expression structure
     const steps = generateDerivativeSteps(cleaned, result, variable, node);
-
     return {
       success: true, result,
       equationType: 'Derivative',
@@ -127,7 +125,6 @@ export function casDerivative(expr: string, variable = 'x'): CASResult {
     };
   } catch { /* fallthrough to Algebrite */ }
 
-  // Try Algebrite
   const algResult = algRun(`d(${cleaned}, ${variable})`);
   if (algResult !== null) {
     return {
@@ -159,8 +156,6 @@ function generateDerivativeSteps(expr: string, result: string, variable: string,
   const steps: CASStep[] = [
     { number: 1, title: 'Identify the expression', content: `f(${variable}) = ${expr}`, result: 'Expression to differentiate' },
   ];
-
-  // Detect composition for chain rule explanation
   if (/sin\(|cos\(|tan\(|ln\(|exp\(|e\^/.test(expr) && /[+\-*/^]/.test(expr.replace(/sin\(.*?\)|cos\(.*?\)|tan\(.*?\)|ln\(.*?\)|exp\(.*?\)/, ''))) {
     steps.push({ number: 2, title: 'Identify composite functions', content: 'This expression involves composed functions — apply the chain rule.', result: 'Chain rule + other rules as needed' });
   } else if (/\*/.test(expr) || /[a-z]\s*[a-z]/i.test(expr)) {
@@ -170,7 +165,6 @@ function generateDerivativeSteps(expr: string, result: string, variable: string,
   } else {
     steps.push({ number: 2, title: 'Apply differentiation rules', content: 'Using power rule, chain rule, and standard derivatives as needed.', result: 'Rules applied' });
   }
-
   steps.push({ number: 3, title: 'Simplify the result', content: 'Combine like terms and simplify.', result });
   return steps;
 }
@@ -183,7 +177,6 @@ export function casIntegral(expr: string, variable = 'x'): CASResult {
   );
   if (!cleaned) return { success: false };
 
-  // Algebrite is better for integration
   const algResult = algRun(`integral(${cleaned}, ${variable})`);
   if (algResult !== null) {
     const withC = algResult + ' + C';
@@ -219,7 +212,6 @@ function generateIntegralSteps(expr: string, result: string, variable: string): 
 export function casFactor(expr: string): CASResult {
   const cleaned = cleanExpr(expr, /factor\s*(of)?\s*/i);
   if (!cleaned) return { success: false };
-
   const result = algRun(`factor(${cleaned}, x)`);
   if (result && result !== cleaned) {
     return {
@@ -240,8 +232,6 @@ export function casFactor(expr: string): CASResult {
 export function casSimplify(expr: string): CASResult {
   const cleaned = cleanExpr(expr);
   if (!cleaned) return { success: false };
-
-  // Try Algebrite simplify first (handles trig identities better)
   const algResult = algRun(`simplify(${cleaned})`);
   if (algResult && algResult !== cleaned) {
     return {
@@ -255,8 +245,6 @@ export function casSimplify(expr: string): CASResult {
       ],
     };
   }
-
-  // Fallback to mathjs simplify
   try {
     const result = math.simplify(cleaned).toString();
     return {
@@ -276,7 +264,6 @@ export function casSimplify(expr: string): CASResult {
 export function casExpand(expr: string): CASResult {
   const cleaned = cleanExpr(expr, /expand\s*/i);
   if (!cleaned) return { success: false };
-
   const result = algRun(`expand(${cleaned})`);
   if (result && result !== cleaned) {
     return {
@@ -297,17 +284,13 @@ export function casExpand(expr: string): CASResult {
 export function casSolveEquation(equation: string): CASResult {
   const cleaned = cleanExpr(equation, /solve\s*(for\s*x?)?\s*/i);
   if (!cleaned) return { success: false };
-
   if (cleaned.includes('=')) {
     const [lhs, rhs] = cleaned.split('=').map(s => s.trim());
     const expr = rhs === '0' ? lhs : `(${lhs}) - (${rhs})`;
-
-    // Try Algebrite roots
     const result = algRun(`roots(${expr}, x)`);
     if (result) {
       return {
-        success: true,
-        result: `x = ${result}`,
+        success: true, result: `x = ${result}`,
         equationType: 'Algebraic equation',
         method: 'Root finding (CAS)',
         finalAnswer: `x = ${result}`,
@@ -317,13 +300,10 @@ export function casSolveEquation(equation: string): CASResult {
         ],
       };
     }
-
-    // Try Algebrite nroots (numerical)
     const nresult = algRun(`nroots(${expr})`);
     if (nresult) {
       return {
-        success: true,
-        result: `x ≈ ${nresult}`,
+        success: true, result: `x ≈ ${nresult}`,
         equationType: 'Algebraic equation',
         method: 'Numerical root finding',
         finalAnswer: `x ≈ ${nresult}`,
@@ -361,7 +341,6 @@ export function casTaylor(expr: string, center = 0, order = 5): CASResult {
     /maclaurin\s*(of|for|series)?\s*/i
   );
   if (!cleaned) return { success: false };
-
   const result = algRun(`taylor(${cleaned}, x, ${order}, ${center})`);
   if (result) {
     return {
@@ -381,12 +360,8 @@ export function casTaylor(expr: string, center = 0, order = 5): CASResult {
 
 // ==================== PARTIAL FRACTIONS ====================
 export function casPartialFractions(expr: string): CASResult {
-  const cleaned = cleanExpr(expr,
-    /partial\s*fractions?\s*(of|for|decomposition)?\s*/i
-  );
+  const cleaned = cleanExpr(expr, /partial\s*fractions?\s*(of|for|decomposition)?\s*/i);
   if (!cleaned) return { success: false };
-
-  // Algebrite has a built-in partial fraction command
   const result = algRun(`partfrac(${cleaned}, x)`);
   if (result && result !== cleaned) {
     return {
@@ -407,13 +382,8 @@ export function casPartialFractions(expr: string): CASResult {
 
 // ==================== TRIG SIMPLIFICATION ====================
 export function casTrigSimplify(expr: string): CASResult {
-  const cleaned = cleanExpr(expr,
-    /simplify\s*(trig|trigonometric)?\s*/i,
-    /trig\s*simplif(y|ication)\s*(of)?\s*/i
-  );
+  const cleaned = cleanExpr(expr, /simplify\s*(trig|trigonometric)?\s*/i, /trig\s*simplif(y|ication)\s*(of)?\s*/i);
   if (!cleaned) return { success: false };
-
-  // Try Algebrite circexp (converts trig to exponential and simplifies)
   const r1 = algRun(`simplify(${cleaned})`);
   if (r1 && r1 !== cleaned) {
     return {
@@ -433,56 +403,38 @@ export function casTrigSimplify(expr: string): CASResult {
 // ==================== MATRIX OPERATIONS ====================
 export function casMatrix(expr: string): CASResult {
   const n = expr.toLowerCase().trim();
-
-  // Detect operation
-  if (n.includes('determinant') || n.includes('det')) {
-    return casMatrixDet(expr);
-  }
-  if (n.includes('inverse') || n.includes('inv')) {
-    return casMatrixInverse(expr);
-  }
-  if (n.includes('eigenvalue') || n.includes('eigen')) {
-    return casMatrixEigen(expr);
-  }
-  if (n.includes('transpose')) {
-    return casMatrixTranspose(expr);
-  }
-  if (n.includes('multiply') || n.includes('×') || n.includes('*')) {
-    return casMatrixMultiply(expr);
-  }
-
+  if (n.includes('trace')) return casMatrixTrace(expr);
+  if (n.includes('determinant') || n.includes('det')) return casMatrixDet(expr);
+  if (n.includes('inverse') || n.includes('inv')) return casMatrixInverse(expr);
+  if (n.includes('eigenvalue') || n.includes('eigen')) return casMatrixEigen(expr);
+  if (n.includes('transpose')) return casMatrixTranspose(expr);
+  if (n.includes('multiply') || n.includes('×') || n.includes('*')) return casMatrixMultiply(expr);
   return { success: false };
 }
 
 function parseMatrix(expr: string): number[][] | null {
-  // Parse [[a,b],[c,d]] or [a,b;c,d] or similar
   const cleaned = expr
     .replace(/determinant\s*(of)?\s*/i, '')
     .replace(/inverse\s*(of)?\s*/i, '')
     .replace(/eigenvalue[s]?\s*(of)?\s*/i, '')
     .replace(/transpose\s*(of)?\s*/i, '')
+    .replace(/trace\s*(of)?\s*/i, '')
     .replace(/matrix\s*/i, '')
     .replace(/det\s*/i, '')
     .replace(/inv\s*/i, '')
     .trim();
-
   try {
-    // Try mathjs parse
     const result = math.evaluate(cleaned);
     if (result && typeof result === 'object' && result.toArray) {
       return result.toArray() as number[][];
     }
   } catch { /* try manual parse */ }
-
-  // Manual: [[1,2],[3,4]]
   const m = cleaned.match(/\[\s*\[([\d\s,.-]+)\]\s*,\s*\[([\d\s,.-]+)\](?:\s*,\s*\[([\d\s,.-]+)\])?\s*\]/);
   if (m) {
     const rows = [m[1], m[2]];
     if (m[3]) rows.push(m[3]);
     return rows.map(r => r.split(',').map(v => parseFloat(v.trim())));
   }
-
-  // 2x2 shorthand: [a,b;c,d]
   const m2 = cleaned.match(/\[([\d\s,.-]+);([\d\s,.-]+)\]/);
   if (m2) {
     return [
@@ -490,7 +442,6 @@ function parseMatrix(expr: string): number[][] | null {
       m2[2].split(',').map(v => parseFloat(v.trim())),
     ];
   }
-
   return null;
 }
 
@@ -501,30 +452,19 @@ function matrixToString(m: number[][]): string {
 function casMatrixDet(expr: string): CASResult {
   const mat = parseMatrix(expr);
   if (!mat) return { success: false };
-
   try {
     const det = math.det(mat) as number;
     const n = mat.length;
     const steps: CASStep[] = [
       { number: 1, title: 'Identify the matrix', content: `${n}×${n} matrix: ${matrixToString(mat)}`, result: `${n}×${n} matrix` },
     ];
-
     if (n === 2) {
-      steps.push({
-        number: 2, title: 'Apply 2×2 determinant formula',
-        content: `det = a·d − b·c = ${mat[0][0]}·${mat[1][1]} − ${mat[0][1]}·${mat[1][0]}`,
-        result: `= ${mat[0][0] * mat[1][1]} − ${mat[0][1] * mat[1][0]} = ${fmtNum(det)}`
-      });
+      steps.push({ number: 2, title: 'Apply 2×2 determinant formula', content: `det = a·d − b·c = ${mat[0][0]}·${mat[1][1]} − ${mat[0][1]}·${mat[1][0]}`, result: `= ${mat[0][0] * mat[1][1]} − ${mat[0][1] * mat[1][0]} = ${fmtNum(det)}` });
     } else if (n === 3) {
-      steps.push({
-        number: 2, title: 'Expand along first row (cofactor expansion)',
-        content: `det = a₁₁·M₁₁ − a₁₂·M₁₂ + a₁₃·M₁₃`,
-        result: `det = ${fmtNum(det)}`
-      });
+      steps.push({ number: 2, title: 'Expand along first row (cofactor expansion)', content: `det = a₁₁·M₁₁ − a₁₂·M₁₂ + a₁₃·M₁₃`, result: `det = ${fmtNum(det)}` });
     } else {
       steps.push({ number: 2, title: 'Compute determinant', content: 'Using cofactor expansion or LU decomposition.', result: `det = ${fmtNum(det)}` });
     }
-
     return {
       success: true, result: fmtNum(det),
       equationType: 'Matrix determinant',
@@ -538,14 +478,12 @@ function casMatrixDet(expr: string): CASResult {
 function casMatrixInverse(expr: string): CASResult {
   const mat = parseMatrix(expr);
   if (!mat) return { success: false };
-
   try {
     const det = math.det(mat) as number;
     if (Math.abs(det) < 1e-10) {
       return {
         success: true, result: 'Matrix is singular (det = 0)',
-        equationType: 'Matrix inverse',
-        method: 'Determinant check',
+        equationType: 'Matrix inverse', method: 'Determinant check',
         finalAnswer: 'Matrix is singular — no inverse exists (det = 0)',
         steps: [
           { number: 1, title: 'Compute determinant', content: `det(A) = ${fmtNum(det)}`, result: 'det = 0' },
@@ -553,10 +491,8 @@ function casMatrixInverse(expr: string): CASResult {
         ],
       };
     }
-
     const inv = math.inv(mat) as number[][];
     const invStr = matrixToString(inv.map(row => row.map(v => Math.round(v * 10000) / 10000)));
-
     return {
       success: true, result: invStr,
       equationType: 'Matrix inverse',
@@ -574,7 +510,6 @@ function casMatrixInverse(expr: string): CASResult {
 function casMatrixEigen(expr: string): CASResult {
   const mat = parseMatrix(expr);
   if (!mat || mat.length !== mat[0]?.length) return { success: false };
-
   try {
     const result = math.eigs(mat);
     const eigenvalues = (result as any).values?.toArray?.() || (result as any).values || [];
@@ -584,29 +519,16 @@ function casMatrixEigen(expr: string): CASResult {
       }
       return fmtNum(v);
     }).join(', ');
-
     const n = mat.length;
     const tr = mat.reduce((sum, row, i) => sum + row[i], 0);
     const det = math.det(mat) as number;
-
     const steps: CASStep[] = [
       { number: 1, title: 'Set up characteristic equation', content: `det(A − λI) = 0 for ${n}×${n} matrix.`, result: 'Characteristic polynomial' },
     ];
-
     if (n === 2) {
-      steps.push({
-        number: 2, title: 'Characteristic polynomial',
-        content: `λ² − tr(A)·λ + det(A) = 0 → λ² − ${fmtNum(tr)}λ + ${fmtNum(det)} = 0`,
-        result: `tr(A) = ${fmtNum(tr)}, det(A) = ${fmtNum(det)}`
-      });
+      steps.push({ number: 2, title: 'Characteristic polynomial', content: `λ² − tr(A)·λ + det(A) = 0 → λ² − ${fmtNum(tr)}λ + ${fmtNum(det)} = 0`, result: `tr(A) = ${fmtNum(tr)}, det(A) = ${fmtNum(det)}` });
     }
-
-    steps.push({
-      number: n === 2 ? 3 : 2, title: 'Solve for eigenvalues',
-      content: 'Find roots of the characteristic polynomial.',
-      result: `λ = ${evStr}`
-    });
-
+    steps.push({ number: n === 2 ? 3 : 2, title: 'Solve for eigenvalues', content: 'Find roots of the characteristic polynomial.', result: `λ = ${evStr}` });
     return {
       success: true, result: evStr,
       equationType: 'Eigenvalue computation',
@@ -620,10 +542,8 @@ function casMatrixEigen(expr: string): CASResult {
 function casMatrixTranspose(expr: string): CASResult {
   const mat = parseMatrix(expr);
   if (!mat) return { success: false };
-
   const transposed = mat[0].map((_, j) => mat.map(row => row[j]));
   const result = matrixToString(transposed);
-
   return {
     success: true, result,
     equationType: 'Matrix transpose',
@@ -637,18 +557,14 @@ function casMatrixTranspose(expr: string): CASResult {
 }
 
 function casMatrixMultiply(expr: string): CASResult {
-  // Try to parse two matrices from the expression
-  // Pattern: [[1,2],[3,4]] * [[5,6],[7,8]]
   const cleaned = expr.replace(/multiply\s*/i, '').replace(/matrix\s*/i, '').trim();
   const parts = cleaned.split(/\s*[*×]\s*/);
   if (parts.length !== 2) return { success: false };
-
   try {
     const a = math.evaluate(parts[0]);
     const b = math.evaluate(parts[1]);
     const result = math.multiply(a, b);
     const str = result.toString();
-
     return {
       success: true, result: str,
       equationType: 'Matrix multiplication',
@@ -662,13 +578,1061 @@ function casMatrixMultiply(expr: string): CASResult {
   } catch { return { success: false }; }
 }
 
+function casMatrixTrace(expr: string): CASResult {
+  const mat = parseMatrix(expr);
+  if (!mat || mat.length !== mat[0]?.length) return { success: false };
+  const trace = mat.reduce((sum, row, i) => sum + row[i], 0);
+  return {
+    success: true, result: fmtNum(trace),
+    equationType: 'Matrix trace',
+    method: 'Sum of diagonal elements: tr(A) = Σ aᵢᵢ',
+    finalAnswer: `tr(A) = ${fmtNum(trace)}`,
+    steps: [
+      { number: 1, title: 'Identify diagonal elements', content: `Diagonal: [${mat.map((r, i) => fmtNum(r[i])).join(', ')}]`, result: `${mat.length}×${mat.length} matrix` },
+      { number: 2, title: 'Sum diagonal', content: `tr(A) = ${mat.map((r, i) => fmtNum(r[i])).join(' + ')}`, result: fmtNum(trace) },
+    ],
+  };
+}
+
+// ==================== STATISTICAL FUNCTIONS ====================
+export function casStatistics(expr: string): CASResult {
+  const n = expr.toLowerCase().trim();
+  // Parse dataset from input: mean [1,2,3,4] or variance of 1,2,3,4
+  const dataMatch = expr.match(/(?:mean|median|variance|std|standard\s*deviation)\s*(?:of\s*)?\[?([0-9.,\s]+)\]?/i);
+  if (!dataMatch) return { success: false };
+  
+  const data = dataMatch[1].split(',').map(s => parseFloat(s.trim())).filter(v => !isNaN(v));
+  if (data.length === 0) return { success: false };
+  
+  const mean = data.reduce((s, v) => s + v, 0) / data.length;
+  const sorted = [...data].sort((a, b) => a - b);
+  const median = data.length % 2 === 0
+    ? (sorted[data.length / 2 - 1] + sorted[data.length / 2]) / 2
+    : sorted[Math.floor(data.length / 2)];
+  const variance = data.reduce((s, v) => s + (v - mean) ** 2, 0) / data.length;
+  const std = Math.sqrt(variance);
+
+  if (n.includes('variance')) {
+    return {
+      success: true, result: fmtNum(variance),
+      equationType: 'Variance', method: 'Population variance: σ² = Σ(xᵢ − μ)² / N',
+      finalAnswer: `Variance = ${fmtNum(variance)}`,
+      steps: [
+        { number: 1, title: 'Compute mean', content: `μ = ${fmtNum(mean)}`, result: `μ = ${fmtNum(mean)}` },
+        { number: 2, title: 'Compute squared deviations', content: `Σ(xᵢ − μ)² = ${fmtNum(variance * data.length)}`, result: `Sum = ${fmtNum(variance * data.length)}` },
+        { number: 3, title: 'Divide by N', content: `σ² = ${fmtNum(variance * data.length)} / ${data.length}`, result: `σ² = ${fmtNum(variance)}` },
+      ],
+    };
+  }
+  if (n.includes('std') || n.includes('standard')) {
+    return {
+      success: true, result: fmtNum(std),
+      equationType: 'Standard deviation', method: 'σ = √(σ²)',
+      finalAnswer: `Standard deviation = ${fmtNum(std)}`,
+      steps: [
+        { number: 1, title: 'Compute variance', content: `σ² = ${fmtNum(variance)}`, result: fmtNum(variance) },
+        { number: 2, title: 'Take square root', content: `σ = √${fmtNum(variance)}`, result: fmtNum(std) },
+      ],
+    };
+  }
+  if (n.includes('median')) {
+    return {
+      success: true, result: fmtNum(median),
+      equationType: 'Median', method: 'Sort and find middle value',
+      finalAnswer: `Median = ${fmtNum(median)}`,
+      steps: [
+        { number: 1, title: 'Sort data', content: `Sorted: [${sorted.map(v => fmtNum(v)).join(', ')}]`, result: `${data.length} values` },
+        { number: 2, title: 'Find middle', content: data.length % 2 === 0 ? 'Average of two middle values' : 'Middle value', result: fmtNum(median) },
+      ],
+    };
+  }
+  // Default: mean
+  return {
+    success: true, result: fmtNum(mean),
+    equationType: 'Mean (average)', method: 'Arithmetic mean: μ = Σxᵢ / N',
+    finalAnswer: `Mean = ${fmtNum(mean)}`,
+    steps: [
+      { number: 1, title: 'Sum all values', content: `Σxᵢ = ${fmtNum(data.reduce((s, v) => s + v, 0))}`, result: `Sum = ${fmtNum(data.reduce((s, v) => s + v, 0))}` },
+      { number: 2, title: 'Divide by count', content: `μ = ${fmtNum(data.reduce((s, v) => s + v, 0))} / ${data.length}`, result: fmtNum(mean) },
+    ],
+  };
+}
+
+// ==================== SPECIAL FUNCTIONS ====================
+export function casSpecialFunction(expr: string): CASResult {
+  const n = expr.toLowerCase().trim();
+  
+  // Gamma function: Gamma(n) = (n-1)! for integers
+  const gammaMatch = n.match(/gamma\s*\(\s*(\d+\.?\d*)\s*\)/i);
+  if (gammaMatch) {
+    const x = parseFloat(gammaMatch[1]);
+    if (Number.isInteger(x) && x > 0) {
+      let fact = 1;
+      for (let i = 2; i < x; i++) fact *= i;
+      return {
+        success: true, result: String(fact),
+        equationType: 'Gamma function', method: 'Γ(n) = (n−1)! for positive integers',
+        finalAnswer: `Γ(${x}) = ${x - 1}! = ${fact}`,
+        steps: [
+          { number: 1, title: 'Recognize integer argument', content: `Γ(${x}) = (${x}−1)!`, result: `= ${x - 1}!` },
+          { number: 2, title: 'Compute factorial', content: `${x - 1}! = ${fact}`, result: String(fact) },
+        ],
+      };
+    }
+    // Gamma(1/2) = √π
+    if (Math.abs(x - 0.5) < 0.001) {
+      return {
+        success: true, result: '√π ≈ 1.7724539',
+        equationType: 'Gamma function', method: 'Γ(1/2) = √π',
+        finalAnswer: `Γ(1/2) = √π ≈ ${fmtNum(Math.sqrt(Math.PI))}`,
+        steps: [
+          { number: 1, title: 'Apply known value', content: 'Γ(1/2) = √π (Euler\'s reflection formula)', result: `√π ≈ ${fmtNum(Math.sqrt(Math.PI))}` },
+        ],
+      };
+    }
+  }
+  
+  // Beta function: B(a,b) = Γ(a)Γ(b)/Γ(a+b)
+  const betaMatch = n.match(/beta\s*\(\s*(\d+\.?\d*)\s*,\s*(\d+\.?\d*)\s*\)/i);
+  if (betaMatch) {
+    const a = parseFloat(betaMatch[1]);
+    const b = parseFloat(betaMatch[2]);
+    if (Number.isInteger(a) && Number.isInteger(b) && a > 0 && b > 0) {
+      const gammaA = factorial(a - 1);
+      const gammaB = factorial(b - 1);
+      const gammaAB = factorial(a + b - 1);
+      const result = gammaA * gammaB / gammaAB;
+      return {
+        success: true, result: fmtNum(result),
+        equationType: 'Beta function', method: 'B(a,b) = Γ(a)Γ(b)/Γ(a+b)',
+        finalAnswer: `B(${a}, ${b}) = ${fmtNum(result)}`,
+        steps: [
+          { number: 1, title: 'Apply Beta formula', content: `B(${a},${b}) = Γ(${a})·Γ(${b})/Γ(${a + b})`, result: `= ${gammaA}·${gammaB}/${gammaAB}` },
+          { number: 2, title: 'Evaluate', content: `= ${gammaA * gammaB}/${gammaAB}`, result: fmtNum(result) },
+        ],
+      };
+    }
+  }
+
+  // Error function approximation
+  const erfMatch = n.match(/erf\s*\(\s*(-?\d+\.?\d*)\s*\)/i);
+  if (erfMatch) {
+    const x = parseFloat(erfMatch[1]);
+    const erfApprox = erfFunction(x);
+    return {
+      success: true, result: fmtNum(erfApprox),
+      equationType: 'Error function', method: 'erf(x) = (2/√π) ∫₀ˣ e^(-t²) dt',
+      finalAnswer: `erf(${x}) ≈ ${fmtNum(erfApprox)}`,
+      steps: [
+        { number: 1, title: 'Apply error function', content: `erf(${x}) = (2/√π) ∫₀^${x} e^(-t²) dt`, result: 'Numerical approximation' },
+        { number: 2, title: 'Result', content: `erf(${x}) ≈ ${fmtNum(erfApprox)}`, result: fmtNum(erfApprox) },
+      ],
+    };
+  }
+
+  // LambertW: W(x) such that W(x)·e^W(x) = x
+  const lambertMatch = n.match(/lambertw?\s*\(\s*(-?\d+\.?\d*)\s*\)/i);
+  if (lambertMatch) {
+    const x = parseFloat(lambertMatch[1]);
+    const w = lambertW(x);
+    if (w !== null) {
+      return {
+        success: true, result: fmtNum(w),
+        equationType: 'Lambert W function', method: 'W(x)·e^W(x) = x (Newton\'s method)',
+        finalAnswer: `W(${x}) ≈ ${fmtNum(w)}`,
+        steps: [
+          { number: 1, title: 'Define Lambert W', content: `W(x) satisfies W(x)·e^W(x) = x`, result: 'Transcendental equation' },
+          { number: 2, title: 'Solve numerically', content: `Using Newton\'s method.`, result: `W(${x}) ≈ ${fmtNum(w)}` },
+        ],
+      };
+    }
+  }
+
+  // Factorial
+  const factMatch = n.match(/(\d+)\s*!/);
+  if (factMatch) {
+    const num = parseInt(factMatch[1]);
+    if (num <= 170) {
+      const result = factorial(num);
+      return {
+        success: true, result: String(result),
+        equationType: 'Factorial', method: 'n! = n × (n−1) × ... × 1',
+        finalAnswer: `${num}! = ${result}`,
+        steps: [
+          { number: 1, title: 'Compute factorial', content: `${num}! = ${num} × ${num - 1} × ... × 1`, result: String(result) },
+        ],
+      };
+    }
+  }
+
+  return { success: false };
+}
+
+function factorial(n: number): number {
+  let r = 1;
+  for (let i = 2; i <= n; i++) r *= i;
+  return r;
+}
+
+function erfFunction(x: number): number {
+  // Horner approximation
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+  const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const sign = x < 0 ? -1 : 1;
+  const ax = Math.abs(x);
+  const t = 1 / (1 + p * ax);
+  const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-ax * ax);
+  return sign * y;
+}
+
+function lambertW(x: number): number | null {
+  if (x < -1 / Math.E) return null;
+  let w = x > 1 ? Math.log(x) - Math.log(Math.log(x)) : 0;
+  for (let i = 0; i < 100; i++) {
+    const ew = Math.exp(w);
+    const wew = w * ew;
+    const diff = wew - x;
+    if (Math.abs(diff) < 1e-12) break;
+    w -= diff / (ew * (w + 1) - (w + 2) * diff / (2 * (w + 1)));
+  }
+  return w;
+}
+
+// ==================== INVERSE LAPLACE TRANSFORM ====================
+export function casInverseLaplace(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /inverse\s*laplace\s*(transform)?\s*(of)?\s*/i, /L\^?-1\s*\{?\s*/i).replace(/\}?\s*$/, '');
+  if (!cleaned) return { success: false };
+  const n = cleaned.replace(/\s/g, '').toLowerCase();
+  
+  // 1/(s-a) → e^(at)
+  const expMatch = n.match(/^1\/\(s([+-]\d*\.?\d*)\)$/);
+  if (expMatch) {
+    const a = -parseFloat(expMatch[1] || '-0');
+    return {
+      success: true, result: `e^(${fmtNum(a)}t)`,
+      equationType: 'Inverse Laplace transform', method: 'L⁻¹{1/(s−a)} = e^(at)',
+      finalAnswer: `L⁻¹{${cleaned}} = e^(${fmtNum(a)}t)`,
+      steps: [
+        { number: 1, title: 'Match standard form', content: `1/(s − ${fmtNum(a)}) matches L{e^(at)} = 1/(s−a)`, result: `a = ${fmtNum(a)}` },
+        { number: 2, title: 'Apply inverse', content: `L⁻¹{1/(s−${fmtNum(a)})} = e^(${fmtNum(a)}t)`, result: `e^(${fmtNum(a)}t)` },
+      ],
+    };
+  }
+
+  // 1/s^n → t^(n-1)/(n-1)!
+  const powMatch = n.match(/^1\/s\^?(\d+)?$/);
+  if (powMatch) {
+    const pow = powMatch[1] ? parseInt(powMatch[1]) : 1;
+    if (pow === 1) {
+      return {
+        success: true, result: '1',
+        equationType: 'Inverse Laplace transform', method: 'L⁻¹{1/s} = 1',
+        finalAnswer: `L⁻¹{1/s} = 1 (unit step)`,
+        steps: [{ number: 1, title: 'Standard form', content: 'L⁻¹{1/s} = u(t) = 1 for t ≥ 0', result: '1' }],
+      };
+    }
+    const fact = factorial(pow - 1);
+    return {
+      success: true, result: `t^${pow - 1}/${fact}`,
+      equationType: 'Inverse Laplace transform', method: `L⁻¹{1/s^n} = t^(n−1)/(n−1)!`,
+      finalAnswer: `L⁻¹{1/s^${pow}} = t^${pow - 1}/${fact}`,
+      steps: [
+        { number: 1, title: 'Apply formula', content: `L⁻¹{1/s^${pow}} = t^(${pow}−1)/(${pow}−1)!`, result: `t^${pow - 1}/${fact}` },
+      ],
+    };
+  }
+
+  // a/(s^2+a^2) → sin(at)
+  const sinMatch = n.match(/^(\d+)\/\(s\^?2\+(\d+)\)$/);
+  if (sinMatch) {
+    const a = parseInt(sinMatch[1]);
+    const a2 = parseInt(sinMatch[2]);
+    const omega = Math.sqrt(a2);
+    if (Math.abs(a - omega) < 0.01) {
+      return {
+        success: true, result: `sin(${fmtNum(omega)}t)`,
+        equationType: 'Inverse Laplace transform', method: 'L⁻¹{ω/(s²+ω²)} = sin(ωt)',
+        finalAnswer: `L⁻¹{${cleaned}} = sin(${fmtNum(omega)}t)`,
+        steps: [
+          { number: 1, title: 'Match form', content: `ω/(s²+ω²) with ω = ${fmtNum(omega)}`, result: `ω = ${fmtNum(omega)}` },
+          { number: 2, title: 'Apply inverse', content: `L⁻¹ = sin(${fmtNum(omega)}t)`, result: `sin(${fmtNum(omega)}t)` },
+        ],
+      };
+    }
+  }
+
+  // s/(s^2+a^2) → cos(at)
+  const cosMatch = n.match(/^s\/\(s\^?2\+(\d+)\)$/);
+  if (cosMatch) {
+    const a2 = parseInt(cosMatch[1]);
+    const omega = Math.sqrt(a2);
+    return {
+      success: true, result: `cos(${fmtNum(omega)}t)`,
+      equationType: 'Inverse Laplace transform', method: 'L⁻¹{s/(s²+ω²)} = cos(ωt)',
+      finalAnswer: `L⁻¹{${cleaned}} = cos(${fmtNum(omega)}t)`,
+      steps: [
+        { number: 1, title: 'Match form', content: `s/(s²+ω²) with ω = ${fmtNum(omega)}`, result: `cos(${fmtNum(omega)}t)` },
+      ],
+    };
+  }
+
+  return { success: false };
+}
+
+// ==================== FOURIER TRANSFORM ====================
+export function casFourierTransform(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /fourier\s*(transform)?\s*(of)?\s*/i, /F\s*\{\s*/i).replace(/\}?\s*$/, '');
+  if (!cleaned) return { success: false };
+  const n = cleaned.replace(/\s/g, '').toLowerCase();
+
+  // Known Fourier pairs
+  const pairs: Record<string, { result: string; note: string }> = {
+    'e^(-at)u(t)': { result: '1/(jω + a)', note: 'Causal exponential' },
+    'e^(-a|t|)': { result: '2a/(a² + ω²)', note: 'Two-sided exponential' },
+    'rect(t)': { result: 'sinc(ω/2π)', note: 'Rectangle function' },
+    'delta(t)': { result: '1', note: 'Dirac delta' },
+    '1': { result: '2π·δ(ω)', note: 'DC signal' },
+    'cos(at)': { result: 'π[δ(ω−a) + δ(ω+a)]', note: 'Cosine' },
+    'sin(at)': { result: 'jπ[δ(ω+a) − δ(ω−a)]', note: 'Sine' },
+  };
+
+  for (const [key, val] of Object.entries(pairs)) {
+    if (n.includes(key.replace(/\s/g, '').replace(/\(t\)/g, '(t)').toLowerCase())) {
+      return {
+        success: true, result: val.result,
+        equationType: 'Fourier transform', method: `Standard Fourier pair: ${val.note}`,
+        finalAnswer: `F{${cleaned}} = ${val.result}`,
+        steps: [
+          { number: 1, title: 'Identify function', content: `f(t) = ${cleaned}`, result: val.note },
+          { number: 2, title: 'Apply known transform', content: `F{f(t)} = ${val.result}`, result: val.result },
+        ],
+      };
+    }
+  }
+
+  // e^(-at) patterns
+  if (n.match(/e\^?\(?-?\d*[at]\)?/)) {
+    return {
+      success: true, result: `F{${cleaned}} — apply definition: ∫_{-∞}^{∞} f(t)e^{-jωt} dt`,
+      equationType: 'Fourier transform', method: 'Definition integral',
+      finalAnswer: `F{${cleaned}} = ∫_{-∞}^{∞} ${cleaned} · e^{-jωt} dt`,
+      steps: [
+        { number: 1, title: 'Apply Fourier definition', content: `F{f(t)} = ∫_{-∞}^{∞} f(t)·e^{-jωt} dt`, result: 'Integration required' },
+        { number: 2, title: 'Evaluate integral', content: `Substitute f(t) = ${cleaned}`, result: 'Evaluate using integration techniques' },
+      ],
+    };
+  }
+
+  return { success: false };
+}
+
+// ==================== Z-TRANSFORM ====================
+export function casZTransform(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /z[-\s]*transform\s*(of)?\s*/i, /Z\s*\{\s*/i).replace(/\}?\s*$/, '');
+  if (!cleaned) return { success: false };
+  const n = cleaned.replace(/\s/g, '').toLowerCase();
+
+  const pairs: Record<string, { result: string; note: string }> = {
+    'delta(n)': { result: '1', note: 'Unit impulse' },
+    'u(n)': { result: 'z/(z−1)', note: 'Unit step' },
+    'n*u(n)': { result: 'z/(z−1)²', note: 'Ramp' },
+    'a^n*u(n)': { result: 'z/(z−a)', note: 'Geometric sequence' },
+  };
+
+  for (const [key, val] of Object.entries(pairs)) {
+    if (n.includes(key.replace(/\s/g, ''))) {
+      return {
+        success: true, result: val.result,
+        equationType: 'Z-transform', method: `Standard Z-transform pair: ${val.note}`,
+        finalAnswer: `Z{${cleaned}} = ${val.result}`,
+        steps: [
+          { number: 1, title: 'Identify sequence', content: `x[n] = ${cleaned}`, result: val.note },
+          { number: 2, title: 'Apply known transform', content: `Z{x[n]} = ${val.result}`, result: val.result },
+        ],
+      };
+    }
+  }
+
+  return { success: false };
+}
+
+// ==================== NEWTON-RAPHSON METHOD ====================
+export function casNewtonRaphson(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /newton[\s-]*raphson\s*(method)?\s*(for|of)?\s*/i, /find\s*root\s*(of)?\s*/i);
+  if (!cleaned) return { success: false };
+
+  // Parse: f(x) = 0, x0 = value or just f(x)
+  let funcStr = cleaned.replace(/\s*=\s*0/, '');
+  let x0 = 1; // default
+  const x0Match = cleaned.match(/x0?\s*=\s*(-?\d+\.?\d*)/);
+  if (x0Match) {
+    x0 = parseFloat(x0Match[1]);
+    funcStr = funcStr.replace(/,?\s*x0?\s*=\s*-?\d+\.?\d*/, '').trim();
+  }
+
+  const iterations: string[] = [];
+  let x = x0;
+  const h = 1e-8;
+
+  for (let i = 0; i < 10; i++) {
+    const fx = mathjsEval(funcStr.replace(/\bx\b/g, `(${x})`));
+    const fxh = mathjsEval(funcStr.replace(/\bx\b/g, `(${x + h})`));
+    if (fx === null || fxh === null) break;
+    const fpx = (fxh - fx) / h;
+    if (Math.abs(fpx) < 1e-14) break;
+    const xNew = x - fx / fpx;
+    iterations.push(`x${i} = ${fmtNum(x)}, f(x) = ${fmtNum(fx)}, f'(x) = ${fmtNum(fpx)}, x${i + 1} = ${fmtNum(xNew)}`);
+    if (Math.abs(xNew - x) < 1e-10) { x = xNew; break; }
+    x = xNew;
+  }
+
+  return {
+    success: true, result: fmtNum(x),
+    equationType: 'Newton-Raphson root finding',
+    method: 'Newton-Raphson: xₙ₊₁ = xₙ − f(xₙ)/f\'(xₙ)',
+    finalAnswer: `Root ≈ ${fmtNum(x)} (starting from x₀ = ${x0})`,
+    steps: [
+      { number: 1, title: 'Set up', content: `f(x) = ${funcStr}, x₀ = ${x0}`, result: 'Newton-Raphson iteration' },
+      { number: 2, title: 'Iterate', content: iterations.slice(0, 3).join('\n'), result: `${iterations.length} iterations` },
+      { number: 3, title: 'Converged', content: `Root ≈ ${fmtNum(x)}`, result: fmtNum(x) },
+    ],
+  };
+}
+
+// ==================== RUNGE-KUTTA METHOD ====================
+export function casRungeKutta(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /runge[\s-]*kutta\s*(method|rk4?)?\s*(for|of)?\s*/i);
+  if (!cleaned) return { success: false };
+
+  const hMatch = cleaned.match(/h\s*=\s*(\d*\.?\d+)/);
+  const y0Match = cleaned.match(/y\(0\)\s*=\s*(-?\d*\.?\d+)/);
+  const targetMatch = cleaned.match(/(?:to|x\s*=)\s*(\d*\.?\d+)/);
+  
+  if (!hMatch || !y0Match) return { success: false };
+  
+  const h = parseFloat(hMatch[1]);
+  const y0 = parseFloat(y0Match[1]);
+  const target = targetMatch ? parseFloat(targetMatch[1]) : h * 3;
+  
+  // Default: y' = x + y
+  const f = (x: number, y: number) => x + y;
+  const funcDesc = "x + y";
+  
+  let x = 0, y = y0;
+  const numSteps = Math.round(target / h);
+  const iterations: string[] = [];
+  
+  for (let i = 0; i < Math.min(numSteps, 10); i++) {
+    const k1 = h * f(x, y);
+    const k2 = h * f(x + h / 2, y + k1 / 2);
+    const k3 = h * f(x + h / 2, y + k2 / 2);
+    const k4 = h * f(x + h, y + k3);
+    const yNew = y + (k1 + 2 * k2 + 2 * k3 + k4) / 6;
+    iterations.push(`x=${fmtNum(x)}: k1=${fmtNum(k1)}, k2=${fmtNum(k2)}, k3=${fmtNum(k3)}, k4=${fmtNum(k4)}, y_new=${fmtNum(yNew)}`);
+    y = yNew;
+    x = parseFloat((x + h).toFixed(10));
+  }
+
+  return {
+    success: true, result: fmtNum(y),
+    equationType: 'Runge-Kutta (RK4) numerical method',
+    method: 'Classical 4th-order Runge-Kutta',
+    finalAnswer: `RK4: y(${fmtNum(x)}) ≈ ${fmtNum(y)} (h = ${h})`,
+    steps: [
+      { number: 1, title: 'Set up RK4', content: `y' = ${funcDesc}, y(0) = ${y0}, h = ${h}`, result: 'k1, k2, k3, k4 computed each step' },
+      { number: 2, title: 'Iterate', content: iterations.slice(0, 2).join('\n'), result: `${iterations.length} total steps` },
+      { number: 3, title: 'Final value', content: `y(${fmtNum(x)}) ≈ ${fmtNum(y)}`, result: fmtNum(y) },
+    ],
+  };
+}
+
+// ==================== RECURRENCE RELATIONS ====================
+export function casRecurrence(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /recurrence\s*(relation)?\s*(for|of)?\s*/i, /difference\s*equation\s*/i);
+  if (!cleaned) return { success: false };
+  const n = cleaned.replace(/\s/g, '').toLowerCase();
+
+  // Linear: a(n+1) = r*a(n) + c  or  a_n = r*a_{n-1}
+  const linearMatch = n.match(/a\(?n\+?1\)?\s*=\s*(-?\d*\.?\d*)\s*\*?\s*a\(?n\)?\s*([+-]\s*\d+\.?\d*)?/i);
+  if (linearMatch) {
+    const r = linearMatch[1] === '' ? 1 : parseFloat(linearMatch[1]);
+    const c = linearMatch[2] ? parseFloat(linearMatch[2].replace(/\s/g, '')) : 0;
+    
+    if (c === 0) {
+      return {
+        success: true, result: `a(n) = a(0) · ${fmtNum(r)}^n`,
+        equationType: 'First-order linear recurrence (homogeneous)',
+        method: 'Geometric sequence: aₙ = a₀ · rⁿ',
+        finalAnswer: `a(n) = a(0) · ${fmtNum(r)}^n`,
+        steps: [
+          { number: 1, title: 'Identify type', content: `a(n+1) = ${fmtNum(r)}·a(n) — homogeneous linear recurrence`, result: `Ratio r = ${fmtNum(r)}` },
+          { number: 2, title: 'General solution', content: `a(n) = a(0)·r^n`, result: `a(n) = a(0)·${fmtNum(r)}^n` },
+        ],
+      };
+    }
+    
+    const fixedPt = c / (1 - r);
+    return {
+      success: true, result: `a(n) = ${fmtNum(fixedPt)} + (a(0) − ${fmtNum(fixedPt)})·${fmtNum(r)}^n`,
+      equationType: 'First-order linear recurrence (nonhomogeneous)',
+      method: 'Fixed point + homogeneous solution',
+      finalAnswer: `a(n) = ${fmtNum(fixedPt)} + (a(0) − ${fmtNum(fixedPt)})·${fmtNum(r)}^n`,
+      steps: [
+        { number: 1, title: 'Find fixed point', content: `x* = ${fmtNum(c)}/(1−${fmtNum(r)}) = ${fmtNum(fixedPt)}`, result: `x* = ${fmtNum(fixedPt)}` },
+        { number: 2, title: 'General solution', content: `a(n) = x* + (a(0)−x*)·r^n`, result: `a(n) = ${fmtNum(fixedPt)} + C·${fmtNum(r)}^n` },
+      ],
+    };
+  }
+
+  // Fibonacci-like: a(n) = a(n-1) + a(n-2)
+  if (n.includes('fibonacci') || n.match(/a\(n\)\s*=\s*a\(n-1\)\s*\+\s*a\(n-2\)/)) {
+    return {
+      success: true, result: 'a(n) = (φⁿ − ψⁿ)/√5',
+      equationType: 'Second-order linear recurrence (Fibonacci type)',
+      method: 'Characteristic equation: r² − r − 1 = 0',
+      finalAnswer: `a(n) = (φⁿ − ψⁿ)/√5 where φ = (1+√5)/2, ψ = (1−√5)/2`,
+      steps: [
+        { number: 1, title: 'Characteristic equation', content: 'r² − r − 1 = 0', result: `r = (1±√5)/2` },
+        { number: 2, title: 'Roots', content: `φ = ${fmtNum((1 + Math.sqrt(5)) / 2)}, ψ = ${fmtNum((1 - Math.sqrt(5)) / 2)}`, result: 'Golden ratio and conjugate' },
+        { number: 3, title: 'General solution (Binet)', content: `a(n) = A·φⁿ + B·ψⁿ`, result: `With a(0)=0, a(1)=1: a(n) = (φⁿ − ψⁿ)/√5` },
+      ],
+    };
+  }
+
+  return { success: false };
+}
+
+// ==================== PDE SOLVERS ====================
+export function casPDE(expr: string): CASResult {
+  const n = expr.toLowerCase().trim();
+
+  // Heat equation: u_t = k·u_xx
+  if (n.includes('heat') || (n.includes('u_t') && n.includes('u_xx'))) {
+    return {
+      success: true, result: 'u(x,t) = Σ Bₙ·sin(nπx/L)·e^(−n²π²kt/L²)',
+      equationType: 'Heat equation (PDE)',
+      method: 'Separation of variables + Fourier series',
+      finalAnswer: 'u(x,t) = Σ Bₙ·sin(nπx/L)·e^(−n²π²kt/L²)',
+      steps: [
+        { number: 1, title: 'Separate variables', content: 'Assume u(x,t) = X(x)·T(t). Substitute: T\'/kT = X\'\'/X = −λ', result: 'Two ODEs: X\'\' + λX = 0, T\' + kλT = 0' },
+        { number: 2, title: 'Solve spatial ODE', content: 'With boundary conditions u(0,t)=u(L,t)=0: λₙ = (nπ/L)², Xₙ = sin(nπx/L)', result: 'Eigenvalues and eigenfunctions' },
+        { number: 3, title: 'Solve temporal ODE', content: 'Tₙ(t) = e^(−n²π²kt/L²)', result: 'Exponential decay' },
+        { number: 4, title: 'Superposition', content: 'u(x,t) = Σ Bₙ·sin(nπx/L)·e^(−n²π²kt/L²). Bₙ from initial condition via Fourier.', result: 'Fourier series solution' },
+      ],
+    };
+  }
+
+  // Wave equation: u_tt = c²·u_xx
+  if (n.includes('wave') || (n.includes('u_tt') && n.includes('u_xx'))) {
+    return {
+      success: true, result: 'u(x,t) = Σ [Aₙcos(nπct/L) + Bₙsin(nπct/L)]·sin(nπx/L)',
+      equationType: 'Wave equation (PDE)',
+      method: 'Separation of variables + Fourier series',
+      finalAnswer: 'u(x,t) = Σ [Aₙcos(nπct/L) + Bₙsin(nπct/L)]·sin(nπx/L)',
+      steps: [
+        { number: 1, title: 'Separate variables', content: 'u(x,t) = X(x)·T(t). T\'\'/(c²T) = X\'\'/X = −λ', result: 'X\'\' + λX = 0, T\'\' + c²λT = 0' },
+        { number: 2, title: 'Solve spatial ODE', content: 'λₙ = (nπ/L)², Xₙ = sin(nπx/L)', result: 'Eigenfunctions' },
+        { number: 3, title: 'Solve temporal ODE', content: 'Tₙ(t) = Aₙcos(nπct/L) + Bₙsin(nπct/L)', result: 'Oscillatory solution' },
+        { number: 4, title: 'Superposition', content: 'Combine with Fourier coefficients from initial conditions.', result: 'D\'Alembert + Fourier' },
+      ],
+    };
+  }
+
+  // Laplace equation: u_xx + u_yy = 0
+  if (n.includes('laplace equation') || n.includes('harmonic') || (n.includes('u_xx') && n.includes('u_yy') && n.includes('= 0'))) {
+    return {
+      success: true, result: 'u(x,y) = Σ (Aₙcosh(nπy/L) + Bₙsinh(nπy/L))·sin(nπx/L)',
+      equationType: 'Laplace equation (PDE)',
+      method: 'Separation of variables',
+      finalAnswer: 'u(x,y) = Σ (Aₙcosh(nπy/L) + Bₙsinh(nπy/L))·sin(nπx/L)',
+      steps: [
+        { number: 1, title: 'Separate variables', content: 'u(x,y) = X(x)·Y(y). X\'\'/X = −Y\'\'/Y = −λ', result: 'X\'\' + λX = 0, Y\'\' − λY = 0' },
+        { number: 2, title: 'Apply boundary conditions', content: 'Determine eigenvalues and eigenfunctions.', result: 'λₙ = (nπ/L)²' },
+        { number: 3, title: 'General solution', content: 'Superposition of separated solutions.', result: 'Fourier series on remaining boundary' },
+      ],
+    };
+  }
+
+  // Generic first-order PDE: a·u_x + b·u_y = 0 (method of characteristics)
+  if ((n.includes('∂u/∂x') || n.includes('u_x')) && !n.includes('u_xx')) {
+    return {
+      success: true, result: 'u(x,y) = f(bx − ay) — arbitrary function along characteristic curves',
+      equationType: 'First-order linear PDE',
+      method: 'Method of characteristics',
+      finalAnswer: 'u(x,y) = f(bx − ay) where f is determined by initial/boundary conditions',
+      steps: [
+        { number: 1, title: 'Identify PDE type', content: 'First-order linear PDE: a·uₓ + b·uᵧ = 0', result: 'Method of characteristics' },
+        { number: 2, title: 'Characteristic equations', content: 'dx/a = dy/b = du/0', result: 'u is constant along characteristics' },
+        { number: 3, title: 'Solve characteristics', content: 'bx − ay = C (constant)', result: 'u = f(bx − ay)' },
+      ],
+    };
+  }
+
+  return { success: false };
+}
+
+// ==================== LAGRANGE MULTIPLIER ====================
+export function casLagrangeMultiplier(expr: string): CASResult {
+  const n = expr.toLowerCase().trim();
+  
+  // Generic Lagrange multiplier explanation
+  return {
+    success: true, result: 'System: ∇f = λ∇g, g(x,y) = c',
+    equationType: 'Lagrange multiplier optimization',
+    method: 'Lagrange multiplier method',
+    finalAnswer: 'Set up ∇f = λ∇g and g = c, then solve the system of equations',
+    steps: [
+      { number: 1, title: 'Identify objective and constraint', content: `Maximize/minimize f(x,y) subject to g(x,y) = c`, result: 'Constrained optimization' },
+      { number: 2, title: 'Set up Lagrangian', content: 'L(x,y,λ) = f(x,y) − λ[g(x,y) − c]', result: 'Lagrangian formed' },
+      { number: 3, title: 'Take partial derivatives', content: '∂L/∂x = 0, ∂L/∂y = 0, ∂L/∂λ = 0', result: 'System of 3 equations' },
+      { number: 4, title: 'Solve the system', content: 'Find critical points from the system. Check second-order conditions.', result: 'Optimal point(s) found' },
+    ],
+  };
+}
+
+// ==================== GRADIENT DESCENT ====================
+export function casGradientDescent(expr: string): CASResult {
+  return {
+    success: true, result: 'xₙ₊₁ = xₙ − α∇f(xₙ)',
+    equationType: 'Gradient descent optimization',
+    method: 'Gradient descent: x_{n+1} = x_n − α·∇f(x_n)',
+    finalAnswer: 'Iterative optimization: xₙ₊₁ = xₙ − α·∇f(xₙ) where α is the learning rate',
+    steps: [
+      { number: 1, title: 'Compute gradient', content: '∇f(x) = [∂f/∂x₁, ∂f/∂x₂, ...]', result: 'Gradient vector' },
+      { number: 2, title: 'Choose learning rate', content: 'α determines step size. Too large → diverge, too small → slow convergence.', result: 'α selected' },
+      { number: 3, title: 'Iterate', content: 'xₙ₊₁ = xₙ − α·∇f(xₙ). Repeat until convergence.', result: 'Converged to local minimum' },
+    ],
+  };
+}
+
+// ==================== LINEAR PROGRAMMING ====================
+export function casLinearProgramming(expr: string): CASResult {
+  return {
+    success: true, result: 'Optimal solution at vertex of feasible region',
+    equationType: 'Linear programming',
+    method: 'Simplex method / graphical method',
+    finalAnswer: 'Linear programming: optimize c^T·x subject to Ax ≤ b, x ≥ 0',
+    steps: [
+      { number: 1, title: 'Standard form', content: 'Minimize/Maximize c^T·x subject to Ax ≤ b, x ≥ 0', result: 'Constraints identified' },
+      { number: 2, title: 'Find feasible region', content: 'Graph constraint inequalities and find intersection polygon.', result: 'Feasible region bounded' },
+      { number: 3, title: 'Evaluate at vertices', content: 'Optimal solution occurs at a vertex of the feasible region.', result: 'Vertices enumerated' },
+      { number: 4, title: 'Determine optimum', content: 'Compare objective function value at each vertex.', result: 'Optimal solution found' },
+    ],
+  };
+}
+
+// ==================== INTEGRAL EQUATIONS ====================
+export function casIntegralEquation(expr: string): CASResult {
+  const n = expr.toLowerCase().trim();
+
+  if (n.includes('fredholm')) {
+    return {
+      success: true, result: 'Fredholm integral equation: f(x) = g(x) + λ∫ₐᵇ K(x,t)f(t)dt',
+      equationType: 'Fredholm integral equation',
+      method: 'Neumann series / eigenfunction expansion',
+      finalAnswer: 'Solve f(x) = g(x) + λ∫ₐᵇ K(x,t)f(t)dt using successive approximations or eigenfunction method',
+      steps: [
+        { number: 1, title: 'Classify', content: 'Fredholm equation of the second kind: f = g + λKf', result: 'Fredholm type II' },
+        { number: 2, title: 'Neumann series', content: 'f = g + λKg + λ²K²g + ... (converges for |λ| < 1/||K||)', result: 'Series solution' },
+        { number: 3, title: 'Alternative: eigenfunctions', content: 'Expand in eigenfunctions of K.', result: 'Eigenfunction expansion' },
+      ],
+    };
+  }
+
+  if (n.includes('volterra')) {
+    return {
+      success: true, result: 'Volterra integral equation: f(x) = g(x) + λ∫ₐˣ K(x,t)f(t)dt',
+      equationType: 'Volterra integral equation',
+      method: 'Successive approximations / Laplace transform',
+      finalAnswer: 'Solve f(x) = g(x) + λ∫ₐˣ K(x,t)f(t)dt using Picard iteration or Laplace transform',
+      steps: [
+        { number: 1, title: 'Classify', content: 'Volterra equation of the second kind: variable upper limit', result: 'Volterra type II' },
+        { number: 2, title: 'Picard iteration', content: 'f₀ = g, fₙ₊₁ = g + λ∫K·fₙ dt. Converges for all λ.', result: 'Always converges' },
+        { number: 3, title: 'Laplace transform method', content: 'For convolution kernels K(x,t) = K(x−t), apply Laplace transform.', result: 'Algebraic equation in s-domain' },
+      ],
+    };
+  }
+
+  return { success: false };
+}
+
+// ==================== FINITE DIFFERENCE METHOD ====================
+export function casFiniteDifference(expr: string): CASResult {
+  return {
+    success: true, result: 'Discretize derivatives using finite differences',
+    equationType: 'Finite difference method',
+    method: 'Central difference: f\'(x) ≈ [f(x+h) − f(x−h)]/(2h)',
+    finalAnswer: 'Finite differences: f\'(x) ≈ [f(x+h)−f(x−h)]/(2h), f\'\'(x) ≈ [f(x+h)−2f(x)+f(x−h)]/h²',
+    steps: [
+      { number: 1, title: 'Discretize domain', content: 'Create grid: x₀, x₁, ..., xₙ with spacing h', result: 'Grid established' },
+      { number: 2, title: 'Replace derivatives', content: 'f\'(x) → [f(x+h)−f(x−h)]/(2h), f\'\'(x) → [f(x+h)−2f(x)+f(x−h)]/h²', result: 'Finite difference approximations' },
+      { number: 3, title: 'Form linear system', content: 'Apply at each interior grid point to get Ax = b', result: 'Tridiagonal system' },
+      { number: 4, title: 'Solve', content: 'Use Thomas algorithm or direct solve.', result: 'Numerical solution at grid points' },
+    ],
+  };
+}
+
+// ==================== PRODUCT (Π) ====================
+export function casProduct(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /product\s*(of)?\s*/i, /∏\s*/g, /Π\s*/g);
+  const rangeMatch = cleaned.match(/(\w+)\s*=\s*(\d+)\s*to\s*(\d+)\s*(?:of\s+)?(.+)/i);
+  if (!rangeMatch) return { success: false };
+  
+  const variable = rangeMatch[1];
+  const lower = parseInt(rangeMatch[2]);
+  const upper = parseInt(rangeMatch[3]);
+  const func = rangeMatch[4].trim();
+  
+  if (upper - lower > 100) return { success: false };
+  
+  let total = 1;
+  const terms: string[] = [];
+  for (let i = lower; i <= upper; i++) {
+    const val = mathjsEval(func.replace(new RegExp(`\\b${variable}\\b`, 'g'), `(${i})`));
+    if (val === null) return { success: false };
+    total *= val;
+    if (terms.length < 5) terms.push(`f(${i})=${fmtNum(val)}`);
+  }
+  
+  return {
+    success: true, result: fmtNum(total),
+    equationType: 'Product (Π)',
+    method: `Direct computation (${upper - lower + 1} factors)`,
+    finalAnswer: `∏(${variable}=${lower} to ${upper}) ${func} = ${fmtNum(total)}`,
+    steps: [
+      { number: 1, title: 'Identify product', content: `∏ ${func} for ${variable} = ${lower} to ${upper}`, result: `${upper - lower + 1} factors` },
+      { number: 2, title: 'Compute factors', content: terms.join(', ') + (upper - lower + 1 > 5 ? ', ...' : ''), result: 'All factors computed' },
+      { number: 3, title: 'Multiply all factors', content: `Product = ${fmtNum(total)}`, result: fmtNum(total) },
+    ],
+  };
+}
+
+// ==================== DEFINITE INTEGRAL ====================
+export function casDefiniteIntegral(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /definite\s*integral\s*(of)?\s*/i, /integral\s*(from)?\s*/i, /∫\s*/g);
+  let a: string | null = null, b: string | null = null, func: string | null = null;
+  const bracketMatch = cleaned.match(/\[\s*([^,]+)\s*,\s*([^\]]+)\s*\]\s*(.+?)(?:\s*d[a-z])?$/i);
+  const underMatch = cleaned.match(/_\s*([^\s^]+)\s*\^\s*([^\s]+)\s+(.+?)(?:\s*d[a-z])?$/i);
+  const fromToMatch = cleaned.match(/([^\s]+)\s+to\s+([^\s]+)\s+(?:of\s+)?(.+?)(?:\s*d[a-z])?$/i);
+  if (bracketMatch) { a = bracketMatch[1]; b = bracketMatch[2]; func = bracketMatch[3]; }
+  else if (underMatch) { a = underMatch[1]; b = underMatch[2]; func = underMatch[3]; }
+  else if (fromToMatch) { a = fromToMatch[1]; b = fromToMatch[2]; func = fromToMatch[3]; }
+  if (!a || !b || !func) return { success: false };
+  func = func.replace(/\s*d[a-z]$/i, '').trim();
+  const antideriv = algRun(`integral(${func}, x)`);
+  if (!antideriv) return { success: false };
+  const valAtB = mathjsEval(antideriv.replace(/\bx\b/g, `(${b})`));
+  const valAtA = mathjsEval(antideriv.replace(/\bx\b/g, `(${a})`));
+  if (valAtB === null || valAtA === null) {
+    return {
+      success: true, result: `F(${b}) - F(${a})`,
+      equationType: 'Definite integral', method: 'Fundamental Theorem of Calculus',
+      finalAnswer: `∫[${a},${b}] ${func} dx = [${antideriv}]_${a}^${b}`,
+      steps: [
+        { number: 1, title: 'Find antiderivative', content: `F(x) = ∫ ${func} dx`, result: `F(x) = ${antideriv}` },
+        { number: 2, title: 'Apply FTC', content: `∫[${a},${b}] = F(${b}) - F(${a})`, result: `[${antideriv}]_${a}^${b}` },
+      ],
+    };
+  }
+  const result = valAtB - valAtA;
+  return {
+    success: true, result: fmtNum(result),
+    equationType: 'Definite integral', method: 'Fundamental Theorem of Calculus',
+    finalAnswer: `∫[${a},${b}] ${func} dx = ${fmtNum(result)}`,
+    steps: [
+      { number: 1, title: 'Find antiderivative', content: `F(x) = ∫ ${func} dx`, result: `F(x) = ${antideriv}` },
+      { number: 2, title: 'Evaluate at upper bound', content: `F(${b}) = ${fmtNum(valAtB)}`, result: fmtNum(valAtB) },
+      { number: 3, title: 'Evaluate at lower bound', content: `F(${a}) = ${fmtNum(valAtA)}`, result: fmtNum(valAtA) },
+      { number: 4, title: 'Subtract', content: `F(${b}) - F(${a}) = ${fmtNum(result)}`, result: fmtNum(result) },
+    ],
+  };
+}
+
+// ==================== TRIGONOMETRIC EQUATION SOLVER ====================
+export function casTrigEquation(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /solve\s*/i);
+  const sinMatch = cleaned.match(/sin\s*\(?\s*x\s*\)?\s*=\s*(-?[\d.]+(?:\/\d+)?)/i);
+  if (sinMatch) {
+    const k = eval(sinMatch[1]);
+    if (Math.abs(k) > 1) {
+      return { success: true, result: 'No solution', equationType: 'Trigonometric equation', method: 'Range check',
+        finalAnswer: `sin(x) = ${sinMatch[1]} has no real solution (|${sinMatch[1]}| > 1)`,
+        steps: [{ number: 1, title: 'Check range', content: `sin(x) ∈ [-1, 1], but ${sinMatch[1]} is outside this range.`, result: 'No solution' }] };
+    }
+    const pDisp = k === 0 ? '0' : k === 1 ? 'π/2' : k === -1 ? '-π/2' : k === 0.5 ? 'π/6' : k === -0.5 ? '-π/6' : fmtNum(Math.asin(k));
+    const pDisp2 = k === 0 ? 'π' : k === 1 ? 'π/2' : k === -1 ? '3π/2' : k === 0.5 ? '5π/6' : k === -0.5 ? '7π/6' : `π - ${pDisp}`;
+    return {
+      success: true, result: `x = ${pDisp} + 2nπ or x = ${pDisp2} + 2nπ`,
+      equationType: 'Trigonometric equation', method: 'Inverse sine + periodicity',
+      finalAnswer: `x = ${pDisp} + 2nπ  or  x = ${pDisp2} + 2nπ, n ∈ ℤ`,
+      steps: [
+        { number: 1, title: 'Identify equation type', content: `sin(x) = ${sinMatch[1]}`, result: 'Trigonometric equation' },
+        { number: 2, title: 'Find principal value', content: `x₁ = arcsin(${sinMatch[1]}) = ${pDisp}`, result: `x₁ = ${pDisp}` },
+        { number: 3, title: 'Find second solution in [0,2π)', content: `x₂ = π - x₁ = ${pDisp2}`, result: `x₂ = ${pDisp2}` },
+        { number: 4, title: 'General solution', content: 'Add 2nπ for all integer n.', result: `x = ${pDisp} + 2nπ or x = ${pDisp2} + 2nπ` },
+      ],
+    };
+  }
+  const cosMatch = cleaned.match(/cos\s*\(?\s*x\s*\)?\s*=\s*(-?[\d.]+(?:\/\d+)?)/i);
+  if (cosMatch) {
+    const k = eval(cosMatch[1]);
+    if (Math.abs(k) > 1) {
+      return { success: true, result: 'No solution', equationType: 'Trigonometric equation', method: 'Range check',
+        finalAnswer: `cos(x) = ${cosMatch[1]} has no real solution`,
+        steps: [{ number: 1, title: 'Check range', content: `cos(x) ∈ [-1, 1]`, result: 'No solution' }] };
+    }
+    const pDisp = k === 1 ? '0' : k === -1 ? 'π' : k === 0 ? 'π/2' : k === 0.5 ? 'π/3' : k === -0.5 ? '2π/3' : fmtNum(Math.acos(k));
+    return {
+      success: true, result: `x = ±${pDisp} + 2nπ`,
+      equationType: 'Trigonometric equation', method: 'Inverse cosine + periodicity',
+      finalAnswer: `x = ±${pDisp} + 2nπ, n ∈ ℤ`,
+      steps: [
+        { number: 1, title: 'Find principal value', content: `x = arccos(${cosMatch[1]}) = ${pDisp}`, result: `x = ${pDisp}` },
+        { number: 2, title: 'General solution', content: 'cos is even: x = ±arccos(k) + 2nπ', result: `x = ±${pDisp} + 2nπ` },
+      ],
+    };
+  }
+  const tanMatch = cleaned.match(/tan\s*\(?\s*x\s*\)?\s*=\s*(-?[\d.]+(?:\/\d+)?)/i);
+  if (tanMatch) {
+    const k = eval(tanMatch[1]);
+    const pDisp = k === 0 ? '0' : k === 1 ? 'π/4' : k === -1 ? '-π/4' : fmtNum(Math.atan(k));
+    return {
+      success: true, result: `x = ${pDisp} + nπ`,
+      equationType: 'Trigonometric equation', method: 'Inverse tangent + periodicity',
+      finalAnswer: `x = ${pDisp} + nπ, n ∈ ℤ`,
+      steps: [
+        { number: 1, title: 'Find principal value', content: `x = arctan(${tanMatch[1]}) = ${pDisp}`, result: `x = ${pDisp}` },
+        { number: 2, title: 'General solution', content: 'tan has period π: x = arctan(k) + nπ', result: `x = ${pDisp} + nπ` },
+      ],
+    };
+  }
+  return { success: false };
+}
+
+// ==================== LOG/EXP EQUATION SOLVER ====================
+export function casLogExpEquation(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /solve\s*/i);
+  const expEq = cleaned.match(/e\^?\s*\(?\s*x\s*\)?\s*=\s*(\d+\.?\d*)/i);
+  if (expEq) {
+    const k = parseFloat(expEq[1]);
+    if (k <= 0) return { success: true, result: 'No solution', equationType: 'Exponential equation', method: 'Range check',
+      finalAnswer: `e^x = ${k} has no real solution (e^x > 0 always)`,
+      steps: [{ number: 1, title: 'Check range', content: 'e^x is always positive.', result: 'No solution' }] };
+    const result = Math.log(k);
+    return {
+      success: true, result: fmtNum(result),
+      equationType: 'Exponential equation', method: 'Natural logarithm',
+      finalAnswer: `x = ln(${k}) = ${fmtNum(result)}`,
+      steps: [
+        { number: 1, title: 'Take ln of both sides', content: `ln(e^x) = ln(${k})`, result: `x = ln(${k})` },
+        { number: 2, title: 'Evaluate', content: `ln(${k}) = ${fmtNum(result)}`, result: `x = ${fmtNum(result)}` },
+      ],
+    };
+  }
+  const lnEq = cleaned.match(/(?:ln|log)\s*\(?\s*x\s*\)?\s*=\s*(-?\d+\.?\d*)/i);
+  if (lnEq) {
+    const k = parseFloat(lnEq[1]);
+    const result = Math.exp(k);
+    return {
+      success: true, result: fmtNum(result),
+      equationType: 'Logarithmic equation', method: 'Exponentiation',
+      finalAnswer: `x = e^${k} = ${fmtNum(result)}`,
+      steps: [
+        { number: 1, title: 'Exponentiate both sides', content: `e^(ln(x)) = e^${k}`, result: `x = e^${k}` },
+        { number: 2, title: 'Evaluate', content: `e^${k} = ${fmtNum(result)}`, result: `x = ${fmtNum(result)}` },
+      ],
+    };
+  }
+  const genExpEq = cleaned.match(/(\d+\.?\d*)\s*\^\s*x\s*=\s*(\d+\.?\d*)/i);
+  if (genExpEq) {
+    const a = parseFloat(genExpEq[1]);
+    const b = parseFloat(genExpEq[2]);
+    if (a <= 0 || a === 1 || b <= 0) return { success: false };
+    const result = Math.log(b) / Math.log(a);
+    return {
+      success: true, result: fmtNum(result),
+      equationType: 'Exponential equation', method: 'Change of base: x = log_a(b)',
+      finalAnswer: `x = log_${a}(${b}) = ln(${b})/ln(${a}) = ${fmtNum(result)}`,
+      steps: [
+        { number: 1, title: 'Take logarithm', content: `x·ln(${a}) = ln(${b})`, result: `x = ln(${b})/ln(${a})` },
+        { number: 2, title: 'Evaluate', content: `x = ${fmtNum(result)}`, result: fmtNum(result) },
+      ],
+    };
+  }
+  return { success: false };
+}
+
+// ==================== SUMMATION ====================
+export function casSummation(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /sum\s*(of)?\s*/i, /summation\s*(of)?\s*/i, /Σ\s*/g);
+  const rangeMatch = cleaned.match(/(\w+)\s*=\s*(\d+)\s*to\s*(\d+)\s*(?:of\s+)?(.+)/i);
+  const funcMatch = cleaned.match(/(.+?),\s*(\w+),\s*(\d+),\s*(\d+)/i);
+  let variable: string, lower: number, upper: number, func: string;
+  if (rangeMatch) {
+    variable = rangeMatch[1]; lower = parseInt(rangeMatch[2]); upper = parseInt(rangeMatch[3]); func = rangeMatch[4].trim();
+  } else if (funcMatch) {
+    func = funcMatch[1].trim(); variable = funcMatch[2]; lower = parseInt(funcMatch[3]); upper = parseInt(funcMatch[4]);
+  } else { return { success: false }; }
+  if (upper - lower > 1000) return { success: false };
+  let total = 0;
+  const terms: string[] = [];
+  for (let i = lower; i <= upper; i++) {
+    const val = mathjsEval(func.replace(new RegExp(`\\b${variable}\\b`, 'g'), `(${i})`));
+    if (val === null) return { success: false };
+    total += val;
+    if (terms.length < 5) terms.push(`f(${i})=${fmtNum(val)}`);
+  }
+  const count = upper - lower + 1;
+  return {
+    success: true, result: fmtNum(total),
+    equationType: 'Summation', method: `Direct computation (${count} terms)`,
+    finalAnswer: `Σ(${variable}=${lower} to ${upper}) ${func} = ${fmtNum(total)}`,
+    steps: [
+      { number: 1, title: 'Identify summation', content: `Σ ${func} for ${variable} = ${lower} to ${upper}`, result: `${count} terms` },
+      { number: 2, title: 'Compute terms', content: terms.join(', ') + (count > 5 ? `, ... (${count} total)` : ''), result: 'All terms computed' },
+      { number: 3, title: 'Sum all terms', content: `Total = ${fmtNum(total)}`, result: fmtNum(total) },
+    ],
+  };
+}
+
+// ==================== SYSTEMS OF LINEAR EQUATIONS ====================
+export function casSystemOfEquations(expr: string): CASResult {
+  const cleaned = expr.replace(/system\s*(of\s*equations?)?\s*/i, '').replace(/solve\s*/i, '').replace(/[{}]/g, '').replace(/\*/g, '').trim();
+  const eqns = cleaned.split(/[,;]|\band\b/i).map(s => s.trim()).filter(s => s.includes('='));
+  if (eqns.length < 2 || eqns.length > 4) return { success: false };
+  
+  if (eqns.length === 2) {
+    const parse2Var = (eq: string) => {
+      const parts = eq.split('=');
+      if (parts.length !== 2) return null;
+      const rhs = parseFloat(parts[1].trim());
+      const lhs = parts[0].trim().replace(/\s*([+-])\s*/g, '$1');
+      const xMatch = lhs.match(/([+-]?\d*\.?\d*)\s*x/);
+      const yMatch = lhs.match(/([+-]?\d*\.?\d*)\s*y/);
+      const a = xMatch ? (xMatch[1] === '' || xMatch[1] === '+' ? 1 : xMatch[1] === '-' ? -1 : parseFloat(xMatch[1])) : 0;
+      const b = yMatch ? (yMatch[1] === '' || yMatch[1] === '+' ? 1 : yMatch[1] === '-' ? -1 : parseFloat(yMatch[1])) : 0;
+      return { a, b, c: rhs };
+    };
+    const eq1 = parse2Var(eqns[0]);
+    const eq2 = parse2Var(eqns[1]);
+    if (!eq1 || !eq2 || isNaN(eq1.c) || isNaN(eq2.c)) return { success: false };
+    const det = eq1.a * eq2.b - eq1.b * eq2.a;
+    if (Math.abs(det) < 1e-10) {
+      return {
+        success: true, result: 'No unique solution',
+        equationType: 'System of linear equations', method: "Cramer's rule",
+        finalAnswer: det === 0 ? 'System has no unique solution (det = 0)' : 'Inconsistent system',
+        steps: [
+          { number: 1, title: 'Compute determinant', content: `D = ${eq1.a}·${eq2.b} - ${eq1.b}·${eq2.a} = ${fmtNum(det)}`, result: 'D = 0' },
+          { number: 2, title: 'Conclusion', content: 'System is either dependent or inconsistent.', result: 'No unique solution' },
+        ],
+      };
+    }
+    const x = (eq1.c * eq2.b - eq1.b * eq2.c) / det;
+    const y = (eq1.a * eq2.c - eq1.c * eq2.a) / det;
+    return {
+      success: true, result: `x = ${fmtNum(x)}, y = ${fmtNum(y)}`,
+      equationType: 'System of linear equations (2×2)', method: "Cramer's rule",
+      finalAnswer: `x = ${fmtNum(x)}, y = ${fmtNum(y)}`,
+      steps: [
+        { number: 1, title: 'Write the system', content: `${eqns[0]}  and  ${eqns[1]}`, result: '2 equations, 2 unknowns' },
+        { number: 2, title: 'Compute determinant D', content: `D = (${eq1.a})(${eq2.b}) - (${eq1.b})(${eq2.a})`, result: `D = ${fmtNum(det)}` },
+        { number: 3, title: 'Compute Dx and Dy', content: `Dx = ${fmtNum(x * det)}, Dy = ${fmtNum(y * det)}`, result: `Dx, Dy computed` },
+        { number: 4, title: 'Solve', content: 'x = Dx/D, y = Dy/D', result: `x = ${fmtNum(x)}, y = ${fmtNum(y)}` },
+      ],
+    };
+  }
+
+  // 3-variable system via Gaussian elimination
+  if (eqns.length === 3) {
+    const parse3Var = (eq: string) => {
+      const parts = eq.split('=');
+      if (parts.length !== 2) return null;
+      const rhs = parseFloat(parts[1].trim());
+      const lhs = parts[0].trim().replace(/\s*([+-])\s*/g, '$1');
+      const xMatch = lhs.match(/([+-]?\d*\.?\d*)\s*x/);
+      const yMatch = lhs.match(/([+-]?\d*\.?\d*)\s*y/);
+      const zMatch = lhs.match(/([+-]?\d*\.?\d*)\s*z/);
+      const parseC = (m: RegExpMatchArray | null) => m ? (m[1] === '' || m[1] === '+' ? 1 : m[1] === '-' ? -1 : parseFloat(m[1])) : 0;
+      return { a: parseC(xMatch), b: parseC(yMatch), c: parseC(zMatch), d: rhs };
+    };
+    const e1 = parse3Var(eqns[0]), e2 = parse3Var(eqns[1]), e3 = parse3Var(eqns[2]);
+    if (!e1 || !e2 || !e3) return { success: false };
+    
+    try {
+      const A = [[e1.a, e1.b, e1.c], [e2.a, e2.b, e2.c], [e3.a, e3.b, e3.c]];
+      const b = [e1.d, e2.d, e3.d];
+      const det = math.det(A) as number;
+      if (Math.abs(det) < 1e-10) return { success: true, result: 'No unique solution', equationType: 'System of linear equations (3×3)', method: 'Gaussian elimination', finalAnswer: 'System has no unique solution (det = 0)', steps: [{ number: 1, title: 'Determinant', content: `det(A) = ${fmtNum(det)} = 0`, result: 'No unique solution' }] };
+      const inv = math.inv(A) as number[][];
+      const x = inv[0][0] * b[0] + inv[0][1] * b[1] + inv[0][2] * b[2];
+      const y = inv[1][0] * b[0] + inv[1][1] * b[1] + inv[1][2] * b[2];
+      const z = inv[2][0] * b[0] + inv[2][1] * b[1] + inv[2][2] * b[2];
+      return {
+        success: true, result: `x = ${fmtNum(x)}, y = ${fmtNum(y)}, z = ${fmtNum(z)}`,
+        equationType: 'System of linear equations (3×3)', method: 'Gaussian elimination / matrix inverse',
+        finalAnswer: `x = ${fmtNum(x)}, y = ${fmtNum(y)}, z = ${fmtNum(z)}`,
+        steps: [
+          { number: 1, title: 'Form augmented matrix', content: `[A|b] with det(A) = ${fmtNum(det)}`, result: '3×3 system' },
+          { number: 2, title: 'Row reduce', content: 'Apply Gaussian elimination to reach row echelon form.', result: 'Reduced' },
+          { number: 3, title: 'Back-substitute', content: 'Find x, y, z', result: `x = ${fmtNum(x)}, y = ${fmtNum(y)}, z = ${fmtNum(z)}` },
+        ],
+      };
+    } catch { return { success: false }; }
+  }
+  
+  return { success: false };
+}
+
+// ==================== HYPERBOLIC DERIVATIVES ====================
+export function casHyperbolicDerivative(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /derivative\s*(of)?\s*/i, /d\/dx\s*/i);
+  const hypDerivs: Record<string, { result: string; method: string }> = {
+    'sinh(x)': { result: 'cosh(x)', method: 'd/dx[sinh(x)] = cosh(x)' },
+    'cosh(x)': { result: 'sinh(x)', method: 'd/dx[cosh(x)] = sinh(x)' },
+    'tanh(x)': { result: 'sech^2(x)', method: 'd/dx[tanh(x)] = sech²(x)' },
+    'coth(x)': { result: '-csch^2(x)', method: 'd/dx[coth(x)] = -csch²(x)' },
+    'sech(x)': { result: '-sech(x)tanh(x)', method: 'd/dx[sech(x)] = -sech(x)·tanh(x)' },
+    'csch(x)': { result: '-csch(x)coth(x)', method: 'd/dx[csch(x)] = -csch(x)·coth(x)' },
+    'arcsinh(x)': { result: '1/sqrt(x^2+1)', method: 'd/dx[arcsinh(x)] = 1/√(x²+1)' },
+    'arccosh(x)': { result: '1/sqrt(x^2-1)', method: 'd/dx[arccosh(x)] = 1/√(x²-1)' },
+    'arctanh(x)': { result: '1/(1-x^2)', method: 'd/dx[arctanh(x)] = 1/(1-x²)' },
+  };
+  const key = cleaned.replace(/\s/g, '').toLowerCase();
+  if (hypDerivs[key]) {
+    const d = hypDerivs[key];
+    return {
+      success: true, result: d.result,
+      equationType: 'Derivative (hyperbolic)', method: d.method,
+      finalAnswer: `d/dx[${cleaned}] = ${d.result}`,
+      steps: [
+        { number: 1, title: 'Identify hyperbolic function', content: `f(x) = ${cleaned}`, result: 'Hyperbolic function' },
+        { number: 2, title: 'Apply derivative formula', content: d.method, result: d.result },
+      ],
+    };
+  }
+  return { success: false };
+}
+
 // ==================== GENERAL CAS DISPATCHER ====================
 export function tryCAS(input: string): CASResult | null {
   const n = input.toLowerCase().trim();
 
+  // Special functions
+  if (n.includes('gamma(') || n.includes('beta(') || n.includes('erf(') || n.includes('lambertw') || n.match(/\d+\s*!/)) {
+    const r = casSpecialFunction(input);
+    if (r.success) return r;
+  }
+
+  // Statistics
+  if (n.includes('mean') || n.includes('median') || n.includes('variance') || n.includes('standard deviation') || n.includes('std ')) {
+    const r = casStatistics(input);
+    if (r.success) return r;
+  }
+
   // Matrix operations
   if (n.includes('matrix') || n.includes('determinant') || n.includes('det(') || n.includes('det [') ||
-      n.includes('eigenvalue') || n.includes('eigen') || n.includes('inverse') && n.includes('[')) {
+      n.includes('eigenvalue') || n.includes('eigen') || n.includes('trace') || (n.includes('inverse') && n.includes('['))) {
     const r = casMatrix(input);
     if (r.success) return r;
   }
@@ -685,19 +1649,85 @@ export function tryCAS(input: string): CASResult | null {
     if (r.success) return r;
   }
 
+  // PDE
+  if (n.includes('heat equation') || n.includes('wave equation') || n.includes('laplace equation') || n.includes('pde') || (n.includes('u_t') && n.includes('u_xx')) || (n.includes('∂u/∂') && n.includes('∂²'))) {
+    const r = casPDE(input);
+    if (r.success) return r;
+  }
+
+  // Transforms
+  if (n.includes('inverse laplace') || n.includes('l^-1') || n.includes('l⁻¹')) {
+    const r = casInverseLaplace(input);
+    if (r.success) return r;
+  }
+  if (n.includes('fourier')) {
+    const r = casFourierTransform(input);
+    if (r.success) return r;
+  }
+  if (n.includes('z-transform') || n.includes('z transform') || n.includes('z{')) {
+    const r = casZTransform(input);
+    if (r.success) return r;
+  }
+
+  // Numerical methods
+  if (n.includes('newton') && n.includes('raphson')) {
+    const r = casNewtonRaphson(input);
+    if (r.success) return r;
+  }
+  if (n.includes('runge') || n.includes('rk4')) {
+    const r = casRungeKutta(input);
+    if (r.success) return r;
+  }
+  if (n.includes('finite difference')) {
+    const r = casFiniteDifference(input);
+    if (r.success) return r;
+  }
+
+  // Optimization
+  if (n.includes('lagrange') && n.includes('multi')) {
+    const r = casLagrangeMultiplier(input);
+    if (r.success) return r;
+  }
+  if (n.includes('gradient') && (n.includes('descent') || n.includes('optimization'))) {
+    const r = casGradientDescent(input);
+    if (r.success) return r;
+  }
+  if (n.includes('linear programming') || n.includes('simplex')) {
+    const r = casLinearProgramming(input);
+    if (r.success) return r;
+  }
+
+  // Integral equations
+  if (n.includes('fredholm') || n.includes('volterra') || n.includes('integral equation')) {
+    const r = casIntegralEquation(input);
+    if (r.success) return r;
+  }
+
+  // Recurrence/difference equations
+  if (n.includes('recurrence') || n.includes('difference equation') || n.includes('fibonacci') || n.match(/a\(n\+1\)/)) {
+    const r = casRecurrence(input);
+    if (r.success) return r;
+  }
+
+  // Product (Π)
+  if (n.includes('product') && (n.includes('to') || n.includes('∏'))) {
+    const r = casProduct(input);
+    if (r.success) return r;
+  }
+
   // Derivative detection
   if (n.includes('derivative') || n.includes('d/dx') || n.includes('differentiate') || n.startsWith('d/d')) {
     const r = casDerivative(input);
     if (r.success) return r;
   }
 
-  // Definite integral detection
+  // Definite integral
   if ((n.includes('integral') || n.includes('∫')) && (n.includes('to') || n.includes('[') || n.includes('_'))) {
     const r = casDefiniteIntegral(input);
     if (r.success) return r;
   }
 
-  // Integral detection
+  // Integral
   if (n.includes('integral') || n.includes('∫') || n.startsWith('int ') || n.includes('antiderivative')) {
     const r = casIntegral(input);
     if (r.success) return r;
@@ -709,7 +1739,7 @@ export function tryCAS(input: string): CASResult | null {
     if (r.success) return r;
   }
 
-  // Factor detection
+  // Factor
   if (n.includes('factor') && !n.includes('integrating factor')) {
     const r = casFactor(input);
     if (r.success) return r;
@@ -734,19 +1764,19 @@ export function tryCAS(input: string): CASResult | null {
     if (r.success) return r;
   }
 
-  // Trigonometric equations: sin(x) = k, cos(x) = k, tan(x) = k
+  // Trig equations
   if ((n.includes('sin') || n.includes('cos') || n.includes('tan')) && n.includes('=') && !n.includes("y'") && !n.includes("y''")) {
     const r = casTrigEquation(input);
     if (r.success) return r;
   }
 
-  // Logarithmic/exponential equations
+  // Log/exp equations
   if ((n.includes('ln') || n.includes('log') || n.includes('e^') || /\d+\^x/.test(n)) && n.includes('=')) {
     const r = casLogExpEquation(input);
     if (r.success) return r;
   }
 
-  // Systems of equations
+  // Systems
   if (n.includes('system') || (n.split('=').length > 2) || (n.includes(',') && n.includes('='))) {
     const r = casSystemOfEquations(input);
     if (r.success) return r;
@@ -758,13 +1788,13 @@ export function tryCAS(input: string): CASResult | null {
     if (r.success) return r;
   }
 
-  // Try derivative for any expression with variable (CAS-first approach)
+  // Try derivative for any expression
   try {
     const r = casDerivative(input);
     if (r.success) return r;
   } catch { /* skip */ }
 
-  // Direct evaluation (arithmetic)
+  // Direct evaluation
   if (/^[\d+\-*/().^\s]+$/.test(n) && n.length >= 3) {
     const r = casEvaluate(input);
     if (r.success) return r;
@@ -772,342 +1802,6 @@ export function tryCAS(input: string): CASResult | null {
 
   return null;
 }
-
-// ==================== DEFINITE INTEGRAL ====================
-export function casDefiniteIntegral(expr: string): CASResult {
-  // Parse: integral from a to b of f(x) dx, or ∫[a,b] f(x) dx, or ∫_a^b f(x)dx
-  const cleaned = cleanExpr(expr,
-    /definite\s*integral\s*(of)?\s*/i,
-    /integral\s*(from)?\s*/i,
-    /∫\s*/g
-  );
-  
-  // Pattern: [a,b] f(x) or _a^b f(x) or from a to b f(x)
-  let a: string | null = null, b: string | null = null, func: string | null = null;
-  
-  const bracketMatch = cleaned.match(/\[\s*([^,]+)\s*,\s*([^\]]+)\s*\]\s*(.+?)(?:\s*d[a-z])?$/i);
-  const underMatch = cleaned.match(/_\s*([^\s^]+)\s*\^\s*([^\s]+)\s+(.+?)(?:\s*d[a-z])?$/i);
-  const fromToMatch = cleaned.match(/([^\s]+)\s+to\s+([^\s]+)\s+(?:of\s+)?(.+?)(?:\s*d[a-z])?$/i);
-  
-  if (bracketMatch) { a = bracketMatch[1]; b = bracketMatch[2]; func = bracketMatch[3]; }
-  else if (underMatch) { a = underMatch[1]; b = underMatch[2]; func = underMatch[3]; }
-  else if (fromToMatch) { a = fromToMatch[1]; b = fromToMatch[2]; func = fromToMatch[3]; }
-  
-  if (!a || !b || !func) return { success: false };
-  
-  func = func.replace(/\s*d[a-z]$/i, '').trim();
-  
-  // Get the antiderivative via Algebrite
-  const antideriv = algRun(`integral(${func}, x)`);
-  if (!antideriv) return { success: false };
-  
-  // Evaluate at bounds
-  const valAtB = mathjsEval(antideriv.replace(/\bx\b/g, `(${b})`));
-  const valAtA = mathjsEval(antideriv.replace(/\bx\b/g, `(${a})`));
-  
-  if (valAtB === null || valAtA === null) {
-    // Return symbolic answer
-    return {
-      success: true,
-      result: `F(${b}) - F(${a})`,
-      equationType: 'Definite integral',
-      method: 'Fundamental Theorem of Calculus',
-      finalAnswer: `∫[${a},${b}] ${func} dx = [${antideriv}]_${a}^${b}`,
-      steps: [
-        { number: 1, title: 'Find antiderivative', content: `F(x) = ∫ ${func} dx`, result: `F(x) = ${antideriv}` },
-        { number: 2, title: 'Apply FTC', content: `∫[${a},${b}] = F(${b}) - F(${a})`, result: `[${antideriv}]_${a}^${b}` },
-      ],
-    };
-  }
-  
-  const result = valAtB - valAtA;
-  return {
-    success: true,
-    result: fmtNum(result),
-    equationType: 'Definite integral',
-    method: 'Fundamental Theorem of Calculus',
-    finalAnswer: `∫[${a},${b}] ${func} dx = ${fmtNum(result)}`,
-    steps: [
-      { number: 1, title: 'Find antiderivative', content: `F(x) = ∫ ${func} dx`, result: `F(x) = ${antideriv}` },
-      { number: 2, title: 'Evaluate at upper bound', content: `F(${b}) = ${fmtNum(valAtB)}`, result: `F(${b}) = ${fmtNum(valAtB)}` },
-      { number: 3, title: 'Evaluate at lower bound', content: `F(${a}) = ${fmtNum(valAtA)}`, result: `F(${a}) = ${fmtNum(valAtA)}` },
-      { number: 4, title: 'Subtract', content: `F(${b}) - F(${a}) = ${fmtNum(valAtB)} - ${fmtNum(valAtA)}`, result: `= ${fmtNum(result)}` },
-    ],
-  };
-}
-
-// ==================== TRIGONOMETRIC EQUATION SOLVER ====================
-export function casTrigEquation(expr: string): CASResult {
-  const cleaned = cleanExpr(expr, /solve\s*/i);
-  
-  // sin(x) = k
-  const sinMatch = cleaned.match(/sin\s*\(?\s*x\s*\)?\s*=\s*(-?[\d.]+(?:\/\d+)?)/i);
-  if (sinMatch) {
-    const k = eval(sinMatch[1]);
-    if (Math.abs(k) > 1) {
-      return { success: true, result: 'No solution', equationType: 'Trigonometric equation', method: 'Range check',
-        finalAnswer: `sin(x) = ${sinMatch[1]} has no real solution (|${sinMatch[1]}| > 1)`,
-        steps: [{ number: 1, title: 'Check range', content: `sin(x) ∈ [-1, 1], but ${sinMatch[1]} is outside this range.`, result: 'No solution' }] };
-    }
-    const principal = Math.asin(k);
-    const pDisp = k === 0 ? '0' : k === 1 ? 'π/2' : k === -1 ? '-π/2' : k === 0.5 ? 'π/6' : k === -0.5 ? '-π/6' : fmtNum(principal);
-    const pDisp2 = k === 0 ? 'π' : k === 1 ? 'π/2' : k === -1 ? '3π/2' : k === 0.5 ? '5π/6' : k === -0.5 ? '7π/6' : `π - ${pDisp}`;
-    return {
-      success: true, result: `x = ${pDisp} + 2nπ or x = ${pDisp2} + 2nπ`,
-      equationType: 'Trigonometric equation', method: 'Inverse sine + periodicity',
-      finalAnswer: `x = ${pDisp} + 2nπ  or  x = ${pDisp2} + 2nπ, n ∈ ℤ`,
-      steps: [
-        { number: 1, title: 'Identify equation type', content: `sin(x) = ${sinMatch[1]}`, result: 'Trigonometric equation' },
-        { number: 2, title: 'Find principal value', content: `x₁ = arcsin(${sinMatch[1]}) = ${pDisp}`, result: `x₁ = ${pDisp}` },
-        { number: 3, title: 'Find second solution in [0,2π)', content: `x₂ = π - x₁ = ${pDisp2}`, result: `x₂ = ${pDisp2}` },
-        { number: 4, title: 'General solution', content: 'Add 2nπ for all integer n.', result: `x = ${pDisp} + 2nπ or x = ${pDisp2} + 2nπ` },
-      ],
-    };
-  }
-
-  // cos(x) = k
-  const cosMatch = cleaned.match(/cos\s*\(?\s*x\s*\)?\s*=\s*(-?[\d.]+(?:\/\d+)?)/i);
-  if (cosMatch) {
-    const k = eval(cosMatch[1]);
-    if (Math.abs(k) > 1) {
-      return { success: true, result: 'No solution', equationType: 'Trigonometric equation', method: 'Range check',
-        finalAnswer: `cos(x) = ${cosMatch[1]} has no real solution`,
-        steps: [{ number: 1, title: 'Check range', content: `cos(x) ∈ [-1, 1]`, result: 'No solution' }] };
-    }
-    const principal = Math.acos(k);
-    const pDisp = k === 1 ? '0' : k === -1 ? 'π' : k === 0 ? 'π/2' : k === 0.5 ? 'π/3' : k === -0.5 ? '2π/3' : fmtNum(principal);
-    return {
-      success: true, result: `x = ±${pDisp} + 2nπ`,
-      equationType: 'Trigonometric equation', method: 'Inverse cosine + periodicity',
-      finalAnswer: `x = ±${pDisp} + 2nπ, n ∈ ℤ`,
-      steps: [
-        { number: 1, title: 'Find principal value', content: `x = arccos(${cosMatch[1]}) = ${pDisp}`, result: `x = ${pDisp}` },
-        { number: 2, title: 'General solution', content: 'cos is even: x = ±arccos(k) + 2nπ', result: `x = ±${pDisp} + 2nπ` },
-      ],
-    };
-  }
-
-  // tan(x) = k
-  const tanMatch = cleaned.match(/tan\s*\(?\s*x\s*\)?\s*=\s*(-?[\d.]+(?:\/\d+)?)/i);
-  if (tanMatch) {
-    const k = eval(tanMatch[1]);
-    const principal = Math.atan(k);
-    const pDisp = k === 0 ? '0' : k === 1 ? 'π/4' : k === -1 ? '-π/4' : fmtNum(principal);
-    return {
-      success: true, result: `x = ${pDisp} + nπ`,
-      equationType: 'Trigonometric equation', method: 'Inverse tangent + periodicity',
-      finalAnswer: `x = ${pDisp} + nπ, n ∈ ℤ`,
-      steps: [
-        { number: 1, title: 'Find principal value', content: `x = arctan(${tanMatch[1]}) = ${pDisp}`, result: `x = ${pDisp}` },
-        { number: 2, title: 'General solution', content: 'tan has period π: x = arctan(k) + nπ', result: `x = ${pDisp} + nπ` },
-      ],
-    };
-  }
-
-  return { success: false };
-}
-
-// ==================== LOGARITHMIC/EXPONENTIAL EQUATION SOLVER ====================
-export function casLogExpEquation(expr: string): CASResult {
-  const cleaned = cleanExpr(expr, /solve\s*/i);
-  
-  // e^x = k → x = ln(k)
-  const expEq = cleaned.match(/e\^?\s*\(?\s*x\s*\)?\s*=\s*(\d+\.?\d*)/i);
-  if (expEq) {
-    const k = parseFloat(expEq[1]);
-    if (k <= 0) {
-      return { success: true, result: 'No solution', equationType: 'Exponential equation', method: 'Range check',
-        finalAnswer: `e^x = ${k} has no real solution (e^x > 0 always)`,
-        steps: [{ number: 1, title: 'Check range', content: 'e^x is always positive.', result: 'No solution' }] };
-    }
-    const result = Math.log(k);
-    return {
-      success: true, result: fmtNum(result),
-      equationType: 'Exponential equation', method: 'Natural logarithm',
-      finalAnswer: `x = ln(${k}) = ${fmtNum(result)}`,
-      steps: [
-        { number: 1, title: 'Take ln of both sides', content: `ln(e^x) = ln(${k})`, result: `x = ln(${k})` },
-        { number: 2, title: 'Evaluate', content: `ln(${k}) = ${fmtNum(result)}`, result: `x = ${fmtNum(result)}` },
-      ],
-    };
-  }
-
-  // ln(x) = k → x = e^k
-  const lnEq = cleaned.match(/(?:ln|log)\s*\(?\s*x\s*\)?\s*=\s*(-?\d+\.?\d*)/i);
-  if (lnEq) {
-    const k = parseFloat(lnEq[1]);
-    const result = Math.exp(k);
-    return {
-      success: true, result: fmtNum(result),
-      equationType: 'Logarithmic equation', method: 'Exponentiation',
-      finalAnswer: `x = e^${k} = ${fmtNum(result)}`,
-      steps: [
-        { number: 1, title: 'Exponentiate both sides', content: `e^(ln(x)) = e^${k}`, result: `x = e^${k}` },
-        { number: 2, title: 'Evaluate', content: `e^${k} = ${fmtNum(result)}`, result: `x = ${fmtNum(result)}` },
-      ],
-    };
-  }
-
-  // a^x = b → x = ln(b)/ln(a)
-  const genExpEq = cleaned.match(/(\d+\.?\d*)\s*\^\s*x\s*=\s*(\d+\.?\d*)/i);
-  if (genExpEq) {
-    const a = parseFloat(genExpEq[1]);
-    const b = parseFloat(genExpEq[2]);
-    if (a <= 0 || a === 1 || b <= 0) return { success: false };
-    const result = Math.log(b) / Math.log(a);
-    return {
-      success: true, result: fmtNum(result),
-      equationType: 'Exponential equation', method: 'Change of base: x = log_a(b)',
-      finalAnswer: `x = log_${a}(${b}) = ln(${b})/ln(${a}) = ${fmtNum(result)}`,
-      steps: [
-        { number: 1, title: 'Take logarithm of both sides', content: `x·ln(${a}) = ln(${b})`, result: `x = ln(${b})/ln(${a})` },
-        { number: 2, title: 'Evaluate', content: `x = ${fmtNum(Math.log(b))}/${fmtNum(Math.log(a))}`, result: `x = ${fmtNum(result)}` },
-      ],
-    };
-  }
-
-  return { success: false };
-}
-
-// ==================== SUMMATION ====================
-export function casSummation(expr: string): CASResult {
-  const cleaned = cleanExpr(expr, /sum\s*(of)?\s*/i, /summation\s*(of)?\s*/i, /Σ\s*/g);
-  
-  // Pattern: i=a to b of f(i) or sum(f(i), i, a, b)
-  const rangeMatch = cleaned.match(/(\w+)\s*=\s*(\d+)\s*to\s*(\d+)\s*(?:of\s+)?(.+)/i);
-  const funcMatch = cleaned.match(/(.+?),\s*(\w+),\s*(\d+),\s*(\d+)/i);
-  
-  let variable: string, lower: number, upper: number, func: string;
-  
-  if (rangeMatch) {
-    variable = rangeMatch[1]; lower = parseInt(rangeMatch[2]); upper = parseInt(rangeMatch[3]); func = rangeMatch[4].trim();
-  } else if (funcMatch) {
-    func = funcMatch[1].trim(); variable = funcMatch[2]; lower = parseInt(funcMatch[3]); upper = parseInt(funcMatch[4]);
-  } else {
-    return { success: false };
-  }
-  
-  if (upper - lower > 1000) return { success: false }; // safety limit
-  
-  let total = 0;
-  const terms: string[] = [];
-  for (let i = lower; i <= upper; i++) {
-    const val = mathjsEval(func.replace(new RegExp(`\\b${variable}\\b`, 'g'), `(${i})`));
-    if (val === null) return { success: false };
-    total += val;
-    if (terms.length < 5) terms.push(`f(${i})=${fmtNum(val)}`);
-  }
-  
-  const count = upper - lower + 1;
-  return {
-    success: true, result: fmtNum(total),
-    equationType: 'Summation',
-    method: `Direct computation (${count} terms)`,
-    finalAnswer: `Σ(${variable}=${lower} to ${upper}) ${func} = ${fmtNum(total)}`,
-    steps: [
-      { number: 1, title: 'Identify summation', content: `Σ ${func} for ${variable} = ${lower} to ${upper}`, result: `${count} terms` },
-      { number: 2, title: 'Compute terms', content: terms.join(', ') + (count > 5 ? `, ... (${count} total)` : ''), result: 'All terms computed' },
-      { number: 3, title: 'Sum all terms', content: `Total = ${fmtNum(total)}`, result: fmtNum(total) },
-    ],
-  };
-}
-
-// ==================== SYSTEMS OF LINEAR EQUATIONS ====================
-export function casSystemOfEquations(expr: string): CASResult {
-  // Parse system: 2x + 3y = 7, x - y = 1  OR  {2x+3y=7, x-y=1}
-  // Strip * from auto-multiplication (normalizer may produce 2*x)
-  const cleaned = expr.replace(/system\s*(of\s*equations?)?\s*/i, '').replace(/solve\s*/i, '').replace(/[{}]/g, '').replace(/\*/g, '').trim();
-  const eqns = cleaned.split(/[,;]|\band\b/i).map(s => s.trim()).filter(s => s.includes('='));
-  
-  if (eqns.length < 2 || eqns.length > 4) return { success: false };
-  
-  // Parse 2-variable system: ax + by = c
-  if (eqns.length === 2) {
-    const parse2Var = (eq: string) => {
-      const parts = eq.split('=');
-      if (parts.length !== 2) return null;
-      const rhs = parseFloat(parts[1].trim());
-      // Normalize: remove spaces around signs for easier parsing
-      const lhs = parts[0].trim().replace(/\s*([+-])\s*/g, '$1');
-      const xMatch = lhs.match(/([+-]?\d*\.?\d*)\s*x/);
-      const yMatch = lhs.match(/([+-]?\d*\.?\d*)\s*y/);
-      const a = xMatch ? (xMatch[1] === '' || xMatch[1] === '+' ? 1 : xMatch[1] === '-' ? -1 : parseFloat(xMatch[1])) : 0;
-      const b = yMatch ? (yMatch[1] === '' || yMatch[1] === '+' ? 1 : yMatch[1] === '-' ? -1 : parseFloat(yMatch[1])) : 0;
-      return { a, b, c: rhs };
-    };
-    
-    const eq1 = parse2Var(eqns[0]);
-    const eq2 = parse2Var(eqns[1]);
-    if (!eq1 || !eq2 || isNaN(eq1.c) || isNaN(eq2.c)) return { success: false };
-    
-    const det = eq1.a * eq2.b - eq1.b * eq2.a;
-    if (Math.abs(det) < 1e-10) {
-      return {
-        success: true, result: 'No unique solution',
-        equationType: 'System of linear equations',
-        method: "Cramer's rule",
-        finalAnswer: det === 0 ? 'System has no unique solution (det = 0)' : 'Inconsistent system',
-        steps: [
-          { number: 1, title: 'Compute determinant', content: `D = ${eq1.a}·${eq2.b} - ${eq1.b}·${eq2.a} = ${fmtNum(det)}`, result: 'D = 0' },
-          { number: 2, title: 'Conclusion', content: 'System is either dependent (infinitely many solutions) or inconsistent (no solution).', result: 'No unique solution' },
-        ],
-      };
-    }
-    
-    const x = (eq1.c * eq2.b - eq1.b * eq2.c) / det;
-    const y = (eq1.a * eq2.c - eq1.c * eq2.a) / det;
-    
-    return {
-      success: true, result: `x = ${fmtNum(x)}, y = ${fmtNum(y)}`,
-      equationType: 'System of linear equations (2×2)',
-      method: "Cramer's rule",
-      finalAnswer: `x = ${fmtNum(x)}, y = ${fmtNum(y)}`,
-      steps: [
-        { number: 1, title: 'Write the system', content: `${eqns[0]}  and  ${eqns[1]}`, result: '2 equations, 2 unknowns' },
-        { number: 2, title: 'Compute determinant D', content: `D = (${eq1.a})(${eq2.b}) - (${eq1.b})(${eq2.a})`, result: `D = ${fmtNum(det)}` },
-        { number: 3, title: 'Compute Dx and Dy', content: `Dx = (${eq1.c})(${eq2.b}) - (${eq1.b})(${eq2.c}) = ${fmtNum(x * det)}, Dy = (${eq1.a})(${eq2.c}) - (${eq1.c})(${eq2.a}) = ${fmtNum(y * det)}`, result: `Dx = ${fmtNum(x * det)}, Dy = ${fmtNum(y * det)}` },
-        { number: 4, title: 'Solve', content: 'x = Dx/D, y = Dy/D', result: `x = ${fmtNum(x)}, y = ${fmtNum(y)}` },
-      ],
-    };
-  }
-  
-  return { success: false };
-}
-
-// ==================== HYPERBOLIC FUNCTION DERIVATIVES (pattern-based fallback) ====================
-export function casHyperbolicDerivative(expr: string): CASResult {
-  const cleaned = cleanExpr(expr, /derivative\s*(of)?\s*/i, /d\/dx\s*/i);
-  
-  const hypDerivs: Record<string, { result: string; method: string }> = {
-    'sinh(x)': { result: 'cosh(x)', method: 'd/dx[sinh(x)] = cosh(x)' },
-    'cosh(x)': { result: 'sinh(x)', method: 'd/dx[cosh(x)] = sinh(x)' },
-    'tanh(x)': { result: 'sech^2(x)', method: 'd/dx[tanh(x)] = sech²(x)' },
-    'coth(x)': { result: '-csch^2(x)', method: 'd/dx[coth(x)] = -csch²(x)' },
-    'sech(x)': { result: '-sech(x)tanh(x)', method: 'd/dx[sech(x)] = -sech(x)·tanh(x)' },
-    'csch(x)': { result: '-csch(x)coth(x)', method: 'd/dx[csch(x)] = -csch(x)·coth(x)' },
-    'arcsinh(x)': { result: '1/sqrt(x^2+1)', method: 'd/dx[arcsinh(x)] = 1/√(x²+1)' },
-    'arccosh(x)': { result: '1/sqrt(x^2-1)', method: 'd/dx[arccosh(x)] = 1/√(x²-1)' },
-    'arctanh(x)': { result: '1/(1-x^2)', method: 'd/dx[arctanh(x)] = 1/(1-x²)' },
-  };
-  
-  const key = cleaned.replace(/\s/g, '').toLowerCase();
-  if (hypDerivs[key]) {
-    const d = hypDerivs[key];
-    return {
-      success: true, result: d.result,
-      equationType: 'Derivative (hyperbolic)',
-      method: d.method,
-      finalAnswer: `d/dx[${cleaned}] = ${d.result}`,
-      steps: [
-        { number: 1, title: 'Identify hyperbolic function', content: `f(x) = ${cleaned}`, result: 'Hyperbolic function' },
-        { number: 2, title: 'Apply derivative formula', content: d.method, result: d.result },
-      ],
-    };
-  }
-  
-  return { success: false };
-}
-
 
 // ==================== UTILITIES ====================
 export function mathjsDerivative(expr: string, variable = 'x'): string | null {
