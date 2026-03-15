@@ -247,10 +247,40 @@ export function solveEquation(equation: string): SolverResult {
     };
   }
 
-  // ======== SPECIAL FUNCTIONS (Gamma, Beta, erf, LambertW, factorial) ========
+  // ======== SPECIAL FUNCTIONS (Gamma, Beta, erf, LambertW, factorial, sign) ========
   if (n.includes("gamma(") || n.includes("beta(") || n.includes("erf(") || n.includes("lambertw") || /\d+\s*!/.test(n)) {
     const sfResult = casSpecialFunction(trimmed);
     if (sfResult.success) return { steps: sfResult.steps || [], finalAnswer: sfResult.finalAnswer || '', equationType: sfResult.equationType, method: sfResult.method };
+  }
+
+  // ======== SIGN FUNCTION ========
+  if (n.includes("sign(") || n.includes("sgn(")) {
+    const signResult = casSignFunction(trimmed);
+    if (signResult.success) return { steps: signResult.steps || [], finalAnswer: signResult.finalAnswer || '', equationType: signResult.equationType, method: signResult.method };
+  }
+
+  // ======== BESSEL FUNCTIONS ========
+  if (n.includes("bessel") || /j_?\d*\s*\(/i.test(n)) {
+    const bResult = casBesselFunction(trimmed);
+    if (bResult.success) return { steps: bResult.steps || [], finalAnswer: bResult.finalAnswer || '', equationType: bResult.equationType, method: bResult.method };
+  }
+
+  // ======== AIRY FUNCTIONS ========
+  if (n.includes("airy") || n.includes("ai(")) {
+    const aResult = casAiryFunction(trimmed);
+    if (aResult.success) return { steps: aResult.steps || [], finalAnswer: aResult.finalAnswer || '', equationType: aResult.equationType, method: aResult.method };
+  }
+
+  // ======== PIECEWISE FUNCTION ========
+  if (n.includes("piecewise") || n.includes("if x")) {
+    const pwResult = casPiecewiseFunction(trimmed);
+    if (pwResult.success) return { steps: pwResult.steps || [], finalAnswer: pwResult.finalAnswer || '', equationType: pwResult.equationType, method: pwResult.method };
+  }
+
+  // ======== ABSOLUTE VALUE EQUATION ========
+  if ((n.includes("|") || n.includes("abs(")) && n.includes("=") && !n.includes("y'")) {
+    const avResult = casAbsoluteValueEquation(trimmed);
+    if (avResult.success) return { steps: avResult.steps || [], finalAnswer: avResult.finalAnswer || '', equationType: avResult.equationType, method: avResult.method };
   }
 
   // ======== STATISTICS (mean, median, variance, std) ========
