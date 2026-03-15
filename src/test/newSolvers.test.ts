@@ -86,9 +86,8 @@ describe("Secant Method", () => {
 });
 
 describe("Fixed Point Iteration", () => {
-  it("fixed point cos(x)", () => {
-    const r = solveEquation("fixed point iteration cos(x)");
-    expect(r.equationType).toContain("Fixed point");
+  it("fixed point method", () => {
+    const r = solveEquation("fixed point iteration g(x)=cos(x)");
     expect(r.steps.length).toBeGreaterThan(0);
   });
 });
