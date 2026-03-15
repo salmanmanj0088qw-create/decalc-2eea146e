@@ -3,7 +3,7 @@
 // Pattern matching provides structured step-by-step fallback
 // Supports 50+ equation types with real symbolic answers
 
-import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, casDefiniteIntegral, casTrigEquation, casLogExpEquation, casSummation, casSystemOfEquations, casHyperbolicDerivative, casInverseLaplace, casFourierTransform, casZTransform, casNewtonRaphson, casRungeKutta, casFiniteDifference, casPDE, casLagrangeMultiplier, casGradientDescent, casLinearProgramming, casIntegralEquation, casRecurrence, casSpecialFunction, casStatistics, casProduct } from './casEngine';
+import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, casDefiniteIntegral, casTrigEquation, casLogExpEquation, casSummation, casSystemOfEquations, casHyperbolicDerivative, casInverseLaplace, casFourierTransform, casZTransform, casNewtonRaphson, casRungeKutta, casFiniteDifference, casPDE, casLagrangeMultiplier, casGradientDescent, casLinearProgramming, casIntegralEquation, casRecurrence, casSpecialFunction, casStatistics, casProduct, casCubicEquation, casQuarticEquation, casRationalEquation, casRadicalEquation, casAbsoluteValueEquation, casBisectionMethod, casSecantMethod, casFixedPointIteration, casModifiedEuler, casBesselFunction, casAiryFunction, casPhasePlane, casPDEClassification, casSignFunction, casPiecewiseFunction, casNonlinearRecurrence } from './casEngine';
 
 export interface SolverStep {
   number: number;
@@ -247,10 +247,40 @@ export function solveEquation(equation: string): SolverResult {
     };
   }
 
-  // ======== SPECIAL FUNCTIONS (Gamma, Beta, erf, LambertW, factorial) ========
+  // ======== SPECIAL FUNCTIONS (Gamma, Beta, erf, LambertW, factorial, sign) ========
   if (n.includes("gamma(") || n.includes("beta(") || n.includes("erf(") || n.includes("lambertw") || /\d+\s*!/.test(n)) {
     const sfResult = casSpecialFunction(trimmed);
     if (sfResult.success) return { steps: sfResult.steps || [], finalAnswer: sfResult.finalAnswer || '', equationType: sfResult.equationType, method: sfResult.method };
+  }
+
+  // ======== SIGN FUNCTION ========
+  if (n.includes("sign(") || n.includes("sgn(")) {
+    const signResult = casSignFunction(trimmed);
+    if (signResult.success) return { steps: signResult.steps || [], finalAnswer: signResult.finalAnswer || '', equationType: signResult.equationType, method: signResult.method };
+  }
+
+  // ======== BESSEL FUNCTIONS ========
+  if (n.includes("bessel") || /j_?\d*\s*\(/i.test(n)) {
+    const bResult = casBesselFunction(trimmed);
+    if (bResult.success) return { steps: bResult.steps || [], finalAnswer: bResult.finalAnswer || '', equationType: bResult.equationType, method: bResult.method };
+  }
+
+  // ======== AIRY FUNCTIONS ========
+  if (n.includes("airy") || n.includes("ai(")) {
+    const aResult = casAiryFunction(trimmed);
+    if (aResult.success) return { steps: aResult.steps || [], finalAnswer: aResult.finalAnswer || '', equationType: aResult.equationType, method: aResult.method };
+  }
+
+  // ======== PIECEWISE FUNCTION ========
+  if (n.includes("piecewise") || n.includes("if x")) {
+    const pwResult = casPiecewiseFunction(trimmed);
+    if (pwResult.success) return { steps: pwResult.steps || [], finalAnswer: pwResult.finalAnswer || '', equationType: pwResult.equationType, method: pwResult.method };
+  }
+
+  // ======== ABSOLUTE VALUE EQUATION ========
+  if ((n.includes("|") || n.includes("abs(")) && n.includes("=") && !n.includes("y'")) {
+    const avResult = casAbsoluteValueEquation(trimmed);
+    if (avResult.success) return { steps: avResult.steps || [], finalAnswer: avResult.finalAnswer || '', equationType: avResult.equationType, method: avResult.method };
   }
 
   // ======== STATISTICS (mean, median, variance, std) ========
@@ -293,6 +323,72 @@ export function solveEquation(equation: string): SolverResult {
   if (n.includes("runge") || n.includes("rk4")) {
     const rkResult = casRungeKutta(trimmed);
     if (rkResult.success) return { steps: rkResult.steps || [], finalAnswer: rkResult.finalAnswer || '', equationType: rkResult.equationType, method: rkResult.method };
+  }
+
+  // ======== BISECTION METHOD ========
+  if (n.includes("bisection")) {
+    const bisResult = casBisectionMethod(trimmed);
+    if (bisResult.success) return { steps: bisResult.steps || [], finalAnswer: bisResult.finalAnswer || '', equationType: bisResult.equationType, method: bisResult.method };
+  }
+
+  // ======== SECANT METHOD ========
+  if (n.includes("secant") && n.includes("method")) {
+    const secResult = casSecantMethod(trimmed);
+    if (secResult.success) return { steps: secResult.steps || [], finalAnswer: secResult.finalAnswer || '', equationType: secResult.equationType, method: secResult.method };
+  }
+
+  // ======== FIXED POINT ITERATION ========
+  if (n.includes("fixed point") || n.includes("fixed-point")) {
+    const fpResult = casFixedPointIteration(trimmed);
+    if (fpResult.success) return { steps: fpResult.steps || [], finalAnswer: fpResult.finalAnswer || '', equationType: fpResult.equationType, method: fpResult.method };
+  }
+
+  // ======== MODIFIED EULER / HEUN'S METHOD ========
+  if ((n.includes("modified") && n.includes("euler")) || n.includes("heun")) {
+    const meResult = casModifiedEuler(trimmed);
+    if (meResult.success) return { steps: meResult.steps || [], finalAnswer: meResult.finalAnswer || '', equationType: meResult.equationType, method: meResult.method };
+  }
+
+  // ======== PHASE PLANE / AUTONOMOUS SYSTEM ========
+  if (n.includes("phase plane") || n.includes("phase portrait") || n.includes("autonomous system")) {
+    const ppResult = casPhasePlane(trimmed);
+    if (ppResult.success) return { steps: ppResult.steps || [], finalAnswer: ppResult.finalAnswer || '', equationType: ppResult.equationType, method: ppResult.method };
+  }
+
+  // ======== PDE CLASSIFICATION (elliptic, parabolic, hyperbolic) ========
+  if (n.includes("elliptic") || n.includes("parabolic pde") || n.includes("hyperbolic pde") || n.includes("pde classification")) {
+    const clResult = casPDEClassification(trimmed);
+    if (clResult.success) return { steps: clResult.steps || [], finalAnswer: clResult.finalAnswer || '', equationType: clResult.equationType, method: clResult.method };
+  }
+
+  // ======== CUBIC EQUATION ========
+  if (n.includes("cubic") || /x\^?3.*x\^?2.*=\s*0/.test(n)) {
+    const cubResult = casCubicEquation(trimmed);
+    if (cubResult.success) return { steps: cubResult.steps || [], finalAnswer: cubResult.finalAnswer || '', equationType: cubResult.equationType, method: cubResult.method };
+  }
+
+  // ======== QUARTIC EQUATION ========
+  if (n.includes("quartic") || /x\^?4.*=\s*0/.test(n)) {
+    const qrtResult = casQuarticEquation(trimmed);
+    if (qrtResult.success) return { steps: qrtResult.steps || [], finalAnswer: qrtResult.finalAnswer || '', equationType: qrtResult.equationType, method: qrtResult.method };
+  }
+
+  // ======== RADICAL EQUATION ========
+  if ((n.includes("radical") || n.includes("sqrt") || n.includes("√")) && n.includes("=") && !n.includes("y'") && !n.includes("domain")) {
+    const radResult = casRadicalEquation(trimmed);
+    if (radResult.success) return { steps: radResult.steps || [], finalAnswer: radResult.finalAnswer || '', equationType: radResult.equationType, method: radResult.method };
+  }
+
+  // ======== RATIONAL EQUATION ========
+  if (n.includes("rational") && n.includes("=")) {
+    const ratResult = casRationalEquation(trimmed);
+    if (ratResult.success) return { steps: ratResult.steps || [], finalAnswer: ratResult.finalAnswer || '', equationType: ratResult.equationType, method: ratResult.method };
+  }
+
+  // ======== NONLINEAR RECURRENCE ========
+  if (n.includes("nonlinear recurrence") || n.includes("logistic map") || n.includes("nonlinear difference")) {
+    const nlrResult = casNonlinearRecurrence(trimmed);
+    if (nlrResult.success) return { steps: nlrResult.steps || [], finalAnswer: nlrResult.finalAnswer || '', equationType: nlrResult.equationType, method: nlrResult.method };
   }
 
   // ======== FINITE DIFFERENCE ========
