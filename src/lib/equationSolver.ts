@@ -325,6 +325,72 @@ export function solveEquation(equation: string): SolverResult {
     if (rkResult.success) return { steps: rkResult.steps || [], finalAnswer: rkResult.finalAnswer || '', equationType: rkResult.equationType, method: rkResult.method };
   }
 
+  // ======== BISECTION METHOD ========
+  if (n.includes("bisection")) {
+    const bisResult = casBisectionMethod(trimmed);
+    if (bisResult.success) return { steps: bisResult.steps || [], finalAnswer: bisResult.finalAnswer || '', equationType: bisResult.equationType, method: bisResult.method };
+  }
+
+  // ======== SECANT METHOD ========
+  if (n.includes("secant") && n.includes("method")) {
+    const secResult = casSecantMethod(trimmed);
+    if (secResult.success) return { steps: secResult.steps || [], finalAnswer: secResult.finalAnswer || '', equationType: secResult.equationType, method: secResult.method };
+  }
+
+  // ======== FIXED POINT ITERATION ========
+  if (n.includes("fixed point") || n.includes("fixed-point")) {
+    const fpResult = casFixedPointIteration(trimmed);
+    if (fpResult.success) return { steps: fpResult.steps || [], finalAnswer: fpResult.finalAnswer || '', equationType: fpResult.equationType, method: fpResult.method };
+  }
+
+  // ======== MODIFIED EULER / HEUN'S METHOD ========
+  if ((n.includes("modified") && n.includes("euler")) || n.includes("heun")) {
+    const meResult = casModifiedEuler(trimmed);
+    if (meResult.success) return { steps: meResult.steps || [], finalAnswer: meResult.finalAnswer || '', equationType: meResult.equationType, method: meResult.method };
+  }
+
+  // ======== PHASE PLANE / AUTONOMOUS SYSTEM ========
+  if (n.includes("phase plane") || n.includes("phase portrait") || n.includes("autonomous system")) {
+    const ppResult = casPhasePlane(trimmed);
+    if (ppResult.success) return { steps: ppResult.steps || [], finalAnswer: ppResult.finalAnswer || '', equationType: ppResult.equationType, method: ppResult.method };
+  }
+
+  // ======== PDE CLASSIFICATION (elliptic, parabolic, hyperbolic) ========
+  if (n.includes("elliptic") || n.includes("parabolic pde") || n.includes("hyperbolic pde") || n.includes("pde classification")) {
+    const clResult = casPDEClassification(trimmed);
+    if (clResult.success) return { steps: clResult.steps || [], finalAnswer: clResult.finalAnswer || '', equationType: clResult.equationType, method: clResult.method };
+  }
+
+  // ======== CUBIC EQUATION ========
+  if (n.includes("cubic") || /x\^?3.*x\^?2.*=\s*0/.test(n)) {
+    const cubResult = casCubicEquation(trimmed);
+    if (cubResult.success) return { steps: cubResult.steps || [], finalAnswer: cubResult.finalAnswer || '', equationType: cubResult.equationType, method: cubResult.method };
+  }
+
+  // ======== QUARTIC EQUATION ========
+  if (n.includes("quartic") || /x\^?4.*=\s*0/.test(n)) {
+    const qrtResult = casQuarticEquation(trimmed);
+    if (qrtResult.success) return { steps: qrtResult.steps || [], finalAnswer: qrtResult.finalAnswer || '', equationType: qrtResult.equationType, method: qrtResult.method };
+  }
+
+  // ======== RADICAL EQUATION ========
+  if ((n.includes("radical") || n.includes("sqrt") || n.includes("√")) && n.includes("=") && !n.includes("y'") && !n.includes("domain")) {
+    const radResult = casRadicalEquation(trimmed);
+    if (radResult.success) return { steps: radResult.steps || [], finalAnswer: radResult.finalAnswer || '', equationType: radResult.equationType, method: radResult.method };
+  }
+
+  // ======== RATIONAL EQUATION ========
+  if (n.includes("rational") && n.includes("=")) {
+    const ratResult = casRationalEquation(trimmed);
+    if (ratResult.success) return { steps: ratResult.steps || [], finalAnswer: ratResult.finalAnswer || '', equationType: ratResult.equationType, method: ratResult.method };
+  }
+
+  // ======== NONLINEAR RECURRENCE ========
+  if (n.includes("nonlinear recurrence") || n.includes("logistic map") || n.includes("nonlinear difference")) {
+    const nlrResult = casNonlinearRecurrence(trimmed);
+    if (nlrResult.success) return { steps: nlrResult.steps || [], finalAnswer: nlrResult.finalAnswer || '', equationType: nlrResult.equationType, method: nlrResult.method };
+  }
+
   // ======== FINITE DIFFERENCE ========
   if (n.includes("finite difference")) {
     const fdResult = casFiniteDifference(trimmed);
