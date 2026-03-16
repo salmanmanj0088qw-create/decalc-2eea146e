@@ -392,9 +392,57 @@ export function solveEquation(equation: string): SolverResult {
   }
 
   // ======== FINITE DIFFERENCE ========
-  if (n.includes("finite difference")) {
+  if (n.includes("finite difference") && !n.includes("finite element")) {
     const fdResult = casFiniteDifference(trimmed);
     if (fdResult.success) return { steps: fdResult.steps || [], finalAnswer: fdResult.finalAnswer || '', equationType: fdResult.equationType, method: fdResult.method };
+  }
+
+  // ======== ADAMS-BASHFORTH ========
+  if (n.includes("adams") && n.includes("bashforth")) {
+    const abResult = casAdamsBashforth(trimmed);
+    if (abResult.success) return { steps: abResult.steps || [], finalAnswer: abResult.finalAnswer || '', equationType: abResult.equationType, method: abResult.method };
+  }
+
+  // ======== ADAMS-MOULTON ========
+  if (n.includes("adams") && n.includes("moulton")) {
+    const amResult = casAdamsMoulton(trimmed);
+    if (amResult.success) return { steps: amResult.steps || [], finalAnswer: amResult.finalAnswer || '', equationType: amResult.equationType, method: amResult.method };
+  }
+
+  // ======== SHOOTING METHOD ========
+  if (n.includes("shooting") && n.includes("method")) {
+    const smResult = casShootingMethod(trimmed);
+    if (smResult.success) return { steps: smResult.steps || [], finalAnswer: smResult.finalAnswer || '', equationType: smResult.equationType, method: smResult.method };
+  }
+
+  // ======== GREEN'S FUNCTION ========
+  if (n.includes("green") && n.includes("function")) {
+    const gfResult = casGreensFunction(trimmed);
+    if (gfResult.success) return { steps: gfResult.steps || [], finalAnswer: gfResult.finalAnswer || '', equationType: gfResult.equationType, method: gfResult.method };
+  }
+
+  // ======== PERTURBATION METHOD ========
+  if (n.includes("perturbation") && n.includes("method")) {
+    const ptResult = casPerturbationMethod(trimmed);
+    if (ptResult.success) return { steps: ptResult.steps || [], finalAnswer: ptResult.finalAnswer || '', equationType: ptResult.equationType, method: ptResult.method };
+  }
+
+  // ======== RESIDUE THEOREM ========
+  if (n.includes("residue") && (n.includes("theorem") || n.includes("method"))) {
+    const rtResult = casResidueTheorem(trimmed);
+    if (rtResult.success) return { steps: rtResult.steps || [], finalAnswer: rtResult.finalAnswer || '', equationType: rtResult.equationType, method: rtResult.method };
+  }
+
+  // ======== MONTE CARLO METHOD ========
+  if (n.includes("monte") && n.includes("carlo")) {
+    const mcResult = casMonteCarloMethod(trimmed);
+    if (mcResult.success) return { steps: mcResult.steps || [], finalAnswer: mcResult.finalAnswer || '', equationType: mcResult.equationType, method: mcResult.method };
+  }
+
+  // ======== FINITE ELEMENT METHOD ========
+  if (n.includes("finite element") || n.includes("fem method")) {
+    const feResult = casFiniteElementMethod(trimmed);
+    if (feResult.success) return { steps: feResult.steps || [], finalAnswer: feResult.finalAnswer || '', equationType: feResult.equationType, method: feResult.method };
   }
 
   // ======== LAGRANGE MULTIPLIER ========
