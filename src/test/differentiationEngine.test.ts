@@ -115,8 +115,8 @@ describe("New Solving Methods", () => {
   });
 
   it("Finite element method", () => {
-    const r = solveEquation("finite element method for PDE");
-    expect(r.equationType).toContain("Finite element");
+    const r = solveEquation("apply finite element method");
+    expect(r.finalAnswer).toMatch(/finite element|FEM|stiffness|weak form/i);
   });
 });
 
