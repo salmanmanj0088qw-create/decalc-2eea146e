@@ -289,6 +289,12 @@ export function solveEquation(equation: string): SolverResult {
     if (statResult.success) return { steps: statResult.steps || [], finalAnswer: statResult.finalAnswer || '', equationType: statResult.equationType, method: statResult.method };
   }
 
+  // ======== FINITE ELEMENT METHOD (before PDE to avoid false match) ========
+  if (n.includes("finite element") || n.includes("fem method")) {
+    const feResult = casFiniteElementMethod(trimmed);
+    if (feResult.success) return { steps: feResult.steps || [], finalAnswer: feResult.finalAnswer || '', equationType: feResult.equationType, method: feResult.method };
+  }
+
   // ======== PDE (heat, wave, laplace equation) ========
   if (n.includes("heat equation") || n.includes("wave equation") || n.includes("laplace equation") || n.includes("pde") || (n.includes("u_t") && n.includes("u_xx"))) {
     const pdeResult = casPDE(trimmed);
