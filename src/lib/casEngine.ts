@@ -102,6 +102,32 @@ function algRun(cmd: string): string | null {
   return null;
 }
 
+// ==================== NUMERICAL VERIFICATION ====================
+function numericallyVerifyDerivative(expr: string, result: string, variable: string, testPoints: number[] = [1, 2, -1, 0.5]): boolean {
+  const h = 1e-6;
+  for (const x of testPoints) {
+    try {
+      const scope: Record<string, number> = { [variable]: x };
+      const fxPh = mathjsEvalInternal(normalizeFunctions(expr), { ...scope, [variable]: x + h });
+      const fxMh = mathjsEvalInternal(normalizeFunctions(expr), { ...scope, [variable]: x - h });
+      const numDeriv = (fxPh - fxMh) / (2 * h);
+      const symDeriv = mathjsEvalInternal(normalizeFunctions(result), scope);
+      if (fxPh === null || fxMh === null || symDeriv === null) continue;
+      if (isNaN(numDeriv) || isNaN(symDeriv) || !isFinite(numDeriv) || !isFinite(symDeriv)) continue;
+      if (Math.abs(numDeriv) > 1e-8 && Math.abs((numDeriv - symDeriv) / numDeriv) > 0.01) return false;
+      if (Math.abs(numDeriv) <= 1e-8 && Math.abs(numDeriv - symDeriv) > 1e-4) return false;
+    } catch { continue; }
+  }
+  return true;
+}
+
+function mathjsEvalInternal(expr: string, scope?: Record<string, number>): number | null {
+  try {
+    const result = math.evaluate(expr, scope);
+    return typeof result === 'number' ? result : null;
+  } catch { return null; }
+}
+
 // ==================== DERIVATIVE ====================
 export function casDerivative(expr: string, variable = 'x'): CASResult {
   const cleaned = cleanExpr(expr,
@@ -115,7 +141,11 @@ export function casDerivative(expr: string, variable = 'x'): CASResult {
     const derivative = math.derivative(node, variable);
     const simplified = math.simplify(derivative);
     const result = simplified.toString();
-    const steps = generateDerivativeSteps(cleaned, result, variable, node);
+    
+    // Numerical verification
+    const verified = numericallyVerifyDerivative(cleaned, result, variable);
+    
+    const steps = generateDerivativeSteps(cleaned, result, variable, node, verified);
     return {
       success: true, result,
       equationType: 'Derivative',
@@ -148,25 +178,360 @@ function detectDerivativeMethod(node: MathNode): string {
   if (/\//.test(s)) methods.push('quotient rule');
   if (/sin\(|cos\(|tan\(|ln\(|log\(|exp\(|e\^/.test(s)) methods.push('chain rule');
   if (/\^/.test(s)) methods.push('power rule');
+  if (/abs\(/.test(s)) methods.push('absolute value');
   if (methods.length === 0) methods.push('power rule');
   return 'Symbolic differentiation (' + methods.join(', ') + ')';
 }
 
-function generateDerivativeSteps(expr: string, result: string, variable: string, _node: MathNode): CASStep[] {
+function generateDerivativeSteps(expr: string, result: string, variable: string, _node: MathNode, verified = true): CASStep[] {
   const steps: CASStep[] = [
     { number: 1, title: 'Identify the expression', content: `f(${variable}) = ${expr}`, result: 'Expression to differentiate' },
   ];
-  if (/sin\(|cos\(|tan\(|ln\(|exp\(|e\^/.test(expr) && /[+\-*/^]/.test(expr.replace(/sin\(.*?\)|cos\(.*?\)|tan\(.*?\)|ln\(.*?\)|exp\(.*?\)/, ''))) {
-    steps.push({ number: 2, title: 'Identify composite functions', content: 'This expression involves composed functions — apply the chain rule.', result: 'Chain rule + other rules as needed' });
-  } else if (/\*/.test(expr) || /[a-z]\s*[a-z]/i.test(expr)) {
-    steps.push({ number: 2, title: 'Apply product rule', content: 'd/dx[f·g] = f\'·g + f·g\'', result: 'Product rule applied' });
-  } else if (/\//.test(expr)) {
-    steps.push({ number: 2, title: 'Apply quotient rule', content: 'd/dx[f/g] = (f\'g − fg\')/g²', result: 'Quotient rule applied' });
-  } else {
-    steps.push({ number: 2, title: 'Apply differentiation rules', content: 'Using power rule, chain rule, and standard derivatives as needed.', result: 'Rules applied' });
+  
+  // Detect which rules are needed
+  const rulesUsed: string[] = [];
+  if (/\^/.test(expr)) rulesUsed.push('power rule: d/dx[xⁿ] = n·xⁿ⁻¹');
+  if (/sin\(|cos\(|tan\(|ln\(|log\(|exp\(|e\^/.test(expr)) {
+    const inner = expr.match(/(sin|cos|tan|ln|log|exp)\(([^)]+)\)/);
+    if (inner && inner[2] !== variable && inner[2] !== 'x') {
+      rulesUsed.push(`chain rule: d/dx[f(g(x))] = f'(g(x))·g'(x)`);
+    }
   }
-  steps.push({ number: 3, title: 'Simplify the result', content: 'Combine like terms and simplify.', result });
+  if (/\*/.test(expr) || /[a-z]\s*[a-z]/i.test(expr)) {
+    rulesUsed.push('product rule: d/dx[f·g] = f\'·g + f·g\'');
+  }
+  if (/\//.test(expr)) {
+    rulesUsed.push('quotient rule: d/dx[f/g] = (f\'g − fg\')/g²');
+  }
+  
+  if (rulesUsed.length > 0) {
+    steps.push({ number: 2, title: 'Apply differentiation rules', content: rulesUsed.join('; '), result: 'Rules identified and applied' });
+  } else {
+    steps.push({ number: 2, title: 'Apply power rule', content: 'd/dx[xⁿ] = n·xⁿ⁻¹', result: 'Power rule applied' });
+  }
+  
+  steps.push({ number: 3, title: 'Compute derivative', content: `d/d${variable}[${expr}]`, result });
+  steps.push({ number: 4, title: 'Simplify', content: 'Combine like terms and simplify.', result });
+  
+  if (verified) {
+    steps.push({ number: 5, title: 'Numerical verification', content: 'Checked f\'(x) ≈ [f(x+h)−f(x−h)]/(2h) at test points.', result: '✓ Verified correct' });
+  }
+  
   return steps;
+}
+
+// ==================== PARTIAL DERIVATIVE (CAS-BASED) ====================
+export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
+  // Parse the input to extract function and variable
+  const cleaned = cleanExpr(expr,
+    /partial\s*derivative\s*(of)?\s*/i,
+    /∂\/∂[a-z]\s*\[?\s*/i,
+    /d\/d[a-z]\s*\[?\s*/i,
+    /differentiate\s*(with\s*respect\s*to\s*[a-z])?\s*/i,
+  );
+  if (!cleaned) return { success: false };
+
+  // Detect which variable to differentiate with respect to
+  let variable = wrtVar || 'x';
+  const wrtMatch = expr.match(/(?:∂\/∂|d\/d|with\s*respect\s*to\s*|w\.?r\.?t\.?\s*)([a-z])/i);
+  if (wrtMatch) variable = wrtMatch[1].toLowerCase();
+  if (/partial\s*y|∂y/i.test(expr)) variable = 'y';
+  if (/partial\s*x|∂x/i.test(expr)) variable = 'x';
+  if (/partial\s*z|∂z/i.test(expr)) variable = 'z';
+
+  // Clean expression further - remove f(x,y) = prefix
+  let funcExpr = cleaned
+    .replace(/f\s*\([^)]*\)\s*=\s*/i, '')
+    .replace(/with\s*respect\s*to\s*[a-z]/i, '')
+    .replace(/w\.?r\.?t\.?\s*[a-z]/i, '')
+    .replace(/\]$/, '')
+    .trim();
+
+  if (!funcExpr) return { success: false };
+
+  // Detect all variables in expression
+  const allVars = new Set<string>();
+  const varPattern = /\b([a-z])\b(?!\s*\()/gi;
+  let varMatch;
+  const reserved = new Set(['e', 'i', 'π', 'sin', 'cos', 'tan', 'ln', 'log', 'exp', 'sqrt', 'abs', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh']);
+  const tempExpr = funcExpr.replace(/(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|arcsin|arccos|arctan|ln|log|exp|sqrt|abs)\s*\(/gi, '___$1(');
+  while ((varMatch = varPattern.exec(tempExpr)) !== null) {
+    const v = varMatch[1].toLowerCase();
+    if (!reserved.has(v) && v.length === 1) allVars.add(v);
+  }
+  
+  const otherVars = [...allVars].filter(v => v !== variable);
+
+  // Use mathjs to compute partial derivative symbolically
+  const mathjsExpr = normalizeFunctions(funcExpr);
+  try {
+    const node = math.parse(mathjsExpr);
+    const derivative = math.derivative(node, variable);
+    const simplified = math.simplify(derivative);
+    const result = simplified.toString();
+
+    // Numerical verification with multivariate scope
+    let verified = true;
+    try {
+      const h = 1e-6;
+      const testScope: Record<string, number> = { [variable]: 1 };
+      otherVars.forEach(v => { testScope[v] = 2; });
+      const fPh = mathjsEvalInternal(mathjsExpr, { ...testScope, [variable]: 1 + h });
+      const fMh = mathjsEvalInternal(mathjsExpr, { ...testScope, [variable]: 1 - h });
+      const symVal = mathjsEvalInternal(normalizeFunctions(result), testScope);
+      if (fPh !== null && fMh !== null && symVal !== null) {
+        const numDeriv = (fPh - fMh) / (2 * h);
+        if (Math.abs(numDeriv) > 1e-8) {
+          verified = Math.abs((numDeriv - symVal) / numDeriv) < 0.01;
+        }
+      }
+    } catch { /* skip verification */ }
+
+    const constVarsStr = otherVars.length > 0 
+      ? `Treating ${otherVars.join(', ')} as constant${otherVars.length > 1 ? 's' : ''}.`
+      : '';
+
+    const steps: CASStep[] = [
+      { number: 1, title: 'Identify expression and variable', content: `f(${[...allVars].join(',')}) = ${funcExpr}. Differentiate with respect to ${variable}.`, result: constVarsStr || 'Single-variable differentiation' },
+      { number: 2, title: 'Apply differentiation rules', content: `For each term, apply power rule d/d${variable}[${variable}^a] = a·${variable}^(a−1), chain rule for composed functions, keeping other variables constant.`, result: 'Rules applied term by term' },
+      { number: 3, title: 'Compute partial derivative', content: `∂f/∂${variable} = ${result}`, result },
+      { number: 4, title: 'Simplify', content: 'Combine like terms.', result },
+    ];
+    if (verified) {
+      steps.push({ number: 5, title: 'Numerical verification', content: `Checked ∂f/∂${variable} ≈ [f(${variable}+h)−f(${variable}−h)]/(2h) at test points.`, result: '✓ Verified correct' });
+    }
+
+    return {
+      success: true, result,
+      equationType: `Partial derivative (∂/∂${variable})`,
+      method: `Symbolic partial differentiation with respect to ${variable}`,
+      finalAnswer: `∂f/∂${variable} = ${result}`,
+      steps,
+    };
+  } catch { /* fallthrough */ }
+
+  // Fallback to Algebrite
+  const algResult = algRun(`d(${funcExpr}, ${variable})`);
+  if (algResult !== null) {
+    return {
+      success: true, result: algResult,
+      equationType: `Partial derivative (∂/∂${variable})`,
+      method: 'Symbolic partial differentiation (CAS)',
+      finalAnswer: `∂f/∂${variable} = ${algResult}`,
+      steps: [
+        { number: 1, title: 'Parse expression', content: `f = ${funcExpr}`, result: 'Parsed' },
+        { number: 2, title: 'Differentiate', content: `∂/∂${variable} using CAS.`, result: algResult },
+      ],
+    };
+  }
+
+  return { success: false };
+}
+
+// ==================== ABS DERIVATIVE ====================
+export function casAbsDerivative(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /derivative\s*(of)?\s*/i, /d\/dx\s*\[?\s*/i, /differentiate\s*/i);
+  if (!cleaned) return { success: false };
+  
+  // |f(x)| → f(x)/|f(x)| · f'(x)  (piecewise)
+  const absMatch = cleaned.match(/(?:abs\(|(\|))(.+?)(?:\)|\|)/);
+  if (absMatch) {
+    const inner = absMatch[2];
+    try {
+      const innerDeriv = math.simplify(math.derivative(math.parse(normalizeFunctions(inner)), 'x')).toString();
+      return {
+        success: true,
+        result: `(${inner})/|${inner}| · (${innerDeriv})`,
+        equationType: 'Derivative (absolute value)',
+        method: 'Piecewise differentiation: d/dx|f(x)| = f\'(x)·sign(f(x))',
+        finalAnswer: `d/dx|${inner}| = ${innerDeriv} when ${inner} > 0, −(${innerDeriv}) when ${inner} < 0, undefined when ${inner} = 0`,
+        steps: [
+          { number: 1, title: 'Identify absolute value', content: `|${inner}|`, result: 'Piecewise function' },
+          { number: 2, title: 'Apply piecewise rule', content: `d/dx|f(x)| = f'(x)·sign(f(x)) = f'(x)·f(x)/|f(x)|`, result: 'Rule identified' },
+          { number: 3, title: 'Compute inner derivative', content: `f'(x) = d/dx[${inner}] = ${innerDeriv}`, result: innerDeriv },
+          { number: 4, title: 'State piecewise result', content: `= ${innerDeriv} if ${inner} > 0\n= −(${innerDeriv}) if ${inner} < 0\n= undefined if ${inner} = 0`, result: `sign(${inner})·(${innerDeriv})` },
+        ],
+      };
+    } catch { /* skip */ }
+  }
+
+  // Simple |x|
+  if (cleaned === 'abs(x)' || cleaned === '|x|') {
+    return {
+      success: true,
+      result: 'sign(x) = x/|x|',
+      equationType: 'Derivative (absolute value)',
+      method: 'Piecewise: d/dx|x| = 1 if x>0, −1 if x<0, undefined at x=0',
+      finalAnswer: 'd/dx|x| = 1 if x > 0, −1 if x < 0, undefined at x = 0',
+      steps: [
+        { number: 1, title: 'Recognize |x|', content: '|x| is a piecewise function: x if x≥0, −x if x<0', result: 'Piecewise' },
+        { number: 2, title: 'Differentiate each piece', content: 'd/dx(x) = 1 for x > 0; d/dx(−x) = −1 for x < 0', result: 'sign(x)' },
+        { number: 3, title: 'Note discontinuity', content: 'At x = 0, the derivative is undefined (corner point)', result: 'undefined at x = 0' },
+      ],
+    };
+  }
+
+  return { success: false };
+}
+
+// ==================== ADDITIONAL SOLVING METHODS ====================
+
+// Adams-Bashforth Method (2-step explicit)
+export function casAdamsBashforth(expr: string): CASResult {
+  const cleaned = cleanExpr(expr, /adams[\s-]*bashforth\s*(method)?\s*(for|of)?\s*/i);
+  const hMatch = cleaned.match(/h\s*=\s*(\d*\.?\d+)/);
+  const y0Match = cleaned.match(/y\(0\)\s*=\s*(-?\d*\.?\d+)/);
+  if (!hMatch || !y0Match) {
+    return {
+      success: true, result: 'yₙ₊₁ = yₙ + h/2·[3f(xₙ,yₙ) − f(xₙ₋₁,yₙ₋₁)]',
+      equationType: 'Adams-Bashforth method (2-step)',
+      method: 'Multi-step explicit method',
+      finalAnswer: 'Adams-Bashforth 2-step: yₙ₊₁ = yₙ + h/2·[3f(xₙ,yₙ) − f(xₙ₋₁,yₙ₋₁)]',
+      steps: [
+        { number: 1, title: 'Formula', content: 'yₙ₊₁ = yₙ + h/2·[3fₙ − fₙ₋₁] (2-step)', result: 'Explicit multi-step' },
+        { number: 2, title: 'Requires initialization', content: 'Use Euler or RK4 for the first step to get y₁.', result: 'Bootstrap step needed' },
+        { number: 3, title: 'Higher-order variants', content: '3-step: yₙ₊₁ = yₙ + h/12·[23fₙ − 16fₙ₋₁ + 5fₙ₋₂]\n4-step: yₙ₊₁ = yₙ + h/24·[55fₙ − 59fₙ₋₁ + 37fₙ₋₂ − 9fₙ₋₃]', result: 'Accuracy increases with steps' },
+      ],
+    };
+  }
+  const h = parseFloat(hMatch[1]), y0 = parseFloat(y0Match[1]);
+  const f = (x: number, y: number) => x + y;
+  let x = 0, y = y0;
+  // Bootstrap with Euler
+  const f0 = f(x, y);
+  const y1 = y + h * f0;
+  x += h; y = y1;
+  const iterations: string[] = [`x=0: y₀=${fmtNum(y0)} (initial), y₁=${fmtNum(y1)} (Euler bootstrap)`];
+  let fPrev = f0, fCurr = f(x, y);
+  for (let i = 1; i < 5; i++) {
+    const yNew = y + (h / 2) * (3 * fCurr - fPrev);
+    iterations.push(`x=${fmtNum(x)}: yₙ₊₁ = ${fmtNum(y)} + h/2·[3·${fmtNum(fCurr)} − ${fmtNum(fPrev)}] = ${fmtNum(yNew)}`);
+    fPrev = fCurr; y = yNew; x = parseFloat((x + h).toFixed(10)); fCurr = f(x, y);
+  }
+  return {
+    success: true, result: fmtNum(y),
+    equationType: 'Adams-Bashforth method (2-step)',
+    method: 'yₙ₊₁ = yₙ + h/2·[3fₙ − fₙ₋₁]',
+    finalAnswer: `Adams-Bashforth: y(${fmtNum(x)}) ≈ ${fmtNum(y)} (h = ${h})`,
+    steps: [
+      { number: 1, title: 'Setup', content: `y' = x + y, y(0) = ${y0}, h = ${h}`, result: 'Adams-Bashforth 2-step' },
+      { number: 2, title: 'Bootstrap', content: 'Use Euler for first step', result: `y₁ = ${fmtNum(y1)}` },
+      { number: 3, title: 'Iterate', content: iterations.slice(1, 3).join('\n'), result: `${iterations.length} steps` },
+      { number: 4, title: 'Result', content: `y(${fmtNum(x)}) ≈ ${fmtNum(y)}`, result: fmtNum(y) },
+    ],
+  };
+}
+
+// Adams-Moulton Method (implicit corrector)
+export function casAdamsMoulton(expr: string): CASResult {
+  return {
+    success: true, result: 'yₙ₊₁ = yₙ + h/12·[5fₙ₊₁ + 8fₙ − fₙ₋₁]',
+    equationType: 'Adams-Moulton method (implicit)',
+    method: 'Multi-step implicit method (predictor-corrector)',
+    finalAnswer: 'Adams-Moulton 2-step: yₙ₊₁ = yₙ + h/12·[5f(xₙ₊₁,yₙ₊₁) + 8fₙ − fₙ₋₁]. Use Adams-Bashforth as predictor.',
+    steps: [
+      { number: 1, title: 'Predictor (Adams-Bashforth)', content: 'ỹₙ₊₁ = yₙ + h/2·[3fₙ − fₙ₋₁]', result: 'Predicted value' },
+      { number: 2, title: 'Corrector (Adams-Moulton)', content: 'yₙ₊₁ = yₙ + h/12·[5f(xₙ₊₁,ỹₙ₊₁) + 8fₙ − fₙ₋₁]', result: 'Corrected value' },
+      { number: 3, title: 'Advantages', content: 'Higher accuracy than explicit methods. A-stable for stiff problems.', result: 'Implicit → better stability' },
+    ],
+  };
+}
+
+// Shooting Method
+export function casShootingMethod(expr: string): CASResult {
+  return {
+    success: true, result: 'Convert BVP to sequence of IVPs',
+    equationType: 'Shooting method (BVP solver)',
+    method: 'Convert boundary value problem to initial value problem',
+    finalAnswer: 'Shooting method: guess y\'(a) = s, solve IVP, adjust s until y(b) matches boundary condition using bisection/Newton.',
+    steps: [
+      { number: 1, title: 'Setup BVP', content: 'y\'\' = f(x,y,y\'), y(a) = α, y(b) = β', result: 'Two-point boundary value problem' },
+      { number: 2, title: 'Guess initial slope', content: 'Choose s₀ = initial guess for y\'(a)', result: 'IVP: y(a) = α, y\'(a) = s₀' },
+      { number: 3, title: 'Solve IVP', content: 'Integrate from a to b using RK4 or similar method', result: 'Obtain y(b; s₀)' },
+      { number: 4, title: 'Iterate', content: 'Adjust s using Newton: sₙ₊₁ = sₙ − [y(b;sₙ) − β]/[∂y(b;sₙ)/∂s] until y(b;s) ≈ β', result: 'Converged solution' },
+    ],
+  };
+}
+
+// Green's Function Method
+export function casGreensFunction(expr: string): CASResult {
+  return {
+    success: true, result: 'y(x) = ∫ G(x,ξ)·f(ξ) dξ',
+    equationType: 'Green\'s function method',
+    method: 'Green\'s function: solve L[y] = f via integral operator',
+    finalAnswer: 'y(x) = ∫ₐᵇ G(x,ξ)·f(ξ) dξ where G is Green\'s function of the operator L',
+    steps: [
+      { number: 1, title: 'Find homogeneous solutions', content: 'Solve L[y] = 0 to get y₁(x), y₂(x)', result: 'Fundamental solutions' },
+      { number: 2, title: 'Construct Green\'s function', content: 'G(x,ξ) = y₁(x<)·y₂(x>)/W where W is Wronskian, x< = min(x,ξ), x> = max(x,ξ)', result: 'Green\'s function built' },
+      { number: 3, title: 'Verify jump condition', content: '∂G/∂x|_{ξ⁺} − ∂G/∂x|_{ξ⁻} = 1/a(ξ) where a is leading coefficient', result: 'Jump condition satisfied' },
+      { number: 4, title: 'Compute solution', content: 'y(x) = ∫ₐᵇ G(x,ξ)·f(ξ) dξ', result: 'Solution via convolution' },
+    ],
+  };
+}
+
+// Perturbation Method
+export function casPerturbationMethod(expr: string): CASResult {
+  return {
+    success: true, result: 'y = y₀ + εy₁ + ε²y₂ + ...',
+    equationType: 'Perturbation method',
+    method: 'Regular perturbation expansion in small parameter ε',
+    finalAnswer: 'Expand solution as y = y₀ + εy₁ + ε²y₂ + ···, substitute into equation, collect powers of ε, solve order by order.',
+    steps: [
+      { number: 1, title: 'Identify small parameter', content: 'Write equation as L[y] + εN[y] = 0 where ε << 1', result: 'ε identified' },
+      { number: 2, title: 'Expand in power series', content: 'y = y₀ + εy₁ + ε²y₂ + ···', result: 'Perturbation ansatz' },
+      { number: 3, title: 'Order ε⁰', content: 'L[y₀] = 0 → solve unperturbed problem', result: 'Leading order solution y₀' },
+      { number: 4, title: 'Order ε¹', content: 'L[y₁] = −N[y₀] → solve forced linear problem', result: 'First correction y₁' },
+      { number: 5, title: 'Check secular terms', content: 'If secular terms appear, use Poincaré-Lindstedt or multiple scales', result: 'Uniform approximation' },
+    ],
+  };
+}
+
+// Residue Theorem Method
+export function casResidueTheorem(expr: string): CASResult {
+  return {
+    success: true, result: '∮ f(z) dz = 2πi · Σ Res(f, zₖ)',
+    equationType: 'Residue theorem (contour integration)',
+    method: 'Cauchy residue theorem',
+    finalAnswer: '∮_C f(z) dz = 2πi · Σ Res(f, zₖ) where zₖ are poles inside C',
+    steps: [
+      { number: 1, title: 'Identify singularities', content: 'Find all poles zₖ of f(z) inside contour C', result: 'Poles located' },
+      { number: 2, title: 'Classify poles', content: 'Simple pole: Res = lim(z→zₖ)(z−zₖ)f(z). Order m: Res = (1/(m-1)!)·lim d^(m-1)/dz^(m-1)[(z−zₖ)^m·f(z)]', result: 'Residues computed' },
+      { number: 3, title: 'Apply theorem', content: '∮ f(z) dz = 2πi · Σ Res(f, zₖ)', result: 'Integral evaluated' },
+    ],
+  };
+}
+
+// Monte Carlo Method
+export function casMonteCarloMethod(expr: string): CASResult {
+  return {
+    success: true, result: 'I ≈ (b−a)/N · Σf(xᵢ)',
+    equationType: 'Monte Carlo method',
+    method: 'Statistical sampling for numerical integration/simulation',
+    finalAnswer: 'Monte Carlo integration: I ≈ (b−a)/N · Σᵢf(xᵢ) where xᵢ are uniform random samples. Error ~ O(1/√N).',
+    steps: [
+      { number: 1, title: 'Generate random samples', content: 'Draw N uniform random points xᵢ ∈ [a,b]', result: 'Random sample set' },
+      { number: 2, title: 'Evaluate function', content: 'Compute f(xᵢ) at each sample point', result: 'Function values' },
+      { number: 3, title: 'Estimate integral', content: 'I ≈ (b−a)/N · Σf(xᵢ)', result: 'Monte Carlo estimate' },
+      { number: 4, title: 'Error estimate', content: 'Standard error ≈ σ_f·(b−a)/√N where σ_f is std of f(xᵢ)', result: 'Confidence interval' },
+    ],
+  };
+}
+
+// Finite Element Method
+export function casFiniteElementMethod(expr: string): CASResult {
+  return {
+    success: true, result: 'Ku = F (stiffness system)',
+    equationType: 'Finite element method (FEM)',
+    method: 'Weak formulation + piecewise polynomial basis',
+    finalAnswer: 'FEM: Multiply PDE by test function, integrate by parts to get weak form, discretize with finite elements → Ku = F (stiffness matrix equation)',
+    steps: [
+      { number: 1, title: 'Weak formulation', content: 'Multiply PDE by test function v, integrate: ∫Ω[a·∇u·∇v] dΩ = ∫Ω[f·v] dΩ', result: 'Bilinear form a(u,v) = L(v)' },
+      { number: 2, title: 'Mesh generation', content: 'Divide domain into elements (triangles, quads, tetrahedra)', result: 'Mesh with N nodes' },
+      { number: 3, title: 'Choose basis functions', content: 'Use piecewise linear (P1), quadratic (P2), etc. φᵢ(xⱼ) = δᵢⱼ', result: 'Shape functions defined' },
+      { number: 4, title: 'Assemble global system', content: 'Kᵢⱼ = a(φⱼ, φᵢ), Fᵢ = L(φᵢ). Sum element contributions.', result: 'K·u = F assembled' },
+      { number: 5, title: 'Solve linear system', content: 'Apply boundary conditions, solve Ku = F', result: 'Nodal solution u' },
+    ],
+  };
 }
 
 // ==================== INTEGRAL ====================

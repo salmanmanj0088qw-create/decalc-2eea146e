@@ -12,8 +12,8 @@ const PartialDerivativeCalculatorPage = () => {
       exampleEquation="f(x,y) = x³y² + 2xy − sin(xy)"
       exampleDescription="Find ∂f/∂x and ∂f/∂y for the function f(x,y) = x³y² + 2xy − sin(xy)."
       steps={[
-        { number: 1, title: "Find ∂f/∂x", content: "Differentiate with respect to x, treating y as a constant.", result: "∂f/∂x = 3x²y² + 2y − y·cos(xy)" },
-        { number: 2, title: "Find ∂f/∂y", content: "Differentiate with respect to y, treating x as a constant.", result: "∂f/∂y = 2x³y + 2x − x·cos(xy)" },
+        { number: 1, title: "Find ∂f/∂x", content: "Differentiate with respect to x, treating y as a constant: d/dx[x³y²] = 3x²y², d/dx[2xy] = 2y, d/dx[sin(xy)] = y·cos(xy).", result: "∂f/∂x = 3x²y² + 2y − y·cos(xy)" },
+        { number: 2, title: "Find ∂f/∂y", content: "Differentiate with respect to y, treating x as a constant: d/dy[x³y²] = 2x³y, d/dy[2xy] = 2x, d/dy[sin(xy)] = x·cos(xy).", result: "∂f/∂y = 2x³y + 2x − x·cos(xy)" },
         { number: 3, title: "Verify mixed partials (Clairaut's theorem)", content: "Confirm ∂²f/∂x∂y = ∂²f/∂y∂x for consistency.", result: "∂²f/∂x∂y = 6x²y + 2 − cos(xy) + xy·sin(xy)  ✓" },
       ]}
       finalAnswer="∂f/∂x = 3x²y² + 2y − y·cos(xy),  ∂f/∂y = 2x³y + 2x − x·cos(xy)"

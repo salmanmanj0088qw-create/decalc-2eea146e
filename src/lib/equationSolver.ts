@@ -3,7 +3,7 @@
 // Pattern matching provides structured step-by-step fallback
 // Supports 50+ equation types with real symbolic answers
 
-import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, casDefiniteIntegral, casTrigEquation, casLogExpEquation, casSummation, casSystemOfEquations, casHyperbolicDerivative, casInverseLaplace, casFourierTransform, casZTransform, casNewtonRaphson, casRungeKutta, casFiniteDifference, casPDE, casLagrangeMultiplier, casGradientDescent, casLinearProgramming, casIntegralEquation, casRecurrence, casSpecialFunction, casStatistics, casProduct, casCubicEquation, casQuarticEquation, casRationalEquation, casRadicalEquation, casAbsoluteValueEquation, casBisectionMethod, casSecantMethod, casFixedPointIteration, casModifiedEuler, casBesselFunction, casAiryFunction, casPhasePlane, casPDEClassification, casSignFunction, casPiecewiseFunction, casNonlinearRecurrence } from './casEngine';
+import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, casDefiniteIntegral, casTrigEquation, casLogExpEquation, casSummation, casSystemOfEquations, casHyperbolicDerivative, casInverseLaplace, casFourierTransform, casZTransform, casNewtonRaphson, casRungeKutta, casFiniteDifference, casPDE, casLagrangeMultiplier, casGradientDescent, casLinearProgramming, casIntegralEquation, casRecurrence, casSpecialFunction, casStatistics, casProduct, casCubicEquation, casQuarticEquation, casRationalEquation, casRadicalEquation, casAbsoluteValueEquation, casBisectionMethod, casSecantMethod, casFixedPointIteration, casModifiedEuler, casBesselFunction, casAiryFunction, casPhasePlane, casPDEClassification, casSignFunction, casPiecewiseFunction, casNonlinearRecurrence, casPartialDerivative, casAbsDerivative, casAdamsBashforth, casAdamsMoulton, casShootingMethod, casGreensFunction, casPerturbationMethod, casResidueTheorem, casMonteCarloMethod, casFiniteElementMethod } from './casEngine';
 
 export interface SolverStep {
   number: number;
@@ -289,6 +289,12 @@ export function solveEquation(equation: string): SolverResult {
     if (statResult.success) return { steps: statResult.steps || [], finalAnswer: statResult.finalAnswer || '', equationType: statResult.equationType, method: statResult.method };
   }
 
+  // ======== FINITE ELEMENT METHOD (before PDE to avoid false match) ========
+  if (n.includes("finite element") || n.includes("fem method")) {
+    const feResult = casFiniteElementMethod(trimmed);
+    if (feResult.success) return { steps: feResult.steps || [], finalAnswer: feResult.finalAnswer || '', equationType: feResult.equationType, method: feResult.method };
+  }
+
   // ======== PDE (heat, wave, laplace equation) ========
   if (n.includes("heat equation") || n.includes("wave equation") || n.includes("laplace equation") || n.includes("pde") || (n.includes("u_t") && n.includes("u_xx"))) {
     const pdeResult = casPDE(trimmed);
@@ -392,9 +398,57 @@ export function solveEquation(equation: string): SolverResult {
   }
 
   // ======== FINITE DIFFERENCE ========
-  if (n.includes("finite difference")) {
+  if (n.includes("finite difference") && !n.includes("finite element")) {
     const fdResult = casFiniteDifference(trimmed);
     if (fdResult.success) return { steps: fdResult.steps || [], finalAnswer: fdResult.finalAnswer || '', equationType: fdResult.equationType, method: fdResult.method };
+  }
+
+  // ======== ADAMS-BASHFORTH ========
+  if (n.includes("adams") && n.includes("bashforth")) {
+    const abResult = casAdamsBashforth(trimmed);
+    if (abResult.success) return { steps: abResult.steps || [], finalAnswer: abResult.finalAnswer || '', equationType: abResult.equationType, method: abResult.method };
+  }
+
+  // ======== ADAMS-MOULTON ========
+  if (n.includes("adams") && n.includes("moulton")) {
+    const amResult = casAdamsMoulton(trimmed);
+    if (amResult.success) return { steps: amResult.steps || [], finalAnswer: amResult.finalAnswer || '', equationType: amResult.equationType, method: amResult.method };
+  }
+
+  // ======== SHOOTING METHOD ========
+  if (n.includes("shooting") && n.includes("method")) {
+    const smResult = casShootingMethod(trimmed);
+    if (smResult.success) return { steps: smResult.steps || [], finalAnswer: smResult.finalAnswer || '', equationType: smResult.equationType, method: smResult.method };
+  }
+
+  // ======== GREEN'S FUNCTION ========
+  if (n.includes("green") && n.includes("function")) {
+    const gfResult = casGreensFunction(trimmed);
+    if (gfResult.success) return { steps: gfResult.steps || [], finalAnswer: gfResult.finalAnswer || '', equationType: gfResult.equationType, method: gfResult.method };
+  }
+
+  // ======== PERTURBATION METHOD ========
+  if (n.includes("perturbation") && n.includes("method")) {
+    const ptResult = casPerturbationMethod(trimmed);
+    if (ptResult.success) return { steps: ptResult.steps || [], finalAnswer: ptResult.finalAnswer || '', equationType: ptResult.equationType, method: ptResult.method };
+  }
+
+  // ======== RESIDUE THEOREM ========
+  if (n.includes("residue") && (n.includes("theorem") || n.includes("method"))) {
+    const rtResult = casResidueTheorem(trimmed);
+    if (rtResult.success) return { steps: rtResult.steps || [], finalAnswer: rtResult.finalAnswer || '', equationType: rtResult.equationType, method: rtResult.method };
+  }
+
+  // ======== MONTE CARLO METHOD ========
+  if (n.includes("monte") && n.includes("carlo")) {
+    const mcResult = casMonteCarloMethod(trimmed);
+    if (mcResult.success) return { steps: mcResult.steps || [], finalAnswer: mcResult.finalAnswer || '', equationType: mcResult.equationType, method: mcResult.method };
+  }
+
+  // ======== FINITE ELEMENT METHOD ========
+  if (n.includes("finite element") || n.includes("fem method")) {
+    const feResult = casFiniteElementMethod(trimmed);
+    if (feResult.success) return { steps: feResult.steps || [], finalAnswer: feResult.finalAnswer || '', equationType: feResult.equationType, method: feResult.method };
   }
 
   // ======== LAGRANGE MULTIPLIER ========
@@ -457,9 +511,16 @@ export function solveEquation(equation: string): SolverResult {
     return solveLaplace(trimmed, n);
   }
 
-  // ======== PARTIAL DERIVATIVE ========
-  if (n.includes("∂") || n.includes("partial") || (n.includes("d/dx") && n.includes("y")) || (n.includes("d/dy") && n.includes("x"))) {
-    return solvePartialDerivative(trimmed, n);
+  // ======== PARTIAL DERIVATIVE (CAS-based) ========
+  if (n.includes("∂") || n.includes("partial") || (n.includes("d/dx") && (n.includes("y") || n.includes("z"))) || (n.includes("d/dy") && n.includes("x")) || (n.includes("d/dz"))) {
+    const pdResult = casPartialDerivative(trimmed);
+    if (pdResult.success) return { steps: pdResult.steps || [], finalAnswer: pdResult.finalAnswer || '', equationType: pdResult.equationType, method: pdResult.method };
+  }
+
+  // ======== ABS DERIVATIVE ========
+  if ((n.includes("abs(") || n.includes("|")) && (n.includes("derivative") || n.includes("d/dx") || n.includes("differentiate"))) {
+    const absResult = casAbsDerivative(trimmed);
+    if (absResult.success) return { steps: absResult.steps || [], finalAnswer: absResult.finalAnswer || '', equationType: absResult.equationType, method: absResult.method };
   }
 
   // ======== CHAIN RULE ========
@@ -2498,91 +2559,16 @@ function tryBroadSeparable(eq: string, n: string): SolverResult | null {
 
 // ======================================================================
 // PARTIAL DERIVATIVE — computes for polynomial-like functions
-// ======================================================================
-
+// solvePartialDerivative is now handled by casPartialDerivative in casEngine.ts
+// This function is kept as a no-op fallback
 function solvePartialDerivative(eq: string, n: string): SolverResult {
-  // ∂/∂x of x²y or similar
-  const wrtX = n.includes("d/dx") || n.includes("∂/∂x") || n.includes("partialx") || n.includes("withrespecttox");
-  const wrtY = n.includes("d/dy") || n.includes("∂/∂y") || n.includes("partialy") || n.includes("withrespecttoy");
-  
-  if (n.includes("x²y") || n.includes("x^2y") || n.includes("x^2*y")) {
-    if (wrtX || !wrtY) {
-      return {
-        steps: [
-          { number: 1, title: "Identify variable", content: "Differentiating x²y with respect to x.", result: "y is treated as constant" },
-          { number: 2, title: "Apply power rule to x", content: "∂/∂x[x²y] = y · ∂/∂x[x²] = y · 2x", result: "2xy" },
-        ],
-        finalAnswer: "∂/∂x[x²y] = 2xy",
-      };
-    } else {
-      return {
-        steps: [
-          { number: 1, title: "Identify variable", content: "Differentiating x²y with respect to y.", result: "x² is treated as constant" },
-          { number: 2, title: "Apply", content: "∂/∂y[x²y] = x² · ∂/∂y[y] = x²", result: "x²" },
-        ],
-        finalAnswer: "∂/∂y[x²y] = x²",
-      };
-    }
-  }
-  if (n.includes("x²+y²") || n.includes("x^2+y^2")) {
-    if (wrtX || !wrtY) {
-      return {
-        steps: [
-          { number: 1, title: "Differentiate w.r.t. x", content: "∂/∂x[x² + y²] = 2x + 0", result: "y² is constant w.r.t. x" },
-        ],
-        finalAnswer: "∂/∂x[x² + y²] = 2x",
-      };
-    } else {
-      return {
-        steps: [
-          { number: 1, title: "Differentiate w.r.t. y", content: "∂/∂y[x² + y²] = 0 + 2y", result: "x² is constant w.r.t. y" },
-        ],
-        finalAnswer: "∂/∂y[x² + y²] = 2y",
-      };
-    }
-  }
-  if (n.includes("xy²") || n.includes("x*y^2") || n.includes("xy^2")) {
-    if (wrtX || !wrtY) {
-      return {
-        steps: [
-          { number: 1, title: "Differentiate w.r.t. x", content: "∂/∂x[xy²] = y² (treat y as constant)", result: "y²" },
-        ],
-        finalAnswer: "∂/∂x[xy²] = y²",
-      };
-    } else {
-      return {
-        steps: [
-          { number: 1, title: "Differentiate w.r.t. y", content: "∂/∂y[xy²] = x · 2y = 2xy", result: "2xy" },
-        ],
-        finalAnswer: "∂/∂y[xy²] = 2xy",
-      };
-    }
-  }
-  if (n.includes("x³y²") || n.includes("x^3y^2") || n.includes("x^3*y^2")) {
-    if (wrtX || !wrtY) {
-      return {
-        steps: [
-          { number: 1, title: "Differentiate w.r.t. x", content: "∂/∂x[x³y²] = y²·3x² = 3x²y²", result: "3x²y²" },
-        ],
-        finalAnswer: "∂/∂x[x³y²] = 3x²y²",
-      };
-    } else {
-      return {
-        steps: [
-          { number: 1, title: "Differentiate w.r.t. y", content: "∂/∂y[x³y²] = x³·2y = 2x³y", result: "2x³y" },
-        ],
-        finalAnswer: "∂/∂y[x³y²] = 2x³y",
-      };
-    }
-  }
-  
+  // All partial derivative logic now uses CAS engine (casPartialDerivative)
+  // This should never be reached as the dispatcher routes to CAS first
   return {
     steps: [
-      { number: 1, title: "Identify the variable", content: `From: ${eq}. Determine which variable to differentiate w.r.t.`, result: "Variable identified" },
-      { number: 2, title: "Treat other variables as constants", content: "Hold all other variables constant while differentiating.", result: "Constants identified" },
-      { number: 3, title: "Apply differentiation rules", content: "Use power rule, chain rule, etc.", result: "Partial derivative computed" },
+      { number: 1, title: "CAS partial derivative", content: `Processing: ${eq}`, result: "Use CAS engine" },
     ],
-    finalAnswer: "Enter something like '∂/∂x x²y' or 'partial derivative of x³y² with respect to x' for a computed result",
+    finalAnswer: "Enter '∂/∂x x³y²' or 'partial derivative of x²y with respect to x'",
   };
 }
 
