@@ -457,9 +457,16 @@ export function solveEquation(equation: string): SolverResult {
     return solveLaplace(trimmed, n);
   }
 
-  // ======== PARTIAL DERIVATIVE ========
-  if (n.includes("∂") || n.includes("partial") || (n.includes("d/dx") && n.includes("y")) || (n.includes("d/dy") && n.includes("x"))) {
-    return solvePartialDerivative(trimmed, n);
+  // ======== PARTIAL DERIVATIVE (CAS-based) ========
+  if (n.includes("∂") || n.includes("partial") || (n.includes("d/dx") && (n.includes("y") || n.includes("z"))) || (n.includes("d/dy") && n.includes("x")) || (n.includes("d/dz"))) {
+    const pdResult = casPartialDerivative(trimmed);
+    if (pdResult.success) return { steps: pdResult.steps || [], finalAnswer: pdResult.finalAnswer || '', equationType: pdResult.equationType, method: pdResult.method };
+  }
+
+  // ======== ABS DERIVATIVE ========
+  if ((n.includes("abs(") || n.includes("|")) && (n.includes("derivative") || n.includes("d/dx") || n.includes("differentiate"))) {
+    const absResult = casAbsDerivative(trimmed);
+    if (absResult.success) return { steps: absResult.steps || [], finalAnswer: absResult.finalAnswer || '', equationType: absResult.equationType, method: absResult.method };
   }
 
   // ======== CHAIN RULE ========
