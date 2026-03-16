@@ -115,7 +115,7 @@ describe("New Solving Methods", () => {
   });
 
   it("Finite element method", () => {
-    const r = solveEquation("finite element method");
+    const r = solveEquation("finite element method for PDE");
     expect(r.equationType).toContain("Finite element");
   });
 });
