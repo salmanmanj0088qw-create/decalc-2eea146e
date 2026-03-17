@@ -8,6 +8,8 @@ interface DynamicEquationInputProps {
   placeholder?: string;
   buttonLabel?: string;
   onSolved?: (result: SolverResult) => void;
+  /** When set, the component auto-prefixes user input so it routes to the correct CAS solver */
+  solverContext?: 'partial-derivative' | 'derivative' | 'integral' | 'general';
 }
 
 const SYMBOL_GROUPS = [
@@ -34,24 +36,34 @@ const EXAMPLE_EQUATIONS = [
   "Gamma(5)",
 ];
 
-const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved }: DynamicEquationInputProps) => {
+const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general' }: DynamicEquationInputProps) => {
   const [equation, setEquation] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SolverResult | null>(null);
   const [showToolbar, setShowToolbar] = useState(false);
   const [showExamples, setShowExamples] = useState(false);
+  const [partialVar, setPartialVar] = useState("x");
 
   const handleSolve = useCallback(() => {
     const input = equation.trim();
     if (!input) return;
     setIsLoading(true);
     setTimeout(() => {
-      const solved = solveEquation(input);
+      let solveInput = input;
+      // If on partial derivative page, auto-prefix so it routes to casPartialDerivative
+      if (solverContext === 'partial-derivative') {
+        const n = input.toLowerCase();
+        const alreadyHasPartial = n.includes("∂") || n.includes("partial") || /d\/d[a-z]/.test(n);
+        if (!alreadyHasPartial) {
+          solveInput = `∂/∂${partialVar} ${input}`;
+        }
+      }
+      const solved = solveEquation(solveInput);
       setResult(solved);
       onSolved?.(solved);
       setIsLoading(false);
     }, 400);
-  }, [equation, onSolved]);
+  }, [equation, onSolved, solverContext, partialVar]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") handleSolve();
@@ -78,6 +90,19 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             className="flex-1 h-14 px-5 rounded-lg border border-input bg-background font-mono text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-all"
             aria-label="Equation input"
           />
+          {solverContext === 'partial-derivative' && (
+            <select
+              value={partialVar}
+              onChange={(e) => setPartialVar(e.target.value)}
+              className="h-14 px-3 rounded-lg border border-input bg-background text-foreground font-mono text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              aria-label="Variable to differentiate with respect to"
+            >
+              <option value="x">∂/∂x</option>
+              <option value="y">∂/∂y</option>
+              <option value="z">∂/∂z</option>
+              <option value="t">∂/∂t</option>
+            </select>
+          )}
           <Button
             variant="solve"
             size="xl"
