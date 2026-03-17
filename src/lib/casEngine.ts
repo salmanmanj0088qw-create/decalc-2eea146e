@@ -105,7 +105,7 @@ function formatTextbook(expr: string): string {
   return s;
 }
 
-
+function fmtNum(v: number): string {
   return Number.isInteger(v) ? String(v) : v.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
 }
 
