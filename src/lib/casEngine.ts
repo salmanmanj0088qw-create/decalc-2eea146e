@@ -85,22 +85,87 @@ function cleanExpr(raw: string, ...prefixes: RegExp[]): string {
     .replace(/\]$/, '')
     .trim();
 }
+/** 
+ * Expand and format CAS output into textbook-style notation.
+ * Distributes products like y*(2 - cos(xy)) → 2y - y·cos(xy)
+ */
+function expandAndFormat(node: MathNode): string {
+  // Try Algebrite expand first for full distribution
+  const raw = node.toString();
+  let expanded = raw;
+  try {
+    const algMod = alg();
+    if (algMod) {
+      const algResult = algMod.run(`expand(${raw})`);
+      if (algResult && algResult !== 'Stop' && !algResult.toLowerCase().includes('error') && algResult !== 'nil') {
+        expanded = algResult;
+      }
+    }
+  } catch { /* use raw */ }
+  
+  // If Algebrite didn't change it (still has factored form), try manual distribution
+  // Pattern: coeff * (a + b + ...) → coeff*a + coeff*b
+  expanded = expanded.replace(/(-?\w[\w^]*)\s*\*\s*\(([^)]+)\)/g, (_m, coeff, inner) => {
+    const terms = splitTerms(inner);
+    return terms.map((t, i) => {
+      const trimT = t.trim();
+      if (i === 0) return `${coeff}·${wrapIfNeeded(trimT)}`;
+      // Preserve the sign
+      if (trimT.startsWith('-')) return ` - ${coeff}·${wrapIfNeeded(trimT.slice(1).trim())}`;
+      return ` + ${coeff}·${wrapIfNeeded(trimT)}`;
+    }).join('');
+  });
+
+  return formatTextbook(expanded);
+}
+
+/** Split expression string into additive terms respecting parentheses */
+function splitTerms(expr: string): string[] {
+  const terms: string[] = [];
+  let depth = 0, current = '';
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i];
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (depth === 0 && (ch === '+' || ch === '-') && i > 0) {
+      terms.push(current.trim());
+      current = ch === '-' ? '-' : '';
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) terms.push(current.trim());
+  return terms;
+}
+
+function wrapIfNeeded(s: string): string {
+  // If s contains + or - at top level, wrap in parens
+  let depth = 0;
+  for (let i = 1; i < s.length; i++) {
+    if (s[i] === '(') depth++;
+    if (s[i] === ')') depth--;
+    if (depth === 0 && (s[i] === '+' || s[i] === '-')) return `(${s})`;
+  }
+  return s;
+}
+
 /** Format CAS output into cleaner textbook-style notation */
 function formatTextbook(expr: string): string {
   let s = expr;
   // "x ^ 2" → "x^2"
   s = s.replace(/\s*\^\s*/g, '^');
-  // "3 * x^2 * y^2" → "3x^2y^2" (remove * between coefficient/vars)
+  // "3 * x^2" → "3x^2"
   s = s.replace(/(\d)\s*\*\s*([a-z])/gi, '$1$2');
-  s = s.replace(/([a-z](?:\^\d+)?)\s*\*\s*([a-z])/gi, '$1$2');
-  // Repeated pass for chains like "3 * x^2 * y^2"
-  s = s.replace(/([a-z](?:\^\d+)?)\s*\*\s*([a-z])/gi, '$1$2');
-  // "cos(x * y)" → "cos(xy)" inside function args
+  // "x^2 * y" → "x^2·y" (use middle dot for variable multiplication)
+  s = s.replace(/([a-z](?:\^\d+)?)\s*\*\s*([a-z])/gi, '$1·$2');
+  s = s.replace(/([a-z](?:\^\d+)?)\s*\*\s*([a-z])/gi, '$1·$2'); // second pass
+  // Fix var immediately before function: "xcos" → "x·cos", "ysin" → "y·sin"
+  s = s.replace(/([a-z](?:\^\d+)?)((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()/gi, '$1·$2');
+  // Clean "cos(x * y)" → "cos(xy)" inside function args
   s = s.replace(/((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()([^)]+)\)/gi, (_m, fn, inner) => {
     const cleanInner = inner.replace(/\s*\*\s*/g, '');
     return fn + cleanInner + ')';
   });
-  // Clean up leading "+ " or trailing spaces
   s = s.replace(/^\+\s*/, '').trim();
   return s;
 }
