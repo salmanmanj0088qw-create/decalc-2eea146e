@@ -353,27 +353,8 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
     const derivative = math.derivative(node, variable);
     const simplified = math.simplify(derivative);
 
-    // Expand the result so factored forms like y*(2-cos(xy)) become 2y - y*cos(xy)
-    let result: string;
-    try {
-      // Use Algebrite to expand if available, otherwise try mathjs expand rules
-      const algMod = alg();
-      if (algMod) {
-        const expanded = algMod.run(`expand(${simplified.toString()})`);
-        if (expanded && expanded !== 'Stop' && !expanded.includes('error')) {
-          result = expanded;
-        } else {
-          result = simplified.toString();
-        }
-      } else {
-        result = simplified.toString();
-      }
-    } catch {
-      result = simplified.toString();
-    }
-
-    // Format result for cleaner textbook-style display
-    result = formatTextbook(result);
+    // Expand and format for textbook display
+    const result = expandAndFormat(simplified);
 
     // Numerical verification with multivariate scope
     let verified = true;
