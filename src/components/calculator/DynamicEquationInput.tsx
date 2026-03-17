@@ -90,6 +90,19 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             className="flex-1 h-14 px-5 rounded-lg border border-input bg-background font-mono text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-all"
             aria-label="Equation input"
           />
+          {solverContext === 'partial-derivative' && (
+            <select
+              value={partialVar}
+              onChange={(e) => setPartialVar(e.target.value)}
+              className="h-14 px-3 rounded-lg border border-input bg-background text-foreground font-mono text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              aria-label="Variable to differentiate with respect to"
+            >
+              <option value="x">∂/∂x</option>
+              <option value="y">∂/∂y</option>
+              <option value="z">∂/∂z</option>
+              <option value="t">∂/∂t</option>
+            </select>
+          )}
           <Button
             variant="solve"
             size="xl"
