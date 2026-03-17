@@ -36,24 +36,34 @@ const EXAMPLE_EQUATIONS = [
   "Gamma(5)",
 ];
 
-const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved }: DynamicEquationInputProps) => {
+const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general' }: DynamicEquationInputProps) => {
   const [equation, setEquation] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SolverResult | null>(null);
   const [showToolbar, setShowToolbar] = useState(false);
   const [showExamples, setShowExamples] = useState(false);
+  const [partialVar, setPartialVar] = useState("x");
 
   const handleSolve = useCallback(() => {
     const input = equation.trim();
     if (!input) return;
     setIsLoading(true);
     setTimeout(() => {
-      const solved = solveEquation(input);
+      let solveInput = input;
+      // If on partial derivative page, auto-prefix so it routes to casPartialDerivative
+      if (solverContext === 'partial-derivative') {
+        const n = input.toLowerCase();
+        const alreadyHasPartial = n.includes("∂") || n.includes("partial") || /d\/d[a-z]/.test(n);
+        if (!alreadyHasPartial) {
+          solveInput = `∂/∂${partialVar} ${input}`;
+        }
+      }
+      const solved = solveEquation(solveInput);
       setResult(solved);
       onSolved?.(solved);
       setIsLoading(false);
     }, 400);
-  }, [equation, onSolved]);
+  }, [equation, onSolved, solverContext, partialVar]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") handleSolve();
