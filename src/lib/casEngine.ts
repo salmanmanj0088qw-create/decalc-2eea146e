@@ -268,7 +268,28 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
     const node = math.parse(mathjsExpr);
     const derivative = math.derivative(node, variable);
     const simplified = math.simplify(derivative);
-    const result = simplified.toString();
+
+    // Expand the result so factored forms like y*(2-cos(xy)) become 2y - y*cos(xy)
+    let result: string;
+    try {
+      // Use Algebrite to expand if available, otherwise try mathjs expand rules
+      const algMod = alg();
+      if (algMod) {
+        const expanded = algMod.run(`expand(${simplified.toString()})`);
+        if (expanded && expanded !== 'Stop' && !expanded.includes('error')) {
+          result = expanded;
+        } else {
+          result = simplified.toString();
+        }
+      } else {
+        result = simplified.toString();
+      }
+    } catch {
+      result = simplified.toString();
+    }
+
+    // Format result for cleaner textbook-style display
+    result = formatTextbook(result);
 
     // Numerical verification with multivariate scope
     let verified = true;
@@ -295,7 +316,7 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
       { number: 1, title: 'Identify expression and variable', content: `f(${[...allVars].join(',')}) = ${funcExpr}. Differentiate with respect to ${variable}.`, result: constVarsStr || 'Single-variable differentiation' },
       { number: 2, title: 'Apply differentiation rules', content: `For each term, apply power rule d/d${variable}[${variable}^a] = a·${variable}^(a−1), chain rule for composed functions, keeping other variables constant.`, result: 'Rules applied term by term' },
       { number: 3, title: 'Compute partial derivative', content: `∂f/∂${variable} = ${result}`, result },
-      { number: 4, title: 'Simplify', content: 'Combine like terms.', result },
+      { number: 4, title: 'Simplify', content: 'Combine like terms and expand.', result },
     ];
     if (verified) {
       steps.push({ number: 5, title: 'Numerical verification', content: `Checked ∂f/∂${variable} ≈ [f(${variable}+h)−f(${variable}−h)]/(2h) at test points.`, result: '✓ Verified correct' });
