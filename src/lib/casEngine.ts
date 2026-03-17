@@ -85,6 +85,95 @@ function cleanExpr(raw: string, ...prefixes: RegExp[]): string {
     .replace(/\]$/, '')
     .trim();
 }
+/** 
+ * Expand and format CAS output into textbook-style notation.
+ * Distributes products like y*(2 - cos(xy)) → 2y - y·cos(xy)
+ */
+function expandAndFormat(node: MathNode): string {
+  // Try Algebrite expand first for full distribution
+  const raw = node.toString();
+  let expanded = raw;
+  try {
+    const algMod = alg();
+    if (algMod) {
+      const algResult = algMod.run(`expand(${raw})`);
+      if (algResult && algResult !== 'Stop' && !algResult.toLowerCase().includes('error') && algResult !== 'nil') {
+        expanded = algResult;
+      }
+    }
+  } catch { /* use raw */ }
+  
+  // If Algebrite didn't change it (still has factored form), try manual distribution
+  // Pattern: coeff * (a + b + ...) → coeff*a + coeff*b
+  expanded = expanded.replace(/(-?\w[\w^]*)\s*\*\s*\(([^)]+)\)/g, (_m, coeff, inner) => {
+    const terms = splitTerms(inner);
+    return terms.map((t, i) => {
+      const trimT = t.trim();
+      if (i === 0) return `${coeff}·${wrapIfNeeded(trimT)}`;
+      // Preserve the sign
+      if (trimT.startsWith('-')) return ` - ${coeff}·${wrapIfNeeded(trimT.slice(1).trim())}`;
+      return ` + ${coeff}·${wrapIfNeeded(trimT)}`;
+    }).join('');
+  });
+
+  return formatTextbook(expanded);
+}
+
+/** Split expression string into additive terms respecting parentheses */
+function splitTerms(expr: string): string[] {
+  const terms: string[] = [];
+  let depth = 0, current = '';
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i];
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (depth === 0 && (ch === '+' || ch === '-') && i > 0) {
+      terms.push(current.trim());
+      current = ch === '-' ? '-' : '';
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) terms.push(current.trim());
+  return terms;
+}
+
+function wrapIfNeeded(s: string): string {
+  // If s contains + or - at top level, wrap in parens
+  let depth = 0;
+  for (let i = 1; i < s.length; i++) {
+    if (s[i] === '(') depth++;
+    if (s[i] === ')') depth--;
+    if (depth === 0 && (s[i] === '+' || s[i] === '-')) return `(${s})`;
+  }
+  return s;
+}
+
+/** Format CAS output into cleaner textbook-style notation */
+function formatTextbook(expr: string): string {
+  let s = expr;
+  // "x ^ 2" → "x^2"
+  s = s.replace(/\s*\^\s*/g, '^');
+  // Clean function arguments first: "cos(x * y)" → "cos(xy)"
+  s = s.replace(/((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()([^)]+)\)/gi, (_m, fn, inner) => {
+    const cleanInner = inner.replace(/\s*[·*]\s*/g, '');
+    return fn + cleanInner + ')';
+  });
+  // "y·2" → "2y", "x·3" → "3x" (move numeric factor before variable)
+  s = s.replace(/\b([a-z])·(\d+)\b/gi, '$2$1');
+  s = s.replace(/\b([a-z])\s*\*\s*(\d+)\b/gi, '$2$1');
+  // "3 * x" or "2 * x" → "3x"
+  s = s.replace(/(\d+)\s*[·*]\s*([a-z])/gi, '$1$2');
+  // "x^2 * y" → "x^2y" (adjacent variables without dot for clean look)
+  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?(?!\s*\())/gi, '$1$2');
+  // second pass for chains
+  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?(?!\s*\())/gi, '$1$2');
+  // Fix var immediately before function: "xcos" → "x·cos", "ysin" → "y·sin"
+  s = s.replace(/([a-z](?:\^\d+)?)((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()/gi, '$1·$2');
+  // Clean leading "+"
+  s = s.replace(/^\+\s*/, '').trim();
+  return s;
+}
 
 function fmtNum(v: number): string {
   return Number.isInteger(v) ? String(v) : v.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
@@ -268,7 +357,9 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
     const node = math.parse(mathjsExpr);
     const derivative = math.derivative(node, variable);
     const simplified = math.simplify(derivative);
-    const result = simplified.toString();
+
+    // Expand and format for textbook display
+    const result = expandAndFormat(simplified);
 
     // Numerical verification with multivariate scope
     let verified = true;
@@ -295,7 +386,7 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
       { number: 1, title: 'Identify expression and variable', content: `f(${[...allVars].join(',')}) = ${funcExpr}. Differentiate with respect to ${variable}.`, result: constVarsStr || 'Single-variable differentiation' },
       { number: 2, title: 'Apply differentiation rules', content: `For each term, apply power rule d/d${variable}[${variable}^a] = a·${variable}^(a−1), chain rule for composed functions, keeping other variables constant.`, result: 'Rules applied term by term' },
       { number: 3, title: 'Compute partial derivative', content: `∂f/∂${variable} = ${result}`, result },
-      { number: 4, title: 'Simplify', content: 'Combine like terms.', result },
+      { number: 4, title: 'Simplify', content: 'Combine like terms and expand.', result },
     ];
     if (verified) {
       steps.push({ number: 5, title: 'Numerical verification', content: `Checked ∂f/∂${variable} ≈ [f(${variable}+h)−f(${variable}−h)]/(2h) at test points.`, result: '✓ Verified correct' });
