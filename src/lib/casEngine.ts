@@ -85,8 +85,27 @@ function cleanExpr(raw: string, ...prefixes: RegExp[]): string {
     .replace(/\]$/, '')
     .trim();
 }
+/** Format CAS output into cleaner textbook-style notation */
+function formatTextbook(expr: string): string {
+  let s = expr;
+  // "x ^ 2" → "x^2"
+  s = s.replace(/\s*\^\s*/g, '^');
+  // "3 * x^2 * y^2" → "3x^2y^2" (remove * between coefficient/vars)
+  s = s.replace(/(\d)\s*\*\s*([a-z])/gi, '$1$2');
+  s = s.replace(/([a-z](?:\^\d+)?)\s*\*\s*([a-z])/gi, '$1$2');
+  // Repeated pass for chains like "3 * x^2 * y^2"
+  s = s.replace(/([a-z](?:\^\d+)?)\s*\*\s*([a-z])/gi, '$1$2');
+  // "cos(x * y)" → "cos(xy)" inside function args
+  s = s.replace(/((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()([^)]+)\)/gi, (_m, fn, inner) => {
+    const cleanInner = inner.replace(/\s*\*\s*/g, '');
+    return fn + cleanInner + ')';
+  });
+  // Clean up leading "+ " or trailing spaces
+  s = s.replace(/^\+\s*/, '').trim();
+  return s;
+}
 
-function fmtNum(v: number): string {
+
   return Number.isInteger(v) ? String(v) : v.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
 }
 
