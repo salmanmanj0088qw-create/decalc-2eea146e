@@ -154,18 +154,23 @@ function formatTextbook(expr: string): string {
   let s = expr;
   // "x ^ 2" → "x^2"
   s = s.replace(/\s*\^\s*/g, '^');
-  // "3 * x^2" → "3x^2"
-  s = s.replace(/(\d)\s*\*\s*([a-z])/gi, '$1$2');
-  // "x^2 * y" → "x^2·y" (use middle dot for variable multiplication)
-  s = s.replace(/([a-z](?:\^\d+)?)\s*\*\s*([a-z])/gi, '$1·$2');
-  s = s.replace(/([a-z](?:\^\d+)?)\s*\*\s*([a-z])/gi, '$1·$2'); // second pass
-  // Fix var immediately before function: "xcos" → "x·cos", "ysin" → "y·sin"
-  s = s.replace(/([a-z](?:\^\d+)?)((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()/gi, '$1·$2');
-  // Clean "cos(x * y)" → "cos(xy)" inside function args
+  // Clean function arguments first: "cos(x * y)" → "cos(xy)"
   s = s.replace(/((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()([^)]+)\)/gi, (_m, fn, inner) => {
-    const cleanInner = inner.replace(/\s*\*\s*/g, '');
+    const cleanInner = inner.replace(/\s*[·*]\s*/g, '');
     return fn + cleanInner + ')';
   });
+  // "y·2" → "2y", "x·3" → "3x" (move numeric factor before variable)
+  s = s.replace(/\b([a-z])·(\d+)\b/gi, '$2$1');
+  s = s.replace(/\b([a-z])\s*\*\s*(\d+)\b/gi, '$2$1');
+  // "3 * x" or "2 * x" → "3x"
+  s = s.replace(/(\d+)\s*[·*]\s*([a-z])/gi, '$1$2');
+  // "x^2 * y" → "x^2y" (adjacent variables without dot for clean look)
+  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?(?!\s*\())/gi, '$1$2');
+  // second pass for chains
+  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?(?!\s*\())/gi, '$1$2');
+  // Fix var immediately before function: "xcos" → "x·cos", "ysin" → "y·sin"
+  s = s.replace(/([a-z](?:\^\d+)?)((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()/gi, '$1·$2');
+  // Clean leading "+"
   s = s.replace(/^\+\s*/, '').trim();
   return s;
 }
