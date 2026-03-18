@@ -495,7 +495,7 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
       try {
         const ovDeriv = math.derivative(node, ov);
         const ovSimp = math.simplify(ovDeriv);
-        const ovResult = expandAndFormat(ovSimp);
+        const ovResult = orderTextbookTerms(expandAndFormat(ovSimp));
         allPartials.push({ variable: ov, result: ovResult });
         steps.push({
           number: steps.length + 1,
