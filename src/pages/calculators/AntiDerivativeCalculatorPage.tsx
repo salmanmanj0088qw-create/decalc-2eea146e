@@ -64,7 +64,7 @@ const AntiDerivativeCalculatorPage = () => {
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={
-        <DynamicEquationInput placeholder="e.g., integral of 3x² + 2x − 5" buttonLabel="Find Antiderivative" />
+        <DynamicEquationInput placeholder="e.g., integral of 3x² + 2x − 5" buttonLabel="Find Antiderivative" solverContext="integral" />
       }
     />
   );

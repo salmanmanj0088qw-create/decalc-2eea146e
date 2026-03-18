@@ -58,7 +58,7 @@ const QuotientRuleCalculatorPage = () => {
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={
-        <DynamicEquationInput placeholder="e.g., quotient rule (x² + 1)/(x − 3)" buttonLabel="Differentiate" />
+        <DynamicEquationInput placeholder="e.g., quotient rule (x² + 1)/(x − 3)" buttonLabel="Differentiate" solverContext="derivative" />
       }
     />
   );

@@ -64,7 +64,7 @@ const InflectionPointCalculatorPage = () => {
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={
-        <DynamicEquationInput placeholder="e.g., inflection x³ − 3x² + 2" buttonLabel="Find Inflection Points" />
+        <DynamicEquationInput placeholder="e.g., inflection x³ − 3x² + 2" buttonLabel="Find Inflection Points" solverContext="derivative" />
       }
     />
   );

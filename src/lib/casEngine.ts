@@ -389,14 +389,33 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
       { number: 4, title: 'Simplify', content: 'Combine like terms and expand.', result },
     ];
     if (verified) {
-      steps.push({ number: 5, title: 'Numerical verification', content: `Checked ∂f/∂${variable} ≈ [f(${variable}+h)−f(${variable}−h)]/(2h) at test points.`, result: '✓ Verified correct' });
+      steps.push({ number: steps.length + 1, title: 'Numerical verification', content: `Checked ∂f/∂${variable} ≈ [f(${variable}+h)−f(${variable}−h)]/(2h) at test points.`, result: '✓ Verified correct' });
     }
+
+    // Compute ALL other partial derivatives for a complete answer
+    const allPartials: { variable: string; result: string }[] = [{ variable, result }];
+    for (const ov of otherVars) {
+      try {
+        const ovDeriv = math.derivative(node, ov);
+        const ovSimp = math.simplify(ovDeriv);
+        const ovResult = expandAndFormat(ovSimp);
+        allPartials.push({ variable: ov, result: ovResult });
+        steps.push({
+          number: steps.length + 1,
+          title: `Compute ∂f/∂${ov}`,
+          content: `Differentiate with respect to ${ov}, treating ${[...allVars].filter(v => v !== ov).join(', ')} as constant${allVars.size > 2 ? 's' : ''}.`,
+          result: `∂f/∂${ov} = ${ovResult}`,
+        });
+      } catch { /* skip this variable */ }
+    }
+
+    const fullAnswer = allPartials.map(p => `∂f/∂${p.variable} = ${p.result}`).join(',  ');
 
     return {
       success: true, result,
-      equationType: `Partial derivative (∂/∂${variable})`,
-      method: `Symbolic partial differentiation with respect to ${variable}`,
-      finalAnswer: `∂f/∂${variable} = ${result}`,
+      equationType: allPartials.length > 1 ? `Partial derivatives (${allPartials.map(p => `∂/∂${p.variable}`).join(', ')})` : `Partial derivative (∂/∂${variable})`,
+      method: `Symbolic partial differentiation`,
+      finalAnswer: fullAnswer,
       steps,
     };
   } catch { /* fallthrough */ }

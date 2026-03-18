@@ -9,7 +9,7 @@ interface DynamicEquationInputProps {
   buttonLabel?: string;
   onSolved?: (result: SolverResult) => void;
   /** When set, the component auto-prefixes user input so it routes to the correct CAS solver */
-  solverContext?: 'partial-derivative' | 'derivative' | 'integral' | 'general';
+  solverContext?: 'partial-derivative' | 'derivative' | 'integral' | 'implicit-diff' | 'general';
 }
 
 const SYMBOL_GROUPS = [
@@ -50,12 +50,27 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     setIsLoading(true);
     setTimeout(() => {
       let solveInput = input;
-      // If on partial derivative page, auto-prefix so it routes to casPartialDerivative
+      const n = input.toLowerCase();
+      // Auto-prefix based on solver context so plain expressions route correctly
       if (solverContext === 'partial-derivative') {
-        const n = input.toLowerCase();
         const alreadyHasPartial = n.includes("∂") || n.includes("partial") || /d\/d[a-z]/.test(n);
         if (!alreadyHasPartial) {
           solveInput = `∂/∂${partialVar} ${input}`;
+        }
+      } else if (solverContext === 'derivative') {
+        const alreadyHasDeriv = n.includes("derivative") || n.includes("d/dx") || n.includes("differentiate") || n.includes("'");
+        if (!alreadyHasDeriv) {
+          solveInput = `derivative of ${input}`;
+        }
+      } else if (solverContext === 'integral') {
+        const alreadyHasIntegral = n.includes("integral") || n.includes("∫") || n.includes("antiderivative") || n.includes("integrate");
+        if (!alreadyHasIntegral) {
+          solveInput = `∫ ${input} dx`;
+        }
+      } else if (solverContext === 'implicit-diff') {
+        const alreadyHasImplicit = n.includes("implicit") || n.includes("dy/dx");
+        if (!alreadyHasImplicit) {
+          solveInput = `implicit ${input}`;
         }
       }
       const solved = solveEquation(solveInput);
