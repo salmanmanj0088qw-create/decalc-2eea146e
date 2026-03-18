@@ -82,9 +82,37 @@ function cleanExpr(raw: string, ...prefixes: RegExp[]): string {
     .replace(/[²]/g, '^2').replace(/[³]/g, '^3').replace(/[⁴]/g, '^4')
     .replace(/[⁵]/g, '^5').replace(/[⁶]/g, '^6').replace(/[⁷]/g, '^7')
     .replace(/[⁸]/g, '^8').replace(/[⁹]/g, '^9')
+    .replace(/[−–]/g, '-')
     .replace(/\]$/, '')
     .trim();
 }
+
+function normalizeMultivariableProducts(s: string): string {
+  let out = s;
+
+  const functionNames = [
+    'arcsinh', 'arccosh', 'arctanh', 'arccoth', 'arcsech', 'arccsch',
+    'arcsin', 'arccos', 'arctan', 'arccot', 'arcsec', 'arccsc',
+    'sinh', 'cosh', 'tanh', 'coth', 'sech', 'csch',
+    'sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'ln', 'log', 'exp', 'sqrt', 'abs'
+  ];
+
+  const placeholders: string[] = [];
+  out = out.replace(new RegExp(`\\b(${functionNames.join('|')})\\s*\\(`, 'gi'), (_m, fn) => {
+    const idx = placeholders.push(String(fn).toLowerCase()) - 1;
+    return `__fn_${idx}__(`;
+  });
+
+  // xy -> x*y, yz -> y*z, etc. (multivariable calculus context)
+  out = out.replace(/([xyzt])\s*([xyzt])/gi, '$1*$2');
+
+  // 2x -> 2*x
+  out = out.replace(/(\d)\s*([xyzt])/gi, '$1*$2');
+
+  out = out.replace(/__fn_(\d+)__\(/g, (_m, idx) => `${placeholders[Number(idx)]}(`);
+  return out;
+}
+
 /** 
  * Expand and format CAS output into textbook-style notation.
  * Distributes products like y*(2 - cos(xy)) → 2y - y·cos(xy)
@@ -164,15 +192,76 @@ function formatTextbook(expr: string): string {
   s = s.replace(/\b([a-z])\s*\*\s*(\d+)\b/gi, '$2$1');
   // "3 * x" or "2 * x" → "3x"
   s = s.replace(/(\d+)\s*[·*]\s*([a-z])/gi, '$1$2');
-  // "x^2 * y" → "x^2y" (adjacent variables without dot for clean look)
-  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?(?!\s*\())/gi, '$1$2');
-  // second pass for chains
-  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?(?!\s*\())/gi, '$1$2');
+  // "x^2 * y" → "x^2y" (adjacent variable factors only, canonical order)
+  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?)(?![a-z]|\s*\()/gi, (_m, a, b) => {
+    const av = String(a)[0].toLowerCase();
+    const bv = String(b)[0].toLowerCase();
+    return av <= bv ? `${a}${b}` : `${b}${a}`;
+  });
+  // second pass for chains like y*x*z -> x*y*z
+  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?)(?![a-z]|\s*\()/gi, (_m, a, b) => {
+    const av = String(a)[0].toLowerCase();
+    const bv = String(b)[0].toLowerCase();
+    return av <= bv ? `${a}${b}` : `${b}${a}`;
+  });
+  // Canonical adjacent variable order for xyzt terms: y^2x^2 -> x^2y^2
+  s = s.replace(/([xyzt])(\^\d+)?([xyzt])(\^\d+)?/gi, (_m, v1, p1 = '', v2, p2 = '') => {
+    const a = String(v1).toLowerCase();
+    const b = String(v2).toLowerCase();
+    return a <= b ? `${v1}${p1}${v2}${p2}` : `${v2}${p2}${v1}${p1}`;
+  });
+  // Convert explicit variable-function multiplication to dot notation
+  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()/gi, '$1·$2');
   // Fix var immediately before function: "xcos" → "x·cos", "ysin" → "y·sin"
   s = s.replace(/([a-z](?:\^\d+)?)((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()/gi, '$1·$2');
   // Clean leading "+"
   s = s.replace(/^\+\s*/, '').trim();
   return s;
+}
+
+function estimateTermDegree(term: string): number {
+  let degree = 0;
+  const explicitPowers = term.match(/[a-z]\^(\d+)/gi) || [];
+  for (const p of explicitPowers) {
+    const exp = Number(p.split('^')[1]);
+    if (!Number.isNaN(exp)) degree += exp;
+  }
+
+  const bareVars = (term.replace(/[a-z]\^\d+/gi, '').match(/[a-z]/gi) || []).length;
+  degree += bareVars;
+  return degree;
+}
+
+function orderTextbookTerms(expr: string): string {
+  const rawTerms = splitTerms(expr);
+  if (rawTerms.length <= 1) return expr;
+
+  const decorated = rawTerms.map((raw, idx) => {
+    const t = raw.trim();
+    const negative = t.startsWith('-');
+    const core = negative ? t.slice(1).trim() : t;
+    const hasFunction = /(sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\(/i.test(core);
+    return {
+      idx,
+      negative,
+      core,
+      degree: estimateTermDegree(core),
+      hasFunction,
+    };
+  });
+
+  decorated.sort((a, b) => {
+    if (a.hasFunction !== b.hasFunction) return a.hasFunction ? 1 : -1;
+    if (a.degree !== b.degree) return b.degree - a.degree;
+    return a.idx - b.idx;
+  });
+
+  return decorated
+    .map((t, i) => {
+      if (i === 0) return t.negative ? `-${t.core}` : t.core;
+      return t.negative ? ` - ${t.core}` : ` + ${t.core}`;
+    })
+    .join('');
 }
 
 function fmtNum(v: number): string {
@@ -329,6 +418,11 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
   if (/partial\s*z|∂z/i.test(expr)) variable = 'z';
 
   // Clean expression further - remove f(x,y) = prefix
+  const signatureVars = (expr.match(/f\s*\(([^)]+)\)/i)?.[1] || '')
+    .split(',')
+    .map(v => v.trim().toLowerCase())
+    .filter(v => /^[a-z]$/.test(v));
+
   let funcExpr = cleaned
     .replace(/f\s*\([^)]*\)\s*=\s*/i, '')
     .replace(/with\s*respect\s*to\s*[a-z]/i, '')
@@ -338,28 +432,40 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
 
   if (!funcExpr) return { success: false };
 
-  // Detect all variables in expression
-  const allVars = new Set<string>();
-  const varPattern = /\b([a-z])\b(?!\s*\()/gi;
-  let varMatch;
-  const reserved = new Set(['e', 'i', 'π', 'sin', 'cos', 'tan', 'ln', 'log', 'exp', 'sqrt', 'abs', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh']);
-  const tempExpr = funcExpr.replace(/(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|arcsin|arccos|arctan|ln|log|exp|sqrt|abs)\s*\(/gi, '___$1(');
-  while ((varMatch = varPattern.exec(tempExpr)) !== null) {
-    const v = varMatch[1].toLowerCase();
-    if (!reserved.has(v) && v.length === 1) allVars.add(v);
-  }
-  
-  const otherVars = [...allVars].filter(v => v !== variable);
+  // Detect all variables in expression (including adjacent products like xy)
+  const allVars = new Set<string>(signatureVars);
+  const strippedForVars = funcExpr
+    .replace(/\b(?:arcsinh|arccosh|arctanh|arccoth|arcsech|arccsch|arcsin|arccos|arctan|arccot|arcsec|arccsc|sinh|cosh|tanh|coth|sech|csch|sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|abs|pi)\b/gi, ' ')
+    .toLowerCase();
 
-  // Use mathjs to compute partial derivative symbolically
-  const mathjsExpr = normalizeFunctions(funcExpr);
+  for (const ch of strippedForVars.match(/[a-z]/g) || []) {
+    if (ch !== 'e' && ch !== 'i') allVars.add(ch);
+  }
+
+  // Ensure selected variable is always included
+  allVars.add(variable);
+
+  const varPriority = ['x', 'y', 'z', 't'];
+  const orderedVars = [...allVars].sort((a, b) => {
+    const ai = varPriority.indexOf(a);
+    const bi = varPriority.indexOf(b);
+    if (ai === -1 && bi === -1) return a.localeCompare(b);
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
+
+  const otherVars = orderedVars.filter(v => v !== variable);
+
+  // Normalize multivariable products (xy -> x*y) before CAS parsing
+  const mathjsExpr = normalizeFunctions(normalizeMultivariableProducts(funcExpr));
   try {
     const node = math.parse(mathjsExpr);
     const derivative = math.derivative(node, variable);
     const simplified = math.simplify(derivative);
 
     // Expand and format for textbook display
-    const result = expandAndFormat(simplified);
+    const result = orderTextbookTerms(expandAndFormat(simplified));
 
     // Numerical verification with multivariate scope
     let verified = true;
@@ -383,7 +489,7 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
       : '';
 
     const steps: CASStep[] = [
-      { number: 1, title: 'Identify expression and variable', content: `f(${[...allVars].join(',')}) = ${funcExpr}. Differentiate with respect to ${variable}.`, result: constVarsStr || 'Single-variable differentiation' },
+      { number: 1, title: 'Identify expression and variable', content: `f(${orderedVars.join(',')}) = ${funcExpr}. Differentiate with respect to ${variable}.`, result: constVarsStr || 'Single-variable differentiation' },
       { number: 2, title: 'Apply differentiation rules', content: `For each term, apply power rule d/d${variable}[${variable}^a] = a·${variable}^(a−1), chain rule for composed functions, keeping other variables constant.`, result: 'Rules applied term by term' },
       { number: 3, title: 'Compute partial derivative', content: `∂f/∂${variable} = ${result}`, result },
       { number: 4, title: 'Simplify', content: 'Combine like terms and expand.', result },
@@ -398,12 +504,12 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
       try {
         const ovDeriv = math.derivative(node, ov);
         const ovSimp = math.simplify(ovDeriv);
-        const ovResult = expandAndFormat(ovSimp);
+        const ovResult = orderTextbookTerms(expandAndFormat(ovSimp));
         allPartials.push({ variable: ov, result: ovResult });
         steps.push({
           number: steps.length + 1,
           title: `Compute ∂f/∂${ov}`,
-          content: `Differentiate with respect to ${ov}, treating ${[...allVars].filter(v => v !== ov).join(', ')} as constant${allVars.size > 2 ? 's' : ''}.`,
+          content: `Differentiate with respect to ${ov}, treating ${orderedVars.filter(v => v !== ov).join(', ')} as constant${orderedVars.length > 2 ? 's' : ''}.`,
           result: `∂f/∂${ov} = ${ovResult}`,
         });
       } catch { /* skip this variable */ }
@@ -421,7 +527,7 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
   } catch { /* fallthrough */ }
 
   // Fallback to Algebrite
-  const algResult = algRun(`d(${funcExpr}, ${variable})`);
+  const algResult = algRun(`d(${mathjsExpr}, ${variable})`);
   if (algResult !== null) {
     return {
       success: true, result: algResult,
