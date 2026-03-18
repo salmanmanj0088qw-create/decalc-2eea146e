@@ -82,9 +82,37 @@ function cleanExpr(raw: string, ...prefixes: RegExp[]): string {
     .replace(/[²]/g, '^2').replace(/[³]/g, '^3').replace(/[⁴]/g, '^4')
     .replace(/[⁵]/g, '^5').replace(/[⁶]/g, '^6').replace(/[⁷]/g, '^7')
     .replace(/[⁸]/g, '^8').replace(/[⁹]/g, '^9')
+    .replace(/[−–]/g, '-')
     .replace(/\]$/, '')
     .trim();
 }
+
+function normalizeMultivariableProducts(s: string): string {
+  let out = s;
+
+  const functionNames = [
+    'arcsinh', 'arccosh', 'arctanh', 'arccoth', 'arcsech', 'arccsch',
+    'arcsin', 'arccos', 'arctan', 'arccot', 'arcsec', 'arccsc',
+    'sinh', 'cosh', 'tanh', 'coth', 'sech', 'csch',
+    'sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'ln', 'log', 'exp', 'sqrt', 'abs'
+  ];
+
+  const placeholders: string[] = [];
+  out = out.replace(new RegExp(`\\b(${functionNames.join('|')})\\s*\\(`, 'gi'), (_m, fn) => {
+    const idx = placeholders.push(String(fn).toLowerCase()) - 1;
+    return `__fn_${idx}__(`;
+  });
+
+  // xy -> x*y, yz -> y*z, etc. (multivariable calculus context)
+  out = out.replace(/([xyzt])\s*([xyzt])/gi, '$1*$2');
+
+  // 2x -> 2*x
+  out = out.replace(/(\d)\s*([xyzt])/gi, '$1*$2');
+
+  out = out.replace(/__fn_(\d+)__\(/g, (_m, idx) => `${placeholders[Number(idx)]}(`);
+  return out;
+}
+
 /** 
  * Expand and format CAS output into textbook-style notation.
  * Distributes products like y*(2 - cos(xy)) → 2y - y·cos(xy)
