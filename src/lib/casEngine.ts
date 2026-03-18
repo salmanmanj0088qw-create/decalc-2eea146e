@@ -456,7 +456,7 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
     const simplified = math.simplify(derivative);
 
     // Expand and format for textbook display
-    const result = expandAndFormat(simplified);
+    const result = orderTextbookTerms(expandAndFormat(simplified));
 
     // Numerical verification with multivariate scope
     let verified = true;
