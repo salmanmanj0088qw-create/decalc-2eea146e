@@ -196,11 +196,63 @@ function formatTextbook(expr: string): string {
   s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?(?!\s*\())/gi, '$1$2');
   // second pass for chains
   s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?(?!\s*\())/gi, '$1$2');
+  // Canonical variable order: y^2x^2 -> x^2y^2
+  s = s.replace(/\b([a-z])(\^\d+)?([a-z])(\^\d+)?\b/gi, (_m, v1, p1 = '', v2, p2 = '') => {
+    const a = String(v1).toLowerCase();
+    const b = String(v2).toLowerCase();
+    if (a <= b) return `${v1}${p1}${v2}${p2}`;
+    return `${v2}${p2}${v1}${p1}`;
+  });
   // Fix var immediately before function: "xcos" → "x·cos", "ysin" → "y·sin"
   s = s.replace(/([a-z](?:\^\d+)?)((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()/gi, '$1·$2');
   // Clean leading "+"
   s = s.replace(/^\+\s*/, '').trim();
   return s;
+}
+
+function estimateTermDegree(term: string): number {
+  let degree = 0;
+  const explicitPowers = term.match(/[a-z]\^(\d+)/gi) || [];
+  for (const p of explicitPowers) {
+    const exp = Number(p.split('^')[1]);
+    if (!Number.isNaN(exp)) degree += exp;
+  }
+
+  const bareVars = (term.replace(/[a-z]\^\d+/gi, '').match(/[a-z]/gi) || []).length;
+  degree += bareVars;
+  return degree;
+}
+
+function orderTextbookTerms(expr: string): string {
+  const rawTerms = splitTerms(expr);
+  if (rawTerms.length <= 1) return expr;
+
+  const decorated = rawTerms.map((raw, idx) => {
+    const t = raw.trim();
+    const negative = t.startsWith('-');
+    const core = negative ? t.slice(1).trim() : t;
+    const hasFunction = /(sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\(/i.test(core);
+    return {
+      idx,
+      negative,
+      core,
+      degree: estimateTermDegree(core),
+      hasFunction,
+    };
+  });
+
+  decorated.sort((a, b) => {
+    if (a.hasFunction !== b.hasFunction) return a.hasFunction ? 1 : -1;
+    if (a.degree !== b.degree) return b.degree - a.degree;
+    return a.idx - b.idx;
+  });
+
+  return decorated
+    .map((t, i) => {
+      if (i === 0) return t.negative ? `-${t.core}` : t.core;
+      return t.negative ? ` - ${t.core}` : ` + ${t.core}`;
+    })
+    .join('');
 }
 
 function fmtNum(v: number): string {
