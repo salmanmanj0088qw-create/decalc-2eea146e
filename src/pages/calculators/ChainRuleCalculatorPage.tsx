@@ -63,7 +63,7 @@ const ChainRuleCalculatorPage = () => {
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={
-        <DynamicEquationInput placeholder="e.g., d/dx sin(x²) or chain rule e^(3x)" buttonLabel="Differentiate" />
+        <DynamicEquationInput placeholder="e.g., d/dx sin(x²) or chain rule e^(3x)" buttonLabel="Differentiate" solverContext="derivative" />
       }
     />
   );

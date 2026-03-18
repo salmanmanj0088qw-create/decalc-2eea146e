@@ -65,7 +65,7 @@ const USubstitutionCalculatorPage = () => {
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={
-        <DynamicEquationInput placeholder="e.g., u-sub ∫ 2x·cos(x²) dx" buttonLabel="Integrate" />
+        <DynamicEquationInput placeholder="e.g., u-sub ∫ 2x·cos(x²) dx" buttonLabel="Integrate" solverContext="integral" />
       }
     />
   );

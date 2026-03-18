@@ -63,7 +63,7 @@ const ImplicitDifferentiationCalculatorPage = () => {
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={
-        <DynamicEquationInput placeholder="e.g., implicit x² + y² = 25" buttonLabel="Differentiate" />
+        <DynamicEquationInput placeholder="e.g., implicit x² + y² = 25" buttonLabel="Differentiate" solverContext="implicit-diff" />
       }
     />
   );
