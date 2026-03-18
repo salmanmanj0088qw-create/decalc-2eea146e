@@ -9,7 +9,7 @@ interface DynamicEquationInputProps {
   buttonLabel?: string;
   onSolved?: (result: SolverResult) => void;
   /** When set, the component auto-prefixes user input so it routes to the correct CAS solver */
-  solverContext?: 'partial-derivative' | 'derivative' | 'integral' | 'general';
+  solverContext?: 'partial-derivative' | 'derivative' | 'integral' | 'implicit-diff' | 'general';
 }
 
 const SYMBOL_GROUPS = [
