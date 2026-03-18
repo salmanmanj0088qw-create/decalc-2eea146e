@@ -466,7 +466,7 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
   } catch { /* fallthrough */ }
 
   // Fallback to Algebrite
-  const algResult = algRun(`d(${funcExpr}, ${variable})`);
+  const algResult = algRun(`d(${mathjsExpr}, ${variable})`);
   if (algResult !== null) {
     return {
       success: true, result: algResult,
