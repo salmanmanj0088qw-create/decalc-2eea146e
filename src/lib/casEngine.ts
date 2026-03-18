@@ -204,6 +204,14 @@ function formatTextbook(expr: string): string {
     const bv = String(b)[0].toLowerCase();
     return av <= bv ? `${a}${b}` : `${b}${a}`;
   });
+  // Canonical adjacent variable order for xyzt terms: y^2x^2 -> x^2y^2
+  s = s.replace(/([xyzt])(\^\d+)?([xyzt])(\^\d+)?/gi, (_m, v1, p1 = '', v2, p2 = '') => {
+    const a = String(v1).toLowerCase();
+    const b = String(v2).toLowerCase();
+    return a <= b ? `${v1}${p1}${v2}${p2}` : `${v2}${p2}${v1}${p1}`;
+  });
+  // Convert explicit variable-function multiplication to dot notation
+  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()/gi, '$1·$2');
   // Fix var immediately before function: "xcos" → "x·cos", "ysin" → "y·sin"
   s = s.replace(/([a-z](?:\^\d+)?)((?:sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|sinh|cosh|tanh)\()/gi, '$1·$2');
   // Clean leading "+"
