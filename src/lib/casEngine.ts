@@ -428,7 +428,7 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
       : '';
 
     const steps: CASStep[] = [
-      { number: 1, title: 'Identify expression and variable', content: `f(${[...allVars].join(',')}) = ${funcExpr}. Differentiate with respect to ${variable}.`, result: constVarsStr || 'Single-variable differentiation' },
+      { number: 1, title: 'Identify expression and variable', content: `f(${orderedVars.join(',')}) = ${funcExpr}. Differentiate with respect to ${variable}.`, result: constVarsStr || 'Single-variable differentiation' },
       { number: 2, title: 'Apply differentiation rules', content: `For each term, apply power rule d/d${variable}[${variable}^a] = a·${variable}^(a−1), chain rule for composed functions, keeping other variables constant.`, result: 'Rules applied term by term' },
       { number: 3, title: 'Compute partial derivative', content: `∂f/∂${variable} = ${result}`, result },
       { number: 4, title: 'Simplify', content: 'Combine like terms and expand.', result },
@@ -448,7 +448,7 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
         steps.push({
           number: steps.length + 1,
           title: `Compute ∂f/∂${ov}`,
-          content: `Differentiate with respect to ${ov}, treating ${[...allVars].filter(v => v !== ov).join(', ')} as constant${allVars.size > 2 ? 's' : ''}.`,
+          content: `Differentiate with respect to ${ov}, treating ${orderedVars.filter(v => v !== ov).join(', ')} as constant${orderedVars.length > 2 ? 's' : ''}.`,
           result: `∂f/∂${ov} = ${ovResult}`,
         });
       } catch { /* skip this variable */ }
