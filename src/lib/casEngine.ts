@@ -357,6 +357,11 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
   if (/partial\s*z|∂z/i.test(expr)) variable = 'z';
 
   // Clean expression further - remove f(x,y) = prefix
+  const signatureVars = (expr.match(/f\s*\(([^)]+)\)/i)?.[1] || '')
+    .split(',')
+    .map(v => v.trim().toLowerCase())
+    .filter(v => /^[a-z]$/.test(v));
+
   let funcExpr = cleaned
     .replace(/f\s*\([^)]*\)\s*=\s*/i, '')
     .replace(/with\s*respect\s*to\s*[a-z]/i, '')
@@ -366,21 +371,33 @@ export function casPartialDerivative(expr: string, wrtVar?: string): CASResult {
 
   if (!funcExpr) return { success: false };
 
-  // Detect all variables in expression
-  const allVars = new Set<string>();
-  const varPattern = /\b([a-z])\b(?!\s*\()/gi;
-  let varMatch;
-  const reserved = new Set(['e', 'i', 'π', 'sin', 'cos', 'tan', 'ln', 'log', 'exp', 'sqrt', 'abs', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh']);
-  const tempExpr = funcExpr.replace(/(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|arcsin|arccos|arctan|ln|log|exp|sqrt|abs)\s*\(/gi, '___$1(');
-  while ((varMatch = varPattern.exec(tempExpr)) !== null) {
-    const v = varMatch[1].toLowerCase();
-    if (!reserved.has(v) && v.length === 1) allVars.add(v);
-  }
-  
-  const otherVars = [...allVars].filter(v => v !== variable);
+  // Detect all variables in expression (including adjacent products like xy)
+  const allVars = new Set<string>(signatureVars);
+  const strippedForVars = funcExpr
+    .replace(/\b(?:arcsinh|arccosh|arctanh|arccoth|arcsech|arccsch|arcsin|arccos|arctan|arccot|arcsec|arccsc|sinh|cosh|tanh|coth|sech|csch|sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|abs|pi)\b/gi, ' ')
+    .toLowerCase();
 
-  // Use mathjs to compute partial derivative symbolically
-  const mathjsExpr = normalizeFunctions(funcExpr);
+  for (const ch of strippedForVars.match(/[a-z]/g) || []) {
+    if (ch !== 'e' && ch !== 'i') allVars.add(ch);
+  }
+
+  // Ensure selected variable is always included
+  allVars.add(variable);
+
+  const varPriority = ['x', 'y', 'z', 't'];
+  const orderedVars = [...allVars].sort((a, b) => {
+    const ai = varPriority.indexOf(a);
+    const bi = varPriority.indexOf(b);
+    if (ai === -1 && bi === -1) return a.localeCompare(b);
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
+
+  const otherVars = orderedVars.filter(v => v !== variable);
+
+  // Normalize multivariable products (xy -> x*y) before CAS parsing
+  const mathjsExpr = normalizeFunctions(normalizeMultivariableProducts(funcExpr));
   try {
     const node = math.parse(mathjsExpr);
     const derivative = math.derivative(node, variable);
