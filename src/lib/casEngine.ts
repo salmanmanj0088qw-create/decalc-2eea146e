@@ -192,14 +192,14 @@ function formatTextbook(expr: string): string {
   s = s.replace(/\b([a-z])\s*\*\s*(\d+)\b/gi, '$2$1');
   // "3 * x" or "2 * x" → "3x"
   s = s.replace(/(\d+)\s*[·*]\s*([a-z])/gi, '$1$2');
-  // "x^2 * y" → "x^2y" (adjacent variables without dot for clean look, canonical order)
-  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?(?!\s*\())/gi, (_m, a, b) => {
+  // "x^2 * y" → "x^2y" (adjacent variable factors only, canonical order)
+  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?)(?![a-z]|\s*\()/gi, (_m, a, b) => {
     const av = String(a)[0].toLowerCase();
     const bv = String(b)[0].toLowerCase();
     return av <= bv ? `${a}${b}` : `${b}${a}`;
   });
   // second pass for chains like y*x*z -> x*y*z
-  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?(?!\s*\())/gi, (_m, a, b) => {
+  s = s.replace(/([a-z](?:\^\d+)?)\s*[·*]\s*([a-z](?:\^\d+)?)(?![a-z]|\s*\()/gi, (_m, a, b) => {
     const av = String(a)[0].toLowerCase();
     const bv = String(b)[0].toLowerCase();
     return av <= bv ? `${a}${b}` : `${b}${a}`;
