@@ -261,6 +261,12 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               <MathDisplay math={result.finalAnswer} />
             </span>
           </div>
+          {expectedAnswer && answersMatch(result.finalAnswer, expectedAnswer) && (
+            <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/20 animate-fade-in">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Matches worked example
+            </div>
+          )}
         </div>
       )}
     </div>
