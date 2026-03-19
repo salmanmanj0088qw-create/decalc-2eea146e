@@ -1,8 +1,7 @@
-import { lazy, Suspense } from "react";
 import CalculatorPageTemplate from "@/components/templates/CalculatorPageTemplate";
 import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
 
-const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
+const PartialDerivativeCalculatorPage = () => {
 
 const PartialDerivativeCalculatorPage = () => {
   return (
