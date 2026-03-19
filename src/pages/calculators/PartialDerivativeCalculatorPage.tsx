@@ -2,8 +2,6 @@ import CalculatorPageTemplate from "@/components/templates/CalculatorPageTemplat
 import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
 
 const PartialDerivativeCalculatorPage = () => {
-
-const PartialDerivativeCalculatorPage = () => {
   return (
     <CalculatorPageTemplate
       seoTitle="Partial Derivative Calculator — Step-by-Step Solutions"
