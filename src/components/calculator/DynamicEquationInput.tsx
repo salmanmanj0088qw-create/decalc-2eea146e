@@ -269,6 +269,18 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               Matches worked example
             </div>
           )}
+          {solverContext === 'partial-derivative' && equation.trim() && (
+            <div className="mt-4 animate-fade-in">
+              <h4 className="text-sm font-display font-semibold text-foreground mb-2">3D Surface Visualization</h4>
+              <Suspense fallback={<div className="h-[320px] rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground text-sm">Loading 3D plot…</div>}>
+                <Surface3DPlot
+                  expression={equation.trim()}
+                  label={`f(x,y) = ${equation.trim()}`}
+                  colorScheme="viridis"
+                />
+              </Suspense>
+            </div>
+          )}
         </div>
       )}
     </div>
