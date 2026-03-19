@@ -38,7 +38,28 @@ const EXAMPLE_EQUATIONS = [
   "Gamma(5)",
 ];
 
-const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general' }: DynamicEquationInputProps) => {
+/** Normalize a math string for loose comparison */
+const normalizeMathStr = (s: string): string =>
+  s.toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[·*×]/g, '*')
+    .replace(/[−–]/g, '-')
+    .replace(/²/g, '^2').replace(/³/g, '^3')
+    .replace(/\u00b2/g, '^2').replace(/\u00b3/g, '^3');
+
+const answersMatch = (computed: string, expected: string): boolean => {
+  const nc = normalizeMathStr(computed);
+  const ne = normalizeMathStr(expected);
+  if (nc === ne) return true;
+  // Check if all comma-separated parts match (order-insensitive)
+  const cParts = nc.split(',').map(s => s.replace(/^[^=]+=/, '').trim()).sort();
+  const eParts = ne.split(',').map(s => s.replace(/^[^=]+=/, '').trim()).sort();
+  if (cParts.length === eParts.length && cParts.every((p, i) => p === eParts[i])) return true;
+  // Check substring containment for partial matches
+  return ne.length > 10 && nc.includes(ne) || nc.length > 10 && ne.includes(nc);
+};
+
+const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
   const [equation, setEquation] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SolverResult | null>(null);
