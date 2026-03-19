@@ -1,6 +1,6 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 
@@ -10,6 +10,8 @@ interface DynamicEquationInputProps {
   onSolved?: (result: SolverResult) => void;
   /** When set, the component auto-prefixes user input so it routes to the correct CAS solver */
   solverContext?: 'partial-derivative' | 'derivative' | 'integral' | 'implicit-diff' | 'general';
+  /** The expected final answer from the worked example, used for validation badge */
+  expectedAnswer?: string;
 }
 
 const SYMBOL_GROUPS = [
