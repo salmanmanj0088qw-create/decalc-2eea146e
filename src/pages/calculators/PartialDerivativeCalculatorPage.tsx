@@ -1,5 +1,8 @@
+import { lazy, Suspense } from "react";
 import CalculatorPageTemplate from "@/components/templates/CalculatorPageTemplate";
 import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
+
+const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 
 const PartialDerivativeCalculatorPage = () => {
   return (
@@ -63,7 +66,21 @@ const PartialDerivativeCalculatorPage = () => {
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={
-        <DynamicEquationInput placeholder="e.g., x³y² + 2xy − sin(xy)" buttonLabel="Differentiate" solverContext="partial-derivative" expectedAnswer="∂f/∂x = 3x²y² + 2y − y·cos(xy),  ∂f/∂y = 2x³y + 2x − x·cos(xy)" />
+        <div className="space-y-6">
+          <DynamicEquationInput placeholder="e.g., x³y² + 2xy − sin(xy)" buttonLabel="Differentiate" solverContext="partial-derivative" expectedAnswer="∂f/∂x = 3x²y² + 2y − y·cos(xy),  ∂f/∂y = 2x³y + 2x − x·cos(xy)" />
+          <div>
+            <h3 className="text-base font-display font-semibold text-foreground mb-2">Example Surface: f(x,y) = x³y² + 2xy − sin(xy)</h3>
+            <p className="text-sm text-muted-foreground mb-3">This 3D plot shows the surface whose partial derivatives are computed above. Drag to rotate, scroll to zoom.</p>
+            <Suspense fallback={<div className="h-[320px] rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground text-sm">Loading 3D visualization…</div>}>
+              <Surface3DPlot
+                expression="x**3*y**2 + 2*x*y - Math.sin(x*y)"
+                label="f(x,y) = x³y² + 2xy − sin(xy)"
+                range={[-2, 2]}
+                colorScheme="plasma"
+              />
+            </Suspense>
+          </div>
+        </div>
       }
     />
   );

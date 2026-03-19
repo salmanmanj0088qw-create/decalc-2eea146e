@@ -1,8 +1,10 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
+
+const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 
 interface DynamicEquationInputProps {
   placeholder?: string;
@@ -265,6 +267,18 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/20 animate-fade-in">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Matches worked example
+            </div>
+          )}
+          {solverContext === 'partial-derivative' && equation.trim() && (
+            <div className="mt-4 animate-fade-in">
+              <h4 className="text-sm font-display font-semibold text-foreground mb-2">3D Surface Visualization</h4>
+              <Suspense fallback={<div className="h-[320px] rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground text-sm">Loading 3D plot…</div>}>
+                <Surface3DPlot
+                  expression={equation.trim()}
+                  label={`f(x,y) = ${equation.trim()}`}
+                  colorScheme="viridis"
+                />
+              </Suspense>
             </div>
           )}
         </div>
