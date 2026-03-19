@@ -1,6 +1,6 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 
@@ -10,6 +10,8 @@ interface DynamicEquationInputProps {
   onSolved?: (result: SolverResult) => void;
   /** When set, the component auto-prefixes user input so it routes to the correct CAS solver */
   solverContext?: 'partial-derivative' | 'derivative' | 'integral' | 'implicit-diff' | 'general';
+  /** The expected final answer from the worked example, used for validation badge */
+  expectedAnswer?: string;
 }
 
 const SYMBOL_GROUPS = [
@@ -36,7 +38,28 @@ const EXAMPLE_EQUATIONS = [
   "Gamma(5)",
 ];
 
-const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general' }: DynamicEquationInputProps) => {
+/** Normalize a math string for loose comparison */
+const normalizeMathStr = (s: string): string =>
+  s.toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[·*×]/g, '*')
+    .replace(/[−–]/g, '-')
+    .replace(/²/g, '^2').replace(/³/g, '^3')
+    .replace(/\u00b2/g, '^2').replace(/\u00b3/g, '^3');
+
+const answersMatch = (computed: string, expected: string): boolean => {
+  const nc = normalizeMathStr(computed);
+  const ne = normalizeMathStr(expected);
+  if (nc === ne) return true;
+  // Check if all comma-separated parts match (order-insensitive)
+  const cParts = nc.split(',').map(s => s.replace(/^[^=]+=/, '').trim()).sort();
+  const eParts = ne.split(',').map(s => s.replace(/^[^=]+=/, '').trim()).sort();
+  if (cParts.length === eParts.length && cParts.every((p, i) => p === eParts[i])) return true;
+  // Check substring containment for partial matches
+  return ne.length > 10 && nc.includes(ne) || nc.length > 10 && ne.includes(nc);
+};
+
+const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
   const [equation, setEquation] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SolverResult | null>(null);
@@ -238,6 +261,12 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               <MathDisplay math={result.finalAnswer} />
             </span>
           </div>
+          {expectedAnswer && answersMatch(result.finalAnswer, expectedAnswer) && (
+            <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/20 animate-fade-in">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Matches worked example
+            </div>
+          )}
         </div>
       )}
     </div>

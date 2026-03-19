@@ -63,7 +63,7 @@ const PartialDerivativeCalculatorPage = () => {
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={
-        <DynamicEquationInput placeholder="e.g., x³y² + 2xy − sin(xy)" buttonLabel="Differentiate" solverContext="partial-derivative" />
+        <DynamicEquationInput placeholder="e.g., x³y² + 2xy − sin(xy)" buttonLabel="Differentiate" solverContext="partial-derivative" expectedAnswer="∂f/∂x = 3x²y² + 2y − y·cos(xy),  ∂f/∂y = 2x³y + 2x − x·cos(xy)" />
       }
     />
   );
