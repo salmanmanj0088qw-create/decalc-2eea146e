@@ -1,8 +1,10 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
+
+const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 
 interface DynamicEquationInputProps {
   placeholder?: string;
