@@ -58,6 +58,7 @@ const jsonLdForType = (type: PageType, page: { h1: string; seoDescription: strin
 
 interface DynamicPageRendererProps {
   type: PageType;
+  slug?: string;
 }
 
 const buttonLabelForType: Partial<Record<PageType, string>> = {
@@ -66,8 +67,9 @@ const buttonLabelForType: Partial<Record<PageType, string>> = {
   solve: "Solve",
 };
 
-const DynamicPageRenderer = ({ type }: DynamicPageRendererProps) => {
-  const { slug } = useParams<{ slug: string }>();
+const DynamicPageRenderer = ({ type, slug: slugProp }: DynamicPageRendererProps) => {
+  const { slug: slugParam } = useParams<{ slug: string }>();
+  const slug = slugProp || slugParam;
   
   if (!slug) return <NotFound />;
   
