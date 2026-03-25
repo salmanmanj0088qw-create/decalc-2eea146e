@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import { Link } from "react-router-dom";
-import { Calculator } from "lucide-react";
+import logoImg from "/logo.png";
 
 const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
   return (
@@ -9,9 +9,7 @@ const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-7 h-7 rounded-md gradient-bg flex items-center justify-center">
-                <Calculator className="h-3.5 w-3.5 text-primary-foreground" />
-              </div>
+              <img src={logoImg} alt="DiffCalc logo" className="w-7 h-7" loading="lazy" />
               <span className="font-display font-bold text-foreground">DiffCalc</span>
             </div>
             <p className="text-sm text-muted-foreground">
