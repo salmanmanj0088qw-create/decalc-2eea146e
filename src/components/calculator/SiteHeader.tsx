@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Calculator, Menu, X, Search, Sun, Moon, Home } from "lucide-react";
+import { Menu, X, Search, Sun, Moon, Home } from "lucide-react";
+import logoImg from "/logo.png";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { getPagesByType } from "@/data/pageConfigs";
 import type { PageConfig } from "@/data/pageTypes";
@@ -116,9 +117,7 @@ const SiteHeader = () => {
       <div className="section-container flex items-center justify-between h-16 gap-3">
         {/* Logo */}
         <Link to="/differential-equation-calculator" className="flex items-center gap-2.5 flex-shrink-0">
-          <div className="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center">
-            <Calculator className="h-4 w-4 text-primary-foreground" />
-          </div>
+          <img src={logoImg} alt="DiffCalc logo" className="w-8 h-8" />
           <span className="font-display font-bold text-foreground text-lg hidden sm:inline">
             DiffCalc
           </span>
