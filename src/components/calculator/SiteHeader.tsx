@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Calculator, Menu, X, Search, Sun, Moon, Home } from "lucide-react";
+import { Menu, X, Search, Sun, Moon, Home } from "lucide-react";
+import logoImg from "/logo.png";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { getPagesByType } from "@/data/pageConfigs";
 import type { PageConfig } from "@/data/pageTypes";
