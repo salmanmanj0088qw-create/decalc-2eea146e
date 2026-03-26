@@ -1992,50 +1992,257 @@ export function casPDE(expr: string): CASResult {
 
 // ==================== LAGRANGE MULTIPLIER ====================
 export function casLagrangeMultiplier(expr: string): CASResult {
-  const n = expr.toLowerCase().trim();
-  
-  // Generic Lagrange multiplier explanation
+  const cleaned = expr.replace(/lagrange\s*multi\w*\s*(method|of|for|optimize)?\s*/i, '').trim();
+
+  // Try to parse: maximize/minimize f subject to g=c
+  // e.g. "maximize x*y subject to x+y=10" or "x^2+y^2 subject to x+y=4"
+  const subjMatch = cleaned.match(/(.+?)\s*(?:subject\s*to|s\.t\.?|constrained?\s*(?:by|to)?)\s*(.+)/i);
+
+  if (subjMatch) {
+    const fStr = subjMatch[1].replace(/(?:maximize|minimize|max|min)\s*/i, '').trim();
+    const gParts = subjMatch[2].match(/(.+?)\s*=\s*(.+)/);
+    if (gParts) {
+      const gStr = gParts[1].trim();
+      const cVal = gParts[2].trim();
+
+      // Compute partial derivatives using mathjs
+      const fNorm = normalizeMultivariableProducts(normalizeFunctions(fStr));
+      const gNorm = normalizeMultivariableProducts(normalizeFunctions(gStr));
+
+      try {
+        const fNode = math.parse(fNorm);
+        const gNode = math.parse(gNorm);
+        const fx = math.derivative(fNode, 'x').toString();
+        const fy = math.derivative(fNode, 'y').toString();
+        const gx = math.derivative(gNode, 'x').toString();
+        const gy = math.derivative(gNode, 'y').toString();
+
+        // System: fx = λ·gx, fy = λ·gy, g = c
+        // For linear constraint g = ax+by, solve explicitly
+        const gxVal = mathjsEvalInternal(gx, { x: 1, y: 1 });
+        const gyVal = mathjsEvalInternal(gy, { x: 1, y: 1 });
+        const cNum = mathjsEvalInternal(cVal);
+
+        let finalStr = `System: ${fx} = λ·${gx}, ${fy} = λ·${gy}, ${gStr} = ${cVal}`;
+        let criticalPoints = '';
+
+        // Simple case: linear constraint like x+y=c, quadratic objective
+        if (gxVal !== null && gyVal !== null && cNum !== null && Math.abs(gxVal) > 0 && Math.abs(gyVal) > 0) {
+          // Try: from constraint, y = (c - gx·x)/gy, substitute into f
+          // For x+y=c → y = c-x, substitute
+          if (Math.abs(gxVal - 1) < 0.01 && Math.abs(gyVal - 1) < 0.01) {
+            // g = x+y, so y = c-x. Substitute into f and find df/dx = 0
+            const substituted = fNorm.replace(/\by\b/g, `(${cNum}-x)`);
+            try {
+              const subNode = math.parse(substituted);
+              const dfdx = math.derivative(subNode, 'x');
+              const simplified = math.simplify(dfdx);
+              // Try to solve simplified = 0 → extract x
+              const solveResult = algRun(`roots(${simplified.toString()}, x)`);
+              if (solveResult) {
+                const xSol = mathjsEvalInternal(solveResult.replace(/[\[\]]/g, ''));
+                if (xSol !== null) {
+                  const ySol = cNum - xSol;
+                  const fVal = mathjsEvalInternal(fNorm, { x: xSol, y: ySol });
+                  criticalPoints = `(x, y) = (${fmtNum(xSol)}, ${fmtNum(ySol)})`;
+                  if (fVal !== null) {
+                    finalStr = `Critical point: ${criticalPoints}, f = ${fmtNum(fVal)}`;
+                  }
+                }
+              }
+            } catch { /* continue with general answer */ }
+          }
+        }
+
+        return {
+          success: true, result: finalStr,
+          equationType: 'Lagrange multiplier optimization',
+          method: 'Lagrange multiplier with symbolic gradients',
+          finalAnswer: finalStr,
+          steps: [
+            { number: 1, title: 'Compute gradients', content: `∇f = (${fx}, ${fy}), ∇g = (${gx}, ${gy})`, result: 'Gradients computed symbolically' },
+            { number: 2, title: 'Set up Lagrangian system', content: `${fx} = λ·(${gx})\n${fy} = λ·(${gy})\n${gStr} = ${cVal}`, result: 'System of 3 equations in 3 unknowns' },
+            { number: 3, title: 'Solve system', content: criticalPoints || `Solve: λ = (${fx})/(${gx}) = (${fy})/(${gy})`, result: criticalPoints || 'Substitute into constraint to find x, y' },
+            { number: 4, title: 'Result', content: finalStr, result: finalStr },
+          ],
+        };
+      } catch { /* fall through to general */ }
+    }
+  }
+
+  // General case without parseable input
   return {
     success: true, result: 'System: ∇f = λ∇g, g(x,y) = c',
     equationType: 'Lagrange multiplier optimization',
     method: 'Lagrange multiplier method',
-    finalAnswer: 'Set up ∇f = λ∇g and g = c, then solve the system of equations',
+    finalAnswer: 'Provide "f(x,y) subject to g(x,y)=c" for computed solution. Example: "lagrange multiplier x*y subject to x+y=10"',
     steps: [
-      { number: 1, title: 'Identify objective and constraint', content: `Maximize/minimize f(x,y) subject to g(x,y) = c`, result: 'Constrained optimization' },
-      { number: 2, title: 'Set up Lagrangian', content: 'L(x,y,λ) = f(x,y) − λ[g(x,y) − c]', result: 'Lagrangian formed' },
-      { number: 3, title: 'Take partial derivatives', content: '∂L/∂x = 0, ∂L/∂y = 0, ∂L/∂λ = 0', result: 'System of 3 equations' },
-      { number: 4, title: 'Solve the system', content: 'Find critical points from the system. Check second-order conditions.', result: 'Optimal point(s) found' },
+      { number: 1, title: 'Setup', content: 'L(x,y,λ) = f(x,y) − λ[g(x,y) − c]', result: 'Lagrangian formed' },
+      { number: 2, title: 'Equations', content: '∂L/∂x = 0, ∂L/∂y = 0, ∂L/∂λ = 0', result: 'System of 3 equations' },
+      { number: 3, title: 'Hint', content: 'Enter: lagrange multiplier maximize f(x,y) subject to g(x,y)=c', result: 'Will compute critical points' },
     ],
   };
 }
 
 // ==================== GRADIENT DESCENT ====================
 export function casGradientDescent(expr: string): CASResult {
+  const cleaned = expr.replace(/gradient\s*(descent|optimization)\s*(method)?\s*(for|of|on)?\s*/i, '').trim();
+
+  // Try to parse a function to minimize
+  let funcStr = cleaned || 'x^2 + 2*x + 1';
+  if (!funcStr || funcStr.length < 2) funcStr = 'x^2 + 2*x + 1';
+  
+  const normFunc = normalizeFunctions(funcStr);
+  const alpha = 0.1; // learning rate
+  let x = 5; // starting point
+  const iterations: { x: number; fx: number; grad: number }[] = [];
+  const h = 1e-7;
+
+  for (let i = 0; i < 50; i++) {
+    const fx = mathjsEvalInternal(normFunc, { x });
+    const fxh = mathjsEvalInternal(normFunc, { x: x + h });
+    if (fx === null || fxh === null) break;
+    const grad = (fxh - fx) / h;
+    iterations.push({ x, fx, grad });
+    if (Math.abs(grad) < 1e-8) break;
+    x = x - alpha * grad;
+  }
+
+  if (iterations.length === 0) {
+    return {
+      success: true, result: 'xₙ₊₁ = xₙ − α∇f(xₙ)',
+      equationType: 'Gradient descent optimization',
+      method: 'Gradient descent',
+      finalAnswer: `Provide a function of x, e.g. "gradient descent x^2 + 2x + 1"`,
+      steps: [
+        { number: 1, title: 'Usage', content: 'Enter: gradient descent f(x)', result: 'Will run iterative optimization' },
+      ],
+    };
+  }
+
+  const last = iterations[iterations.length - 1];
+  const iterStr = iterations.slice(0, 5).map((it, i) =>
+    `x${i} = ${fmtNum(it.x)}, f(x) = ${fmtNum(it.fx)}, f\'(x) = ${fmtNum(it.grad)}`
+  ).join('\n');
+
+  // Try symbolic derivative for display
+  let symbDeriv = '';
+  try {
+    const dNode = math.derivative(math.parse(normFunc), 'x');
+    symbDeriv = math.simplify(dNode).toString();
+  } catch { /* skip */ }
+
   return {
-    success: true, result: 'xₙ₊₁ = xₙ − α∇f(xₙ)',
+    success: true, result: fmtNum(last.x),
     equationType: 'Gradient descent optimization',
-    method: 'Gradient descent: x_{n+1} = x_n − α·∇f(x_n)',
-    finalAnswer: 'Iterative optimization: xₙ₊₁ = xₙ − α·∇f(xₙ) where α is the learning rate',
+    method: `Gradient descent (α = ${alpha}, ${iterations.length} iterations)`,
+    finalAnswer: `Minimum of f(x) = ${funcStr} at x ≈ ${fmtNum(last.x)}, f(x) ≈ ${fmtNum(last.fx)}`,
     steps: [
-      { number: 1, title: 'Compute gradient', content: '∇f(x) = [∂f/∂x₁, ∂f/∂x₂, ...]', result: 'Gradient vector' },
-      { number: 2, title: 'Choose learning rate', content: 'α determines step size. Too large → diverge, too small → slow convergence.', result: 'α selected' },
-      { number: 3, title: 'Iterate', content: 'xₙ₊₁ = xₙ − α·∇f(xₙ). Repeat until convergence.', result: 'Converged to local minimum' },
+      { number: 1, title: 'Setup', content: `f(x) = ${funcStr}${symbDeriv ? `, f'(x) = ${symbDeriv}` : ''}\nα = ${alpha}, x₀ = 5`, result: 'Gradient descent initialized' },
+      { number: 2, title: 'Iterations', content: iterStr, result: `${iterations.length} iterations total` },
+      { number: 3, title: 'Converged', content: `x* ≈ ${fmtNum(last.x)}, f(x*) ≈ ${fmtNum(last.fx)}, |∇f| = ${fmtNum(Math.abs(last.grad))}`, result: `Minimum at x ≈ ${fmtNum(last.x)}` },
     ],
   };
 }
 
 // ==================== LINEAR PROGRAMMING ====================
 export function casLinearProgramming(expr: string): CASResult {
+  const cleaned = expr.replace(/linear\s*programming\s*(method)?\s*/i, '').replace(/simplex\s*(method)?\s*/i, '').trim();
+
+  // Try to parse: maximize 3x+2y subject to x+y<=4, 2x+y<=6, x>=0, y>=0
+  const maxMatch = cleaned.match(/(?:maximize|max|minimize|min)\s+(.+?)\s+(?:subject\s*to|s\.t\.?)\s+(.+)/i);
+
+  if (maxMatch) {
+    const objStr = maxMatch[1].trim();
+    const constraintStr = maxMatch[2].trim();
+    const constraints = constraintStr.split(/[,;]/).map(s => s.trim()).filter(Boolean);
+
+    // Parse linear objective: ax + by
+    const objMatch = objStr.match(/(-?\d*\.?\d*)\s*\*?\s*x\s*([+\-])\s*(\d*\.?\d*)\s*\*?\s*y/i);
+    if (objMatch) {
+      const ca = parseFloat(objMatch[1] || '1') || 1;
+      const sign = objMatch[2] === '-' ? -1 : 1;
+      const cb = sign * (parseFloat(objMatch[3] || '1') || 1);
+
+      // Parse constraints of form ax+by<=c
+      const parsedConstraints: { a: number; b: number; c: number }[] = [];
+      for (const c of constraints) {
+        const cMatch = c.match(/(-?\d*\.?\d*)\s*\*?\s*x\s*([+\-])\s*(\d*\.?\d*)\s*\*?\s*y\s*<=?\s*(\d+\.?\d*)/i);
+        if (cMatch) {
+          const pa = parseFloat(cMatch[1] || '1') || 1;
+          const ps = cMatch[2] === '-' ? -1 : 1;
+          const pb = ps * (parseFloat(cMatch[3] || '1') || 1);
+          parsedConstraints.push({ a: pa, b: pb, c: parseFloat(cMatch[4]) });
+        }
+      }
+
+      if (parsedConstraints.length >= 2) {
+        // Find vertices: intersections of constraint lines + axes
+        const vertices: { x: number; y: number }[] = [{ x: 0, y: 0 }];
+
+        // Add axis intercepts
+        for (const con of parsedConstraints) {
+          if (con.a !== 0) vertices.push({ x: con.c / con.a, y: 0 });
+          if (con.b !== 0) vertices.push({ x: 0, y: con.c / con.b });
+        }
+
+        // Add pairwise intersections
+        for (let i = 0; i < parsedConstraints.length; i++) {
+          for (let j = i + 1; j < parsedConstraints.length; j++) {
+            const { a: a1, b: b1, c: c1 } = parsedConstraints[i];
+            const { a: a2, b: b2, c: c2 } = parsedConstraints[j];
+            const det = a1 * b2 - a2 * b1;
+            if (Math.abs(det) > 1e-10) {
+              vertices.push({ x: (c1 * b2 - c2 * b1) / det, y: (a1 * c2 - a2 * c1) / det });
+            }
+          }
+        }
+
+        // Filter feasible vertices (x>=0, y>=0, satisfies all constraints)
+        const feasible = vertices.filter(v => {
+          if (v.x < -1e-10 || v.y < -1e-10) return false;
+          return parsedConstraints.every(con => con.a * v.x + con.b * v.y <= con.c + 1e-10);
+        });
+
+        if (feasible.length > 0) {
+          // Evaluate objective at each feasible vertex
+          const evaluated = feasible.map(v => ({
+            ...v,
+            obj: ca * v.x + cb * v.y,
+          }));
+          const isMax = !cleaned.toLowerCase().includes('min');
+          evaluated.sort((a, b) => isMax ? b.obj - a.obj : a.obj - b.obj);
+          const best = evaluated[0];
+
+          const vertexStr = evaluated.map(v =>
+            `(${fmtNum(v.x)}, ${fmtNum(v.y)}): z = ${fmtNum(v.obj)}`
+          ).join('\n');
+
+          return {
+            success: true, result: `x = ${fmtNum(best.x)}, y = ${fmtNum(best.y)}, z = ${fmtNum(best.obj)}`,
+            equationType: 'Linear programming',
+            method: 'Vertex enumeration (graphical method)',
+            finalAnswer: `Optimal: x = ${fmtNum(best.x)}, y = ${fmtNum(best.y)}, z = ${ca}x + ${cb}y = ${fmtNum(best.obj)}`,
+            steps: [
+              { number: 1, title: 'Objective function', content: `z = ${ca}x + ${cb}y`, result: isMax ? 'Maximize' : 'Minimize' },
+              { number: 2, title: 'Constraints', content: parsedConstraints.map(c => `${c.a}x + ${c.b}y ≤ ${c.c}`).join(', ') + ', x ≥ 0, y ≥ 0', result: `${parsedConstraints.length} constraints` },
+              { number: 3, title: 'Feasible vertices', content: vertexStr, result: `${feasible.length} feasible vertices found` },
+              { number: 4, title: 'Optimal solution', content: `Best at (${fmtNum(best.x)}, ${fmtNum(best.y)})`, result: `z* = ${fmtNum(best.obj)}` },
+            ],
+          };
+        }
+      }
+    }
+  }
+
   return {
-    success: true, result: 'Optimal solution at vertex of feasible region',
+    success: true, result: 'Provide objective and constraints for computed solution',
     equationType: 'Linear programming',
-    method: 'Simplex method / graphical method',
-    finalAnswer: 'Linear programming: optimize c^T·x subject to Ax ≤ b, x ≥ 0',
+    method: 'Vertex enumeration',
+    finalAnswer: 'Enter: "linear programming maximize 3x+2y subject to x+y<=4, 2x+y<=6" for computed solution',
     steps: [
-      { number: 1, title: 'Standard form', content: 'Minimize/Maximize c^T·x subject to Ax ≤ b, x ≥ 0', result: 'Constraints identified' },
-      { number: 2, title: 'Find feasible region', content: 'Graph constraint inequalities and find intersection polygon.', result: 'Feasible region bounded' },
-      { number: 3, title: 'Evaluate at vertices', content: 'Optimal solution occurs at a vertex of the feasible region.', result: 'Vertices enumerated' },
-      { number: 4, title: 'Determine optimum', content: 'Compare objective function value at each vertex.', result: 'Optimal solution found' },
+      { number: 1, title: 'Format', content: 'maximize/minimize cx+dy subject to ax+by<=e, ...', result: 'Constraints with <=, x≥0, y≥0 assumed' },
+      { number: 2, title: 'Example', content: 'maximize 3x+2y subject to x+y<=4, 2x+y<=6', result: 'Will find optimal vertex' },
     ],
   };
 }
