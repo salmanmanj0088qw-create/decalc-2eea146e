@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, Keyboard, Copy, Check, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, Keyboard, Copy, Check, Eye, EyeOff, ShieldCheck, HelpCircle, Sparkles } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
@@ -31,10 +31,11 @@ const SYMBOL_GROUPS = [
 ];
 
 const MOBILE_KEYS = [
-  ["sin(", "cos(", "tan(", "ln(", "√(", "π"],
-  ["^", "(", ")", "x", "y", "="],
-  ["+", "−", "×", "÷", "d/dx", "∫"],
-  ["0", "1", "2", "3", ".", "⌫"],
+  ["7", "8", "9", "+", "sin(", "d/dx"],
+  ["4", "5", "6", "−", "cos(", "∫"],
+  ["1", "2", "3", "×", "tan(", "ln("],
+  ["0", ".", "^", "÷", "√(", "π"],
+  ["x", "y", "(", ")", "=", "⌫"],
 ];
 
 const EXAMPLE_EQUATIONS = [
@@ -129,6 +130,17 @@ function getVerification(result: SolverResult): { verified: boolean; details: st
   return null;
 }
 
+const INPUT_GUIDE_TIPS = [
+  { input: "x² - 5x + 6 = 0", desc: "Quadratic equation" },
+  { input: "derivative of x³·sin(x)", desc: "Find derivative" },
+  { input: "∫x²dx", desc: "Integrate" },
+  { input: "y'' + 4y = sin(x)", desc: "Differential equation" },
+  { input: "dy/dx = xy", desc: "First-order ODE" },
+  { input: "limit x→0 sin(x)/x", desc: "Evaluate limit" },
+  { input: "∂/∂x (x²y + y³)", desc: "Partial derivative" },
+  { input: "L{e^(3t)}", desc: "Laplace transform" },
+];
+
 const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
   const [equation, setEquation] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -137,6 +149,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [showExamples, setShowExamples] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showMobileKeyboard, setShowMobileKeyboard] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [partialVar, setPartialVar] = useState("x");
   const [history, setHistoryState] = useState<HistoryEntry[]>([]);
@@ -144,6 +157,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [stepRevealMode, setStepRevealMode] = useState(false);
   const [revealedSteps, setRevealedSteps] = useState(0);
   const [verification, setVerification] = useState<{ verified: boolean; details: string } | null>(null);
+  const [simplifiedInput, setSimplifiedInput] = useState<string | null>(null);
 
   const loadHistory = useCallback(() => {
     setHistoryState(getHistory());
@@ -180,6 +194,9 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
         if (!alreadyHasImplicit) solveInput = `implicit ${input}`;
       }
       const solved = solveEquation(solveInput);
+      // Show simplified/normalized form if different from raw input
+      const simplified = solveInput !== input ? solveInput : null;
+      setSimplifiedInput(simplified);
       setResult(solved);
       onSolved?.(solved);
       setIsLoading(false);
@@ -270,31 +287,44 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
           </div>
         )}
 
+        {/* Always-visible math keyboard */}
+        <div className="mt-3 grid grid-cols-6 gap-1">
+          {MOBILE_KEYS.flat().map((key, i) => (
+            <button
+              key={`${key}-${i}`}
+              onClick={() => insertSymbol(key)}
+              className="h-9 text-sm font-mono rounded-lg border border-border bg-background hover:bg-primary/10 hover:border-primary/30 hover:text-primary transition-colors active:scale-95"
+            >
+              {key}
+            </button>
+          ))}
+        </div>
+
         {/* Toolbar toggle buttons */}
         <div className="flex flex-wrap gap-2 mt-3">
           <button
-            onClick={() => { setShowToolbar(!showToolbar); setShowExamples(false); setShowHistory(false); setShowMobileKeyboard(false); }}
+            onClick={() => { setShowToolbar(!showToolbar); setShowExamples(false); setShowHistory(false); setShowGuide(false); }}
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
           >
             {showToolbar ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-            Math Symbols
+            More Symbols
           </button>
           <button
-            onClick={() => { setShowMobileKeyboard(!showMobileKeyboard); setShowToolbar(false); setShowExamples(false); setShowHistory(false); }}
-            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors sm:hidden"
+            onClick={() => { setShowGuide(!showGuide); setShowToolbar(false); setShowExamples(false); setShowHistory(false); }}
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
           >
-            <Keyboard className="h-3 w-3" />
-            Math Keyboard
+            <HelpCircle className="h-3 w-3" />
+            How to Write Equations
           </button>
           <button
-            onClick={() => { setShowExamples(!showExamples); setShowToolbar(false); setShowHistory(false); setShowMobileKeyboard(false); }}
+            onClick={() => { setShowExamples(!showExamples); setShowToolbar(false); setShowHistory(false); setShowGuide(false); }}
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
           >
             {showExamples ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             Examples
           </button>
           <button
-            onClick={() => { setShowHistory(!showHistory); setShowToolbar(false); setShowExamples(false); setShowMobileKeyboard(false); loadHistory(); }}
+            onClick={() => { setShowHistory(!showHistory); setShowToolbar(false); setShowExamples(false); setShowGuide(false); loadHistory(); }}
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
           >
             <History className="h-3 w-3" />
@@ -302,24 +332,39 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
           </button>
         </div>
 
-        {/* Mobile math keyboard */}
-        {showMobileKeyboard && (
-          <div className="mt-3 space-y-1 animate-fade-in sm:hidden">
-            {MOBILE_KEYS.map((row, ri) => (
-              <div key={ri} className="grid grid-cols-6 gap-1">
-                {row.map(key => (
+        {/* How to write equations guide */}
+        {showGuide && (
+          <div className="mt-3 animate-fade-in p-4 rounded-lg border border-border bg-muted/30">
+            <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1.5">
+              <HelpCircle className="h-4 w-4 text-primary" />
+              How to Write Equations for Accurate Results
+            </h4>
+            <div className="space-y-2 text-xs text-muted-foreground">
+              <p>Use standard math notation. The solver auto-detects equation type and simplifies before solving.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2">
+                {INPUT_GUIDE_TIPS.map(tip => (
                   <button
-                    key={key}
-                    onClick={() => insertSymbol(key)}
-                    className="h-10 text-sm font-mono rounded-lg border border-border bg-background hover:bg-primary/10 hover:border-primary/30 hover:text-primary transition-colors active:scale-95"
+                    key={tip.input}
+                    onClick={() => setEquation(tip.input)}
+                    className="text-left px-2.5 py-1.5 rounded-md border border-border bg-background hover:bg-primary/5 hover:border-primary/20 transition-colors"
                   >
-                    {key}
+                    <span className="font-mono text-foreground">{tip.input}</span>
+                    <span className="block text-[10px] text-muted-foreground">{tip.desc}</span>
                   </button>
                 ))}
               </div>
-            ))}
+              <div className="mt-3 space-y-1 text-[11px]">
+                <p><strong className="text-foreground">Tips:</strong></p>
+                <p>• Use <code className="px-1 py-0.5 rounded bg-muted text-foreground">^</code> for powers: <code className="px-1 py-0.5 rounded bg-muted text-foreground">x^2</code></p>
+                <p>• Use <code className="px-1 py-0.5 rounded bg-muted text-foreground">*</code> for multiplication: <code className="px-1 py-0.5 rounded bg-muted text-foreground">2*x</code> or just <code className="px-1 py-0.5 rounded bg-muted text-foreground">2x</code></p>
+                <p>• Use <code className="px-1 py-0.5 rounded bg-muted text-foreground">y'</code> or <code className="px-1 py-0.5 rounded bg-muted text-foreground">dy/dx</code> for derivatives in ODEs</p>
+                <p>• LaTeX input like <code className="px-1 py-0.5 rounded bg-muted text-foreground">\frac&#123;1&#125;&#123;x&#125;</code> is auto-converted</p>
+                <p>• Parentheses matter: <code className="px-1 py-0.5 rounded bg-muted text-foreground">sin(x)</code> not <code className="px-1 py-0.5 rounded bg-muted text-foreground">sinx</code></p>
+              </div>
+            </div>
           </div>
         )}
+
 
         {/* Math symbol toolbar */}
         {showToolbar && (
@@ -399,6 +444,19 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
       {/* Live result display */}
       {result && (
         <div className="card-elevated p-6 sm:p-8 border-l-4 border-l-primary animate-fade-in">
+          {/* Simplified input display */}
+          {simplifiedInput && (
+            <div className="mb-4 p-3 rounded-lg bg-muted/50 border border-border">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1">
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                Interpreted as
+              </div>
+              <span className="font-mono text-sm text-foreground">
+                <MathDisplay math={simplifiedInput} />
+              </span>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-2 mb-4">
             {result.equationType && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
