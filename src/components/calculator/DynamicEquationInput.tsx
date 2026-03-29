@@ -365,24 +365,6 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
           </div>
         )}
 
-        {/* Mobile math keyboard */}
-        {showMobileKeyboard && (
-          <div className="mt-3 space-y-1 animate-fade-in sm:hidden">
-            {MOBILE_KEYS.map((row, ri) => (
-              <div key={ri} className="grid grid-cols-6 gap-1">
-                {row.map(key => (
-                  <button
-                    key={key}
-                    onClick={() => insertSymbol(key)}
-                    className="h-10 text-sm font-mono rounded-lg border border-border bg-background hover:bg-primary/10 hover:border-primary/30 hover:text-primary transition-colors active:scale-95"
-                  >
-                    {key}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
 
         {/* Math symbol toolbar */}
         {showToolbar && (
