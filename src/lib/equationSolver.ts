@@ -10,6 +10,16 @@ export interface SolverStep {
   title: string;
   content: string;
   result?: string;
+  rule?: string; // e.g. "Chain Rule", "Product Rule", "Integration by Parts"
+  why?: string;  // WHY this step is done
+}
+
+export interface VerificationInfo {
+  verified: boolean;
+  method: string;
+  error?: number;
+  details: string;
+  confidence: 'exact' | 'high' | 'approximate' | 'unverified';
 }
 
 export interface SolverResult {
@@ -17,6 +27,10 @@ export interface SolverResult {
   finalAnswer: string;
   equationType?: string;
   method?: string;
+  secondaryMethod?: string;
+  secondaryAnswer?: string;
+  verification?: VerificationInfo;
+  numericValue?: number;
 }
 
 const norm = (eq: string) => eq.replace(/\s+/g, "").toLowerCase();
