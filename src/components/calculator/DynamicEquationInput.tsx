@@ -1,18 +1,19 @@
 import { useState, useCallback, useMemo, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, Keyboard } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
+import { validateMathInput } from "@/lib/inputValidator";
+import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/mathHistory";
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
+const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
 
 interface DynamicEquationInputProps {
   placeholder?: string;
   buttonLabel?: string;
   onSolved?: (result: SolverResult) => void;
-  /** When set, the component auto-prefixes user input so it routes to the correct CAS solver */
   solverContext?: 'partial-derivative' | 'derivative' | 'integral' | 'implicit-diff' | 'general';
-  /** The expected final answer from the worked example, used for validation badge */
   expectedAnswer?: string;
 }
 
@@ -25,6 +26,14 @@ const SYMBOL_GROUPS = [
   { label: "DE", symbols: ["y'", "y''", "y'''", "dy/dx", "d²y/dx²", "∂u/∂x"] },
   { label: "Constants", symbols: ["π", "e", "i", "φ", "∞"] },
   { label: "Matrix", symbols: ["[[", "]]", ",", ";", "det(", "inv(", "eigen(", "trace("] },
+];
+
+// Mobile-optimized quick keyboard
+const MOBILE_KEYS = [
+  ["sin(", "cos(", "tan(", "ln(", "√(", "π"],
+  ["^", "(", ")", "x", "y", "="],
+  ["+", "−", "×", "÷", "d/dx", "∫"],
+  ["0", "1", "2", "3", ".", "⌫"],
 ];
 
 const EXAMPLE_EQUATIONS = [
@@ -40,7 +49,6 @@ const EXAMPLE_EQUATIONS = [
   "Gamma(5)",
 ];
 
-/** Normalize a math string for loose comparison */
 const normalizeMathStr = (s: string): string =>
   s.toLowerCase()
     .replace(/\s+/g, '')
@@ -53,13 +61,27 @@ const answersMatch = (computed: string, expected: string): boolean => {
   const nc = normalizeMathStr(computed);
   const ne = normalizeMathStr(expected);
   if (nc === ne) return true;
-  // Check if all comma-separated parts match (order-insensitive)
   const cParts = nc.split(',').map(s => s.replace(/^[^=]+=/, '').trim()).sort();
   const eParts = ne.split(',').map(s => s.replace(/^[^=]+=/, '').trim()).sort();
   if (cParts.length === eParts.length && cParts.every((p, i) => p === eParts[i])) return true;
-  // Check substring containment for partial matches
   return ne.length > 10 && nc.includes(ne) || nc.length > 10 && ne.includes(nc);
 };
+
+/** Detect if the result should show a 2D plot */
+function shouldShowPlot(result: SolverResult): { show: boolean; expression?: string; type?: 'function' | 'slope-field' } {
+  const type = result.equationType?.toLowerCase() || '';
+  // Derivative results: plot the derivative
+  if (type.includes('derivative') && result.finalAnswer) {
+    const match = result.finalAnswer.match(/=\s*(.+)$/);
+    if (match) return { show: true, expression: match[1].trim(), type: 'function' };
+  }
+  // Integral results: plot the antiderivative (without +C)
+  if (type.includes('integral') && result.finalAnswer) {
+    const match = result.finalAnswer.match(/=\s*(.+?)(?:\s*\+\s*C)?$/);
+    if (match) return { show: true, expression: match[1].trim(), type: 'function' };
+  }
+  return { show: false };
+}
 
 const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
   const [equation, setEquation] = useState("");
@@ -67,41 +89,56 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [result, setResult] = useState<SolverResult | null>(null);
   const [showToolbar, setShowToolbar] = useState(false);
   const [showExamples, setShowExamples] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [showMobileKeyboard, setShowMobileKeyboard] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [partialVar, setPartialVar] = useState("x");
+  const [history, setHistoryState] = useState<HistoryEntry[]>([]);
+
+  const loadHistory = useCallback(() => {
+    setHistoryState(getHistory());
+  }, []);
 
   const handleSolve = useCallback(() => {
     const input = equation.trim();
     if (!input) return;
+
+    // Validate input
+    const validation = validateMathInput(input);
+    if (!validation.valid) {
+      setValidationError(validation.error + (validation.suggestion ? ` ${validation.suggestion}` : ''));
+      return;
+    }
+    setValidationError(null);
+
     setIsLoading(true);
     setTimeout(() => {
       let solveInput = input;
       const n = input.toLowerCase();
-      // Auto-prefix based on solver context so plain expressions route correctly
       if (solverContext === 'partial-derivative') {
         const alreadyHasPartial = n.includes("∂") || n.includes("partial") || /d\/d[a-z]/.test(n);
-        if (!alreadyHasPartial) {
-          solveInput = `∂/∂${partialVar} ${input}`;
-        }
+        if (!alreadyHasPartial) solveInput = `∂/∂${partialVar} ${input}`;
       } else if (solverContext === 'derivative') {
         const alreadyHasDeriv = n.includes("derivative") || n.includes("d/dx") || n.includes("differentiate") || n.includes("'");
-        if (!alreadyHasDeriv) {
-          solveInput = `derivative of ${input}`;
-        }
+        if (!alreadyHasDeriv) solveInput = `derivative of ${input}`;
       } else if (solverContext === 'integral') {
         const alreadyHasIntegral = n.includes("integral") || n.includes("∫") || n.includes("antiderivative") || n.includes("integrate");
-        if (!alreadyHasIntegral) {
-          solveInput = `∫ ${input} dx`;
-        }
+        if (!alreadyHasIntegral) solveInput = `∫ ${input} dx`;
       } else if (solverContext === 'implicit-diff') {
         const alreadyHasImplicit = n.includes("implicit") || n.includes("dy/dx");
-        if (!alreadyHasImplicit) {
-          solveInput = `implicit ${input}`;
-        }
+        if (!alreadyHasImplicit) solveInput = `implicit ${input}`;
       }
       const solved = solveEquation(solveInput);
       setResult(solved);
       onSolved?.(solved);
       setIsLoading(false);
+
+      // Save to history
+      addToHistory({
+        equation: input,
+        finalAnswer: solved.finalAnswer,
+        equationType: solved.equationType,
+      });
     }, 400);
   }, [equation, onSolved, solverContext, partialVar]);
 
@@ -110,8 +147,14 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   };
 
   const insertSymbol = (sym: string) => {
-    setEquation(prev => prev + sym);
+    if (sym === "⌫") {
+      setEquation(prev => prev.slice(0, -1));
+    } else {
+      setEquation(prev => prev + sym);
+    }
   };
+
+  const plotInfo = result ? shouldShowPlot(result) : { show: false };
 
   return (
     <div className="space-y-4">
@@ -124,10 +167,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             id="dynamic-equation-input"
             type="text"
             value={equation}
-            onChange={(e) => setEquation(e.target.value)}
+            onChange={(e) => { setEquation(e.target.value); setValidationError(null); }}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            className="flex-1 h-14 px-5 rounded-lg border border-input bg-background font-mono text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-all"
+            className={`flex-1 h-14 px-5 rounded-lg border ${validationError ? 'border-destructive' : 'border-input'} bg-background font-mono text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-all`}
             aria-label="Equation input"
           />
           {solverContext === 'partial-derivative' && (
@@ -150,32 +193,69 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             disabled={!equation.trim() || isLoading}
             className="min-w-[140px]"
           >
-            {isLoading ? (
-              <RotateCcw className="h-5 w-5 animate-spin" />
-            ) : (
-              <Play className="h-5 w-5" />
-            )}
+            {isLoading ? <RotateCcw className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />}
             {isLoading ? "Solving..." : buttonLabel}
           </Button>
         </div>
 
+        {/* Validation error */}
+        {validationError && (
+          <div className="mt-2 flex items-center gap-2 text-sm text-destructive animate-fade-in">
+            <AlertCircle className="h-4 w-4 flex-shrink-0" />
+            <span>{validationError}</span>
+          </div>
+        )}
+
         {/* Toolbar toggle buttons */}
-        <div className="flex gap-2 mt-3">
+        <div className="flex flex-wrap gap-2 mt-3">
           <button
-            onClick={() => { setShowToolbar(!showToolbar); setShowExamples(false); }}
+            onClick={() => { setShowToolbar(!showToolbar); setShowExamples(false); setShowHistory(false); setShowMobileKeyboard(false); }}
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
           >
             {showToolbar ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             Math Symbols
           </button>
           <button
-            onClick={() => { setShowExamples(!showExamples); setShowToolbar(false); }}
+            onClick={() => { setShowMobileKeyboard(!showMobileKeyboard); setShowToolbar(false); setShowExamples(false); setShowHistory(false); }}
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors sm:hidden"
+          >
+            <Keyboard className="h-3 w-3" />
+            Math Keyboard
+          </button>
+          <button
+            onClick={() => { setShowExamples(!showExamples); setShowToolbar(false); setShowHistory(false); setShowMobileKeyboard(false); }}
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
           >
             {showExamples ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             Examples
           </button>
+          <button
+            onClick={() => { setShowHistory(!showHistory); setShowToolbar(false); setShowExamples(false); setShowMobileKeyboard(false); loadHistory(); }}
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
+          >
+            <History className="h-3 w-3" />
+            History
+          </button>
         </div>
+
+        {/* Mobile math keyboard */}
+        {showMobileKeyboard && (
+          <div className="mt-3 space-y-1 animate-fade-in sm:hidden">
+            {MOBILE_KEYS.map((row, ri) => (
+              <div key={ri} className="grid grid-cols-6 gap-1">
+                {row.map(key => (
+                  <button
+                    key={key}
+                    onClick={() => insertSymbol(key)}
+                    className="h-10 text-sm font-mono rounded-lg border border-border bg-background hover:bg-primary/10 hover:border-primary/30 hover:text-primary transition-colors active:scale-95"
+                  >
+                    {key}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Math symbol toolbar */}
         {showToolbar && (
@@ -214,6 +294,40 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 </button>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* History panel */}
+        {showHistory && (
+          <div className="mt-3 animate-fade-in">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Recent equations</span>
+              {history.length > 0 && (
+                <button
+                  onClick={() => { clearHistory(); setHistoryState([]); }}
+                  className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-destructive transition-colors"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  Clear
+                </button>
+              )}
+            </div>
+            {history.length === 0 ? (
+              <p className="text-xs text-muted-foreground">No history yet. Solve an equation to see it here.</p>
+            ) : (
+              <div className="space-y-1 max-h-48 overflow-y-auto">
+                {history.slice(0, 15).map((entry, i) => (
+                  <button
+                    key={i}
+                    onClick={() => { setEquation(entry.equation); setShowHistory(false); }}
+                    className="w-full text-left px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted/50 transition-colors"
+                  >
+                    <span className="font-mono text-xs text-foreground">{entry.equation}</span>
+                    <span className="block text-[10px] text-muted-foreground truncate">→ {entry.finalAnswer}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -269,6 +383,19 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               Matches worked example
             </div>
           )}
+
+          {/* 2D Plot */}
+          {plotInfo.show && plotInfo.expression && (
+            <Suspense fallback={<div className="h-[280px] mt-4 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground text-sm">Loading graph…</div>}>
+              <Plot2D
+                expression={plotInfo.expression}
+                label={`Graph: ${plotInfo.expression}`}
+                type={plotInfo.type}
+              />
+            </Suspense>
+          )}
+
+          {/* 3D Plot for partial derivatives */}
           {solverContext === 'partial-derivative' && equation.trim() && (
             <div className="mt-4 animate-fade-in">
               <h4 className="text-sm font-display font-semibold text-foreground mb-2">3D Surface Visualization</h4>
