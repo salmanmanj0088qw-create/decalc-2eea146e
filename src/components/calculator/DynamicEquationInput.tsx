@@ -5,7 +5,7 @@ import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
 import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/mathHistory";
-import { verifyDerivative, verifyQuadraticRoots } from "@/lib/verificationEngine";
+// Verification is now built into the solver engine
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
@@ -101,34 +101,7 @@ function shouldShowPhasePortrait(result: SolverResult): boolean {
   return type.includes('system') || type.includes('phase') || type.includes('autonomous');
 }
 
-/** Run verification on the result */
-function getVerification(result: SolverResult): { verified: boolean; details: string } | null {
-  const type = result.equationType?.toLowerCase() || '';
-  try {
-    if (type.includes('derivative')) {
-      const match = result.finalAnswer.match(/d\/d\w\[(.+?)\]\s*=\s*(.+)$/);
-      if (match) {
-        const v = verifyDerivative(match[1], match[2]);
-        return { verified: v.verified, details: v.details };
-      }
-    }
-    if (type.includes('quadratic') || type.includes('discriminant')) {
-      // Extract roots from answer
-      const roots = result.finalAnswer.match(/x\s*=\s*(-?\d+\.?\d*)/g);
-      if (roots) {
-        const rootVals = roots.map(r => parseFloat(r.replace(/x\s*=\s*/, '')));
-        const aMatch = result.steps?.[0]?.result?.match(/a\s*=\s*(-?\d+)/);
-        const bMatch = result.steps?.[0]?.result?.match(/b\s*=\s*(-?\d+)/);
-        const cMatch = result.steps?.[0]?.result?.match(/c\s*=\s*(-?\d+)/);
-        if (aMatch && bMatch && cMatch) {
-          const v = verifyQuadraticRoots(+aMatch[1], +bMatch[1], +cMatch[1], rootVals);
-          return { verified: v.verified, details: v.details };
-        }
-      }
-    }
-  } catch { /* skip verification */ }
-  return null;
-}
+// Verification is now handled by the solver engine's postVerify system
 
 const INPUT_GUIDE_TIPS = [
   { input: "x² - 5x + 6 = 0", desc: "Quadratic equation" },
@@ -201,9 +174,8 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
       onSolved?.(solved);
       setIsLoading(false);
 
-      // Run verification
-      const v = getVerification(solved);
-      setVerification(v);
+      // Verification is now embedded in solved.verification from postVerify
+      setVerification(solved.verification ? { verified: solved.verification.verified, details: solved.verification.details } : null);
 
       addToHistory({
         equation: input,
@@ -470,14 +442,27 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 {result.method}
               </span>
             )}
-            {verification && (
+            {/* Confidence badge */}
+            {result.verification && (
               <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                verification.verified 
-                  ? 'bg-success/10 text-success border-success/20' 
-                  : 'bg-warning/10 text-warning-foreground border-warning/20'
+                result.verification.confidence === 'exact' 
+                  ? 'bg-success/10 text-success border-success/20'
+                  : result.verification.confidence === 'high'
+                  ? 'bg-success/10 text-success border-success/20'
+                  : result.verification.confidence === 'approximate'
+                  ? 'bg-warning/10 text-warning-foreground border-warning/20'
+                  : 'bg-muted/50 text-muted-foreground border-border'
               }`}>
                 <ShieldCheck className="h-3 w-3" />
-                {verification.verified ? 'Verified' : 'Check'}
+                {result.verification.confidence === 'exact' ? '✅ Verified Exact' 
+                  : result.verification.confidence === 'high' ? '✅ Verified'
+                  : result.verification.confidence === 'approximate' ? '⚠ Approximate'
+                  : 'Computed'}
+              </span>
+            )}
+            {result.secondaryMethod && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-muted/50 text-muted-foreground border border-border">
+                Cross-checked: {result.secondaryMethod}
               </span>
             )}
           </div>
@@ -516,6 +501,14 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 <div className="flex-1">
                   <p className="font-display font-semibold text-foreground text-sm">{step.title}</p>
                   <p className="text-xs text-muted-foreground">{step.content}</p>
+                  {step.rule && (
+                    <span className="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] font-medium rounded bg-primary/5 text-primary border border-primary/10">
+                      Rule: {step.rule}
+                    </span>
+                  )}
+                  {step.why && (
+                    <p className="text-[10px] text-muted-foreground/70 italic mt-0.5">Why: {step.why}</p>
+                  )}
                   {step.result && (
                     <div className="code-block text-xs mt-1">
                       <MathDisplay math={step.result} />
@@ -541,12 +534,27 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             </div>
           )}
 
+          {/* Numeric value display */}
+          {result.numericValue !== undefined && (
+            <div className="mt-2 px-3 py-1.5 rounded-lg bg-muted/50 border border-border text-xs">
+              <span className="font-medium text-muted-foreground">Numeric value: </span>
+              <span className="font-mono text-foreground">{result.numericValue}</span>
+            </div>
+          )}
+
           {/* Verification details */}
-          {verification && (
-            <div className={`mt-2 text-xs px-3 py-1.5 rounded-lg ${
-              verification.verified ? 'bg-success/5 text-success' : 'bg-warning/5 text-warning-foreground'
+          {result.verification && (
+            <div className={`mt-2 text-xs px-3 py-2 rounded-lg border ${
+              result.verification.verified ? 'bg-success/5 text-success border-success/10' : 'bg-warning/5 text-warning-foreground border-warning/10'
             }`}>
-              {verification.details}
+              <div className="flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 flex-shrink-0" />
+                <span className="font-medium">Verified by math engine</span>
+              </div>
+              <p className="mt-0.5 opacity-80">{result.verification.details}</p>
+              {result.verification.method && (
+                <p className="mt-0.5 opacity-60">Method: {result.verification.method}</p>
+              )}
             </div>
           )}
 
