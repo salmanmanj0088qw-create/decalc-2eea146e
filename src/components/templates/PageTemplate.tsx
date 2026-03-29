@@ -9,7 +9,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen, AlertTriangle, Zap, Globe } from "lucide-react";
+import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen, AlertTriangle, Zap, Globe, Share2, Shuffle, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export interface FAQItem {
   question: string;
@@ -169,6 +171,63 @@ const PageTemplate = ({
               {h1}
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl">{subtitle}</p>
+
+            {/* INSTANT ANSWER PREVIEW BOX */}
+            {finalAnswer && (
+              <div className="mt-6 p-4 sm:p-5 rounded-xl bg-primary/5 border-2 border-primary/20 relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <span className="text-xs font-semibold text-primary uppercase tracking-wider">✓ Instant Answer</span>
+                    <div className="font-mono text-lg sm:text-xl font-bold text-foreground mt-1">{finalAnswer}</div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="flex-shrink-0 text-muted-foreground hover:text-primary"
+                    onClick={() => {
+                      navigator.clipboard.writeText(finalAnswer);
+                      toast.success("Answer copied!");
+                    }}
+                    aria-label="Copy answer"
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">Full step-by-step solution below ↓</p>
+              </div>
+            )}
+
+            {/* VIRAL: Share & Similar */}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs"
+                onClick={() => {
+                  const url = window.location.href;
+                  navigator.clipboard.writeText(url);
+                  toast.success("Link copied! Share it with classmates.");
+                }}
+              >
+                <Share2 className="h-3.5 w-3.5 mr-1" />
+                Share Solution
+              </Button>
+              {relatedLinks.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs"
+                  onClick={() => {
+                    const randomLink = relatedLinks[Math.floor(Math.random() * relatedLinks.length)];
+                    window.location.href = randomLink.href;
+                  }}
+                >
+                  <Shuffle className="h-3.5 w-3.5 mr-1" />
+                  Try Similar Problem
+                </Button>
+              )}
+            </div>
 
             {/* Breadcrumb */}
             <nav className="mt-6 text-sm text-muted-foreground" aria-label="Breadcrumb">
@@ -430,14 +489,16 @@ const PageTemplate = ({
           </div>
         </section>
 
-        {/* Related links */}
+        {/* INTERNAL LINK DOMINATION: 5 similar + 3 methods + 2 calculators */}
         <section className="py-12">
           <div className="section-container">
             <div className="flex items-center gap-2 mb-6">
               <LinkIcon className="h-5 w-5 text-primary" />
               <h2 className="text-xl font-display font-bold text-foreground">Related Tools &amp; Pages</h2>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+
+            {/* Primary related links */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
               {relatedLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -450,16 +511,32 @@ const PageTemplate = ({
                   <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
                 </Link>
               ))}
-              <Link
-                to="/differential-equation-calculator"
-                className="card-elevated-hover p-4 flex items-center justify-between group border-primary/20"
-              >
-                <span className="text-sm font-medium text-primary">
-                  Back to Main Calculator
-                </span>
-                <ArrowRight className="h-4 w-4 text-primary" />
-              </Link>
             </div>
+
+            {/* Cross-cluster links: Methods */}
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Explore Methods</h3>
+            <div className="grid sm:grid-cols-3 gap-2 mb-6">
+              <Link to="/differential-equation-calculator/tutorials/separation-of-variables" className="text-sm text-primary hover:underline p-2 rounded hover:bg-primary/5 transition-colors">Separation of Variables →</Link>
+              <Link to="/differential-equation-calculator/tutorials/laplace-transform" className="text-sm text-primary hover:underline p-2 rounded hover:bg-primary/5 transition-colors">Laplace Transform →</Link>
+              <Link to="/differential-equation-calculator/methods/undetermined-coefficients" className="text-sm text-primary hover:underline p-2 rounded hover:bg-primary/5 transition-colors">Undetermined Coefficients →</Link>
+            </div>
+
+            {/* Cross-cluster links: Calculators */}
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Popular Calculators</h3>
+            <div className="grid sm:grid-cols-2 gap-2 mb-4">
+              <Link to="/differential-equation-calculator/calculators/quadratic-formula-calculator" className="text-sm text-primary hover:underline p-2 rounded hover:bg-primary/5 transition-colors">Quadratic Formula Calculator →</Link>
+              <Link to="/differential-equation-calculator/calculators/anti-derivative-calculator" className="text-sm text-primary hover:underline p-2 rounded hover:bg-primary/5 transition-colors">Anti-Derivative Calculator →</Link>
+            </div>
+
+            <Link
+              to="/differential-equation-calculator"
+              className="card-elevated-hover p-4 flex items-center justify-between group border-primary/20 mt-4"
+            >
+              <span className="text-sm font-medium text-primary">
+                Back to Main Calculator
+              </span>
+              <ArrowRight className="h-4 w-4 text-primary" />
+            </Link>
           </div>
         </section>
 
