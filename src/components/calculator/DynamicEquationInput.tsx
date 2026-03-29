@@ -534,12 +534,27 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             </div>
           )}
 
+          {/* Numeric value display */}
+          {result.numericValue !== undefined && (
+            <div className="mt-2 px-3 py-1.5 rounded-lg bg-muted/50 border border-border text-xs">
+              <span className="font-medium text-muted-foreground">Numeric value: </span>
+              <span className="font-mono text-foreground">{result.numericValue}</span>
+            </div>
+          )}
+
           {/* Verification details */}
-          {verification && (
-            <div className={`mt-2 text-xs px-3 py-1.5 rounded-lg ${
-              verification.verified ? 'bg-success/5 text-success' : 'bg-warning/5 text-warning-foreground'
+          {result.verification && (
+            <div className={`mt-2 text-xs px-3 py-2 rounded-lg border ${
+              result.verification.verified ? 'bg-success/5 text-success border-success/10' : 'bg-warning/5 text-warning-foreground border-warning/10'
             }`}>
-              {verification.details}
+              <div className="flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 flex-shrink-0" />
+                <span className="font-medium">Verified by math engine</span>
+              </div>
+              <p className="mt-0.5 opacity-80">{result.verification.details}</p>
+              {result.verification.method && (
+                <p className="mt-0.5 opacity-60">Method: {result.verification.method}</p>
+              )}
             </div>
           )}
 
