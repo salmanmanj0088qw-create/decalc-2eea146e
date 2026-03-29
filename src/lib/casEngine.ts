@@ -2333,6 +2333,24 @@ export function casProduct(expr: string): CASResult {
   };
 }
 
+// ==================== NUMERICAL INTEGRATION (Simpson's Rule) ====================
+function simpsonIntegrate(funcStr: string, lower: number, upper: number, n = 1000): number | null {
+  if (n % 2 !== 0) n++;
+  const h = (upper - lower) / n;
+  const evalAt = (x: number) => mathjsEvalInternal(normalizeFunctions(funcStr), { x });
+  const f0 = evalAt(lower);
+  const fn = evalAt(upper);
+  if (f0 === null || fn === null) return null;
+  let sum = f0 + fn;
+  for (let i = 1; i < n; i++) {
+    const xi = lower + i * h;
+    const fi = evalAt(xi);
+    if (fi === null) return null;
+    sum += fi * (i % 2 === 0 ? 2 : 4);
+  }
+  return (h / 3) * sum;
+}
+
 // ==================== DEFINITE INTEGRAL ====================
 export function casDefiniteIntegral(expr: string): CASResult {
   const cleaned = cleanExpr(expr, /definite\s*integral\s*(of)?\s*/i, /integral\s*(from)?\s*/i, /∫\s*/g);
@@ -2345,11 +2363,51 @@ export function casDefiniteIntegral(expr: string): CASResult {
   else if (fromToMatch) { a = fromToMatch[1]; b = fromToMatch[2]; func = fromToMatch[3]; }
   if (!a || !b || !func) return { success: false };
   func = func.replace(/\s*d[a-z]$/i, '').trim();
+
+  const aNum = mathjsEvalInternal(a.replace(/pi/gi, String(Math.PI))) ?? parseFloat(a);
+  const bNum = mathjsEvalInternal(b.replace(/pi/gi, String(Math.PI))) ?? parseFloat(b);
+
+  // Try symbolic first
   const antideriv = algRun(`integral(${func}, x)`);
-  if (!antideriv) return { success: false };
-  const valAtB = mathjsEval(antideriv.replace(/\bx\b/g, `(${b})`));
-  const valAtA = mathjsEval(antideriv.replace(/\bx\b/g, `(${a})`));
-  if (valAtB === null || valAtA === null) {
+  if (antideriv) {
+    const valAtB = mathjsEval(antideriv.replace(/\bx\b/g, `(${b})`));
+    const valAtA = mathjsEval(antideriv.replace(/\bx\b/g, `(${a})`));
+    if (valAtB !== null && valAtA !== null) {
+      const result = valAtB - valAtA;
+      return {
+        success: true, result: fmtNum(result),
+        equationType: 'Definite integral', method: 'Fundamental Theorem of Calculus',
+        finalAnswer: `∫[${a},${b}] ${func} dx = ${fmtNum(result)}`,
+        steps: [
+          { number: 1, title: 'Find antiderivative', content: `F(x) = ∫ ${func} dx`, result: `F(x) = ${antideriv}` },
+          { number: 2, title: 'Evaluate at upper bound', content: `F(${b}) = ${fmtNum(valAtB)}`, result: fmtNum(valAtB) },
+          { number: 3, title: 'Evaluate at lower bound', content: `F(${a}) = ${fmtNum(valAtA)}`, result: fmtNum(valAtA) },
+          { number: 4, title: 'Subtract', content: `F(${b}) - F(${a}) = ${fmtNum(result)}`, result: fmtNum(result) },
+        ],
+      };
+    }
+    // Symbolic antiderivative found but can't evaluate at bounds → try numerical
+  }
+
+  // Numerical fallback: Simpson's Rule
+  if (!isNaN(aNum) && !isNaN(bNum)) {
+    const numResult = simpsonIntegrate(func, aNum, bNum);
+    if (numResult !== null) {
+      return {
+        success: true, result: fmtNum(numResult),
+        equationType: 'Definite integral', method: "Simpson's Rule (numerical, n=1000)",
+        finalAnswer: `∫[${a},${b}] ${func} dx ≈ ${fmtNum(numResult)}`,
+        steps: [
+          { number: 1, title: 'No closed-form antiderivative available', content: `Falling back to numerical integration.`, result: "Simpson's Rule" },
+          { number: 2, title: 'Apply Simpson\'s Rule', content: `Divide [${a}, ${b}] into 1000 sub-intervals. S = (h/3)[f(x₀) + 4f(x₁) + 2f(x₂) + ... + f(xₙ)]`, result: `h = ${fmtNum((bNum - aNum) / 1000)}` },
+          { number: 3, title: 'Compute numerical value', content: `∫[${a},${b}] ${func} dx`, result: `≈ ${fmtNum(numResult)}` },
+        ],
+      };
+    }
+  }
+
+  // If we have antiderivative but couldn't eval
+  if (antideriv) {
     return {
       success: true, result: `F(${b}) - F(${a})`,
       equationType: 'Definite integral', method: 'Fundamental Theorem of Calculus',
@@ -2360,18 +2418,8 @@ export function casDefiniteIntegral(expr: string): CASResult {
       ],
     };
   }
-  const result = valAtB - valAtA;
-  return {
-    success: true, result: fmtNum(result),
-    equationType: 'Definite integral', method: 'Fundamental Theorem of Calculus',
-    finalAnswer: `∫[${a},${b}] ${func} dx = ${fmtNum(result)}`,
-    steps: [
-      { number: 1, title: 'Find antiderivative', content: `F(x) = ∫ ${func} dx`, result: `F(x) = ${antideriv}` },
-      { number: 2, title: 'Evaluate at upper bound', content: `F(${b}) = ${fmtNum(valAtB)}`, result: fmtNum(valAtB) },
-      { number: 3, title: 'Evaluate at lower bound', content: `F(${a}) = ${fmtNum(valAtA)}`, result: fmtNum(valAtA) },
-      { number: 4, title: 'Subtract', content: `F(${b}) - F(${a}) = ${fmtNum(result)}`, result: fmtNum(result) },
-    ],
-  };
+
+  return { success: false };
 }
 
 // ==================== TRIGONOMETRIC EQUATION SOLVER ====================
