@@ -1073,12 +1073,34 @@ function detectIntegralMethod(expr: string): string {
 }
 
 function generateIntegralSteps(expr: string, result: string, variable: string): CASStep[] {
-  return [
-    { number: 1, title: 'Identify the integrand', content: `∫ ${expr} d${variable}`, result: 'Integrand parsed' },
-    { number: 2, title: 'Apply integration technique', content: 'Using antiderivative rules (power rule, substitution, parts as needed).', result: 'Antiderivative computed symbolically' },
-    { number: 3, title: 'Simplify result', content: 'Simplify the antiderivative expression.', result },
-    { number: 4, title: 'Add constant of integration', content: 'Indefinite integral requires + C.', result: `${result} + C` },
+  const steps: CASStep[] = [
+    { number: 1, title: 'Identify the integrand', content: `∫ ${expr} d${variable}`, result: `f(${variable}) = ${expr}` },
   ];
+
+  // Detect specific integration technique and show real steps
+  if (/x\s*[\*·]\s*(sin|cos|e\^|ln)/.test(expr) || /(sin|cos|e\^|ln)\s*[\*·]\s*x/.test(expr)) {
+    steps.push({ number: 2, title: 'Apply integration by parts', content: `Let u and dv be chosen so ∫u·dv = u·v − ∫v·du simplifies the integral.`, result: 'Parts formula applied' });
+    steps.push({ number: 3, title: 'Evaluate', content: `Compute u·v − ∫v·du`, result });
+  } else if (/\(.*\)\^/.test(expr) || /sin\(.*x\)|cos\(.*x\)|e\^\(/.test(expr)) {
+    const innerMatch = expr.match(/(sin|cos|exp|e\^)\(([^)]+)\)/);
+    const u = innerMatch ? innerMatch[2] : 'inner expression';
+    steps.push({ number: 2, title: 'Apply u-substitution', content: `Let u = ${u}, then du = d(${u}). Rewrite integral in terms of u.`, result: 'Substitution applied' });
+    steps.push({ number: 3, title: 'Integrate in u', content: `Compute ∫f(u)du and substitute back.`, result });
+  } else if (/\^/.test(expr) && !/sin|cos|tan|ln|log|exp/.test(expr)) {
+    const powMatch = expr.match(new RegExp(`${variable}\\^(\\d+)`));
+    const n = powMatch ? parseInt(powMatch[1]) : 2;
+    steps.push({ number: 2, title: 'Apply power rule', content: `∫${variable}^${n} d${variable} = ${variable}^(${n}+1)/(${n}+1) = ${variable}^${n + 1}/${n + 1}`, result: `Power rule: ∫xⁿ dx = xⁿ⁺¹/(n+1)` });
+    steps.push({ number: 3, title: 'Simplify', content: `Result: ${result}`, result });
+  } else if (/1\//.test(expr) || expr.includes(`1/${variable}`)) {
+    steps.push({ number: 2, title: 'Recognize logarithmic form', content: `∫1/${variable} d${variable} = ln|${variable}|`, result: 'Logarithmic integration' });
+    steps.push({ number: 3, title: 'Result', content: result, result });
+  } else {
+    steps.push({ number: 2, title: 'Apply antiderivative rules', content: `Using standard integration formulas (power rule, trig integrals, exponential rules).`, result: 'Antiderivative computed' });
+    steps.push({ number: 3, title: 'Simplify', content: `Result: ${result}`, result });
+  }
+
+  steps.push({ number: steps.length + 1, title: 'Add constant of integration', content: 'Indefinite integral requires + C.', result: `${result} + C` });
+  return steps;
 }
 
 // ==================== FACTOR ====================
