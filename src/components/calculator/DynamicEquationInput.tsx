@@ -101,34 +101,7 @@ function shouldShowPhasePortrait(result: SolverResult): boolean {
   return type.includes('system') || type.includes('phase') || type.includes('autonomous');
 }
 
-/** Run verification on the result */
-function getVerification(result: SolverResult): { verified: boolean; details: string } | null {
-  const type = result.equationType?.toLowerCase() || '';
-  try {
-    if (type.includes('derivative')) {
-      const match = result.finalAnswer.match(/d\/d\w\[(.+?)\]\s*=\s*(.+)$/);
-      if (match) {
-        const v = verifyDerivative(match[1], match[2]);
-        return { verified: v.verified, details: v.details };
-      }
-    }
-    if (type.includes('quadratic') || type.includes('discriminant')) {
-      // Extract roots from answer
-      const roots = result.finalAnswer.match(/x\s*=\s*(-?\d+\.?\d*)/g);
-      if (roots) {
-        const rootVals = roots.map(r => parseFloat(r.replace(/x\s*=\s*/, '')));
-        const aMatch = result.steps?.[0]?.result?.match(/a\s*=\s*(-?\d+)/);
-        const bMatch = result.steps?.[0]?.result?.match(/b\s*=\s*(-?\d+)/);
-        const cMatch = result.steps?.[0]?.result?.match(/c\s*=\s*(-?\d+)/);
-        if (aMatch && bMatch && cMatch) {
-          const v = verifyQuadraticRoots(+aMatch[1], +bMatch[1], +cMatch[1], rootVals);
-          return { verified: v.verified, details: v.details };
-        }
-      }
-    }
-  } catch { /* skip verification */ }
-  return null;
-}
+// Verification is now handled by the solver engine's postVerify system
 
 const INPUT_GUIDE_TIPS = [
   { input: "x² - 5x + 6 = 0", desc: "Quadratic equation" },
