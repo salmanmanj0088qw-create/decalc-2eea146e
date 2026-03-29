@@ -36,6 +36,48 @@ const cleanInput = (eq: string): string => {
 function normalizeInput(raw: string): string {
   let s = raw;
 
+  // Strip LaTeX formatting artifacts
+  s = s.replace(/\\,/g, ' ');           // thin space
+  s = s.replace(/\\;/g, ' ');           // medium space
+  s = s.replace(/\\:/g, ' ');           // medium space
+  s = s.replace(/\\!/g, '');            // negative thin space
+  s = s.replace(/\\quad/g, ' ');
+  s = s.replace(/\\qquad/g, ' ');
+  s = s.replace(/\\left/g, '');
+  s = s.replace(/\\right/g, '');
+  s = s.replace(/\\bigg?/g, '');
+  s = s.replace(/\\Bigg?/g, '');
+  s = s.replace(/\\cdot/g, '*');
+  s = s.replace(/\\times/g, '*');
+  s = s.replace(/\\div/g, '/');
+  s = s.replace(/\\pm/g, '±');
+  s = s.replace(/\\mp/g, '∓');
+  s = s.replace(/\\leq/g, '<=');
+  s = s.replace(/\\geq/g, '>=');
+  s = s.replace(/\\neq/g, '!=');
+  s = s.replace(/\\infty/g, 'Infinity');
+  s = s.replace(/\\pi/g, 'pi');
+  // \frac{a}{b} → (a)/(b)
+  s = s.replace(/\\frac\{([^}]*)}\{([^}]*)}/g, '($1)/($2)');
+  // \sqrt[n]{x} → (x)^(1/n)
+  s = s.replace(/\\sqrt\[([^\]]*)]\{([^}]*)}/g, '($2)^(1/$1)');
+  // \sqrt{x} → sqrt(x)
+  s = s.replace(/\\sqrt\{([^}]*)}/g, 'sqrt($1)');
+  // \sin, \cos, etc. → sin, cos
+  s = s.replace(/\\(sin|cos|tan|cot|sec|csc|ln|log|exp|arcsin|arccos|arctan|sinh|cosh|tanh)/g, '$1');
+  // \int → ∫, \partial → ∂, \sum → Σ
+  s = s.replace(/\\int/g, '∫');
+  s = s.replace(/\\partial/g, '∂');
+  s = s.replace(/\\sum/g, 'Σ');
+  // Remove remaining \commands (e.g. \text{...} → content)
+  s = s.replace(/\\text\{([^}]*)}/g, '$1');
+  // Remove stray backslashes
+  s = s.replace(/\\/g, '');
+  // Remove curly braces used for LaTeX grouping
+  s = s.replace(/[{}]/g, '');
+  // Collapse extra spaces
+  s = s.replace(/\s+/g, ' ').trim();
+
   // Unicode superscripts → caret notation
   s = s.replace(/[⁰]/g, '^0').replace(/[¹]/g, '^1').replace(/[²]/g, '^2').replace(/[³]/g, '^3')
     .replace(/[⁴]/g, '^4').replace(/[⁵]/g, '^5').replace(/[⁶]/g, '^6')
