@@ -442,14 +442,27 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 {result.method}
               </span>
             )}
-            {verification && (
+            {/* Confidence badge */}
+            {result.verification && (
               <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                verification.verified 
-                  ? 'bg-success/10 text-success border-success/20' 
-                  : 'bg-warning/10 text-warning-foreground border-warning/20'
+                result.verification.confidence === 'exact' 
+                  ? 'bg-success/10 text-success border-success/20'
+                  : result.verification.confidence === 'high'
+                  ? 'bg-success/10 text-success border-success/20'
+                  : result.verification.confidence === 'approximate'
+                  ? 'bg-warning/10 text-warning-foreground border-warning/20'
+                  : 'bg-muted/50 text-muted-foreground border-border'
               }`}>
                 <ShieldCheck className="h-3 w-3" />
-                {verification.verified ? 'Verified' : 'Check'}
+                {result.verification.confidence === 'exact' ? '✅ Verified Exact' 
+                  : result.verification.confidence === 'high' ? '✅ Verified'
+                  : result.verification.confidence === 'approximate' ? '⚠ Approximate'
+                  : 'Computed'}
+              </span>
+            )}
+            {result.secondaryMethod && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-muted/50 text-muted-foreground border border-border">
+                Cross-checked: {result.secondaryMethod}
               </span>
             )}
           </div>
