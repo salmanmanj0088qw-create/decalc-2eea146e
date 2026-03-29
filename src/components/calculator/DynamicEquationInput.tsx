@@ -5,7 +5,7 @@ import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
 import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/mathHistory";
-import { verifyDerivative, verifyQuadraticRoots } from "@/lib/verificationEngine";
+// Verification is now built into the solver engine
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
