@@ -174,9 +174,8 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
       onSolved?.(solved);
       setIsLoading(false);
 
-      // Run verification
-      const v = getVerification(solved);
-      setVerification(v);
+      // Verification is now embedded in solved.verification from postVerify
+      setVerification(solved.verification ? { verified: solved.verification.verified, details: solved.verification.details } : null);
 
       addToHistory({
         equation: input,
