@@ -85,7 +85,7 @@ const DifferentialEquationCalculator = () => {
               buttonLabel="Solve"
               onSolved={(result) => {
                 setSolution({
-                  equation: result.inputExpression || "",
+                  equation: "",
                   steps: result.steps,
                   finalAnswer: result.finalAnswer,
                 });
