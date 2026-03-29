@@ -163,7 +163,7 @@ function normalizeInput(raw: string): string {
   // Auto-multiplication: 2sinx → 2*sin(x), 3x → 3*x
   // Only apply for non-ODE contexts (ODE notation like 6y, 3y' must stay intact)
   const isODE = /y'|y''|dy\/dx|d\^?\dy/.test(s);
-  const isSpecial = /\bsumm|system|limit|lim\b/i.test(s);
+  const isSpecial = /\bsumm|system|limit|lim\b|^L\s*[{\[]/i.test(s);
   if (!isODE && !isSpecial) {
     s = s.replace(/(\d)(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|coth|sech|csch|arcsin|arccos|arctan|arccot|arcsec|arccsc|arcsinh|arccosh|arctanh|arccoth|arcsech|arccsch|ln|log|exp|sqrt|abs)/gi, '$1*$2');
     s = s.replace(/(\d)([a-wyz])/gi, '$1*$2'); // 3x → 3*x but not y
