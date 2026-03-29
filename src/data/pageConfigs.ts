@@ -1966,6 +1966,12 @@ import { batch3ExpansionPages } from "./configs/batch3ExpansionConfigs";
 import { batch4ExpansionPages } from "./configs/batch4ExpansionConfigs";
 import { batch5ExpansionPages } from "./configs/batch5ExpansionConfigs";
 import { batch6ExpansionPages } from "./configs/batch6ExpansionConfigs";
+import { batch7AlgebraPages } from "./configs/batch7AlgebraConfigs";
+import { batch8CalculusPages } from "./configs/batch8CalculusConfigs";
+import { batch9ODEPages } from "./configs/batch9ODEConfigs";
+import { batch10LinearAlgebraPages } from "./configs/batch10LinearAlgebraConfigs";
+import { batch11PhysicsPages } from "./configs/batch11PhysicsConfigs";
+import { batch12AdvancedPages } from "./configs/batch12AdvancedConfigs";
 
 // ======================================================================
 // LOOKUP FUNCTIONS
@@ -1996,6 +2002,12 @@ const allPages = (): PageConfig[] => [
   ...batch4ExpansionPages,
   ...batch5ExpansionPages,
   ...batch6ExpansionPages,
+  ...batch7AlgebraPages,
+  ...batch8CalculusPages,
+  ...batch9ODEPages,
+  ...batch10LinearAlgebraPages,
+  ...batch11PhysicsPages,
+  ...batch12AdvancedPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
