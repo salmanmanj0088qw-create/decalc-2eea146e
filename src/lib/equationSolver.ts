@@ -3,7 +3,10 @@
 // Pattern matching provides structured step-by-step fallback
 // Supports 50+ equation types with real symbolic answers
 
+import { create, all } from 'mathjs';
 import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, casDefiniteIntegral, casTrigEquation, casLogExpEquation, casSummation, casSystemOfEquations, casHyperbolicDerivative, casInverseLaplace, casFourierTransform, casZTransform, casNewtonRaphson, casRungeKutta, casFiniteDifference, casPDE, casLagrangeMultiplier, casGradientDescent, casLinearProgramming, casIntegralEquation, casRecurrence, casSpecialFunction, casStatistics, casProduct, casCubicEquation, casQuarticEquation, casRationalEquation, casRadicalEquation, casAbsoluteValueEquation, casBisectionMethod, casSecantMethod, casFixedPointIteration, casModifiedEuler, casBesselFunction, casAiryFunction, casPhasePlane, casPDEClassification, casSignFunction, casPiecewiseFunction, casNonlinearRecurrence, casPartialDerivative, casAbsDerivative, casAdamsBashforth, casAdamsMoulton, casShootingMethod, casGreensFunction, casPerturbationMethod, casResidueTheorem, casMonteCarloMethod, casFiniteElementMethod } from './casEngine';
+
+const math = create(all);
 
 export interface SolverStep {
   number: number;
