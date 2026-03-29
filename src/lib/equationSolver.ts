@@ -90,8 +90,10 @@ function normalizeInput(raw: string): string {
   s = s.replace(/\\text\{([^}]*)}/g, '$1');
   // Remove stray backslashes
   s = s.replace(/\\/g, '');
-  // Remove curly braces used for LaTeX grouping
-  s = s.replace(/[{}]/g, '');
+  // Remove curly braces used for LaTeX grouping (but preserve L{...} and Z{...} notation)
+  if (!/[LZ]\s*\{/.test(s)) {
+    s = s.replace(/[{}]/g, '');
+  }
   // Collapse extra spaces
   s = s.replace(/\s+/g, ' ').trim();
 
