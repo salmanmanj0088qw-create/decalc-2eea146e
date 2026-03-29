@@ -501,6 +501,14 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 <div className="flex-1">
                   <p className="font-display font-semibold text-foreground text-sm">{step.title}</p>
                   <p className="text-xs text-muted-foreground">{step.content}</p>
+                  {step.rule && (
+                    <span className="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] font-medium rounded bg-primary/5 text-primary border border-primary/10">
+                      Rule: {step.rule}
+                    </span>
+                  )}
+                  {step.why && (
+                    <p className="text-[10px] text-muted-foreground/70 italic mt-0.5">Why: {step.why}</p>
+                  )}
                   {step.result && (
                     <div className="code-block text-xs mt-1">
                       <MathDisplay math={step.result} />
