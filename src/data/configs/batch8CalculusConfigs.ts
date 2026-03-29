@@ -3,7 +3,38 @@ import { PageConfig } from "../pageTypes";
 const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
 
 export const batch8CalculusPages: PageConfig[] = [
-  // ===== DEFINITE INTEGRALS =====
+  {
+    slug: "definite-integral-x-squared-0-to-1",
+    type: "solve",
+    keywords: ["definite integral x²", "∫₀¹ x² dx"],
+    seoTitle: "Evaluate ∫₀¹ x² dx — Definite Integral",
+    seoDescription: "Compute the definite integral of x² from 0 to 1 step by step. Result: 1/3.",
+    h1: "Evaluate ∫₀¹ x² dx",
+    subtitle: "Apply the power rule and evaluate at the bounds.",
+    exampleEquation: "∫₀¹ x² dx",
+    exampleDescription: "Compute the definite integral.",
+    steps: [
+      { number: 1, title: "Antiderivative", content: "∫x² dx = x³/3 + C", result: "F(x) = x³/3" },
+      { number: 2, title: "Evaluate", content: "F(1) − F(0) = 1/3 − 0", result: "1/3" },
+    ],
+    finalAnswer: "∫₀¹ x² dx = 1/3",
+    explanationTitle: "Definite Integrals via FTC",
+    explanationContent: "The Fundamental Theorem of Calculus: ∫ₐᵇ f(x)dx = F(b) − F(a) where F'(x) = f(x).",
+    faqItems: [{ question: "What does the definite integral represent?", answer: "The signed area under f(x) between x=a and x=b." }],
+    relatedLinks: [mainCalcLink],
+  },
+  {
+    slug: "eigenvalue-2x2-matrix",
+    type: "solve",
+    keywords: ["eigenvalue 2x2", "characteristic equation"],
+    seoTitle: "Find Eigenvalues of a 2×2 Matrix",
+    seoDescription: "Find eigenvalues and eigenvectors of a 2×2 matrix using the characteristic equation.",
+    h1: "Find Eigenvalues of a 2×2 Matrix",
+    subtitle: "Solve det(A − λI) = 0 for eigenvalues.",
+    exampleEquation: "A = [[2,1],[1,2]]",
+    exampleDescription: "Find eigenvalues and eigenvectors.",
+    steps: [
+      { number: 1, title: "Characteristic equation", content: "det(A−λI) = (2−λ)² − 1 = λ²−4λ+3", result: "λ²−4λ+3 = 0" },
       { number: 2, title: "Factor", content: "(λ−1)(λ−3) = 0", result: "λ₁=1, λ₂=3" },
       { number: 3, title: "Eigenvectors", content: "λ=1: [1,−1]ᵀ; λ=3: [1,1]ᵀ", result: "v₁=[1,−1], v₂=[1,1]" },
     ],
@@ -13,6 +44,18 @@ export const batch8CalculusPages: PageConfig[] = [
     faqItems: [{ question: "What if eigenvalues are complex?", answer: "Complex eigenvalues come in conjugate pairs and indicate rotation/oscillation." }],
     relatedLinks: [mainCalcLink],
   },
+  {
+    slug: "variation-of-parameters-y-pp-plus-y-equals-sec-x",
+    type: "solve",
+    keywords: ["variation of parameters", "y''+y=sec(x)"],
+    seoTitle: "Solve y'' + y = sec(x) — Variation of Parameters",
+    seoDescription: "Solve y'' + y = sec(x) using variation of parameters method step by step.",
+    h1: "Solve y'' + y = sec(x)",
+    subtitle: "Use variation of parameters for non-standard forcing.",
+    exampleEquation: "y'' + y = sec(x)",
+    exampleDescription: "Solve using variation of parameters.",
+    steps: [
+      { number: 1, title: "Homogeneous solution", content: "r²+1=0 → r=±i → y_h = C₁cos(x) + C₂sin(x)", result: "y_h = C₁cos(x) + C₂sin(x)" },
       { number: 2, title: "Wronskian", content: "W = cos(x)·cos(x) − sin(x)·(−sin(x)) = 1", result: "W = 1" },
       { number: 3, title: "Compute u₁'", content: "u₁' = −y₂·g/W = −sin(x)·sec(x) = −tan(x)", result: "u₁' = −tan(x)" },
       { number: 4, title: "Integrate", content: "u₁ = ln|cos(x)|, u₂ = x", result: "u₁ = ln|cos x|, u₂ = x" },
