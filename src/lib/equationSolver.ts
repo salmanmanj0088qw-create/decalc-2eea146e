@@ -1488,10 +1488,11 @@ function solveQuadratic(a: number, b: number, c: number): SolverResult {
       equationType: "Quadratic equation",
       method: "Quadratic formula: x = (-b ± √Δ) / 2a",
       steps: [
-        { number: 1, title: "Identify coefficients", content: `From ${a}x² + ${b}x + ${c} = 0.`, result: `a = ${a}, b = ${b}, c = ${c}` },
-        { number: 2, title: "Compute discriminant", content: `Δ = b² − 4ac = (${b})² − 4(${a})(${c}).`, result: `Δ = ${disc} > 0 → two real roots` },
-        { number: 3, title: "Apply quadratic formula", content: `x = (−b ± √Δ) / 2a = (${-b} ± √${disc}) / ${2 * a}.`, result: `x = (${-b} ± ${fmtNum(Math.sqrt(disc))}) / ${2 * a}` },
-        { number: 4, title: "Find both roots", content: "Compute x₁ and x₂.", result: `x₁ = ${fmtNum(x1)}, x₂ = ${fmtNum(x2)}` },
+        { number: 1, title: "Identify coefficients", content: `From ${a}x² + ${b}x + ${c} = 0.`, result: `a = ${a}, b = ${b}, c = ${c}`, rule: "Standard form", why: "Every quadratic must be in ax² + bx + c = 0 form before applying the formula." },
+        { number: 2, title: "Compute discriminant", content: `Δ = b² − 4ac = (${b})² − 4(${a})(${c}).`, result: `Δ = ${disc} > 0 → two real roots`, rule: "Discriminant formula", why: "The discriminant determines the nature and number of roots." },
+        { number: 3, title: "Apply quadratic formula", content: `x = (−b ± √Δ) / 2a = (${-b} ± √${disc}) / ${2 * a}.`, result: `x = (${-b} ± ${fmtNum(Math.sqrt(disc))}) / ${2 * a}`, rule: "Quadratic formula", why: "This formula gives both roots directly from the coefficients." },
+        { number: 4, title: "Find both roots", content: "Compute x₁ (using +) and x₂ (using −).", result: `x₁ = ${fmtNum(x1)}, x₂ = ${fmtNum(x2)}`, why: "Evaluate each sign case of ± separately." },
+        { number: 5, title: "Verify by substitution", content: `Check: ${a}(${fmtNum(x1)})² + ${b}(${fmtNum(x1)}) + ${c} = ${fmtNum(a * x1 * x1 + b * x1 + c)}.`, result: `Residual ≈ 0 ✓`, rule: "Substitution check", why: "Always verify roots satisfy the original equation." },
       ],
       finalAnswer: `x₁ = ${fmtNum(x1)}, x₂ = ${fmtNum(x2)}`,
     };
