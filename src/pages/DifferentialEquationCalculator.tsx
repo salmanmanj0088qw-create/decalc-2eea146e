@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
-import EquationInput from "@/components/calculator/EquationInput";
+import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
 import StepByStepSolution from "@/components/calculator/StepByStepSolution";
 import ExampleEquations from "@/components/calculator/ExampleEquations";
 import ExplanationSection from "@/components/calculator/ExplanationSection";
@@ -80,7 +80,17 @@ const DifferentialEquationCalculator = () => {
               </p>
             </div>
 
-            <EquationInput onSolve={handleSolve} isLoading={isLoading} />
+            <DynamicEquationInput
+              placeholder="e.g., y'' + 2y' + y = 0"
+              buttonLabel="Solve"
+              onSolved={(result) => {
+                setSolution({
+                  equation: "",
+                  steps: result.steps,
+                  finalAnswer: result.finalAnswer,
+                });
+              }}
+            />
 
             {isLoading && (
               <div className="mt-8 text-center animate-pulse-subtle">
