@@ -1,13 +1,15 @@
 import { useState, useCallback, useMemo, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, Keyboard } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, Keyboard, Copy, Check, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
 import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/mathHistory";
+import { verifyDerivative, verifyQuadraticRoots } from "@/lib/verificationEngine";
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
+const PhasePortrait = lazy(() => import("@/components/visualization/PhasePortrait"));
 
 interface DynamicEquationInputProps {
   placeholder?: string;
@@ -28,7 +30,6 @@ const SYMBOL_GROUPS = [
   { label: "Matrix", symbols: ["[[", "]]", ",", ";", "det(", "inv(", "eigen(", "trace("] },
 ];
 
-// Mobile-optimized quick keyboard
 const MOBILE_KEYS = [
   ["sin(", "cos(", "tan(", "ln(", "√(", "π"],
   ["^", "(", ")", "x", "y", "="],
@@ -71,32 +72,61 @@ const answersMatch = (computed: string, expected: string): boolean => {
 function shouldShowPlot(result: SolverResult): { show: boolean; expression?: string; type?: 'function' | 'slope-field' } {
   const type = result.equationType?.toLowerCase() || '';
   const answer = result.finalAnswer || '';
-  // Derivative results: plot the derivative
   if (type.includes('derivative') && answer) {
     const match = answer.match(/=\s*(.+)$/);
     if (match) return { show: true, expression: match[1].trim(), type: 'function' };
   }
-  // Integral results: plot the antiderivative (without +C)
   if (type.includes('integral') && answer) {
     const match = answer.match(/=\s*(.+?)(?:\s*\+\s*C)?$/);
     if (match) return { show: true, expression: match[1].trim(), type: 'function' };
   }
-  // Quadratic: plot f(x) = ax²+bx+c
   if (type.includes('quadratic') && answer.includes('x =')) {
-    // Extract the original quadratic from the steps
     const stepContent = result.steps?.[0]?.result || '';
     if (stepContent) return { show: true, expression: stepContent.replace(/\s*=\s*0.*/, ''), type: 'function' };
   }
-  // Gradient descent / optimization: plot the function
   if (type.includes('gradient') || type.includes('optimization')) {
     const fMatch = result.steps?.[0]?.content?.match(/f\(x\)\s*=\s*(.+)/);
     if (fMatch) return { show: true, expression: fMatch[1].trim(), type: 'function' };
   }
-  // Separable ODE / first-order ODE: show slope field
   if ((type.includes('separable') || type.includes('first-order')) && answer.includes('y')) {
     return { show: true, expression: 'x*y', type: 'slope-field' };
   }
   return { show: false };
+}
+
+/** Detect if we should show a phase portrait */
+function shouldShowPhasePortrait(result: SolverResult): boolean {
+  const type = result.equationType?.toLowerCase() || '';
+  return type.includes('system') || type.includes('phase') || type.includes('autonomous');
+}
+
+/** Run verification on the result */
+function getVerification(result: SolverResult): { verified: boolean; details: string } | null {
+  const type = result.equationType?.toLowerCase() || '';
+  try {
+    if (type.includes('derivative')) {
+      const match = result.finalAnswer.match(/d\/d\w\[(.+?)\]\s*=\s*(.+)$/);
+      if (match) {
+        const v = verifyDerivative(match[1], match[2]);
+        return { verified: v.verified, details: v.details };
+      }
+    }
+    if (type.includes('quadratic') || type.includes('discriminant')) {
+      // Extract roots from answer
+      const roots = result.finalAnswer.match(/x\s*=\s*(-?\d+\.?\d*)/g);
+      if (roots) {
+        const rootVals = roots.map(r => parseFloat(r.replace(/x\s*=\s*/, '')));
+        const aMatch = result.steps?.[0]?.result?.match(/a\s*=\s*(-?\d+)/);
+        const bMatch = result.steps?.[0]?.result?.match(/b\s*=\s*(-?\d+)/);
+        const cMatch = result.steps?.[0]?.result?.match(/c\s*=\s*(-?\d+)/);
+        if (aMatch && bMatch && cMatch) {
+          const v = verifyQuadraticRoots(+aMatch[1], +bMatch[1], +cMatch[1], rootVals);
+          return { verified: v.verified, details: v.details };
+        }
+      }
+    }
+  } catch { /* skip verification */ }
+  return null;
 }
 
 const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
@@ -110,6 +140,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [validationError, setValidationError] = useState<string | null>(null);
   const [partialVar, setPartialVar] = useState("x");
   const [history, setHistoryState] = useState<HistoryEntry[]>([]);
+  const [copied, setCopied] = useState(false);
+  const [stepRevealMode, setStepRevealMode] = useState(false);
+  const [revealedSteps, setRevealedSteps] = useState(0);
+  const [verification, setVerification] = useState<{ verified: boolean; details: string } | null>(null);
 
   const loadHistory = useCallback(() => {
     setHistoryState(getHistory());
@@ -119,7 +153,6 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     const input = equation.trim();
     if (!input) return;
 
-    // Validate input
     const validation = validateMathInput(input);
     if (!validation.valid) {
       setValidationError(validation.error + (validation.suggestion ? ` ${validation.suggestion}` : ''));
@@ -128,6 +161,8 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     setValidationError(null);
 
     setIsLoading(true);
+    setRevealedSteps(0);
+    setStepRevealMode(false);
     setTimeout(() => {
       let solveInput = input;
       const n = input.toLowerCase();
@@ -149,7 +184,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
       onSolved?.(solved);
       setIsLoading(false);
 
-      // Save to history
+      // Run verification
+      const v = getVerification(solved);
+      setVerification(v);
+
       addToHistory({
         equation: input,
         finalAnswer: solved.finalAnswer,
@@ -170,7 +208,18 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     }
   };
 
+  const copyAnswer = () => {
+    if (result?.finalAnswer) {
+      navigator.clipboard.writeText(result.finalAnswer).then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      });
+    }
+  };
+
   const plotInfo = result ? shouldShowPlot(result) : { show: false };
+  const showPhase = result ? shouldShowPhasePortrait(result) : false;
+  const visibleSteps = stepRevealMode ? revealedSteps : (result?.steps.length || 0);
 
   return (
     <div className="space-y-4">
@@ -214,7 +263,6 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
           </Button>
         </div>
 
-        {/* Validation error */}
         {validationError && (
           <div className="mt-2 flex items-center gap-2 text-sm text-destructive animate-fade-in">
             <AlertCircle className="h-4 w-4 flex-shrink-0" />
@@ -351,27 +399,59 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
       {/* Live result display */}
       {result && (
         <div className="card-elevated p-6 sm:p-8 border-l-4 border-l-primary animate-fade-in">
-          {(result.equationType || result.method) && (
-            <div className="flex flex-wrap gap-2 mb-4">
-              {result.equationType && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
-                  <Tag className="h-3 w-3" />
-                  {result.equationType}
-                </span>
-              )}
-              {result.method && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-accent/10 text-accent-foreground border border-accent/20">
-                  <Wrench className="h-3 w-3" />
-                  {result.method}
-                </span>
-              )}
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            {result.equationType && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+                <Tag className="h-3 w-3" />
+                {result.equationType}
+              </span>
+            )}
+            {result.method && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-accent/10 text-accent-foreground border border-accent/20">
+                <Wrench className="h-3 w-3" />
+                {result.method}
+              </span>
+            )}
+            {verification && (
+              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                verification.verified 
+                  ? 'bg-success/10 text-success border-success/20' 
+                  : 'bg-warning/10 text-warning-foreground border-warning/20'
+              }`}>
+                <ShieldCheck className="h-3 w-3" />
+                {verification.verified ? 'Verified' : 'Check'}
+              </span>
+            )}
+          </div>
+
+          {/* Step reveal controls */}
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-display font-semibold text-foreground">Step-by-Step Solution</h3>
+            <div className="flex gap-1">
+              <button
+                onClick={() => { setStepRevealMode(!stepRevealMode); if (!stepRevealMode) setRevealedSteps(0); }}
+                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
+              >
+                {stepRevealMode ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                {stepRevealMode ? 'Show All' : 'Step-by-Step'}
+              </button>
             </div>
+          </div>
+
+          {stepRevealMode && revealedSteps < result.steps.length && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setRevealedSteps(prev => prev + 1)}
+              className="mb-3"
+            >
+              Reveal Next Step ({revealedSteps}/{result.steps.length})
+            </Button>
           )}
 
-          <h3 className="text-lg font-display font-semibold text-foreground mb-4">Step-by-Step Solution</h3>
           <div className="space-y-3">
-            {result.steps.map((step) => (
-              <div key={step.number} className="flex gap-3">
+            {result.steps.slice(0, visibleSteps).map((step) => (
+              <div key={step.number} className="flex gap-3 animate-fade-in">
                 <div className="w-7 h-7 rounded-full gradient-bg flex items-center justify-center text-primary-foreground text-xs font-bold flex-shrink-0 mt-0.5">
                   {step.number}
                 </div>
@@ -387,12 +467,31 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               </div>
             ))}
           </div>
-          <div className="mt-4 p-3 rounded-lg bg-success/10 border border-success/20">
-            <span className="text-xs font-medium text-success block mb-1">Answer</span>
-            <span className="font-mono text-base font-semibold text-foreground">
-              <MathDisplay math={result.finalAnswer} />
-            </span>
-          </div>
+
+          {(!stepRevealMode || revealedSteps >= result.steps.length) && (
+            <div className="mt-4 p-3 rounded-lg bg-success/10 border border-success/20">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-success block mb-1">Answer</span>
+                <button onClick={copyAnswer} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+              <span className="font-mono text-base font-semibold text-foreground">
+                <MathDisplay math={result.finalAnswer} />
+              </span>
+            </div>
+          )}
+
+          {/* Verification details */}
+          {verification && (
+            <div className={`mt-2 text-xs px-3 py-1.5 rounded-lg ${
+              verification.verified ? 'bg-success/5 text-success' : 'bg-warning/5 text-warning-foreground'
+            }`}>
+              {verification.details}
+            </div>
+          )}
+
           {expectedAnswer && answersMatch(result.finalAnswer, expectedAnswer) && (
             <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/20 animate-fade-in">
               <CheckCircle2 className="h-3.5 w-3.5" />
@@ -407,6 +506,17 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 expression={plotInfo.expression}
                 label={`Graph: ${plotInfo.expression}`}
                 type={plotInfo.type}
+              />
+            </Suspense>
+          )}
+
+          {/* Phase Portrait for systems */}
+          {showPhase && (
+            <Suspense fallback={<div className="h-[320px] mt-4 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground text-sm">Loading phase portrait…</div>}>
+              <PhasePortrait
+                f={(x, y) => -y}
+                g={(x, y) => x}
+                label="Phase Portrait"
               />
             </Suspense>
           )}
