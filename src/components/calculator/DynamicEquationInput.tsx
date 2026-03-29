@@ -194,6 +194,9 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
         if (!alreadyHasImplicit) solveInput = `implicit ${input}`;
       }
       const solved = solveEquation(solveInput);
+      // Show simplified/normalized form if different from raw input
+      const simplified = solveInput !== input ? solveInput : null;
+      setSimplifiedInput(simplified);
       setResult(solved);
       onSolved?.(solved);
       setIsLoading(false);
