@@ -26,6 +26,64 @@ import TermsPage from "./pages/legal/TermsPage";
 import DisclaimerPage from "./pages/legal/DisclaimerPage";
 import AboutPage from "./pages/legal/AboutPage";
 
+// Standalone calculator pages
+import AntiDerivativeCalculatorPage from "./pages/calculators/AntiDerivativeCalculatorPage";
+import BernoulliEquationCalculatorPage from "./pages/calculators/BernoulliEquationCalculatorPage";
+import ChainRuleCalculatorPage from "./pages/calculators/ChainRuleCalculatorPage";
+import DiscriminantCalculatorPage from "./pages/calculators/DiscriminantCalculatorPage";
+import DomainRangeCalculatorPage from "./pages/calculators/DomainRangeCalculatorPage";
+import EulerMethodCalculatorPage from "./pages/calculators/EulerMethodCalculatorPage";
+import ImplicitDifferentiationCalculatorPage from "./pages/calculators/ImplicitDifferentiationCalculatorPage";
+import InflectionPointCalculatorPage from "./pages/calculators/InflectionPointCalculatorPage";
+import IntegratingFactorCalculatorPage from "./pages/calculators/IntegratingFactorCalculatorPage";
+import PartialDerivativeCalculatorPage from "./pages/calculators/PartialDerivativeCalculatorPage";
+import PolynomialExpansionCalculatorPage from "./pages/calculators/PolynomialExpansionCalculatorPage";
+import PowerSeriesCalculatorPage from "./pages/calculators/PowerSeriesCalculatorPage";
+import QuadraticFormulaCalculatorPage from "./pages/calculators/QuadraticFormulaCalculatorPage";
+import QuotientRuleCalculatorPage from "./pages/calculators/QuotientRuleCalculatorPage";
+import SlopeFieldCalculatorPage from "./pages/calculators/SlopeFieldCalculatorPage";
+import USubstitutionCalculatorPage from "./pages/calculators/USubstitutionCalculatorPage";
+
+// Standalone solver pages
+import ExactEquationSolverPage from "./pages/solvers/ExactEquationSolverPage";
+import FirstOrderODESolverPage from "./pages/solvers/FirstOrderODESolverPage";
+import GeneralSolutionCalculatorPage from "./pages/solvers/GeneralSolutionCalculatorPage";
+import InitialValueProblemSolverPage from "./pages/solvers/InitialValueProblemSolverPage";
+import NonhomogeneousEquationSolverPage from "./pages/solvers/NonhomogeneousEquationSolverPage";
+import PartialDiffEqSolverPage from "./pages/solvers/PartialDiffEqSolverPage";
+import ReductionOfOrderSolverPage from "./pages/solvers/ReductionOfOrderSolverPage";
+import SecondOrderODESolverPage from "./pages/solvers/SecondOrderODESolverPage";
+import SystemsOfDESolverPage from "./pages/solvers/SystemsOfDESolverPage";
+
+// Standalone tutorial pages
+import ExactnessTutorialPage from "./pages/tutorials/ExactnessTutorialPage";
+import HowToFindDiscriminantPage from "./pages/tutorials/HowToFindDiscriminantPage";
+import ImplicitDifferentiationTutorialPage from "./pages/tutorials/ImplicitDifferentiationTutorialPage";
+import IntroductionToDEPage from "./pages/tutorials/IntroductionToDEPage";
+import LaplaceTransformTutorialPage from "./pages/tutorials/LaplaceTransformTutorialPage";
+import LogisticGrowthEquationPage from "./pages/tutorials/LogisticGrowthEquationPage";
+import OrthogonalTrajectoriesPage from "./pages/tutorials/OrthogonalTrajectoriesPage";
+import PartialDerivativesTutorialPage from "./pages/tutorials/PartialDerivativesTutorialPage";
+import PopulationGrowthDEPage from "./pages/tutorials/PopulationGrowthDEPage";
+import PowerSeriesMethodPage from "./pages/tutorials/PowerSeriesMethodPage";
+import SeparationOfVariablesPage from "./pages/tutorials/SeparationOfVariablesPage";
+import SlopeFieldsTutorialPage from "./pages/tutorials/SlopeFieldsTutorialPage";
+import UndeterminedCoefficientsTutorialPage from "./pages/tutorials/UndeterminedCoefficientsTutorialPage";
+import VariationOfParametersPage from "./pages/tutorials/VariationOfParametersPage";
+
+// Standalone example pages
+import B24acDiscriminantPage from "./pages/examples/B24acDiscriminantPage";
+import FindDiscriminantExamplePage from "./pages/examples/FindDiscriminantExamplePage";
+import InterceptFormulaQuadraticPage from "./pages/examples/InterceptFormulaQuadraticPage";
+import QuadraticDiscriminantExamplePage from "./pages/examples/QuadraticDiscriminantExamplePage";
+
+// Standalone solve pages
+import IntegralDxXPage from "./pages/solve/IntegralDxXPage";
+import IntegralOf1X3Page from "./pages/solve/IntegralOf1X3Page";
+import IntegralOf5XPage from "./pages/solve/IntegralOf5XPage";
+import QuadraticPolynomialPage from "./pages/solve/QuadraticPolynomialPage";
+import SecondDegreePolynomialPage from "./pages/solve/SecondDegreePolynomialPage";
+
 const queryClient = new QueryClient();
 
 // Generate all static routes from page configs
@@ -48,20 +106,6 @@ const staticPageRoutes = allTypes.flatMap((type) =>
     slug: page.slug,
   }))
 );
-
-// Also include learn and applications pages (rendered as tutorial type)
-const learnRoutes = getPagesByType("tutorial")
-  .filter((p) => {
-    // Pages that also appear under /learn/
-    const learnSlugs = getPagesByType("tutorial").map((pg) => pg.slug);
-    return learnSlugs.includes(p.slug);
-  });
-
-const applicationRoutes = getPagesByType("tutorial")
-  .filter((p) => {
-    const appSlugs = getPagesByType("tutorial").map((pg) => pg.slug);
-    return appSlugs.includes(p.slug);
-  });
 
 const App = () => (
   <HelmetProvider>
@@ -90,6 +134,76 @@ const App = () => (
             <Route path={`${prefix}/terms`} element={<TermsPage />} />
             <Route path={`${prefix}/disclaimer`} element={<DisclaimerPage />} />
             <Route path={`${prefix}/about`} element={<AboutPage />} />
+
+            {/* Standalone calculator pages */}
+            <Route path={`${prefix}/calculators/anti-derivative-calculator`} element={<AntiDerivativeCalculatorPage />} />
+            <Route path={`${prefix}/calculators/bernoulli-equation-calculator`} element={<BernoulliEquationCalculatorPage />} />
+            <Route path={`${prefix}/calculators/chain-rule-derivative-calculator`} element={<ChainRuleCalculatorPage />} />
+            <Route path={`${prefix}/calculators/chain-rule-calculator`} element={<ChainRuleCalculatorPage />} />
+            <Route path={`${prefix}/calculators/discriminant-calculator`} element={<DiscriminantCalculatorPage />} />
+            <Route path={`${prefix}/calculators/domain-range-calculator`} element={<DomainRangeCalculatorPage />} />
+            <Route path={`${prefix}/calculators/euler-method-calculator`} element={<EulerMethodCalculatorPage />} />
+            <Route path={`${prefix}/calculators/improved-euler-method-calculator`} element={<EulerMethodCalculatorPage />} />
+            <Route path={`${prefix}/calculators/implicit-differentiation-calculator`} element={<ImplicitDifferentiationCalculatorPage />} />
+            <Route path={`${prefix}/calculators/inflection-point-calculator`} element={<InflectionPointCalculatorPage />} />
+            <Route path={`${prefix}/calculators/integrating-factor-calculator`} element={<IntegratingFactorCalculatorPage />} />
+            <Route path={`${prefix}/calculators/partial-derivative-calculator`} element={<PartialDerivativeCalculatorPage />} />
+            <Route path={`${prefix}/calculators/polynomial-expansion-calculator`} element={<PolynomialExpansionCalculatorPage />} />
+            <Route path={`${prefix}/calculators/power-series-calculator`} element={<PowerSeriesCalculatorPage />} />
+            <Route path={`${prefix}/calculators/quadratic-formula-calculator`} element={<QuadraticFormulaCalculatorPage />} />
+            <Route path={`${prefix}/calculators/quotient-rule-calculator`} element={<QuotientRuleCalculatorPage />} />
+            <Route path={`${prefix}/calculators/slope-field-calculator`} element={<SlopeFieldCalculatorPage />} />
+            <Route path={`${prefix}/calculators/u-substitution-calculator`} element={<USubstitutionCalculatorPage />} />
+
+            {/* Standalone solver pages */}
+            <Route path={`${prefix}/solvers/exact-equation-solver`} element={<ExactEquationSolverPage />} />
+            <Route path={`${prefix}/solvers/first-order-ode-solver`} element={<FirstOrderODESolverPage />} />
+            <Route path={`${prefix}/solvers/general-solution-calculator`} element={<GeneralSolutionCalculatorPage />} />
+            <Route path={`${prefix}/solvers/initial-value-problem-solver`} element={<InitialValueProblemSolverPage />} />
+            <Route path={`${prefix}/solvers/nonhomogeneous-equation-solver`} element={<NonhomogeneousEquationSolverPage />} />
+            <Route path={`${prefix}/solvers/partial-differential-equation-solver`} element={<PartialDiffEqSolverPage />} />
+            <Route path={`${prefix}/solvers/partial-diff-eq-solver`} element={<PartialDiffEqSolverPage />} />
+            <Route path={`${prefix}/solvers/reduction-of-order`} element={<ReductionOfOrderSolverPage />} />
+            <Route path={`${prefix}/solvers/second-order-ode-solver`} element={<SecondOrderODESolverPage />} />
+            <Route path={`${prefix}/solvers/systems-of-differential-equations`} element={<SystemsOfDESolverPage />} />
+            <Route path={`${prefix}/solvers/systems-of-de-solver`} element={<SystemsOfDESolverPage />} />
+
+            {/* Standalone tutorial pages */}
+            <Route path={`${prefix}/tutorials/exactness-of-differential-equation`} element={<ExactnessTutorialPage />} />
+            <Route path={`${prefix}/tutorials/test-for-exactness`} element={<ExactnessTutorialPage />} />
+            <Route path={`${prefix}/tutorials/how-to-find-discriminant`} element={<HowToFindDiscriminantPage />} />
+            <Route path={`${prefix}/tutorials/implicit-differentiation-partial-derivatives`} element={<ImplicitDifferentiationTutorialPage />} />
+            <Route path={`${prefix}/tutorials/introduction-to-differential-equations`} element={<IntroductionToDEPage />} />
+            <Route path={`${prefix}/tutorials/laplace-transform`} element={<LaplaceTransformTutorialPage />} />
+            <Route path={`${prefix}/tutorials/logistic-growth-equation`} element={<LogisticGrowthEquationPage />} />
+            <Route path={`${prefix}/tutorials/orthogonal-trajectories`} element={<OrthogonalTrajectoriesPage />} />
+            <Route path={`${prefix}/tutorials/partial-derivatives-introduction`} element={<PartialDerivativesTutorialPage />} />
+            <Route path={`${prefix}/tutorials/population-growth-differential-equation`} element={<PopulationGrowthDEPage />} />
+            <Route path={`${prefix}/tutorials/slope-fields`} element={<SlopeFieldsTutorialPage />} />
+            <Route path={`${prefix}/tutorials/separation-of-variables`} element={<SeparationOfVariablesPage />} />
+            <Route path={`${prefix}/tutorials/phase-portrait-tutorial`} element={<IntroductionToDEPage />} />
+
+            {/* Standalone method pages */}
+            <Route path={`${prefix}/methods/power-series-method`} element={<PowerSeriesMethodPage />} />
+            <Route path={`${prefix}/methods/separation-of-variables`} element={<SeparationOfVariablesPage />} />
+            <Route path={`${prefix}/methods/undetermined-coefficients`} element={<UndeterminedCoefficientsTutorialPage />} />
+            <Route path={`${prefix}/methods/variation-of-parameters`} element={<VariationOfParametersPage />} />
+            <Route path={`${prefix}/methods/integrating-factor-method-tutorial`} element={<IntegratingFactorCalculatorPage />} />
+            <Route path={`${prefix}/methods/runge-kutta-method`} element={<EulerMethodCalculatorPage />} />
+
+            {/* Standalone example pages */}
+            <Route path={`${prefix}/examples/b2-4ac-discriminant`} element={<B24acDiscriminantPage />} />
+            <Route path={`${prefix}/examples/find-discriminant`} element={<FindDiscriminantExamplePage />} />
+            <Route path={`${prefix}/examples/intercept-formula-quadratic`} element={<InterceptFormulaQuadraticPage />} />
+            <Route path={`${prefix}/examples/quadratic-discriminant`} element={<QuadraticDiscriminantExamplePage />} />
+            <Route path={`${prefix}/examples/rl-circuit-differential-equation`} element={<IntroductionToDEPage />} />
+
+            {/* Standalone solve pages */}
+            <Route path={`${prefix}/solve/integral-dx-x`} element={<IntegralDxXPage />} />
+            <Route path={`${prefix}/solve/integral-of-1-x-3`} element={<IntegralOf1X3Page />} />
+            <Route path={`${prefix}/solve/integral-5-x`} element={<IntegralOf5XPage />} />
+            <Route path={`${prefix}/solve/quadratic-polynomial`} element={<QuadraticPolynomialPage />} />
+            <Route path={`${prefix}/solve/second-degree-polynomial`} element={<SecondDegreePolynomialPage />} />
 
             {/* All content pages — statically generated from configs */}
             {staticPageRoutes.map((route) => (
