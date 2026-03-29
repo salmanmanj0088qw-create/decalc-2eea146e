@@ -444,6 +444,19 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
       {/* Live result display */}
       {result && (
         <div className="card-elevated p-6 sm:p-8 border-l-4 border-l-primary animate-fade-in">
+          {/* Simplified input display */}
+          {simplifiedInput && (
+            <div className="mb-4 p-3 rounded-lg bg-muted/50 border border-border">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1">
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                Interpreted as
+              </div>
+              <span className="font-mono text-sm text-foreground">
+                <MathDisplay math={simplifiedInput} />
+              </span>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-2 mb-4">
             {result.equationType && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
