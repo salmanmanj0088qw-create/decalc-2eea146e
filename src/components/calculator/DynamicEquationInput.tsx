@@ -287,37 +287,83 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
           </div>
         )}
 
+        {/* Always-visible math keyboard */}
+        <div className="mt-3 grid grid-cols-6 gap-1">
+          {MOBILE_KEYS.flat().map((key, i) => (
+            <button
+              key={`${key}-${i}`}
+              onClick={() => insertSymbol(key)}
+              className="h-9 text-sm font-mono rounded-lg border border-border bg-background hover:bg-primary/10 hover:border-primary/30 hover:text-primary transition-colors active:scale-95"
+            >
+              {key}
+            </button>
+          ))}
+        </div>
+
         {/* Toolbar toggle buttons */}
         <div className="flex flex-wrap gap-2 mt-3">
           <button
-            onClick={() => { setShowToolbar(!showToolbar); setShowExamples(false); setShowHistory(false); setShowMobileKeyboard(false); }}
+            onClick={() => { setShowToolbar(!showToolbar); setShowExamples(false); setShowHistory(false); setShowGuide(false); }}
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
           >
             {showToolbar ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-            Math Symbols
+            More Symbols
           </button>
           <button
-            onClick={() => { setShowMobileKeyboard(!showMobileKeyboard); setShowToolbar(false); setShowExamples(false); setShowHistory(false); }}
-            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors sm:hidden"
+            onClick={() => { setShowGuide(!showGuide); setShowToolbar(false); setShowExamples(false); setShowHistory(false); }}
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
           >
-            <Keyboard className="h-3 w-3" />
-            Math Keyboard
+            <HelpCircle className="h-3 w-3" />
+            How to Write Equations
           </button>
           <button
-            onClick={() => { setShowExamples(!showExamples); setShowToolbar(false); setShowHistory(false); setShowMobileKeyboard(false); }}
+            onClick={() => { setShowExamples(!showExamples); setShowToolbar(false); setShowHistory(false); setShowGuide(false); }}
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
           >
             {showExamples ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             Examples
           </button>
           <button
-            onClick={() => { setShowHistory(!showHistory); setShowToolbar(false); setShowExamples(false); setShowMobileKeyboard(false); loadHistory(); }}
+            onClick={() => { setShowHistory(!showHistory); setShowToolbar(false); setShowExamples(false); setShowGuide(false); loadHistory(); }}
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors"
           >
             <History className="h-3 w-3" />
             History
           </button>
         </div>
+
+        {/* How to write equations guide */}
+        {showGuide && (
+          <div className="mt-3 animate-fade-in p-4 rounded-lg border border-border bg-muted/30">
+            <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1.5">
+              <HelpCircle className="h-4 w-4 text-primary" />
+              How to Write Equations for Accurate Results
+            </h4>
+            <div className="space-y-2 text-xs text-muted-foreground">
+              <p>Use standard math notation. The solver auto-detects equation type and simplifies before solving.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2">
+                {INPUT_GUIDE_TIPS.map(tip => (
+                  <button
+                    key={tip.input}
+                    onClick={() => setEquation(tip.input)}
+                    className="text-left px-2.5 py-1.5 rounded-md border border-border bg-background hover:bg-primary/5 hover:border-primary/20 transition-colors"
+                  >
+                    <span className="font-mono text-foreground">{tip.input}</span>
+                    <span className="block text-[10px] text-muted-foreground">{tip.desc}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="mt-3 space-y-1 text-[11px]">
+                <p><strong className="text-foreground">Tips:</strong></p>
+                <p>• Use <code className="px-1 py-0.5 rounded bg-muted text-foreground">^</code> for powers: <code className="px-1 py-0.5 rounded bg-muted text-foreground">x^2</code></p>
+                <p>• Use <code className="px-1 py-0.5 rounded bg-muted text-foreground">*</code> for multiplication: <code className="px-1 py-0.5 rounded bg-muted text-foreground">2*x</code> or just <code className="px-1 py-0.5 rounded bg-muted text-foreground">2x</code></p>
+                <p>• Use <code className="px-1 py-0.5 rounded bg-muted text-foreground">y'</code> or <code className="px-1 py-0.5 rounded bg-muted text-foreground">dy/dx</code> for derivatives in ODEs</p>
+                <p>• LaTeX input like <code className="px-1 py-0.5 rounded bg-muted text-foreground">\frac&#123;1&#125;&#123;x&#125;</code> is auto-converted</p>
+                <p>• Parentheses matter: <code className="px-1 py-0.5 rounded bg-muted text-foreground">sin(x)</code> not <code className="px-1 py-0.5 rounded bg-muted text-foreground">sinx</code></p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Mobile math keyboard */}
         {showMobileKeyboard && (
