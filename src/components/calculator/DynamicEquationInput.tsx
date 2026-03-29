@@ -70,15 +70,31 @@ const answersMatch = (computed: string, expected: string): boolean => {
 /** Detect if the result should show a 2D plot */
 function shouldShowPlot(result: SolverResult): { show: boolean; expression?: string; type?: 'function' | 'slope-field' } {
   const type = result.equationType?.toLowerCase() || '';
+  const answer = result.finalAnswer || '';
   // Derivative results: plot the derivative
-  if (type.includes('derivative') && result.finalAnswer) {
-    const match = result.finalAnswer.match(/=\s*(.+)$/);
+  if (type.includes('derivative') && answer) {
+    const match = answer.match(/=\s*(.+)$/);
     if (match) return { show: true, expression: match[1].trim(), type: 'function' };
   }
   // Integral results: plot the antiderivative (without +C)
-  if (type.includes('integral') && result.finalAnswer) {
-    const match = result.finalAnswer.match(/=\s*(.+?)(?:\s*\+\s*C)?$/);
+  if (type.includes('integral') && answer) {
+    const match = answer.match(/=\s*(.+?)(?:\s*\+\s*C)?$/);
     if (match) return { show: true, expression: match[1].trim(), type: 'function' };
+  }
+  // Quadratic: plot f(x) = ax²+bx+c
+  if (type.includes('quadratic') && answer.includes('x =')) {
+    // Extract the original quadratic from the steps
+    const stepContent = result.steps?.[0]?.result || '';
+    if (stepContent) return { show: true, expression: stepContent.replace(/\s*=\s*0.*/, ''), type: 'function' };
+  }
+  // Gradient descent / optimization: plot the function
+  if (type.includes('gradient') || type.includes('optimization')) {
+    const fMatch = result.steps?.[0]?.content?.match(/f\(x\)\s*=\s*(.+)/);
+    if (fMatch) return { show: true, expression: fMatch[1].trim(), type: 'function' };
+  }
+  // Separable ODE / first-order ODE: show slope field
+  if ((type.includes('separable') || type.includes('first-order')) && answer.includes('y')) {
+    return { show: true, expression: 'x*y', type: 'slope-field' };
   }
   return { show: false };
 }
