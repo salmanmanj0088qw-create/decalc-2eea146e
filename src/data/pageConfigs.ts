@@ -1976,6 +1976,10 @@ import { queryAlgebraPages } from "./configs/queryAlgebraConfigs";
 import { queryDerivativePages } from "./configs/queryDerivativeConfigs";
 import { queryIntegralPages } from "./configs/queryIntegralConfigs";
 import { queryODEPages } from "./configs/queryODEConfigs";
+import { queryAlgebraExpansionPages } from "./configs/queryAlgebraExpansionConfigs";
+import { queryDerivativeExpansionPages } from "./configs/queryDerivativeExpansionConfigs";
+import { queryIntegralExpansionPages } from "./configs/queryIntegralExpansionConfigs";
+import { queryODEExpansionPages } from "./configs/queryODEExpansionConfigs";
 // ======================================================================
 // LOOKUP FUNCTIONS
 // ======================================================================
@@ -2015,6 +2019,10 @@ const allPages = (): PageConfig[] => [
   ...queryDerivativePages,
   ...queryIntegralPages,
   ...queryODEPages,
+  ...queryAlgebraExpansionPages,
+  ...queryDerivativeExpansionPages,
+  ...queryIntegralExpansionPages,
+  ...queryODEExpansionPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
