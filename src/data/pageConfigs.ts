@@ -1972,7 +1972,10 @@ import { batch9ODEPages } from "./configs/batch9ODEConfigs";
 import { batch10LinearAlgebraPages } from "./configs/batch10LinearAlgebraConfigs";
 import { batch11PhysicsPages } from "./configs/batch11PhysicsConfigs";
 import { batch12AdvancedPages } from "./configs/batch12AdvancedConfigs";
-
+import { queryAlgebraPages } from "./configs/queryAlgebraConfigs";
+import { queryDerivativePages } from "./configs/queryDerivativeConfigs";
+import { queryIntegralPages } from "./configs/queryIntegralConfigs";
+import { queryODEPages } from "./configs/queryODEConfigs";
 // ======================================================================
 // LOOKUP FUNCTIONS
 // ======================================================================
@@ -2008,6 +2011,10 @@ const allPages = (): PageConfig[] => [
   ...batch10LinearAlgebraPages,
   ...batch11PhysicsPages,
   ...batch12AdvancedPages,
+  ...queryAlgebraPages,
+  ...queryDerivativePages,
+  ...queryIntegralPages,
+  ...queryODEPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
