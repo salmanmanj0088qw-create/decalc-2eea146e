@@ -31,10 +31,11 @@ const SYMBOL_GROUPS = [
 ];
 
 const MOBILE_KEYS = [
-  ["sin(", "cos(", "tan(", "ln(", "√(", "π"],
-  ["^", "(", ")", "x", "y", "="],
-  ["+", "−", "×", "÷", "d/dx", "∫"],
-  ["0", "1", "2", "3", ".", "⌫"],
+  ["7", "8", "9", "+", "sin(", "d/dx"],
+  ["4", "5", "6", "−", "cos(", "∫"],
+  ["1", "2", "3", "×", "tan(", "ln("],
+  ["0", ".", "^", "÷", "√(", "π"],
+  ["x", "y", "(", ")", "=", "⌫"],
 ];
 
 const EXAMPLE_EQUATIONS = [
@@ -129,6 +130,17 @@ function getVerification(result: SolverResult): { verified: boolean; details: st
   return null;
 }
 
+const INPUT_GUIDE_TIPS = [
+  { input: "x² - 5x + 6 = 0", desc: "Quadratic equation" },
+  { input: "derivative of x³·sin(x)", desc: "Find derivative" },
+  { input: "∫x²dx", desc: "Integrate" },
+  { input: "y'' + 4y = sin(x)", desc: "Differential equation" },
+  { input: "dy/dx = xy", desc: "First-order ODE" },
+  { input: "limit x→0 sin(x)/x", desc: "Evaluate limit" },
+  { input: "∂/∂x (x²y + y³)", desc: "Partial derivative" },
+  { input: "L{e^(3t)}", desc: "Laplace transform" },
+];
+
 const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
   const [equation, setEquation] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -137,6 +149,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [showExamples, setShowExamples] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showMobileKeyboard, setShowMobileKeyboard] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [partialVar, setPartialVar] = useState("x");
   const [history, setHistoryState] = useState<HistoryEntry[]>([]);
@@ -144,6 +157,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [stepRevealMode, setStepRevealMode] = useState(false);
   const [revealedSteps, setRevealedSteps] = useState(0);
   const [verification, setVerification] = useState<{ verified: boolean; details: string } | null>(null);
+  const [simplifiedInput, setSimplifiedInput] = useState<string | null>(null);
 
   const loadHistory = useCallback(() => {
     setHistoryState(getHistory());
