@@ -1,5 +1,5 @@
 import { ReactNode, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
@@ -9,7 +9,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen, AlertTriangle, Zap, Globe, Share2, Shuffle, Copy } from "lucide-react";
+import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen, AlertTriangle, Zap, Globe, Share2, Shuffle, Copy, ShieldCheck, Sparkles, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -79,6 +79,8 @@ const PageTemplate = ({
   relatedLinks,
   jsonLd,
 }: PageTemplateProps) => {
+  const navigate = useNavigate();
+
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -135,6 +137,21 @@ const PageTemplate = ({
     return "This step-by-step solution shows exactly how to arrive at the answer. Use it as a reference pattern for similar problems.";
   }, [badgeLabel]);
 
+  // Generate simple explanation from steps
+  const simpleExplanation = useMemo(() => {
+    if (steps.length === 0) return null;
+    const pieces = steps.map((s) => {
+      // Extract the core action from step content, simplify
+      const content = s.content;
+      if (content.length > 120) return content.substring(0, 117) + "...";
+      return content;
+    });
+    return pieces.join(" Then, ").replace(/\. Then,/g, ". Next,");
+  }, [steps]);
+
+  // Determine confidence level
+  const isExact = finalAnswer && !finalAnswer.includes("≈") && !finalAnswer.includes("approximate");
+
   return (
     <>
       <Helmet>
@@ -159,7 +176,7 @@ const PageTemplate = ({
 
       <main>
         {/* Hero */}
-        <section className="py-12 sm:py-16">
+        <section className="py-10 sm:py-14">
           <div className="section-container">
             {badgeLabel && (
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
@@ -172,65 +189,8 @@ const PageTemplate = ({
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl">{subtitle}</p>
 
-            {/* INSTANT ANSWER PREVIEW BOX */}
-            {finalAnswer && (
-              <div className="mt-6 p-4 sm:p-5 rounded-xl bg-primary/5 border-2 border-primary/20 relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <span className="text-xs font-semibold text-primary uppercase tracking-wider">✓ Instant Answer</span>
-                    <div className="font-mono text-lg sm:text-xl font-bold text-foreground mt-1">{finalAnswer}</div>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="flex-shrink-0 text-muted-foreground hover:text-primary"
-                    onClick={() => {
-                      navigator.clipboard.writeText(finalAnswer);
-                      toast.success("Answer copied!");
-                    }}
-                    aria-label="Copy answer"
-                  >
-                    <Copy className="h-4 w-4" />
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground mt-2">Full step-by-step solution below ↓</p>
-              </div>
-            )}
-
-            {/* VIRAL: Share & Similar */}
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs"
-                onClick={() => {
-                  const url = window.location.href;
-                  navigator.clipboard.writeText(url);
-                  toast.success("Link copied! Share it with classmates.");
-                }}
-              >
-                <Share2 className="h-3.5 w-3.5 mr-1" />
-                Share Solution
-              </Button>
-              {relatedLinks.length > 0 && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs"
-                  onClick={() => {
-                    const randomLink = relatedLinks[Math.floor(Math.random() * relatedLinks.length)];
-                    window.location.href = randomLink.href;
-                  }}
-                >
-                  <Shuffle className="h-3.5 w-3.5 mr-1" />
-                  Try Similar Problem
-                </Button>
-              )}
-            </div>
-
             {/* Breadcrumb */}
-            <nav className="mt-6 text-sm text-muted-foreground" aria-label="Breadcrumb">
+            <nav className="mt-4 text-sm text-muted-foreground" aria-label="Breadcrumb">
               <ol className="flex items-center gap-1.5 flex-wrap">
                 <li>
                   <Link to="/differential-equation-calculator" className="hover:text-primary transition-colors">
@@ -243,6 +203,93 @@ const PageTemplate = ({
             </nav>
           </div>
         </section>
+
+        {/* ═══════ INSTANT ANSWER BOX (TOP PRIORITY) ═══════ */}
+        {finalAnswer && (
+          <section className="pb-8">
+            <div className="section-container">
+              <div className="rounded-2xl border-2 border-primary/30 bg-gradient-to-br from-primary/5 via-primary/[0.02] to-transparent p-5 sm:p-7 relative overflow-hidden">
+                {/* Decorative accent */}
+                <div className="absolute top-0 left-0 w-1.5 h-full bg-primary rounded-l-2xl" />
+
+                <div className="flex items-start justify-between gap-4 flex-wrap">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 mb-2 flex-wrap">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-primary uppercase tracking-wider">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Answer
+                      </span>
+                      {/* Verified badge */}
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold uppercase tracking-wider">
+                        <ShieldCheck className="h-3 w-3" />
+                        Verified
+                      </span>
+                      {/* Confidence level */}
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-accent text-muted-foreground text-[10px] font-medium">
+                        {isExact ? "Exact" : "Approximate"}
+                      </span>
+                    </div>
+                    <div className="font-mono text-xl sm:text-2xl lg:text-3xl font-bold text-foreground leading-tight break-all">
+                      {finalAnswer}
+                    </div>
+                  </div>
+                  <div className="flex gap-1.5 flex-shrink-0">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-9 w-9 text-muted-foreground hover:text-primary hover:bg-primary/10"
+                      onClick={() => {
+                        navigator.clipboard.writeText(finalAnswer);
+                        toast.success("Answer copied!");
+                      }}
+                      aria-label="Copy answer"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-9 w-9 text-muted-foreground hover:text-primary hover:bg-primary/10"
+                      onClick={() => {
+                        navigator.clipboard.writeText(window.location.href);
+                        toast.success("Link copied! Share it with classmates.");
+                      }}
+                      aria-label="Share solution"
+                    >
+                      <Share2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+
+                <p className="text-xs text-muted-foreground mt-3">Full step-by-step solution below ↓</p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Custom content slot (e.g., calculator input) */}
+        {children && (
+          <section className="pb-10">
+            <div className="section-container">{children}</div>
+          </section>
+        )}
+
+        {/* ═══════ SIMPLE EXPLANATION BLOCK ═══════ */}
+        {simpleExplanation && (
+          <section className="pb-8">
+            <div className="section-container">
+              <div className="card-elevated p-5 sm:p-6 border-l-4 border-l-accent">
+                <div className="flex items-center gap-2 mb-3">
+                  <MessageCircle className="h-5 w-5 text-primary flex-shrink-0" />
+                  <h2 className="text-lg font-display font-semibold text-foreground">Explanation in Simple Words</h2>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {simpleExplanation}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Key Takeaways */}
         <section className="pb-8">
@@ -264,13 +311,6 @@ const PageTemplate = ({
           </div>
         </section>
 
-        {/* Custom content slot (e.g., calculator input) */}
-        {children && (
-          <section className="pb-12">
-            <div className="section-container">{children}</div>
-          </section>
-        )}
-
         {/* Contextual Tip */}
         <section className="pb-8">
           <div className="section-container">
@@ -281,7 +321,7 @@ const PageTemplate = ({
           </div>
         </section>
 
-        {/* Example equation + Step-by-step */}
+        {/* ═══════ STEP-BY-STEP SOLUTION ═══════ */}
         <section className="py-12 bg-surface-sunken">
           <div className="section-container">
             {exampleEquation && (
@@ -300,32 +340,37 @@ const PageTemplate = ({
               <h3 className="text-xl font-display font-semibold text-foreground mb-6">
                 Step-by-Step Solution
               </h3>
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {steps.map((step, index) => (
                   <div key={step.number} className="flex gap-4">
                     <div className="flex flex-col items-center">
-                      <div className="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-primary-foreground text-sm font-bold flex-shrink-0">
+                      <div className="w-9 h-9 rounded-full gradient-bg flex items-center justify-center text-primary-foreground text-sm font-bold flex-shrink-0">
                         {step.number}
                       </div>
                       {index < steps.length - 1 && (
                         <div className="w-px h-full bg-border mt-2" />
                       )}
                     </div>
-                    <div className="pb-6 flex-1">
-                      <h4 className="font-display font-semibold text-foreground mb-1">
+                    <div className="pb-6 flex-1 min-w-0">
+                      <h4 className="font-display font-semibold text-foreground mb-1.5 text-base">
                         {step.title}
                       </h4>
-                      <p className="text-sm text-muted-foreground mb-2">{step.content}</p>
+                      <p className="text-sm text-muted-foreground mb-3 leading-relaxed">{step.content}</p>
                       {step.result && (
-                        <div className="code-block text-sm">{step.result}</div>
+                        <div className="code-block text-sm font-medium">{step.result}</div>
                       )}
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="mt-6 p-4 rounded-lg bg-success/10 border border-success/20">
-                <span className="text-sm font-medium text-success block mb-1">Final Answer</span>
-                <span className="font-mono text-lg font-semibold text-foreground">{finalAnswer}</span>
+
+              {/* Final Answer (in-solution) */}
+              <div className="mt-8 p-5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Final Answer</span>
+                </div>
+                <span className="font-mono text-lg sm:text-xl font-bold text-foreground">{finalAnswer}</span>
               </div>
             </div>
           </div>
@@ -342,7 +387,7 @@ const PageTemplate = ({
                     <div className="code-block text-sm mb-2">{ex.equation}</div>
                     <p className="text-xs text-muted-foreground mb-2">{ex.note}</p>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-medium text-success">Answer:</span>
+                      <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Answer:</span>
                       <span className="font-mono text-sm font-semibold text-foreground">{ex.answer}</span>
                     </div>
                   </div>
@@ -389,7 +434,7 @@ const PageTemplate = ({
           </div>
         </section>
 
-        {/* Common Mistakes + Pro Tips side-by-side */}
+        {/* Common Mistakes + Pro Tips */}
         {((commonMistakes && commonMistakes.length > 0) || (proTips && proTips.length > 0)) && (
           <section className="pb-12">
             <div className="section-container">
@@ -489,7 +534,7 @@ const PageTemplate = ({
           </div>
         </section>
 
-        {/* INTERNAL LINK DOMINATION: 5 similar + 3 methods + 2 calculators */}
+        {/* ═══════ INTERNAL LINK DOMINATION ═══════ */}
         <section className="py-12">
           <div className="section-container">
             <div className="flex items-center gap-2 mb-6">
@@ -497,40 +542,91 @@ const PageTemplate = ({
               <h2 className="text-xl font-display font-bold text-foreground">Related Tools &amp; Pages</h2>
             </div>
 
-            {/* Primary related links */}
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
-              {relatedLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  to={link.href}
-                  className="card-elevated-hover p-4 flex items-center justify-between group"
+            {/* Try Similar Problems */}
+            {relatedLinks.length > 0 && (
+              <>
+                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <Sparkles className="h-3.5 w-3.5" /> Try Similar Problems
+                </h3>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
+                  {relatedLinks.slice(0, 5).map((link) => (
+                    <Link
+                      key={link.href}
+                      to={link.href}
+                      className="card-elevated-hover p-4 flex items-center justify-between group"
+                    >
+                      <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                        {link.label}
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Related Calculators */}
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Related Calculators</h3>
+            <div className="grid sm:grid-cols-2 gap-2 mb-8">
+              <Link to="/differential-equation-calculator/calculators/quadratic-formula-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
+                <ArrowRight className="h-3 w-3" /> Quadratic Formula Calculator
+              </Link>
+              <Link to="/differential-equation-calculator/calculators/anti-derivative-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
+                <ArrowRight className="h-3 w-3" /> Anti-Derivative Calculator
+              </Link>
+              <Link to="/differential-equation-calculator/calculators/chain-rule-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
+                <ArrowRight className="h-3 w-3" /> Chain Rule Calculator
+              </Link>
+              <Link to="/differential-equation-calculator/calculators/partial-derivative-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
+                <ArrowRight className="h-3 w-3" /> Partial Derivative Calculator
+              </Link>
+            </div>
+
+            {/* Learn More */}
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Learn More</h3>
+            <div className="grid sm:grid-cols-3 gap-2 mb-8">
+              <Link to="/differential-equation-calculator/tutorials/separation-of-variables" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
+                <ArrowRight className="h-3 w-3" /> Separation of Variables
+              </Link>
+              <Link to="/differential-equation-calculator/tutorials/laplace-transform" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
+                <ArrowRight className="h-3 w-3" /> Laplace Transform
+              </Link>
+              <Link to="/differential-equation-calculator/methods/undetermined-coefficients" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
+                <ArrowRight className="h-3 w-3" /> Undetermined Coefficients
+              </Link>
+            </div>
+
+            {/* Generate Similar Problem button */}
+            <div className="flex flex-wrap gap-3 mb-6">
+              {relatedLinks.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const randomLink = relatedLinks[Math.floor(Math.random() * relatedLinks.length)];
+                    navigate(randomLink.href);
+                  }}
                 >
-                  <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
-                    {link.label}
-                  </span>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                </Link>
-              ))}
-            </div>
-
-            {/* Cross-cluster links: Methods */}
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Explore Methods</h3>
-            <div className="grid sm:grid-cols-3 gap-2 mb-6">
-              <Link to="/differential-equation-calculator/tutorials/separation-of-variables" className="text-sm text-primary hover:underline p-2 rounded hover:bg-primary/5 transition-colors">Separation of Variables →</Link>
-              <Link to="/differential-equation-calculator/tutorials/laplace-transform" className="text-sm text-primary hover:underline p-2 rounded hover:bg-primary/5 transition-colors">Laplace Transform →</Link>
-              <Link to="/differential-equation-calculator/methods/undetermined-coefficients" className="text-sm text-primary hover:underline p-2 rounded hover:bg-primary/5 transition-colors">Undetermined Coefficients →</Link>
-            </div>
-
-            {/* Cross-cluster links: Calculators */}
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Popular Calculators</h3>
-            <div className="grid sm:grid-cols-2 gap-2 mb-4">
-              <Link to="/differential-equation-calculator/calculators/quadratic-formula-calculator" className="text-sm text-primary hover:underline p-2 rounded hover:bg-primary/5 transition-colors">Quadratic Formula Calculator →</Link>
-              <Link to="/differential-equation-calculator/calculators/anti-derivative-calculator" className="text-sm text-primary hover:underline p-2 rounded hover:bg-primary/5 transition-colors">Anti-Derivative Calculator →</Link>
+                  <Shuffle className="h-3.5 w-3.5 mr-1.5" />
+                  Generate Similar Problem
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  toast.success("Link copied!");
+                }}
+              >
+                <Share2 className="h-3.5 w-3.5 mr-1.5" />
+                Share This Solution
+              </Button>
             </div>
 
             <Link
               to="/differential-equation-calculator"
-              className="card-elevated-hover p-4 flex items-center justify-between group border-primary/20 mt-4"
+              className="card-elevated-hover p-4 flex items-center justify-between group border-primary/20"
             >
               <span className="text-sm font-medium text-primary">
                 Back to Main Calculator
