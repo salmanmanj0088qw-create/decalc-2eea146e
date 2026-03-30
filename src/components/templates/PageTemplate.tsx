@@ -508,6 +508,18 @@ const PageTemplate = ({
           </section>
         )}
 
+
+        {/* ═══════ PRACTICE MODE ═══════ */}
+        <section className="pb-12">
+          <div className="section-container">
+            <div className="flex items-center gap-2 mb-4">
+              <GraduationCap className="h-5 w-5 text-primary" />
+              <h2 className="text-xl font-display font-bold text-foreground">Practice Mode — Check Your Answer</h2>
+            </div>
+            <CheckMyAnswer />
+          </div>
+        </section>
+
         {/* FAQ */}
         <section className="py-12 bg-surface-sunken" id="faq">
           <div className="section-container">
