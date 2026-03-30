@@ -9,7 +9,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen, AlertTriangle, Zap, Globe, Share2, Shuffle, Copy, ShieldCheck, Sparkles, MessageCircle } from "lucide-react";
+import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen, AlertTriangle, Zap, Globe, Share2, Shuffle, Copy, ShieldCheck, Sparkles, MessageCircle, GraduationCap } from "lucide-react";
+import CheckMyAnswer from "@/components/calculator/CheckMyAnswer";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -136,6 +137,49 @@ const PageTemplate = ({
     }
     return "This step-by-step solution shows exactly how to arrive at the answer. Use it as a reference pattern for similar problems.";
   }, [badgeLabel]);
+
+  // Dynamic internal links based on page type
+  const dynamicCalculatorLinks = useMemo(() => {
+    const base = "/differential-equation-calculator/calculators/";
+    const all = [
+      { label: "Quadratic Formula Calculator", href: `${base}quadratic-formula-calculator`, tags: ["algebra", "solve"] },
+      { label: "Anti-Derivative Calculator", href: `${base}anti-derivative-calculator`, tags: ["integral", "calculus"] },
+      { label: "Chain Rule Calculator", href: `${base}chain-rule-calculator`, tags: ["derivative", "calculus"] },
+      { label: "Partial Derivative Calculator", href: `${base}partial-derivative-calculator`, tags: ["derivative", "multivariable"] },
+      { label: "Implicit Differentiation Calculator", href: `${base}implicit-differentiation-calculator`, tags: ["derivative", "implicit"] },
+      { label: "Inflection Point Calculator", href: `${base}inflection-point-calculator`, tags: ["derivative", "analysis"] },
+      { label: "U-Substitution Calculator", href: `${base}u-substitution-calculator`, tags: ["integral"] },
+      { label: "Power Series Calculator", href: `${base}power-series-calculator`, tags: ["series", "ode"] },
+      { label: "Slope Field Calculator", href: `${base}slope-field-calculator`, tags: ["ode", "visualization"] },
+      { label: "Discriminant Calculator", href: `${base}discriminant-calculator`, tags: ["algebra", "quadratic"] },
+      { label: "Quotient Rule Calculator", href: `${base}quotient-rule-calculator`, tags: ["derivative"] },
+      { label: "Euler Method Calculator", href: `${base}euler-method-calculator`, tags: ["ode", "numerical"] },
+    ];
+    const h1Lower = h1.toLowerCase();
+    const typeHints = h1Lower.includes("deriv") ? "derivative" : h1Lower.includes("integr") ? "integral" : h1Lower.includes("ode") || h1Lower.includes("differential eq") ? "ode" : "algebra";
+    const scored = all.filter(l => !canonicalPath.endsWith(l.href.split("/").pop()!))
+      .sort((a, b) => (b.tags.includes(typeHints) ? 1 : 0) - (a.tags.includes(typeHints) ? 1 : 0));
+    return scored.slice(0, 4);
+  }, [h1, canonicalPath]);
+
+  const dynamicLearnLinks = useMemo(() => {
+    const base = "/differential-equation-calculator/tutorials/";
+    const all = [
+      { label: "Separation of Variables", href: `${base}separation-of-variables`, tags: ["ode"] },
+      { label: "Laplace Transform", href: `${base}laplace-transform`, tags: ["ode", "transform"] },
+      { label: "Implicit Differentiation Guide", href: `${base}implicit-differentiation`, tags: ["derivative"] },
+      { label: "Partial Derivatives Tutorial", href: `${base}partial-derivatives`, tags: ["derivative", "multivariable"] },
+      { label: "Introduction to DEs", href: `${base}introduction-to-differential-equations`, tags: ["ode"] },
+      { label: "Power Series Method", href: `${base}power-series-method`, tags: ["ode", "series"] },
+      { label: "Slope Fields Tutorial", href: `${base}slope-fields`, tags: ["ode", "visualization"] },
+      { label: "How to Find Discriminant", href: `${base}how-to-find-discriminant`, tags: ["algebra"] },
+    ];
+    const h1Lower = h1.toLowerCase();
+    const typeHints = h1Lower.includes("deriv") ? "derivative" : h1Lower.includes("integr") ? "integral" : h1Lower.includes("ode") || h1Lower.includes("differential") ? "ode" : "algebra";
+    const scored = all.filter(l => !canonicalPath.endsWith(l.href.split("/").pop()!))
+      .sort((a, b) => (b.tags.includes(typeHints) ? 1 : 0) - (a.tags.includes(typeHints) ? 1 : 0));
+    return scored.slice(0, 3);
+  }, [h1, canonicalPath]);
 
   // Generate simple explanation from steps
   const simpleExplanation = useMemo(() => {
@@ -507,6 +551,18 @@ const PageTemplate = ({
           </section>
         )}
 
+
+        {/* ═══════ PRACTICE MODE ═══════ */}
+        <section className="pb-12">
+          <div className="section-container">
+            <div className="flex items-center gap-2 mb-4">
+              <GraduationCap className="h-5 w-5 text-primary" />
+              <h2 className="text-xl font-display font-bold text-foreground">Practice Mode — Check Your Answer</h2>
+            </div>
+            <CheckMyAnswer />
+          </div>
+        </section>
+
         {/* FAQ */}
         <section className="py-12 bg-surface-sunken" id="faq">
           <div className="section-container">
@@ -565,35 +621,24 @@ const PageTemplate = ({
               </>
             )}
 
-            {/* Related Calculators */}
+            {/* Related Calculators — dynamic per type */}
             <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Related Calculators</h3>
             <div className="grid sm:grid-cols-2 gap-2 mb-8">
-              <Link to="/differential-equation-calculator/calculators/quadratic-formula-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Quadratic Formula Calculator
-              </Link>
-              <Link to="/differential-equation-calculator/calculators/anti-derivative-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Anti-Derivative Calculator
-              </Link>
-              <Link to="/differential-equation-calculator/calculators/chain-rule-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Chain Rule Calculator
-              </Link>
-              <Link to="/differential-equation-calculator/calculators/partial-derivative-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Partial Derivative Calculator
-              </Link>
+              {dynamicCalculatorLinks.map((lnk) => (
+                <Link key={lnk.href} to={lnk.href} className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
+                  <ArrowRight className="h-3 w-3" /> {lnk.label}
+                </Link>
+              ))}
             </div>
 
-            {/* Learn More */}
+            {/* Learn More — dynamic per type */}
             <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Learn More</h3>
             <div className="grid sm:grid-cols-3 gap-2 mb-8">
-              <Link to="/differential-equation-calculator/tutorials/separation-of-variables" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Separation of Variables
-              </Link>
-              <Link to="/differential-equation-calculator/tutorials/laplace-transform" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Laplace Transform
-              </Link>
-              <Link to="/differential-equation-calculator/methods/undetermined-coefficients" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Undetermined Coefficients
-              </Link>
+              {dynamicLearnLinks.map((lnk) => (
+                <Link key={lnk.href} to={lnk.href} className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
+                  <ArrowRight className="h-3 w-3" /> {lnk.label}
+                </Link>
+              ))}
             </div>
 
             {/* Generate Similar Problem button */}
