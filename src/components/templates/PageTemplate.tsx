@@ -11,6 +11,9 @@ import {
 } from "@/components/ui/accordion";
 import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen, AlertTriangle, Zap, Globe, Share2, Shuffle, Copy, ShieldCheck, Sparkles, MessageCircle, GraduationCap } from "lucide-react";
 import CheckMyAnswer from "@/components/calculator/CheckMyAnswer";
+import VerificationBlock from "@/components/calculator/VerificationBlock";
+import MethodExplanation from "@/components/calculator/MethodExplanation";
+import GraphInsights from "@/components/visualization/GraphInsights";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
