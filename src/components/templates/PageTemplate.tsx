@@ -9,7 +9,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen, AlertTriangle, Zap, Globe, Share2, Shuffle, Copy, ShieldCheck, Sparkles, MessageCircle } from "lucide-react";
+import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen, AlertTriangle, Zap, Globe, Share2, Shuffle, Copy, ShieldCheck, Sparkles, MessageCircle, GraduationCap } from "lucide-react";
+import CheckMyAnswer from "@/components/calculator/CheckMyAnswer";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
