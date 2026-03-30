@@ -423,7 +423,37 @@ const PageTemplate = ({
           </div>
         </section>
 
-        {/* Additional Examples */}
+        {/* ═══════ VERIFICATION BLOCK ═══════ */}
+        {exampleEquation && finalAnswer && (
+          <section className="pb-10">
+            <div className="section-container">
+              <VerificationBlock
+                equation={exampleEquation}
+                finalAnswer={finalAnswer}
+                steps={steps}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* ═══════ METHOD EXPLANATION + ALTERNATIVES ═══════ */}
+        {exampleEquation && (
+          <section className="pb-10">
+            <div className="section-container">
+              <MethodExplanation equation={exampleEquation} h1={h1} />
+            </div>
+          </section>
+        )}
+
+        {/* ═══════ GRAPH INSIGHTS ═══════ */}
+        {exampleEquation && (
+          <section className="pb-10">
+            <div className="section-container">
+              <GraphInsights expression={exampleEquation.replace(/=.*/, "").trim()} />
+            </div>
+          </section>
+        )}
+
         {additionalExamples && additionalExamples.length > 0 && (
           <section className="py-10">
             <div className="section-container">
