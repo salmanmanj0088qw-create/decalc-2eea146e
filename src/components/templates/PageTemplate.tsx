@@ -578,35 +578,24 @@ const PageTemplate = ({
               </>
             )}
 
-            {/* Related Calculators */}
+            {/* Related Calculators — dynamic per type */}
             <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Related Calculators</h3>
             <div className="grid sm:grid-cols-2 gap-2 mb-8">
-              <Link to="/differential-equation-calculator/calculators/quadratic-formula-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Quadratic Formula Calculator
-              </Link>
-              <Link to="/differential-equation-calculator/calculators/anti-derivative-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Anti-Derivative Calculator
-              </Link>
-              <Link to="/differential-equation-calculator/calculators/chain-rule-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Chain Rule Calculator
-              </Link>
-              <Link to="/differential-equation-calculator/calculators/partial-derivative-calculator" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Partial Derivative Calculator
-              </Link>
+              {dynamicCalculatorLinks.map((lnk) => (
+                <Link key={lnk.href} to={lnk.href} className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
+                  <ArrowRight className="h-3 w-3" /> {lnk.label}
+                </Link>
+              ))}
             </div>
 
-            {/* Learn More */}
+            {/* Learn More — dynamic per type */}
             <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Learn More</h3>
             <div className="grid sm:grid-cols-3 gap-2 mb-8">
-              <Link to="/differential-equation-calculator/tutorials/separation-of-variables" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Separation of Variables
-              </Link>
-              <Link to="/differential-equation-calculator/tutorials/laplace-transform" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Laplace Transform
-              </Link>
-              <Link to="/differential-equation-calculator/methods/undetermined-coefficients" className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
-                <ArrowRight className="h-3 w-3" /> Undetermined Coefficients
-              </Link>
+              {dynamicLearnLinks.map((lnk) => (
+                <Link key={lnk.href} to={lnk.href} className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-2">
+                  <ArrowRight className="h-3 w-3" /> {lnk.label}
+                </Link>
+              ))}
             </div>
 
             {/* Generate Similar Problem button */}
