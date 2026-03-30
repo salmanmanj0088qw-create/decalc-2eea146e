@@ -138,6 +138,49 @@ const PageTemplate = ({
     return "This step-by-step solution shows exactly how to arrive at the answer. Use it as a reference pattern for similar problems.";
   }, [badgeLabel]);
 
+  // Dynamic internal links based on page type
+  const dynamicCalculatorLinks = useMemo(() => {
+    const base = "/differential-equation-calculator/calculators/";
+    const all = [
+      { label: "Quadratic Formula Calculator", href: `${base}quadratic-formula-calculator`, tags: ["algebra", "solve"] },
+      { label: "Anti-Derivative Calculator", href: `${base}anti-derivative-calculator`, tags: ["integral", "calculus"] },
+      { label: "Chain Rule Calculator", href: `${base}chain-rule-calculator`, tags: ["derivative", "calculus"] },
+      { label: "Partial Derivative Calculator", href: `${base}partial-derivative-calculator`, tags: ["derivative", "multivariable"] },
+      { label: "Implicit Differentiation Calculator", href: `${base}implicit-differentiation-calculator`, tags: ["derivative", "implicit"] },
+      { label: "Inflection Point Calculator", href: `${base}inflection-point-calculator`, tags: ["derivative", "analysis"] },
+      { label: "U-Substitution Calculator", href: `${base}u-substitution-calculator`, tags: ["integral"] },
+      { label: "Power Series Calculator", href: `${base}power-series-calculator`, tags: ["series", "ode"] },
+      { label: "Slope Field Calculator", href: `${base}slope-field-calculator`, tags: ["ode", "visualization"] },
+      { label: "Discriminant Calculator", href: `${base}discriminant-calculator`, tags: ["algebra", "quadratic"] },
+      { label: "Quotient Rule Calculator", href: `${base}quotient-rule-calculator`, tags: ["derivative"] },
+      { label: "Euler Method Calculator", href: `${base}euler-method-calculator`, tags: ["ode", "numerical"] },
+    ];
+    const h1Lower = h1.toLowerCase();
+    const typeHints = h1Lower.includes("deriv") ? "derivative" : h1Lower.includes("integr") ? "integral" : h1Lower.includes("ode") || h1Lower.includes("differential eq") ? "ode" : "algebra";
+    const scored = all.filter(l => !canonicalPath.endsWith(l.href.split("/").pop()!))
+      .sort((a, b) => (b.tags.includes(typeHints) ? 1 : 0) - (a.tags.includes(typeHints) ? 1 : 0));
+    return scored.slice(0, 4);
+  }, [h1, canonicalPath]);
+
+  const dynamicLearnLinks = useMemo(() => {
+    const base = "/differential-equation-calculator/tutorials/";
+    const all = [
+      { label: "Separation of Variables", href: `${base}separation-of-variables`, tags: ["ode"] },
+      { label: "Laplace Transform", href: `${base}laplace-transform`, tags: ["ode", "transform"] },
+      { label: "Implicit Differentiation Guide", href: `${base}implicit-differentiation`, tags: ["derivative"] },
+      { label: "Partial Derivatives Tutorial", href: `${base}partial-derivatives`, tags: ["derivative", "multivariable"] },
+      { label: "Introduction to DEs", href: `${base}introduction-to-differential-equations`, tags: ["ode"] },
+      { label: "Power Series Method", href: `${base}power-series-method`, tags: ["ode", "series"] },
+      { label: "Slope Fields Tutorial", href: `${base}slope-fields`, tags: ["ode", "visualization"] },
+      { label: "How to Find Discriminant", href: `${base}how-to-find-discriminant`, tags: ["algebra"] },
+    ];
+    const h1Lower = h1.toLowerCase();
+    const typeHints = h1Lower.includes("deriv") ? "derivative" : h1Lower.includes("integr") ? "integral" : h1Lower.includes("ode") || h1Lower.includes("differential") ? "ode" : "algebra";
+    const scored = all.filter(l => !canonicalPath.endsWith(l.href.split("/").pop()!))
+      .sort((a, b) => (b.tags.includes(typeHints) ? 1 : 0) - (a.tags.includes(typeHints) ? 1 : 0));
+    return scored.slice(0, 3);
+  }, [h1, canonicalPath]);
+
   // Generate simple explanation from steps
   const simpleExplanation = useMemo(() => {
     if (steps.length === 0) return null;
