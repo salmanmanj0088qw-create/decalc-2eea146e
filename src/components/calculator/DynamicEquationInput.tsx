@@ -1,11 +1,11 @@
-import { useState, useCallback, useMemo, lazy, Suspense } from "react";
+import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, Keyboard, Copy, Check, Eye, EyeOff, ShieldCheck, HelpCircle, Sparkles } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, Keyboard, Copy, Check, Eye, EyeOff, ShieldCheck, HelpCircle, Sparkles, Share2, Link2 } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
 import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/mathHistory";
-// Verification is now built into the solver engine
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
@@ -69,6 +69,35 @@ const answersMatch = (computed: string, expected: string): boolean => {
   return ne.length > 10 && nc.includes(ne) || nc.length > 10 && ne.includes(nc);
 };
 
+/** Autocorrect common input mistakes */
+function autocorrectInput(raw: string): { corrected: string; corrections: string[] } {
+  let s = raw;
+  const corrections: string[] = [];
+  
+  // Fix missing multiplication: 2x → 2*x, 3sin → 3*sin
+  const before1 = s;
+  s = s.replace(/(\d)([a-zA-Z(])/g, '$1*$2');
+  if (s !== before1) corrections.push("Added multiplication sign");
+  
+  // Fix unmatched parentheses
+  let opens = 0;
+  for (const ch of s) { if (ch === '(') opens++; if (ch === ')') opens--; }
+  if (opens > 0) { s += ')'.repeat(opens); corrections.push(`Added ${opens} closing parenthes${opens > 1 ? 'es' : 'is'}`); }
+  
+  // Fix common typos
+  const before3 = s;
+  s = s.replace(/\bsim\(/g, 'sin(').replace(/\bcso\(/g, 'cos(').replace(/\btna\(/g, 'tan(');
+  if (s !== before3) corrections.push("Fixed function name typo");
+
+  return { corrected: s, corrections };
+}
+
+/** Detect if input looks like an ODE */
+function looksLikeODE(input: string): boolean {
+  const n = input.toLowerCase();
+  return /y['′]/.test(n) || /dy\/dx/.test(n) || /d²y/.test(n) || /y''/.test(n) || /y'''/.test(n) || /d\^2y/.test(n);
+}
+
 /** Detect if the result should show a 2D plot */
 function shouldShowPlot(result: SolverResult): { show: boolean; expression?: string; type?: 'function' | 'slope-field' } {
   const type = result.equationType?.toLowerCase() || '';
@@ -101,8 +130,6 @@ function shouldShowPhasePortrait(result: SolverResult): boolean {
   return type.includes('system') || type.includes('phase') || type.includes('autonomous');
 }
 
-// Verification is now handled by the solver engine's postVerify system
-
 const INPUT_GUIDE_TIPS = [
   { input: "x² - 5x + 6 = 0", desc: "Quadratic equation" },
   { input: "derivative of x³·sin(x)", desc: "Find derivative" },
@@ -115,7 +142,8 @@ const INPUT_GUIDE_TIPS = [
 ];
 
 const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
-  const [equation, setEquation] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [equation, setEquation] = useState(searchParams.get('eq') || "");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SolverResult | null>(null);
   const [showToolbar, setShowToolbar] = useState(false);
@@ -131,6 +159,33 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [revealedSteps, setRevealedSteps] = useState(0);
   const [verification, setVerification] = useState<{ verified: boolean; details: string } | null>(null);
   const [simplifiedInput, setSimplifiedInput] = useState<string | null>(null);
+  const [autocorrections, setAutocorrections] = useState<string[]>([]);
+  const [linkCopied, setLinkCopied] = useState(false);
+  // Initial conditions for ODEs
+  const [showInitialConditions, setShowInitialConditions] = useState(false);
+  const [x0, setX0] = useState("0");
+  const [y0, setY0] = useState("0");
+  // Graph constant slider
+  const [graphConstant, setGraphConstant] = useState(1);
+
+  // Auto-detect ODE input for initial conditions
+  const isODE = useMemo(() => looksLikeODE(equation), [equation]);
+
+  // Auto-solve if equation comes from URL param
+  useEffect(() => {
+    const eqParam = searchParams.get('eq');
+    if (eqParam && !result) {
+      setEquation(eqParam);
+      // Auto-solve after a short delay
+      const timer = setTimeout(() => {
+        const solved = solveEquation(eqParam);
+        setResult(solved);
+        setVerification(solved.verification ? { verified: solved.verification.verified, details: solved.verification.details } : null);
+        onSolved?.(solved);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, []); // only on mount
 
   const loadHistory = useCallback(() => {
     setHistoryState(getHistory());
@@ -140,50 +195,67 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     const input = equation.trim();
     if (!input) return;
 
-    const validation = validateMathInput(input);
+    // Autocorrect
+    const { corrected, corrections } = autocorrectInput(input);
+    if (corrections.length > 0) {
+      setEquation(corrected);
+      setAutocorrections(corrections);
+    } else {
+      setAutocorrections([]);
+    }
+    const solveInput0 = corrections.length > 0 ? corrected : input;
+
+    const validation = validateMathInput(solveInput0);
     if (!validation.valid) {
       setValidationError(validation.error + (validation.suggestion ? ` ${validation.suggestion}` : ''));
       return;
     }
     setValidationError(null);
 
+    // Update URL with equation for shareability
+    setSearchParams({ eq: solveInput0 }, { replace: true });
+
     setIsLoading(true);
     setRevealedSteps(0);
     setStepRevealMode(false);
     setTimeout(() => {
-      let solveInput = input;
-      const n = input.toLowerCase();
+      let solveInput = solveInput0;
+      const n = solveInput0.toLowerCase();
       if (solverContext === 'partial-derivative') {
         const alreadyHasPartial = n.includes("∂") || n.includes("partial") || /d\/d[a-z]/.test(n);
-        if (!alreadyHasPartial) solveInput = `∂/∂${partialVar} ${input}`;
+        if (!alreadyHasPartial) solveInput = `∂/∂${partialVar} ${solveInput0}`;
       } else if (solverContext === 'derivative') {
         const alreadyHasDeriv = n.includes("derivative") || n.includes("d/dx") || n.includes("differentiate") || n.includes("'");
-        if (!alreadyHasDeriv) solveInput = `derivative of ${input}`;
+        if (!alreadyHasDeriv) solveInput = `derivative of ${solveInput0}`;
       } else if (solverContext === 'integral') {
         const alreadyHasIntegral = n.includes("integral") || n.includes("∫") || n.includes("antiderivative") || n.includes("integrate");
-        if (!alreadyHasIntegral) solveInput = `∫ ${input} dx`;
+        if (!alreadyHasIntegral) solveInput = `∫ ${solveInput0} dx`;
       } else if (solverContext === 'implicit-diff') {
         const alreadyHasImplicit = n.includes("implicit") || n.includes("dy/dx");
-        if (!alreadyHasImplicit) solveInput = `implicit ${input}`;
+        if (!alreadyHasImplicit) solveInput = `implicit ${solveInput0}`;
       }
+
+      // Append initial conditions if provided
+      if (isODE && showInitialConditions && x0 && y0) {
+        solveInput += `, y(${x0}) = ${y0}`;
+      }
+
       const solved = solveEquation(solveInput);
-      // Show simplified/normalized form if different from raw input
-      const simplified = solveInput !== input ? solveInput : null;
+      const simplified = solveInput !== solveInput0 ? solveInput : null;
       setSimplifiedInput(simplified);
       setResult(solved);
       onSolved?.(solved);
       setIsLoading(false);
 
-      // Verification is now embedded in solved.verification from postVerify
       setVerification(solved.verification ? { verified: solved.verification.verified, details: solved.verification.details } : null);
 
       addToHistory({
-        equation: input,
+        equation: solveInput0,
         finalAnswer: solved.finalAnswer,
         equationType: solved.equationType,
       });
     }, 400);
-  }, [equation, onSolved, solverContext, partialVar]);
+  }, [equation, onSolved, solverContext, partialVar, isODE, showInitialConditions, x0, y0, setSearchParams]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") handleSolve();
@@ -204,6 +276,15 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
         setTimeout(() => setCopied(false), 2000);
       });
     }
+  };
+
+  const shareSolution = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('eq', equation.trim());
+    navigator.clipboard.writeText(url.toString()).then(() => {
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2500);
+    });
   };
 
   const plotInfo = result ? shouldShowPlot(result) : { show: false };
@@ -251,6 +332,59 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             {isLoading ? "Solving..." : buttonLabel}
           </Button>
         </div>
+
+        {/* Live LaTeX Preview */}
+        {equation.trim().length > 0 && (
+          <div className="mt-3 p-3 rounded-lg border border-border bg-muted/30 min-h-[44px] flex items-center gap-2">
+            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider shrink-0">Preview</span>
+            <div className="text-lg overflow-x-auto">
+              <MathDisplay math={equation.trim()} />
+            </div>
+          </div>
+        )}
+
+        {/* Autocorrect notice */}
+        {autocorrections.length > 0 && (
+          <div className="mt-2 flex items-center gap-2 text-xs text-primary animate-fade-in">
+            <Sparkles className="h-3.5 w-3.5 flex-shrink-0" />
+            <span>Autocorrected: {autocorrections.join(', ')}</span>
+          </div>
+        )}
+
+        {/* Initial Conditions for ODEs */}
+        {isODE && (
+          <div className="mt-3 animate-fade-in">
+            <button
+              onClick={() => setShowInitialConditions(!showInitialConditions)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors"
+            >
+              {showInitialConditions ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+              Initial Conditions (Cauchy Problem)
+            </button>
+            {showInitialConditions && (
+              <div className="mt-2 flex flex-wrap items-center gap-3 p-3 rounded-lg border border-border bg-muted/20">
+                <div className="flex items-center gap-1.5">
+                  <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">x₀ =</label>
+                  <input
+                    type="text"
+                    value={x0}
+                    onChange={(e) => setX0(e.target.value)}
+                    className="w-16 h-8 px-2 text-sm font-mono rounded border border-input bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                  />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">y(x₀) =</label>
+                  <input
+                    type="text"
+                    value={y0}
+                    onChange={(e) => setY0(e.target.value)}
+                    className="w-16 h-8 px-2 text-sm font-mono rounded border border-input bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {validationError && (
           <div className="mt-2 flex items-center gap-2 text-sm text-destructive animate-fade-in">
@@ -523,10 +657,16 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             <div className="mt-4 p-3 rounded-lg bg-success/10 border border-success/20">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-success block mb-1">Answer</span>
-                <button onClick={copyAnswer} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                  {copied ? 'Copied' : 'Copy'}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button onClick={shareSolution} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                    {linkCopied ? <Check className="h-3 w-3" /> : <Link2 className="h-3 w-3" />}
+                    {linkCopied ? 'Link copied!' : 'Share'}
+                  </button>
+                  <button onClick={copyAnswer} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                    {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
               </div>
               <span className="font-mono text-base font-semibold text-foreground">
                 <MathDisplay math={result.finalAnswer} />
@@ -565,15 +705,33 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             </div>
           )}
 
-          {/* 2D Plot */}
+          {/* 2D Plot with constant slider for ODE solutions */}
           {plotInfo.show && plotInfo.expression && (
-            <Suspense fallback={<div className="h-[280px] mt-4 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground text-sm">Loading graph…</div>}>
-              <Plot2D
-                expression={plotInfo.expression}
-                label={`Graph: ${plotInfo.expression}`}
-                type={plotInfo.type}
-              />
-            </Suspense>
+            <div className="mt-4">
+              {/* Graph constant slider for ODE solutions */}
+              {isODE && (
+                <div className="flex items-center gap-3 mb-2 p-2 rounded-lg bg-muted/30 border border-border">
+                  <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">C =</label>
+                  <input
+                    type="range"
+                    min="-5"
+                    max="5"
+                    step="0.1"
+                    value={graphConstant}
+                    onChange={(e) => setGraphConstant(parseFloat(e.target.value))}
+                    className="flex-1 h-2 accent-primary"
+                  />
+                  <span className="text-xs font-mono text-foreground w-10 text-right">{graphConstant.toFixed(1)}</span>
+                </div>
+              )}
+              <Suspense fallback={<div className="h-[280px] rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground text-sm">Loading graph…</div>}>
+                <Plot2D
+                  expression={plotInfo.expression}
+                  label={`Graph: ${plotInfo.expression}`}
+                  type={plotInfo.type}
+                />
+              </Suspense>
+            </div>
           )}
 
           {/* Phase Portrait for systems */}
