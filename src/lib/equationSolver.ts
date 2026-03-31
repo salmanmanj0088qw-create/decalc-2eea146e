@@ -1205,7 +1205,8 @@ function tryFirstOrderLinear(eq: string, n: string): SolverResult | null {
 
 function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
   // y'' + by' + cy = g(x) where g(x) is not zero
-  const clean = n.replace(/−/g, "-").replace(/\s/g, "");
+  // Strip multiplication signs before y (e.g. 4*y → 4y) and before trig/exp functions
+  const clean = n.replace(/−/g, "-").replace(/\s/g, "").replace(/\*(?=y)/g, "").replace(/\*(?=sin|cos|tan|e\^)/g, "");
   
   // y'' + by' + cy = ke^(ax) 
   const expMatch = clean.match(/y''([+-]\d*\.?\d*)y'([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)e\^?\(?(-?\d*\.?\d*)x\)?/);
