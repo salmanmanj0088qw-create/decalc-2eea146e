@@ -868,7 +868,7 @@ function solveEquationCore(equation: string): SolverResult {
   if (ivpResult) return ivpResult;
 
   // ======== d²y/dx² NOTATION → y'' normalization ========
-  const normalizedODE = trimmed.replace(/d²y\/dx²/g, "y''").replace(/d2y\/dx2/g, "y''").replace(/dy\/dx/g, "y'");
+  const normalizedODE = trimmed.replace(/d²y\/dx²/g, "y''").replace(/d2y\/dx2/g, "y''").replace(/dy\/dx/g, "y'").replace(/\*(?=y)/g, "");
   const nODE = norm(normalizedODE);
 
   // ---- Second-order: y'' + by' + cy = f(x) ----
@@ -1098,7 +1098,7 @@ function tryIVP(eq: string, n: string): SolverResult | null {
   const nDE = norm(dePart);
 
   // First-order: y' + ay = b with y(x0) = y0
-  const foMatch = nDE.replace(/−/g,"-").replace(/\s/g,"").match(/y'([+-]\d*\.?\d*)y=(-?\d*\.?\d*)/);
+  const foMatch = nDE.replace(/−/g,"-").replace(/\s/g,"").replace(/\*(?=y)/g,"").match(/y'([+-]\d*\.?\d*)y=(-?\d*\.?\d*)/);
   if (foMatch && yp0 === null) {
     const a = parseCoeff(foMatch[1]);
     const b = foMatch[2] === "" ? 0 : parseFloat(foMatch[2]);
@@ -1119,8 +1119,9 @@ function tryIVP(eq: string, n: string): SolverResult | null {
   }
 
   // Second-order: y'' + by' + cy = 0 with y(0) = y0, y'(0) = yp0
-  const soMatch = nDE.replace(/−/g,"-").replace(/\s/g,"").match(/y''([+-]\d*\.?\d*)y'([+-]\d*\.?\d*)y=0/);
-  const soMatch2 = nDE.replace(/−/g,"-").replace(/\s/g,"").match(/y''([+-]\d*\.?\d*)y=0/);
+  const soClean = nDE.replace(/−/g,"-").replace(/\s/g,"").replace(/\*(?=y)/g,"");
+  const soMatch = soClean.match(/y''([+-]\d*\.?\d*)y'([+-]\d*\.?\d*)y=0/);
+  const soMatch2 = soClean.match(/y''([+-]\d*\.?\d*)y=0/);
   if ((soMatch || soMatch2) && yp0 !== null) {
     const b = soMatch ? parseCoeff(soMatch[1]) : 0;
     const c = soMatch ? parseCoeff(soMatch[2]) : (soMatch2 ? parseCoeff(soMatch2![1]) : 0);
@@ -1205,7 +1206,8 @@ function tryFirstOrderLinear(eq: string, n: string): SolverResult | null {
 
 function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
   // y'' + by' + cy = g(x) where g(x) is not zero
-  const clean = n.replace(/−/g, "-").replace(/\s/g, "");
+  // Strip multiplication signs before y (e.g. 4*y → 4y) and before trig/exp functions
+  const clean = n.replace(/−/g, "-").replace(/\s/g, "").replace(/\*(?=y)/g, "").replace(/\*(?=sin|cos|tan|e\^)/g, "");
   
   // y'' + by' + cy = ke^(ax) 
   const expMatch = clean.match(/y''([+-]\d*\.?\d*)y'([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)e\^?\(?(-?\d*\.?\d*)x\)?/);
@@ -1454,7 +1456,7 @@ function tryParseQuadratic(eq: string, n: string): QuadCoeffs | null {
 
 function parseSecondOrder(n: string): QuadCoeffs | null {
   // y'' + by' + cy = 0 (with unicode minus support)
-  const clean = n.replace(/−/g, "-").replace(/\s/g, "");
+  const clean = n.replace(/−/g, "-").replace(/\s/g, "").replace(/\*(?=y)/g, "");
   const m1 = clean.match(/y''\s*([+-]\d*\.?\d*)y'\s*([+-]\d*\.?\d*)y\s*=\s*0/);
   if (m1) {
     const b = parseCoeff(m1[1]);
