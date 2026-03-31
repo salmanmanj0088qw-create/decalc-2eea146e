@@ -195,50 +195,67 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     const input = equation.trim();
     if (!input) return;
 
-    const validation = validateMathInput(input);
+    // Autocorrect
+    const { corrected, corrections } = autocorrectInput(input);
+    if (corrections.length > 0) {
+      setEquation(corrected);
+      setAutocorrections(corrections);
+    } else {
+      setAutocorrections([]);
+    }
+    const solveInput0 = corrections.length > 0 ? corrected : input;
+
+    const validation = validateMathInput(solveInput0);
     if (!validation.valid) {
       setValidationError(validation.error + (validation.suggestion ? ` ${validation.suggestion}` : ''));
       return;
     }
     setValidationError(null);
 
+    // Update URL with equation for shareability
+    setSearchParams({ eq: solveInput0 }, { replace: true });
+
     setIsLoading(true);
     setRevealedSteps(0);
     setStepRevealMode(false);
     setTimeout(() => {
-      let solveInput = input;
-      const n = input.toLowerCase();
+      let solveInput = solveInput0;
+      const n = solveInput0.toLowerCase();
       if (solverContext === 'partial-derivative') {
         const alreadyHasPartial = n.includes("∂") || n.includes("partial") || /d\/d[a-z]/.test(n);
-        if (!alreadyHasPartial) solveInput = `∂/∂${partialVar} ${input}`;
+        if (!alreadyHasPartial) solveInput = `∂/∂${partialVar} ${solveInput0}`;
       } else if (solverContext === 'derivative') {
         const alreadyHasDeriv = n.includes("derivative") || n.includes("d/dx") || n.includes("differentiate") || n.includes("'");
-        if (!alreadyHasDeriv) solveInput = `derivative of ${input}`;
+        if (!alreadyHasDeriv) solveInput = `derivative of ${solveInput0}`;
       } else if (solverContext === 'integral') {
         const alreadyHasIntegral = n.includes("integral") || n.includes("∫") || n.includes("antiderivative") || n.includes("integrate");
-        if (!alreadyHasIntegral) solveInput = `∫ ${input} dx`;
+        if (!alreadyHasIntegral) solveInput = `∫ ${solveInput0} dx`;
       } else if (solverContext === 'implicit-diff') {
         const alreadyHasImplicit = n.includes("implicit") || n.includes("dy/dx");
-        if (!alreadyHasImplicit) solveInput = `implicit ${input}`;
+        if (!alreadyHasImplicit) solveInput = `implicit ${solveInput0}`;
       }
+
+      // Append initial conditions if provided
+      if (isODE && showInitialConditions && x0 && y0) {
+        solveInput += `, y(${x0}) = ${y0}`;
+      }
+
       const solved = solveEquation(solveInput);
-      // Show simplified/normalized form if different from raw input
-      const simplified = solveInput !== input ? solveInput : null;
+      const simplified = solveInput !== solveInput0 ? solveInput : null;
       setSimplifiedInput(simplified);
       setResult(solved);
       onSolved?.(solved);
       setIsLoading(false);
 
-      // Verification is now embedded in solved.verification from postVerify
       setVerification(solved.verification ? { verified: solved.verification.verified, details: solved.verification.details } : null);
 
       addToHistory({
-        equation: input,
+        equation: solveInput0,
         finalAnswer: solved.finalAnswer,
         equationType: solved.equationType,
       });
     }, 400);
-  }, [equation, onSolved, solverContext, partialVar]);
+  }, [equation, onSolved, solverContext, partialVar, isODE, showInitialConditions, x0, y0, setSearchParams]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") handleSolve();
