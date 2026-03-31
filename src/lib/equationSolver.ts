@@ -1098,7 +1098,7 @@ function tryIVP(eq: string, n: string): SolverResult | null {
   const nDE = norm(dePart);
 
   // First-order: y' + ay = b with y(x0) = y0
-  const foMatch = nDE.replace(/−/g,"-").replace(/\s/g,"").match(/y'([+-]\d*\.?\d*)y=(-?\d*\.?\d*)/);
+  const foMatch = nDE.replace(/−/g,"-").replace(/\s/g,"").replace(/\*(?=y)/g,"").match(/y'([+-]\d*\.?\d*)y=(-?\d*\.?\d*)/);
   if (foMatch && yp0 === null) {
     const a = parseCoeff(foMatch[1]);
     const b = foMatch[2] === "" ? 0 : parseFloat(foMatch[2]);
