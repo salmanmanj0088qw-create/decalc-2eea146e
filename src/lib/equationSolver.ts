@@ -1455,7 +1455,7 @@ function tryParseQuadratic(eq: string, n: string): QuadCoeffs | null {
 
 function parseSecondOrder(n: string): QuadCoeffs | null {
   // y'' + by' + cy = 0 (with unicode minus support)
-  const clean = n.replace(/−/g, "-").replace(/\s/g, "");
+  const clean = n.replace(/−/g, "-").replace(/\s/g, "").replace(/\*(?=y)/g, "");
   const m1 = clean.match(/y''\s*([+-]\d*\.?\d*)y'\s*([+-]\d*\.?\d*)y\s*=\s*0/);
   if (m1) {
     const b = parseCoeff(m1[1]);
