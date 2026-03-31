@@ -868,7 +868,7 @@ function solveEquationCore(equation: string): SolverResult {
   if (ivpResult) return ivpResult;
 
   // ======== d²y/dx² NOTATION → y'' normalization ========
-  const normalizedODE = trimmed.replace(/d²y\/dx²/g, "y''").replace(/d2y\/dx2/g, "y''").replace(/dy\/dx/g, "y'");
+  const normalizedODE = trimmed.replace(/d²y\/dx²/g, "y''").replace(/d2y\/dx2/g, "y''").replace(/dy\/dx/g, "y'").replace(/\*(?=y)/g, "");
   const nODE = norm(normalizedODE);
 
   // ---- Second-order: y'' + by' + cy = f(x) ----
