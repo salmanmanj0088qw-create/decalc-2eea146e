@@ -2024,6 +2024,8 @@ const allPages = (): PageConfig[] => [
   ...queryDerivativeExpansionPages,
   ...queryIntegralExpansionPages,
   ...queryODEExpansionPages,
+  ...queryODEExpansionPages,
+  ...emathhelpGapPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
