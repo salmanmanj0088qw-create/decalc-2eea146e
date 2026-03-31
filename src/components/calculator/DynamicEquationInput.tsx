@@ -1,11 +1,11 @@
-import { useState, useCallback, useMemo, lazy, Suspense } from "react";
+import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, Keyboard, Copy, Check, Eye, EyeOff, ShieldCheck, HelpCircle, Sparkles } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, Keyboard, Copy, Check, Eye, EyeOff, ShieldCheck, HelpCircle, Sparkles, Share2, Link2 } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
 import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/mathHistory";
-// Verification is now built into the solver engine
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
@@ -69,6 +69,35 @@ const answersMatch = (computed: string, expected: string): boolean => {
   return ne.length > 10 && nc.includes(ne) || nc.length > 10 && ne.includes(nc);
 };
 
+/** Autocorrect common input mistakes */
+function autocorrectInput(raw: string): { corrected: string; corrections: string[] } {
+  let s = raw;
+  const corrections: string[] = [];
+  
+  // Fix missing multiplication: 2x → 2*x, 3sin → 3*sin
+  const before1 = s;
+  s = s.replace(/(\d)([a-zA-Z(])/g, '$1*$2');
+  if (s !== before1) corrections.push("Added multiplication sign");
+  
+  // Fix unmatched parentheses
+  let opens = 0;
+  for (const ch of s) { if (ch === '(') opens++; if (ch === ')') opens--; }
+  if (opens > 0) { s += ')'.repeat(opens); corrections.push(`Added ${opens} closing parenthes${opens > 1 ? 'es' : 'is'}`); }
+  
+  // Fix common typos
+  const before3 = s;
+  s = s.replace(/\bsim\(/g, 'sin(').replace(/\bcso\(/g, 'cos(').replace(/\btna\(/g, 'tan(');
+  if (s !== before3) corrections.push("Fixed function name typo");
+
+  return { corrected: s, corrections };
+}
+
+/** Detect if input looks like an ODE */
+function looksLikeODE(input: string): boolean {
+  const n = input.toLowerCase();
+  return /y['′]/.test(n) || /dy\/dx/.test(n) || /d²y/.test(n) || /y''/.test(n) || /y'''/.test(n) || /d\^2y/.test(n);
+}
+
 /** Detect if the result should show a 2D plot */
 function shouldShowPlot(result: SolverResult): { show: boolean; expression?: string; type?: 'function' | 'slope-field' } {
   const type = result.equationType?.toLowerCase() || '';
@@ -101,8 +130,6 @@ function shouldShowPhasePortrait(result: SolverResult): boolean {
   return type.includes('system') || type.includes('phase') || type.includes('autonomous');
 }
 
-// Verification is now handled by the solver engine's postVerify system
-
 const INPUT_GUIDE_TIPS = [
   { input: "x² - 5x + 6 = 0", desc: "Quadratic equation" },
   { input: "derivative of x³·sin(x)", desc: "Find derivative" },
@@ -115,7 +142,8 @@ const INPUT_GUIDE_TIPS = [
 ];
 
 const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
-  const [equation, setEquation] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [equation, setEquation] = useState(searchParams.get('eq') || "");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SolverResult | null>(null);
   const [showToolbar, setShowToolbar] = useState(false);
@@ -131,6 +159,33 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [revealedSteps, setRevealedSteps] = useState(0);
   const [verification, setVerification] = useState<{ verified: boolean; details: string } | null>(null);
   const [simplifiedInput, setSimplifiedInput] = useState<string | null>(null);
+  const [autocorrections, setAutocorrections] = useState<string[]>([]);
+  const [linkCopied, setLinkCopied] = useState(false);
+  // Initial conditions for ODEs
+  const [showInitialConditions, setShowInitialConditions] = useState(false);
+  const [x0, setX0] = useState("0");
+  const [y0, setY0] = useState("0");
+  // Graph constant slider
+  const [graphConstant, setGraphConstant] = useState(1);
+
+  // Auto-detect ODE input for initial conditions
+  const isODE = useMemo(() => looksLikeODE(equation), [equation]);
+
+  // Auto-solve if equation comes from URL param
+  useEffect(() => {
+    const eqParam = searchParams.get('eq');
+    if (eqParam && !result) {
+      setEquation(eqParam);
+      // Auto-solve after a short delay
+      const timer = setTimeout(() => {
+        const solved = solveEquation(eqParam);
+        setResult(solved);
+        setVerification(solved.verification ? { verified: solved.verification.verified, details: solved.verification.details } : null);
+        onSolved?.(solved);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, []); // only on mount
 
   const loadHistory = useCallback(() => {
     setHistoryState(getHistory());
