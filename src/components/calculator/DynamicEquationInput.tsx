@@ -657,10 +657,16 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             <div className="mt-4 p-3 rounded-lg bg-success/10 border border-success/20">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-success block mb-1">Answer</span>
-                <button onClick={copyAnswer} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                  {copied ? 'Copied' : 'Copy'}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button onClick={shareSolution} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                    {linkCopied ? <Check className="h-3 w-3" /> : <Link2 className="h-3 w-3" />}
+                    {linkCopied ? 'Link copied!' : 'Share'}
+                  </button>
+                  <button onClick={copyAnswer} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                    {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
               </div>
               <span className="font-mono text-base font-semibold text-foreground">
                 <MathDisplay math={result.finalAnswer} />
@@ -699,15 +705,33 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             </div>
           )}
 
-          {/* 2D Plot */}
+          {/* 2D Plot with constant slider for ODE solutions */}
           {plotInfo.show && plotInfo.expression && (
-            <Suspense fallback={<div className="h-[280px] mt-4 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground text-sm">Loading graph…</div>}>
-              <Plot2D
-                expression={plotInfo.expression}
-                label={`Graph: ${plotInfo.expression}`}
-                type={plotInfo.type}
-              />
-            </Suspense>
+            <div className="mt-4">
+              {/* Graph constant slider for ODE solutions */}
+              {isODE && (
+                <div className="flex items-center gap-3 mb-2 p-2 rounded-lg bg-muted/30 border border-border">
+                  <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">C =</label>
+                  <input
+                    type="range"
+                    min="-5"
+                    max="5"
+                    step="0.1"
+                    value={graphConstant}
+                    onChange={(e) => setGraphConstant(parseFloat(e.target.value))}
+                    className="flex-1 h-2 accent-primary"
+                  />
+                  <span className="text-xs font-mono text-foreground w-10 text-right">{graphConstant.toFixed(1)}</span>
+                </div>
+              )}
+              <Suspense fallback={<div className="h-[280px] rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground text-sm">Loading graph…</div>}>
+                <Plot2D
+                  expression={plotInfo.expression}
+                  label={`Graph: ${plotInfo.expression}`}
+                  type={plotInfo.type}
+                />
+              </Suspense>
+            </div>
           )}
 
           {/* Phase Portrait for systems */}
