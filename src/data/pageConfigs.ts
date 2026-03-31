@@ -1980,6 +1980,7 @@ import { queryAlgebraExpansionPages } from "./configs/queryAlgebraExpansionConfi
 import { queryDerivativeExpansionPages } from "./configs/queryDerivativeExpansionConfigs";
 import { queryIntegralExpansionPages } from "./configs/queryIntegralExpansionConfigs";
 import { queryODEExpansionPages } from "./configs/queryODEExpansionConfigs";
+import { emathhelpGapPages } from "./configs/emathhelpGapConfigs";
 // ======================================================================
 // LOOKUP FUNCTIONS
 // ======================================================================
@@ -2023,6 +2024,8 @@ const allPages = (): PageConfig[] => [
   ...queryDerivativeExpansionPages,
   ...queryIntegralExpansionPages,
   ...queryODEExpansionPages,
+  ...queryODEExpansionPages,
+  ...emathhelpGapPages,
 ];
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
