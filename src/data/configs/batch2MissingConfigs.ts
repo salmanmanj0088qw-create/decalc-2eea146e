@@ -59,33 +59,6 @@ export const batch2MissingPages: PageConfig[] = [
     ],
   },
 
-  {
-    slug: "logarithm-calculator",
-    type: "calculator",
-    keywords: ["logarithm calculator", "log calculator", "calculate logarithm"],
-    seoTitle: "Logarithm Calculator — Evaluate & Simplify Logs Step by Step",
-    seoDescription: "Calculate logarithms of any base. Evaluate, simplify, and expand logarithmic expressions with step-by-step work.",
-    h1: "Logarithm Calculator",
-    subtitle: "Evaluate log_b(x), change bases, expand, and condense logarithmic expressions.",
-    exampleEquation: "log₂(32)",
-    exampleDescription: "Find the power of 2 that gives 32.",
-    steps: [
-      { number: 1, title: "Set up", content: "2^n = 32.", result: "Need n" },
-      { number: 2, title: "Compute", content: "2⁵ = 32.", result: "n = 5" },
-    ],
-    finalAnswer: "log₂(32) = 5",
-    explanationTitle: "Understanding Logarithms",
-    explanationContent: "log_b(x) = y means b^y = x. Key properties: log(ab) = log(a) + log(b), log(a/b) = log(a) - log(b), log(aⁿ) = n·log(a). Change of base: log_b(x) = ln(x)/ln(b). In DEs, ln appears whenever we integrate 1/y: ∫dy/y = ln|y| + C.",
-    faqItems: [
-      { question: "What is log base 10 vs ln?", answer: "log₁₀ (common log) and ln = log_e (natural log). In calculus and DEs, ln is standard." },
-      { question: "What is log(1)?", answer: "0, for any base, because b⁰ = 1." },
-      { question: "When is the logarithm undefined?", answer: "log_b(x) is only defined for x > 0 and b > 0, b ≠ 1." },
-    ],
-    relatedLinks: [
-      { label: "Expand Logarithms Calculator", href: "/differential-equation-calculator/calculators/expand-logarithms-calculator" },
-      mainCalcLink,
-    ],
-  },
 
   {
     slug: "fourier-series-calculator",
@@ -118,32 +91,6 @@ export const batch2MissingPages: PageConfig[] = [
     ],
   },
 
-  {
-    slug: "exponent-calculator",
-    type: "calculator",
-    keywords: ["exponent calculator", "power calculator", "calculate exponents"],
-    seoTitle: "Exponent Calculator — Compute Powers Step by Step",
-    seoDescription: "Calculate powers, simplify exponential expressions, and apply exponent rules. Free step-by-step calculator.",
-    h1: "Exponent Calculator",
-    subtitle: "Compute aⁿ, simplify expressions, and apply all exponent rules.",
-    exampleEquation: "3⁴",
-    exampleDescription: "Compute 3 to the 4th power.",
-    steps: [
-      { number: 1, title: "Expand", content: "3⁴ = 3 × 3 × 3 × 3.", result: "81" },
-    ],
-    finalAnswer: "3⁴ = 81",
-    explanationTitle: "Exponent Rules",
-    explanationContent: "aᵐ·aⁿ = aᵐ⁺ⁿ, aᵐ/aⁿ = aᵐ⁻ⁿ, (aᵐ)ⁿ = aᵐⁿ, a⁰ = 1, a⁻ⁿ = 1/aⁿ, a^(1/n) = ⁿ√a. Exponentials eˣ are fundamental to DE solutions — characteristic roots produce exponential solutions.",
-    faqItems: [
-      { question: "What is 0⁰?", answer: "Conventionally defined as 1 in combinatorics, but indeterminate in analysis." },
-      { question: "What is a negative exponent?", answer: "a⁻ⁿ = 1/aⁿ. It means reciprocal." },
-      { question: "How do fractional exponents work?", answer: "a^(m/n) = ⁿ√(aᵐ). The denominator is the root, the numerator is the power." },
-    ],
-    relatedLinks: [
-      { label: "Exponent Rules Calculator", href: "/differential-equation-calculator/calculators/exponent-rules-calculator" },
-      mainCalcLink,
-    ],
-  },
 
   // ===== MISSING SOLVERS =====
   {
@@ -340,98 +287,8 @@ export const batch2MissingPages: PageConfig[] = [
   },
 
   // ===== MISSING LEARN/APPLICATION PAGES =====
-  {
-    slug: "phase-plane-analysis",
-    type: "tutorial",
-    keywords: ["phase plane analysis", "phase portrait analysis", "phase plane de"],
-    seoTitle: "Phase Plane Analysis — Classify Equilibria & Draw Phase Portraits",
-    seoDescription: "Learn phase plane analysis for 2D systems of ODEs. Classify equilibria as nodes, saddles, spirals, or centers using eigenvalues.",
-    h1: "Phase Plane Analysis",
-    subtitle: "Classify equilibria and sketch phase portraits for 2D systems X' = AX.",
-    exampleEquation: "x' = -x + y, y' = -2y",
-    exampleDescription: "Classify the origin.",
-    steps: [
-      { number: 1, title: "Matrix", content: "A = [[-1,1],[0,-2]].", result: "Upper triangular" },
-      { number: 2, title: "Eigenvalues", content: "λ₁ = -1, λ₂ = -2 (diagonal entries).", result: "Both negative" },
-      { number: 3, title: "Classify", content: "Stable node (both eigenvalues negative, real, distinct).", result: "Asymptotically stable" },
-    ],
-    finalAnswer: "Stable node: all solutions → 0 as t → ∞",
-    explanationTitle: "Phase Plane Classification",
-    explanationContent: "For X' = AX in 2D, eigenvalues determine the phase portrait: (1) Real, same sign → node (stable if negative). (2) Real, opposite signs → saddle (unstable). (3) Complex, nonzero real part → spiral (stable if real part < 0). (4) Pure imaginary → center (neutrally stable). The trace τ = λ₁+λ₂ and determinant Δ = λ₁λ₂ of A provide quick classification without computing eigenvalues explicitly.",
-    faqItems: [
-      { question: "What is a phase portrait?", answer: "A plot showing solution trajectories in the (x,y) state space. Arrows indicate direction of motion as t increases." },
-      { question: "How do I sketch one?", answer: "Find eigenvalues and eigenvectors. Eigenvectors give the asymptotic directions. Draw solution curves approaching along slow eigenvector, departing along fast." },
-      { question: "What about nonlinear systems?", answer: "Linearize near each equilibrium using the Jacobian matrix. The linearized phase portrait approximates behavior near the equilibrium." },
-      { question: "What is trace-determinant classification?", answer: "Plot (τ, Δ) where τ = tr(A), Δ = det(A). Regions in this plane correspond to nodes, spirals, saddles, and centers." },
-    ],
-    relatedLinks: [
-      { label: "Systems of DE Solver", href: "/differential-equation-calculator/solvers/systems-of-differential-equations" },
-      { label: "Eigenvalue Calculator", href: "/differential-equation-calculator/calculators/eigenvalue-calculator" },
-      mainCalcLink,
-    ],
-  },
 
-  {
-    slug: "nonlinear-differential-equations",
-    type: "tutorial",
-    keywords: ["nonlinear differential equations", "nonlinear ode", "nonlinear de"],
-    seoTitle: "Nonlinear Differential Equations — Types, Methods & Analysis",
-    seoDescription: "Understand nonlinear differential equations: Bernoulli, Riccati, autonomous, and qualitative methods. When closed-form fails, what next?",
-    h1: "Nonlinear Differential Equations",
-    subtitle: "Explore the challenges and techniques for nonlinear ODEs beyond linear theory.",
-    exampleEquation: "y' = y² - x",
-    exampleDescription: "A Riccati equation — nonlinear, no general formula.",
-    steps: [
-      { number: 1, title: "Identify type", content: "y' = -x + y² is Riccati: y' = P(x) + Q(x)y + R(x)y².", result: "P=-x, Q=0, R=1" },
-      { number: 2, title: "Need particular solution", content: "No obvious y₁ by inspection.", result: "Requires numerical or series approach" },
-      { number: 3, title: "Qualitative analysis", content: "Phase line: equilibria where y² = x (real for x ≥ 0).", result: "Two equilibria: y = ±√x" },
-    ],
-    finalAnswer: "No general closed-form; analyze qualitatively or numerically",
-    explanationTitle: "Why Nonlinear DEs Are Hard",
-    explanationContent: "Nonlinear DEs lack superposition: the sum of solutions is generally NOT a solution. Solutions can blow up in finite time (y' = y² has y = 1/(C-x)). Uniqueness can fail when Lipschitz conditions break down. No universal solution method exists. Solvable nonlinear types include: separable, Bernoulli (v = y^(1-n)), Riccati (given one solution), and homogeneous (v = y/x). For everything else: phase plane analysis, Lyapunov stability, bifurcation theory, perturbation methods, or numerical simulation.",
-    faqItems: [
-      { question: "Can any nonlinear ODE be solved analytically?", answer: "Only specific types: separable, Bernoulli, Riccati (with known particular solution), and a few others. Most require numerical methods." },
-      { question: "What is finite-time blowup?", answer: "Solutions becoming infinite in finite time. Example: y' = y², y(0)=1 gives y = 1/(1-t), which → ∞ as t → 1." },
-      { question: "What are autonomous equations?", answer: "DEs of the form y' = f(y) with no explicit x dependence. Analyzed via the phase line: equilibria at f(y₀) = 0, stability from the sign of f'(y₀)." },
-      { question: "What is chaos in DEs?", answer: "Sensitive dependence on initial conditions in 3+ dimensional autonomous systems. Small changes in ICs lead to completely different trajectories (Lorenz attractor)." },
-    ],
-    relatedLinks: [
-      { label: "Bernoulli Equation Solver", href: "/differential-equation-calculator/solvers/bernoulli-equation-solver" },
-      { label: "Riccati Equation Solver", href: "/differential-equation-calculator/solvers/riccati-equation-solver" },
-      mainCalcLink,
-    ],
-  },
 
-  {
-    slug: "eigenvalue-method-differential-equations",
-    type: "tutorial",
-    keywords: ["eigenvalue method differential equations", "eigenvalue method for systems"],
-    seoTitle: "Eigenvalue Method for Differential Equations — Complete Guide",
-    seoDescription: "Master the eigenvalue method for solving systems X' = AX. Find eigenvalues, eigenvectors, and build the general solution.",
-    h1: "Eigenvalue Method for Differential Equations",
-    subtitle: "The systematic approach to solving X' = AX: eigenvalues determine behavior, eigenvectors determine direction.",
-    exampleEquation: "x' = x - 2y, y' = 3x - 4y",
-    exampleDescription: "Solve using eigenvalues.",
-    steps: [
-      { number: 1, title: "Matrix A", content: "A = [[1,-2],[3,-4]]. tr = -3, det = -4+6 = 2.", result: "λ² + 3λ + 2 = 0" },
-      { number: 2, title: "Eigenvalues", content: "(λ+1)(λ+2) = 0 → λ = -1, -2.", result: "Both negative → stable" },
-      { number: 3, title: "Eigenvectors", content: "λ=-1: v=[2,1]. λ=-2: v=[1,1].", result: "Found" },
-      { number: 4, title: "Solution", content: "X = C₁[2,1]e⁻ᵗ + C₂[1,1]e⁻²ᵗ.", result: "Stable node" },
-    ],
-    finalAnswer: "X(t) = C₁[2,1]e⁻ᵗ + C₂[1,1]e⁻²ᵗ (stable node)",
-    explanationTitle: "The Eigenvalue Method",
-    explanationContent: "For X' = AX: (1) Find eigenvalues from det(A-λI) = 0. (2) Find eigenvectors from (A-λI)v = 0. (3) Build solution X = Σcᵢvᵢe^(λᵢt). Complex eigenvalues produce oscillatory solutions via Euler's formula. Repeated eigenvalues may need generalized eigenvectors. The method reduces a system of n coupled ODEs to n decoupled scalar ODEs.",
-    faqItems: [
-      { question: "Why does this method work?", answer: "Because Av = λv means the component in direction v evolves as ve^(λt) — each eigenvector direction decouples independently." },
-      { question: "What if eigenvalues are complex?", answer: "Complex conjugate eigenvalues α ± βi give oscillatory solutions with e^(αt)·[cos(βt) and sin(βt)] terms." },
-      { question: "What about non-diagonalizable matrices?", answer: "Use Jordan form: for each block of size k with eigenvalue λ, you get solutions involving t^j·e^(λt) for j = 0,...,k-1." },
-    ],
-    relatedLinks: [
-      { label: "Eigenvalue Calculator", href: "/differential-equation-calculator/calculators/eigenvalue-calculator" },
-      { label: "Systems of DE Solver", href: "/differential-equation-calculator/solvers/systems-of-differential-equations" },
-      mainCalcLink,
-    ],
-  },
 
   {
     slug: "order-and-degree-of-de",
