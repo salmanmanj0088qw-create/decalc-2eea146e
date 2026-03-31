@@ -333,6 +333,59 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
           </Button>
         </div>
 
+        {/* Live LaTeX Preview */}
+        {equation.trim().length > 0 && (
+          <div className="mt-3 p-3 rounded-lg border border-border bg-muted/30 min-h-[44px] flex items-center gap-2">
+            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider shrink-0">Preview</span>
+            <div className="text-lg overflow-x-auto">
+              <MathDisplay math={equation.trim()} />
+            </div>
+          </div>
+        )}
+
+        {/* Autocorrect notice */}
+        {autocorrections.length > 0 && (
+          <div className="mt-2 flex items-center gap-2 text-xs text-primary animate-fade-in">
+            <Sparkles className="h-3.5 w-3.5 flex-shrink-0" />
+            <span>Autocorrected: {autocorrections.join(', ')}</span>
+          </div>
+        )}
+
+        {/* Initial Conditions for ODEs */}
+        {isODE && (
+          <div className="mt-3 animate-fade-in">
+            <button
+              onClick={() => setShowInitialConditions(!showInitialConditions)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors"
+            >
+              {showInitialConditions ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+              Initial Conditions (Cauchy Problem)
+            </button>
+            {showInitialConditions && (
+              <div className="mt-2 flex flex-wrap items-center gap-3 p-3 rounded-lg border border-border bg-muted/20">
+                <div className="flex items-center gap-1.5">
+                  <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">x₀ =</label>
+                  <input
+                    type="text"
+                    value={x0}
+                    onChange={(e) => setX0(e.target.value)}
+                    className="w-16 h-8 px-2 text-sm font-mono rounded border border-input bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                  />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">y(x₀) =</label>
+                  <input
+                    type="text"
+                    value={y0}
+                    onChange={(e) => setY0(e.target.value)}
+                    className="w-16 h-8 px-2 text-sm font-mono rounded border border-input bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {validationError && (
           <div className="mt-2 flex items-center gap-2 text-sm text-destructive animate-fade-in">
             <AlertCircle className="h-4 w-4 flex-shrink-0" />
