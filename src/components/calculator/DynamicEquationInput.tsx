@@ -278,6 +278,15 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     }
   };
 
+  const shareSolution = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('eq', equation.trim());
+    navigator.clipboard.writeText(url.toString()).then(() => {
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2500);
+    });
+  };
+
   const plotInfo = result ? shouldShowPlot(result) : { show: false };
   const showPhase = result ? shouldShowPhasePortrait(result) : false;
   const visibleSteps = stepRevealMode ? revealedSteps : (result?.steps.length || 0);
