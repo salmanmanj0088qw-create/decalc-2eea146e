@@ -1119,8 +1119,9 @@ function tryIVP(eq: string, n: string): SolverResult | null {
   }
 
   // Second-order: y'' + by' + cy = 0 with y(0) = y0, y'(0) = yp0
-  const soMatch = nDE.replace(/−/g,"-").replace(/\s/g,"").match(/y''([+-]\d*\.?\d*)y'([+-]\d*\.?\d*)y=0/);
-  const soMatch2 = nDE.replace(/−/g,"-").replace(/\s/g,"").match(/y''([+-]\d*\.?\d*)y=0/);
+  const soClean = nDE.replace(/−/g,"-").replace(/\s/g,"").replace(/\*(?=y)/g,"");
+  const soMatch = soClean.match(/y''([+-]\d*\.?\d*)y'([+-]\d*\.?\d*)y=0/);
+  const soMatch2 = soClean.match(/y''([+-]\d*\.?\d*)y=0/);
   if ((soMatch || soMatch2) && yp0 !== null) {
     const b = soMatch ? parseCoeff(soMatch[1]) : 0;
     const c = soMatch ? parseCoeff(soMatch[2]) : (soMatch2 ? parseCoeff(soMatch2![1]) : 0);
