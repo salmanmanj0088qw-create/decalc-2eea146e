@@ -926,48 +926,58 @@ import { emathhelpGapPages } from "./configs/emathhelpGapConfigs";
 // ======================================================================
 // LOOKUP FUNCTIONS
 // ======================================================================
-const allPages = (): PageConfig[] => [
-  ...calculatorPages,
-  ...extraCalculatorPages,
-  ...solverPages,
-  ...extraSolverPages,
-  ...examplePages,
-  ...extraExamplePages,
-  ...solvePages,
-  ...extraSolvePages,
-  ...additionalSolvePages,
-  ...tutorialPages,
-  ...extraTutorialPages,
-  ...applicationPages,
-  ...learnPages,
-  ...methodPages,
-  ...extraMethodPages,
-  ...onlineSolverPages,
-  ...basicCalculatorPages,
-  ...advancedToolPages,
-  ...cluster1to8MissingPages,
-  ...cluster12to20MissingPages,
-  ...batch2MissingPages,
-  ...batch3ExpansionPages,
-  ...batch4ExpansionPages,
-  ...batch5ExpansionPages,
-  ...batch6ExpansionPages,
-  ...batch7AlgebraPages,
-  ...batch8CalculusPages,
-  ...batch9ODEPages,
-  ...batch10LinearAlgebraPages,
-  ...batch11PhysicsPages,
-  ...batch12AdvancedPages,
-  ...queryAlgebraPages,
-  ...queryDerivativePages,
-  ...queryIntegralPages,
-  ...queryODEPages,
-  ...queryAlgebraExpansionPages,
-  ...queryDerivativeExpansionPages,
-  ...queryIntegralExpansionPages,
-  ...queryODEExpansionPages,
-  ...emathhelpGapPages,
-];
+const allPages = (): PageConfig[] => {
+  const raw: PageConfig[] = [
+    ...calculatorPages,
+    ...extraCalculatorPages,
+    ...solverPages,
+    ...extraSolverPages,
+    ...examplePages,
+    ...extraExamplePages,
+    ...solvePages,
+    ...extraSolvePages,
+    ...additionalSolvePages,
+    ...tutorialPages,
+    ...extraTutorialPages,
+    ...applicationPages,
+    ...learnPages,
+    ...methodPages,
+    ...extraMethodPages,
+    ...onlineSolverPages,
+    ...basicCalculatorPages,
+    ...advancedToolPages,
+    ...cluster1to8MissingPages,
+    ...cluster12to20MissingPages,
+    ...batch2MissingPages,
+    ...batch3ExpansionPages,
+    ...batch4ExpansionPages,
+    ...batch5ExpansionPages,
+    ...batch6ExpansionPages,
+    ...batch7AlgebraPages,
+    ...batch8CalculusPages,
+    ...batch9ODEPages,
+    ...batch10LinearAlgebraPages,
+    ...batch11PhysicsPages,
+    ...batch12AdvancedPages,
+    ...queryAlgebraPages,
+    ...queryDerivativePages,
+    ...queryIntegralPages,
+    ...queryODEPages,
+    ...queryAlgebraExpansionPages,
+    ...queryDerivativeExpansionPages,
+    ...queryIntegralExpansionPages,
+    ...queryODEExpansionPages,
+    ...emathhelpGapPages,
+  ];
+  // Deduplicate by slug, keeping first occurrence
+  const seen = new Set<string>();
+  return raw.filter(p => {
+    const key = `${p.type}:${p.slug}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
 
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
   return allPages().find(p => p.type === type && p.slug === slug);
