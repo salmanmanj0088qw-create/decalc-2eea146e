@@ -1,17 +1,21 @@
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2 } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2, Download, FileText, Microscope } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
 import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/mathHistory";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { classifyEquation, type ClassificationResult } from "@/lib/equationClassifier";
+import { exportAsLaTeX, exportAsText } from "@/lib/solutionExport";
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
 const PhasePortrait = lazy(() => import("@/components/visualization/PhasePortrait"));
+const InteractiveSlopeField = lazy(() => import("@/components/visualization/InteractiveSlopeField"));
+const SolutionVerifier = lazy(() => import("@/components/calculator/SolutionVerifier"));
 
 interface DynamicEquationInputProps {
   placeholder?: string;
