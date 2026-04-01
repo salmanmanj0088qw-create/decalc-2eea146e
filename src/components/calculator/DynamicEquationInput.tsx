@@ -1,17 +1,21 @@
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2 } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2, Download, FileText, Microscope } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
 import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/mathHistory";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { classifyEquation, type ClassificationResult } from "@/lib/equationClassifier";
+import { exportAsLaTeX, exportAsText } from "@/lib/solutionExport";
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
 const PhasePortrait = lazy(() => import("@/components/visualization/PhasePortrait"));
+const InteractiveSlopeField = lazy(() => import("@/components/visualization/InteractiveSlopeField"));
+const SolutionVerifier = lazy(() => import("@/components/calculator/SolutionVerifier"));
 
 interface DynamicEquationInputProps {
   placeholder?: string;
@@ -184,6 +188,9 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [autoSolve, setAutoSolve] = useState(false);
   const [focusMode, setFocusMode] = useState<'quick' | 'detailed'>('detailed');
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showClassifier, setShowClassifier] = useState(false);
+  const [showVerifier, setShowVerifier] = useState(false);
+  const [classification, setClassification] = useState<ClassificationResult | null>(null);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -260,6 +267,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
       setSimplifiedInput(simplified);
       setResult(solved);
       onSolved?.(solved);
+      
+      // Run classifier
+      try { setClassification(classifyEquation(solveInput)); } catch { setClassification(null); }
+      
       setIsLoading(false);
 
       addToHistory({
@@ -719,6 +730,56 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                   {result.verification.method && <p className="mt-0.5 opacity-60">Method: {result.verification.method}</p>}
                 </div>
               )}
+
+              {/* ═══════ EXPORT & TOOLS BAR ═══════ */}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button onClick={() => exportAsLaTeX(equation, result)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
+                  <Download className="h-3 w-3" /> Export LaTeX
+                </button>
+                <button onClick={() => exportAsText(equation, result)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
+                  <FileText className="h-3 w-3" /> Export Text
+                </button>
+                <button onClick={() => setShowClassifier(!showClassifier)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
+                  <Microscope className="h-3 w-3" /> {showClassifier ? 'Hide' : 'Show'} Classification
+                </button>
+                <button onClick={() => setShowVerifier(!showVerifier)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
+                  <ShieldCheck className="h-3 w-3" /> Verify Your Answer
+                </button>
+              </div>
+
+              {/* ═══════ EQUATION CLASSIFIER ═══════ */}
+              {showClassifier && classification && (
+                <div className="mt-3 p-4 rounded-lg border border-border bg-muted/30 animate-fade-in">
+                  <h4 className="text-sm font-display font-semibold text-foreground mb-3 flex items-center gap-1.5">
+                    <Microscope className="h-4 w-4 text-primary" /> Equation Classification
+                  </h4>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+                    {classification.properties.map((prop, i) => (
+                      <span key={i} className="text-xs px-2 py-1 rounded-md bg-primary/5 text-primary border border-primary/10 text-center font-medium">{prop}</span>
+                    ))}
+                    <span className={`text-xs px-2 py-1 rounded-md text-center font-medium ${
+                      classification.difficulty === 'basic' ? 'bg-green-500/10 text-green-600 border border-green-500/20' :
+                      classification.difficulty === 'intermediate' ? 'bg-blue-500/10 text-blue-600 border border-blue-500/20' :
+                      classification.difficulty === 'advanced' ? 'bg-orange-500/10 text-orange-600 border border-orange-500/20' :
+                      'bg-red-500/10 text-red-600 border border-red-500/20'
+                    }`}>
+                      {classification.difficulty.charAt(0).toUpperCase() + classification.difficulty.slice(1)}
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Recommended Methods</p>
+                    {classification.recommendedMethods.map((m, i) => (
+                      <div key={i} className="flex items-start gap-2 text-xs">
+                        <span className="w-4 h-4 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 text-[10px] font-bold">{i + 1}</span>
+                        <div>
+                          <span className="font-semibold text-foreground">{m.name}</span>
+                          <span className="text-muted-foreground"> — {m.description}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </>
           )}
 
@@ -744,6 +805,18 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             </div>
           )}
 
+          {/* Interactive Slope Field for ODEs */}
+          {isODE && plotInfo.show && plotInfo.type === 'slope-field' && (
+            <Suspense fallback={<Skeleton className="h-[400px] w-full mt-4 rounded-xl" />}>
+              <InteractiveSlopeField
+                slopeFunction={(x, y) => {
+                  try { return x * y; } catch { return 0; }
+                }}
+                label="Interactive Slope Field — Click to draw solution curves"
+              />
+            </Suspense>
+          )}
+
           {showPhase && (
             <Suspense fallback={<Skeleton className="h-[320px] w-full mt-4 rounded-xl" />}>
               <PhasePortrait f={(x, y) => -y} g={(x, y) => x} label="Phase Portrait" />
@@ -755,6 +828,15 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               <h4 className="text-sm font-display font-semibold text-foreground mb-2">3D Surface</h4>
               <Suspense fallback={<Skeleton className="h-[320px] w-full rounded-xl" />}>
                 <Surface3DPlot expression={equation.trim()} label={`f(x,y) = ${equation.trim()}`} colorScheme="viridis" />
+              </Suspense>
+            </div>
+          )}
+
+          {/* Solution Verifier */}
+          {showVerifier && (
+            <div className="mt-4 animate-fade-in">
+              <Suspense fallback={<Skeleton className="h-[200px] w-full rounded-xl" />}>
+                <SolutionVerifier />
               </Suspense>
             </div>
           )}
