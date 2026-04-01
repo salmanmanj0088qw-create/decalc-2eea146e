@@ -188,6 +188,9 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [autoSolve, setAutoSolve] = useState(false);
   const [focusMode, setFocusMode] = useState<'quick' | 'detailed'>('detailed');
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showClassifier, setShowClassifier] = useState(false);
+  const [showVerifier, setShowVerifier] = useState(false);
+  const [classification, setClassification] = useState<ClassificationResult | null>(null);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
