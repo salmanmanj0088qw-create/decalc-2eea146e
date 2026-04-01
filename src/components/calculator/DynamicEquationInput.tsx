@@ -267,6 +267,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
       setSimplifiedInput(simplified);
       setResult(solved);
       onSolved?.(solved);
+      
+      // Run classifier
+      try { setClassification(classifyEquation(solveInput)); } catch { setClassification(null); }
+      
       setIsLoading(false);
 
       addToHistory({
