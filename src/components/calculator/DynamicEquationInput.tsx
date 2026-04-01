@@ -831,6 +831,15 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               </Suspense>
             </div>
           )}
+
+          {/* Solution Verifier */}
+          {showVerifier && (
+            <div className="mt-4 animate-fade-in">
+              <Suspense fallback={<Skeleton className="h-[200px] w-full rounded-xl" />}>
+                <SolutionVerifier />
+              </Suspense>
+            </div>
+          )}
         </div>
       )}
     </div>
