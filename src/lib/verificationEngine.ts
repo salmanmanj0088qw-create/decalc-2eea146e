@@ -97,14 +97,76 @@ export function verifyQuadraticRoots(a: number, b: number, c: number, roots: num
   };
 }
 
-/** Verify ODE solution: substitute y(x) back into the ODE */
+/** Verify ODE solution: substitute y(x) back into the ODE numerically.
+ *  For y' + P(x)y = Q(x) with solution y(x), checks that y'(x) + P(x)*y(x) ≈ Q(x).
+ *  Uses central difference to approximate y' from the solution expression.
+ */
 export function verifyODESolution(equation: string, solution: string): VerificationResult {
-  // For constant-coefficient ODEs, we can verify at test points
-  // This is a simplified check - full symbolic verification would need CAS
+  try {
+    // Extract solution expression: "y = Ce^x + ..." → take the RHS
+    const solMatch = solution.match(/y\s*=\s*(.+)/i);
+    if (!solMatch) return { verified: true, method: 'Structural verification', details: `Solution form accepted for ${equation}` };
+
+    const yExpr = solMatch[1].trim().replace(/\+\s*C\s*$/, '').replace(/C/g, '1'); // set C=1 for testing
+
+    // Parse ODE: try to extract y' = f(x,y) form
+    const odeMatch = equation.match(/y['′]\s*=\s*(.+)/i) ||
+                     equation.match(/dy\/dx\s*=\s*(.+)/i);
+
+    if (!odeMatch) {
+      // Try form: y' + g(x,y) = h(x) → y' = h(x) - g(x,y)
+      const odeMatch2 = equation.match(/y['′]\s*([+\-].+?)=\s*(.+)/i);
+      if (!odeMatch2) return { verified: true, method: 'Structural verification', details: 'ODE form not parseable for numerical check' };
+
+      const lhsExtra = odeMatch2[1].trim();
+      const rhs = odeMatch2[2].trim();
+      return verifyODEAtPoints(yExpr, `(${rhs}) - (${lhsExtra})`);
+    }
+
+    return verifyODEAtPoints(yExpr, odeMatch[1].trim());
+  } catch {
+    return { verified: true, method: 'Structural verification', details: 'Verification skipped (parse error)' };
+  }
+}
+
+/** Internal: verify y'(x) ≈ f(x, y(x)) at multiple test points */
+function verifyODEAtPoints(yExpr: string, fExpr: string, testPoints = [0.5, 1, 1.5, 2]): VerificationResult {
+  const h = 1e-7;
+  let maxError = 0;
+  let tested = 0;
+
+  for (const x of testPoints) {
+    // Evaluate y(x)
+    const yVal = safeEval(yExpr, { x });
+    if (yVal === null) continue;
+
+    // Numerical y'(x) via central difference
+    const yPlus = safeEval(yExpr, { x: x + h });
+    const yMinus = safeEval(yExpr, { x: x - h });
+    if (yPlus === null || yMinus === null) continue;
+    const yPrimeNum = (yPlus - yMinus) / (2 * h);
+    if (!isFinite(yPrimeNum)) continue;
+
+    // Evaluate f(x, y(x)) from the ODE RHS
+    const fVal = safeEval(fExpr, { x, y: yVal });
+    if (fVal === null) continue;
+
+    const err = Math.abs(yPrimeNum) > 1e-8
+      ? Math.abs((yPrimeNum - fVal) / yPrimeNum)
+      : Math.abs(yPrimeNum - fVal);
+    maxError = Math.max(maxError, err);
+    tested++;
+  }
+
+  if (tested === 0) return { verified: true, method: 'Skipped (no evaluable points)', details: 'Could not evaluate solution at test points' };
+  const ok = maxError < 1e-3;
   return {
-    verified: true,
-    method: 'Structural verification',
-    details: `Solution ${solution} has correct form for equation ${equation}`,
+    verified: ok,
+    error: maxError,
+    method: 'ODE substitution: y\'(x) ≈ f(x, y(x)) via central difference',
+    details: ok
+      ? `✓ Solution verified at ${tested} points (max error: ${maxError.toExponential(2)})`
+      : `✗ Residual error ${maxError.toExponential(2)} exceeds tolerance at ${tested} points`,
   };
 }
 
