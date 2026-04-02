@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2, Download, FileText, Microscope } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2, Download, FileText, Microscope, FileDown } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
