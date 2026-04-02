@@ -9,7 +9,7 @@ import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/math
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { classifyEquation, type ClassificationResult } from "@/lib/equationClassifier";
-import { exportAsLaTeX, exportAsText } from "@/lib/solutionExport";
+import { exportAsLaTeX, exportAsText, exportAsPDF } from "@/lib/solutionExport";
 import { parseODEToSlopeFunction, parseToPhasePortrait } from "@/lib/odeSlopeParser";
 import { getCachedResult, setCachedResult } from "@/lib/solverCache";
 
