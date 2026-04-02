@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2, Download, FileText, Microscope } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2, Download, FileText, Microscope, FileDown } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
@@ -9,7 +9,7 @@ import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/math
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { classifyEquation, type ClassificationResult } from "@/lib/equationClassifier";
-import { exportAsLaTeX, exportAsText } from "@/lib/solutionExport";
+import { exportAsLaTeX, exportAsText, exportAsPDF } from "@/lib/solutionExport";
 import { parseODEToSlopeFunction, parseToPhasePortrait } from "@/lib/odeSlopeParser";
 import { getCachedResult, setCachedResult } from "@/lib/solverCache";
 
@@ -749,6 +749,9 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 </button>
                 <button onClick={() => exportAsText(equation, result)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
                   <FileText className="h-3 w-3" /> Export Text
+                </button>
+                <button onClick={() => exportAsPDF(equation, result)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
+                  <FileDown className="h-3 w-3" /> Export PDF
                 </button>
                 <button onClick={() => setShowClassifier(!showClassifier)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
                   <Microscope className="h-3 w-3" /> {showClassifier ? 'Hide' : 'Show'} Classification
