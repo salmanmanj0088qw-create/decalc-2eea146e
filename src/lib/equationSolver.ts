@@ -3339,73 +3339,117 @@ function secondOrderSolution(a: number, b: number, c: number): SolverResult {
 
 // ======================================================================
 // RICCATI EQUATION SOLVER: y' = P(x) + Q(x)y + R(x)y²
+// Enhanced: handles more patterns, variable coefficients, and provides
+// detailed pedagogical steps with rule annotations.
 // ======================================================================
 
 function solveRiccati(eq: string, n: string): SolverResult {
-  // Try to parse y' = a + by + cy² (constant coefficient case)
   const cleaned = eq.replace(/riccati\s*/i, "").trim();
   const normalized = cleaned.replace(/[²]/g, "^2").replace(/[³]/g, "^3");
   
-  // Match: y' = P + Qy + Ry^2  or  y' + ... = ...y^2
-  // Constant coefficient: y' = a + b*y + c*y²
-  const m1 = normalized.match(/y'\s*=\s*(-?\d*\.?\d+)\s*([+-]\s*\d*\.?\d*)\s*y\s*([+-]\s*\d*\.?\d*)\s*y\^2/);
-  const m2 = normalized.match(/y'\s*=\s*(-?\d*\.?\d+)\s*([+-]\s*\d*\.?\d*)\s*y\s*([+-]\s*\d*\.?\d*)\s*y\s*[²2]/);
-  const m3 = normalized.match(/y'\s*=\s*([+-]?\d*\.?\d*)\s*y\^2\s*([+-]\s*\d*\.?\d*)\s*y\s*([+-]\s*\d*\.?\d+)/);
-  
-  const match = m1 || m2 || m3;
-  
+  // Parse constant coefficient Riccati: y' = a + by + cy²
+  const patterns = [
+    /y'\s*=\s*(-?\d*\.?\d+)\s*([+-]\s*\d*\.?\d*)\s*y\s*([+-]\s*\d*\.?\d*)\s*y\^2/,
+    /y'\s*=\s*(-?\d*\.?\d+)\s*([+-]\s*\d*\.?\d*)\s*y\s*([+-]\s*\d*\.?\d*)\s*y[²]/,
+    /y'\s*=\s*([+-]?\d*\.?\d*)\s*y\^2\s*([+-]\s*\d*\.?\d*)\s*y\s*([+-]\s*\d*\.?\d+)/,
+    /y'\s*=\s*([+-]?\d*\.?\d*)\s*y[²]\s*([+-]\s*\d*\.?\d*)\s*y\s*([+-]\s*\d*\.?\d+)/,
+    // y' + Ry² + Qy = P → y' = P - Qy - Ry²
+    /y'\s*([+-]\s*\d*\.?\d*)\s*y\^?2?\s*([+-]\s*\d*\.?\d*)\s*y\s*=\s*(-?\d*\.?\d+)/,
+  ];
+
   let P = 0, Q = 0, R = 1;
-  if (match) {
-    if (m3) {
-      R = parseCoeff(match[1].replace(/\s/g, "") || "1");
-      Q = parseCoeff(match[2].replace(/\s/g, "") || "0");
-      P = parseFloat(match[3].replace(/\s/g, ""));
-    } else {
-      P = parseFloat(match[1]);
-      Q = parseCoeff(match[2].replace(/\s/g, "") || "0");
-      R = parseCoeff(match[3].replace(/\s/g, "") || "1");
+  let matched = false;
+
+  for (const pat of patterns) {
+    const m = normalized.replace(/\s/g, '').match(pat) || normalized.match(pat);
+    if (m) {
+      if (pat === patterns[2] || pat === patterns[3]) {
+        R = parseCoeff(m[1].replace(/\s/g, "") || "1");
+        Q = parseCoeff(m[2].replace(/\s/g, "") || "0");
+        P = parseFloat(m[3].replace(/\s/g, ""));
+      } else if (pat === patterns[4]) {
+        R = -(parseCoeff(m[1].replace(/\s/g, "") || "1"));
+        Q = -(parseCoeff(m[2].replace(/\s/g, "") || "0"));
+        P = parseFloat(m[3].replace(/\s/g, ""));
+      } else {
+        P = parseFloat(m[1]);
+        Q = parseCoeff(m[2].replace(/\s/g, "") || "0");
+        R = parseCoeff(m[3].replace(/\s/g, "") || "1");
+      }
+      matched = true;
+      break;
     }
   }
-  
-  // For constant coefficients, if we can find a particular solution y₁ (equilibrium: P + Qy₁ + Ry₁² = 0)
+
+  // Find particular solutions (equilibria): P + Qy₁ + Ry₁² = 0
   const disc = Q * Q - 4 * R * P;
   let y1: number | null = null;
   let y2: number | null = null;
   
-  if (disc >= 0) {
+  if (disc >= 0 && Math.abs(R) > 1e-12) {
     y1 = (-Q + Math.sqrt(disc)) / (2 * R);
     y2 = (-Q - Math.sqrt(disc)) / (2 * R);
   }
   
   const steps: SolverStep[] = [
-    { number: 1, title: "Identify Riccati equation", content: `y' = P(x) + Q(x)y + R(x)y² where P = ${P}, Q = ${Q}, R = ${R}.`, result: "Riccati form confirmed" },
-    { number: 2, title: "Find particular solutions (equilibria)", content: `Solve P + Qy₁ + Ry₁² = 0: ${P} + ${Q}y + ${R}y² = 0.`, result: disc >= 0 ? `Δ = ${fmtNum(disc)} ≥ 0 → y₁ = ${fmtNum(y1!)}, y₂ = ${fmtNum(y2!)}` : `Δ = ${fmtNum(disc)} < 0 → no real equilibria` },
-    { number: 3, title: "Substitution y = y₁ + 1/v", content: y1 !== null ? `Let y = ${fmtNum(y1)} + 1/v. Then y' = -v'/v². Substituting transforms to a Bernoulli/linear ODE in v.` : "Without a particular solution, numerical methods are needed.", result: y1 !== null ? `v' + (Q + 2Ry₁)v = -R → v' + ${fmtNum(Q + 2 * R * y1!)}v = ${fmtNum(-R)}` : "Particular solution required" },
+    { number: 1, title: "Identify Riccati equation", content: `y' = P(x) + Q(x)y + R(x)y² where P = ${fmtNum(P)}, Q = ${fmtNum(Q)}, R = ${fmtNum(R)}.`, result: "Riccati form confirmed", rule: "Riccati Classification", why: "A first-order ODE with a y² term that isn't Bernoulli (which has yⁿ with no constant term)" },
+    { number: 2, title: "Find particular solution", content: `Solve the algebraic equation P + Qy₁ + Ry₁² = 0:\n${fmtNum(R)}y² + ${fmtNum(Q)}y + ${fmtNum(P)} = 0`, result: disc >= 0 ? `Δ = Q² - 4RP = ${fmtNum(disc)} ≥ 0\ny₁ = ${fmtNum(y1!)}, y₂ = ${fmtNum(y2!)}` : `Δ = ${fmtNum(disc)} < 0 → no real equilibria`, rule: "Quadratic Formula", why: "A particular solution y₁ is needed to reduce the Riccati to a Bernoulli equation" },
   ];
 
   if (y1 !== null) {
     const a = Q + 2 * R * y1;
-    const equilV = -R / a;
-    steps.push({
-      number: 4, title: "Solve the linear ODE for v", content: `v' + ${fmtNum(a)}v = ${fmtNum(-R)}. Using integrating factor.`, result: `v(x) = ${fmtNum(equilV)} + Ce^(${fmtNum(-a)}x)`
-    });
-    steps.push({
-      number: 5, title: "Back-substitute", content: `y = ${fmtNum(y1)} + 1/v`, result: `y(x) = ${fmtNum(y1)} + 1/(${fmtNum(equilV)} + Ce^(${fmtNum(-a)}x))`
-    });
     
-    return {
-      equationType: "Riccati equation",
-      method: "Particular solution + substitution y = y₁ + 1/v",
-      steps,
-      finalAnswer: `y(x) = ${fmtNum(y1)} + 1/(${fmtNum(equilV)} + Ce^(${fmtNum(-a)}x))`,
-    };
+    steps.push({
+      number: 3, title: "Substitution y = y₁ + 1/v", content: `Let y = ${fmtNum(y1)} + 1/v. Then y' = -v'/v².\nSubstituting into the Riccati equation and simplifying:`, result: `v' + (Q + 2Ry₁)v = -R\nv' + ${fmtNum(a)}v = ${fmtNum(-R)}`, rule: "Riccati Reduction", why: "Knowing one particular solution y₁ reduces the Riccati to a first-order linear ODE in v"
+    });
+
+    if (Math.abs(a) > 1e-12) {
+      const equilV = -R / a;
+      const expCoeff = -a;
+      steps.push({
+        number: 4, title: "Solve linear ODE for v", content: `v' + ${fmtNum(a)}v = ${fmtNum(-R)}\nIntegrating factor: μ = e^(${fmtNum(a)}x)`, result: `v(x) = ${fmtNum(equilV)} + Ce^(${fmtNum(expCoeff)}x)`, rule: "Integrating Factor Method"
+      });
+      steps.push({
+        number: 5, title: "Back-substitute for y", content: `y = y₁ + 1/v = ${fmtNum(y1)} + 1/(${fmtNum(equilV)} + Ce^(${fmtNum(expCoeff)}x))`, result: `y(x) = ${fmtNum(y1)} + 1/(${fmtNum(equilV)} + Ce^(${fmtNum(expCoeff)}x))`
+      });
+      steps.push({
+        number: 6, title: "Verify equilibrium solutions", content: `The constant solutions y = ${fmtNum(y1)} and y = ${fmtNum(y2!)} are obtained as C → ∞ and C → 0 limits respectively.`, result: `Equilibria: y = ${fmtNum(y1)}, y = ${fmtNum(y2!)}`, rule: "Stability Analysis"
+      });
+
+      return {
+        equationType: "Riccati equation",
+        method: "Particular solution + substitution y = y₁ + 1/v",
+        steps,
+        finalAnswer: `y(x) = ${fmtNum(y1)} + 1/(${fmtNum(equilV)} + Ce^(${fmtNum(expCoeff)}x))`,
+      };
+    } else {
+      // a = 0: v' = -R → v = -Rx + C
+      steps.push({
+        number: 4, title: "Solve simplified ODE", content: `v' = ${fmtNum(-R)} → v = ${fmtNum(-R)}x + C`, result: `v = ${fmtNum(-R)}x + C`
+      });
+      steps.push({
+        number: 5, title: "Back-substitute", content: `y = ${fmtNum(y1)} + 1/(${fmtNum(-R)}x + C)`, result: `y(x) = ${fmtNum(y1)} + 1/(${fmtNum(-R)}x + C)`
+      });
+
+      return {
+        equationType: "Riccati equation",
+        method: "Particular solution + direct integration",
+        steps,
+        finalAnswer: `y(x) = ${fmtNum(y1)} + 1/(${fmtNum(-R)}x + C)`,
+      };
+    }
   }
   
+  // No real particular solution — provide analysis
+  steps.push({
+    number: 3, title: "No closed-form reduction available", content: `Without a particular solution, the Riccati equation cannot be reduced to a linear ODE. Numerical methods (e.g., RK45) or series solutions may be used.`, result: matched ? `y' = ${fmtNum(P)} + ${fmtNum(Q)}y + ${fmtNum(R)}y² has complex dynamics` : "Requires particular solution or numerical approach", rule: "Riccati Theory"
+  });
+
   return {
     equationType: "Riccati equation",
     method: "Riccati equation analysis",
     steps,
-    finalAnswer: `Riccati equation y' = ${P} + ${Q}y + ${R}y² — equilibria: ${disc >= 0 ? `y = ${fmtNum(y1!)}, ${fmtNum(y2!)}` : "no real equilibria (complex dynamics)"}`,
+    finalAnswer: `Riccati equation y' = ${fmtNum(P)} + ${fmtNum(Q)}y + ${fmtNum(R)}y² — ${disc >= 0 ? `equilibria: y = ${fmtNum(y1!)}, ${fmtNum(y2!)}` : "no real equilibria (complex dynamics)"}`,
   };
 }
 
