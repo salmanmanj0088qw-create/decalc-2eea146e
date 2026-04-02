@@ -10,6 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { classifyEquation, type ClassificationResult } from "@/lib/equationClassifier";
 import { exportAsLaTeX, exportAsText } from "@/lib/solutionExport";
+import { parseODEToSlopeFunction, parseToPhasePortrait } from "@/lib/odeSlopeParser";
+import { getCachedResult, setCachedResult } from "@/lib/solverCache";
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
