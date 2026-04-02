@@ -750,6 +750,9 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 <button onClick={() => exportAsText(equation, result)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
                   <FileText className="h-3 w-3" /> Export Text
                 </button>
+                <button onClick={() => exportAsPDF(equation, result)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
+                  <FileDown className="h-3 w-3" /> Export PDF
+                </button>
                 <button onClick={() => setShowClassifier(!showClassifier)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
                   <Microscope className="h-3 w-3" /> {showClassifier ? 'Hide' : 'Show'} Classification
                 </button>
