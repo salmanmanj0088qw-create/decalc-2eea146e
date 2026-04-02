@@ -10,6 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { classifyEquation, type ClassificationResult } from "@/lib/equationClassifier";
 import { exportAsLaTeX, exportAsText } from "@/lib/solutionExport";
+import { parseODEToSlopeFunction, parseToPhasePortrait } from "@/lib/odeSlopeParser";
+import { getCachedResult, setCachedResult } from "@/lib/solverCache";
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
@@ -262,7 +264,16 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
         solveInput += `, y(${x0}) = ${y0}`;
       }
 
-      const solved = solveEquation(solveInput);
+      // Check cache first
+      const cached = getCachedResult(solveInput);
+      let solved: SolverResult;
+      if (cached) {
+        solved = cached;
+      } else {
+        solved = solveEquation(solveInput);
+        setCachedResult(solveInput, solved);
+      }
+
       const simplified = solveInput !== solveInput0 ? solveInput : null;
       setSimplifiedInput(simplified);
       setResult(solved);
@@ -805,23 +816,31 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             </div>
           )}
 
-          {/* Interactive Slope Field for ODEs */}
-          {isODE && plotInfo.show && plotInfo.type === 'slope-field' && (
-            <Suspense fallback={<Skeleton className="h-[400px] w-full mt-4 rounded-xl" />}>
-              <InteractiveSlopeField
-                slopeFunction={(x, y) => {
-                  try { return x * y; } catch { return 0; }
-                }}
-                label="Interactive Slope Field — Click to draw solution curves"
-              />
-            </Suspense>
-          )}
+          {/* Interactive Slope Field for ODEs — dynamically parsed */}
+          {isODE && plotInfo.show && plotInfo.type === 'slope-field' && (() => {
+            const parsedSlope = parseODEToSlopeFunction(equation.trim());
+            const slopeFn = parsedSlope || ((x: number, y: number) => x * y);
+            return (
+              <Suspense fallback={<Skeleton className="h-[400px] w-full mt-4 rounded-xl" />}>
+                <InteractiveSlopeField
+                  slopeFunction={slopeFn}
+                  label={`Interactive Slope Field${parsedSlope ? '' : ' (default: dy/dx = xy)'} — Click to draw solution curves`}
+                />
+              </Suspense>
+            );
+          })()}
 
-          {showPhase && (
-            <Suspense fallback={<Skeleton className="h-[320px] w-full mt-4 rounded-xl" />}>
-              <PhasePortrait f={(x, y) => -y} g={(x, y) => x} label="Phase Portrait" />
-            </Suspense>
-          )}
+          {/* Dynamic Phase Portrait */}
+          {showPhase && (() => {
+            const parsed = parseToPhasePortrait(equation.trim());
+            const fFn = parsed?.f || ((_x: number, y: number) => -y);
+            const gFn = parsed?.g || ((x: number, _y: number) => x);
+            return (
+              <Suspense fallback={<Skeleton className="h-[320px] w-full mt-4 rounded-xl" />}>
+                <PhasePortrait f={fFn} g={gFn} label={`Phase Portrait${parsed ? '' : ' (default system)'}`} />
+              </Suspense>
+            );
+          })()}
 
           {solverContext === 'partial-derivative' && equation.trim() && (
             <div className="mt-4 animate-fade-in">
