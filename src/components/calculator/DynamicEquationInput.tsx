@@ -264,7 +264,16 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
         solveInput += `, y(${x0}) = ${y0}`;
       }
 
-      const solved = solveEquation(solveInput);
+      // Check cache first
+      const cached = getCachedResult(solveInput);
+      let solved: SolverResult;
+      if (cached) {
+        solved = cached;
+      } else {
+        solved = solveEquation(solveInput);
+        setCachedResult(solveInput, solved);
+      }
+
       const simplified = solveInput !== solveInput0 ? solveInput : null;
       setSimplifiedInput(simplified);
       setResult(solved);
