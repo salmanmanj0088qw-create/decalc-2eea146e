@@ -816,23 +816,31 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             </div>
           )}
 
-          {/* Interactive Slope Field for ODEs */}
-          {isODE && plotInfo.show && plotInfo.type === 'slope-field' && (
-            <Suspense fallback={<Skeleton className="h-[400px] w-full mt-4 rounded-xl" />}>
-              <InteractiveSlopeField
-                slopeFunction={(x, y) => {
-                  try { return x * y; } catch { return 0; }
-                }}
-                label="Interactive Slope Field — Click to draw solution curves"
-              />
-            </Suspense>
-          )}
+          {/* Interactive Slope Field for ODEs — dynamically parsed */}
+          {isODE && plotInfo.show && plotInfo.type === 'slope-field' && (() => {
+            const parsedSlope = parseODEToSlopeFunction(equation.trim());
+            const slopeFn = parsedSlope || ((x: number, y: number) => x * y);
+            return (
+              <Suspense fallback={<Skeleton className="h-[400px] w-full mt-4 rounded-xl" />}>
+                <InteractiveSlopeField
+                  slopeFunction={slopeFn}
+                  label={`Interactive Slope Field${parsedSlope ? '' : ' (default: dy/dx = xy)'} — Click to draw solution curves`}
+                />
+              </Suspense>
+            );
+          })()}
 
-          {showPhase && (
-            <Suspense fallback={<Skeleton className="h-[320px] w-full mt-4 rounded-xl" />}>
-              <PhasePortrait f={(x, y) => -y} g={(x, y) => x} label="Phase Portrait" />
-            </Suspense>
-          )}
+          {/* Dynamic Phase Portrait */}
+          {showPhase && (() => {
+            const parsed = parseToPhasePortrait(equation.trim());
+            const fFn = parsed?.f || ((_x: number, y: number) => -y);
+            const gFn = parsed?.g || ((x: number, _y: number) => x);
+            return (
+              <Suspense fallback={<Skeleton className="h-[320px] w-full mt-4 rounded-xl" />}>
+                <PhasePortrait f={fFn} g={gFn} label={`Phase Portrait${parsed ? '' : ' (default system)'}`} />
+              </Suspense>
+            );
+          })()}
 
           {solverContext === 'partial-derivative' && equation.trim() && (
             <div className="mt-4 animate-fade-in">
