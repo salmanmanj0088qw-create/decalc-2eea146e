@@ -1921,49 +1921,113 @@ function solveIntegratingFactor(eq: string, n: string): SolverResult {
 }
 
 // ======================================================================
-// BERNOULLI — handles specific forms
+// BERNOULLI — enhanced solver for y' + P(x)y = Q(x)y^n
+// Handles: constant coefficients for any n, common textbook patterns
 // ======================================================================
 
 function solveBernoulli(eq: string, n: string): SolverResult {
-  // Try to parse y' + Py = Qy² (n=2 case)
   const clean = n.replace(/−/g, "-").replace(/\s/g, "");
-  const m1 = clean.match(/y'([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)y[²2^]/);
-  if (m1) {
-    const P = parseCoeff(m1[1]);
-    const Q = m1[2] === "" || m1[2] === "+" ? 1 : m1[2] === "-" ? -1 : parseFloat(m1[2]);
-    const equil = P !== 0 ? fmtNum(Q / P) : "0";
-    return {
-      equationType: "Bernoulli equation (n = 2)",
-      method: "Substitution v = y^(1-n)",
-      steps: [
-        { number: 1, title: "Identify Bernoulli form", content: `y' + ${P}y = ${Q}y². This is Bernoulli with n = 2.`, result: "Substitute v = 1/y" },
-        { number: 2, title: "Transform to linear ODE", content: `v = 1/y → v' = -y⁻²y'. Divide original by y²: v' - ${P}v = -${Q}`, result: `v' - ${P}v = ${-Q}` },
-        { number: 3, title: "Solve linear ODE for v", content: `Integrating factor μ = e^(${-P}x).`, result: `v = ${equil} + Ce^(${P}x)` },
-        { number: 4, title: "Back-substitute y = 1/v", content: `y = 1/(${equil} + Ce^(${P}x))`, result: `y = 1/(${equil} + Ce^(${P}x))` },
-      ],
-      finalAnswer: `y = 1/(${equil} + Ce^(${P}x))`,
-    };
+
+  // Parse general form: y' + Py = Qy^n for constant P, Q, n
+  // Pattern: y'+Py=Qy^n or y'-Py=Qy^n
+  const patterns = [
+    // y' + Py = Qy^n
+    /y'([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)y\^(\d+)/,
+    // y' + Py = Qy² (unicode)
+    /y'([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)y[²]/,
+    // y' + Py = Qy³ (unicode)
+    /y'([+-]\d*\.?\d*)y=([+-]?\d*\.?\d*)y[³]/,
+    // y' = Qy^n - Py (rearranged)
+    /y'=([+-]?\d*\.?\d*)y\^(\d+)([+-]\d*\.?\d*)y$/,
+  ];
+
+  for (const pat of patterns) {
+    const m = clean.match(pat);
+    if (m) {
+      let P: number, Q: number, nVal: number;
+
+      if (pat === patterns[3]) {
+        // Rearranged form: y' = Qy^n + (-P)y
+        Q = m[1] === "" || m[1] === "+" ? 1 : m[1] === "-" ? -1 : parseFloat(m[1]);
+        nVal = parseInt(m[2]);
+        P = -(m[3] === "" || m[3] === "+" ? 1 : m[3] === "-" ? -1 : parseFloat(m[3]));
+      } else {
+        P = parseCoeff(m[1]);
+        Q = m[2] === "" || m[2] === "+" ? 1 : m[2] === "-" ? -1 : parseFloat(m[2]);
+        nVal = pat === patterns[1] ? 2 : pat === patterns[2] ? 3 : parseInt(m[3]);
+      }
+
+      const oneMinusN = 1 - nVal;
+      const newP = oneMinusN * P;
+      const newQ = oneMinusN * Q;
+
+      // Solve v' + newP*v = newQ where v = y^(1-n)
+      // Solution: v = (newQ/newP) + C*e^(-newP*x) if newP ≠ 0
+      if (Math.abs(newP) > 1e-12) {
+        const vEquil = fmtNum(newQ / newP);
+        const expCoeff = fmtNum(-newP);
+        const yPower = nVal === 2 ? "" : `^(1/${oneMinusN})`;
+        const vExpr = `${vEquil} + Ce^(${expCoeff}x)`;
+
+        const steps: SolverStep[] = [
+          { number: 1, title: "Identify Bernoulli form", content: `y' + ${fmtNum(P)}y = ${fmtNum(Q)}y^${nVal}. This is Bernoulli with n = ${nVal}.`, result: `P(x) = ${fmtNum(P)}, Q(x) = ${fmtNum(Q)}, n = ${nVal}`, rule: "Bernoulli Equation", why: "Equations of form y' + P(x)y = Q(x)yⁿ with n ≠ 0,1 are Bernoulli equations" },
+          { number: 2, title: "Divide by y^n", content: `Divide entire equation by y^${nVal}: y^(${-nVal})y' + ${fmtNum(P)}y^(${1-nVal}) = ${fmtNum(Q)}`, result: `y^(${-nVal})·y' + ${fmtNum(P)}·y^(${oneMinusN}) = ${fmtNum(Q)}`, rule: "Bernoulli Reduction", why: "This prepares for substitution v = y^(1-n)" },
+          { number: 3, title: "Substitute v = y^(1−n)", content: `Let v = y^(${oneMinusN}). Then v' = (${oneMinusN})y^(${-nVal})y'. So y^(${-nVal})y' = v'/(${oneMinusN}).`, result: `v'/(${oneMinusN}) + ${fmtNum(P)}v = ${fmtNum(Q)}`, rule: "Substitution", why: "This transforms the nonlinear Bernoulli into a linear first-order ODE" },
+          { number: 4, title: "Simplify to linear ODE", content: `Multiply through by (${oneMinusN}):`, result: `v' + ${fmtNum(newP)}v = ${fmtNum(newQ)}`, rule: "Linear First-Order ODE" },
+          { number: 5, title: "Solve using integrating factor", content: `Integrating factor: μ = e^(${fmtNum(newP)}x). Multiply: (μv)' = ${fmtNum(newQ)}μ.`, result: `v = ${vExpr}`, rule: "Integrating Factor Method", why: "Standard method for first-order linear ODEs" },
+          { number: 6, title: "Back-substitute for y", content: nVal === 2 ? `Since v = 1/y: y = 1/v` : `Since v = y^(${oneMinusN}): y = v^(1/(${oneMinusN}))`, result: nVal === 2 ? `y = 1/(${vExpr})` : `y = (${vExpr})${yPower}` },
+        ];
+
+        const finalAnswer = nVal === 2 ? `y = 1/(${vExpr})` : `y = (${vExpr})${yPower}`;
+
+        return {
+          equationType: `Bernoulli equation (n = ${nVal})`,
+          method: "Substitution v = y^(1-n)",
+          steps,
+          finalAnswer,
+        };
+      } else {
+        // newP = 0: v' = newQ → v = newQ*x + C
+        const vExpr = `${fmtNum(newQ)}x + C`;
+        return {
+          equationType: `Bernoulli equation (n = ${nVal})`,
+          method: "Substitution v = y^(1-n)",
+          steps: [
+            { number: 1, title: "Identify Bernoulli form", content: `y' + ${fmtNum(P)}y = ${fmtNum(Q)}y^${nVal} with n = ${nVal}.`, result: `Bernoulli with P = ${fmtNum(P)}, Q = ${fmtNum(Q)}` },
+            { number: 2, title: "Substitute v = y^(1−n)", content: `v = y^(${oneMinusN}), transform to: v' = ${fmtNum(newQ)}`, result: `v' = ${fmtNum(newQ)}` },
+            { number: 3, title: "Integrate directly", content: `v = ${vExpr}`, result: `v = ${vExpr}` },
+            { number: 4, title: "Back-substitute", content: nVal === 2 ? `y = 1/(${vExpr})` : `y = (${vExpr})^(1/${oneMinusN})`, result: nVal === 2 ? `y = 1/(${vExpr})` : `y = (${vExpr})^(1/${oneMinusN})` },
+          ],
+          finalAnswer: nVal === 2 ? `y = 1/(${vExpr})` : `y = (${vExpr})^(1/${oneMinusN})`,
+        };
+      }
+    }
   }
-  // y' + y = y² (common textbook)
+
+  // Fallback: y' + y = y² (common textbook)
   if (clean.includes("y'+y=y") && (clean.includes("y²") || clean.includes("y^2") || clean.includes("y2"))) {
     return {
       equationType: "Bernoulli equation (n = 2)",
       method: "Substitution v = 1/y",
       steps: [
-        { number: 1, title: "Identify Bernoulli form", content: "y' + y = y². Here P = 1, Q = 1, n = 2.", result: "v = 1/y" },
-        { number: 2, title: "Transform", content: "v' - v = -1 (first-order linear in v).", result: "v' - v = -1" },
-        { number: 3, title: "Solve for v", content: "Integrating factor e^(-x): v = 1 + Ce^x.", result: "v = 1 + Ceˣ" },
+        { number: 1, title: "Identify Bernoulli form", content: "y' + y = y². Here P = 1, Q = 1, n = 2.", result: "v = 1/y", rule: "Bernoulli Equation" },
+        { number: 2, title: "Transform", content: "v' - v = -1 (first-order linear in v).", result: "v' - v = -1", rule: "Bernoulli Substitution" },
+        { number: 3, title: "Solve for v", content: "Integrating factor e^(-x): v = 1 + Ce^x.", result: "v = 1 + Ceˣ", rule: "Integrating Factor" },
         { number: 4, title: "Back-substitute", content: "y = 1/v = 1/(1 + Ceˣ).", result: "y = 1/(1 + Ceˣ)" },
       ],
       finalAnswer: "y = 1/(1 + Ceˣ)",
     };
   }
+
+  // Enhanced generic fallback with method explanation
   return {
+    equationType: "Bernoulli equation",
+    method: "Substitution v = y^(1-n)",
     steps: [
-      { number: 1, title: "Identify Bernoulli form", content: `From: ${eq}. Standard form: y' + P(x)y = Q(x)yⁿ.`, result: "Form: y' + P(x)y = Q(x)yⁿ" },
-      { number: 2, title: "Substitute v = y^(1−n)", content: "Divide by yⁿ, then let v = y^(1−n), so v' = (1−n)y^(−n)y'.", result: "v' + (1−n)P(x)v = (1−n)Q(x)" },
-      { number: 3, title: "Solve the linear ODE for v", content: "Use integrating factor μ = e^(∫(1−n)P dx).", result: "v = (1/μ)∫(1−n)Q·μ dx + C/μ" },
-      { number: 4, title: "Back-substitute for y", content: "y = v^(1/(1−n)).", result: "y expressed in terms of x and C" },
+      { number: 1, title: "Identify Bernoulli form", content: `From: ${eq}. Standard form: y' + P(x)y = Q(x)yⁿ.`, result: "Form: y' + P(x)y = Q(x)yⁿ", rule: "Bernoulli Classification", why: "Any ODE with a yⁿ nonlinearity (n ≠ 0,1) on the right side is Bernoulli" },
+      { number: 2, title: "Divide by yⁿ", content: "y⁻ⁿy' + P(x)y^(1-n) = Q(x). Let v = y^(1−n), so v' = (1−n)y^(−n)y'.", result: "v' + (1−n)P(x)v = (1−n)Q(x)", rule: "Bernoulli Reduction", why: "This linearizes the equation by removing the nonlinear yⁿ term" },
+      { number: 3, title: "Solve the linear ODE for v", content: "Use integrating factor μ = e^(∫(1−n)P dx). Then (μv)' = (1−n)Q·μ.", result: "v = (1/μ)∫(1−n)Q·μ dx + C/μ", rule: "Integrating Factor Method" },
+      { number: 4, title: "Back-substitute for y", content: "y = v^(1/(1−n)). Include both general and any singular solutions.", result: "y expressed in terms of x and C" },
     ],
     finalAnswer: "Substitute v = y^(1−n), solve the resulting linear ODE, then back-substitute",
   };
