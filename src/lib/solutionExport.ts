@@ -1,9 +1,9 @@
 /**
  * Solution Export Engine
- * Generates LaTeX and downloadable content for step-by-step solutions.
+ * Generates LaTeX, plain text, and PDF downloads for step-by-step solutions.
  */
 
-import type { SolverStep, SolverResult } from '@/lib/equationSolver';
+import type { SolverResult } from '@/lib/equationSolver';
 
 export function generateLaTeX(equation: string, result: SolverResult): string {
   const lines: string[] = [];
@@ -18,7 +18,6 @@ export function generateLaTeX(equation: string, result: SolverResult): string {
   lines.push('\\maketitle');
   lines.push('');
   
-  // Equation type and method
   if (result.equationType) {
     lines.push('\\section*{Classification}');
     lines.push(`\\textbf{Type:} ${escapeLatex(result.equationType)} \\\\`);
@@ -26,7 +25,6 @@ export function generateLaTeX(equation: string, result: SolverResult): string {
     lines.push('');
   }
   
-  // Steps
   lines.push('\\section*{Step-by-Step Solution}');
   for (const step of result.steps) {
     lines.push(`\\subsection*{Step ${step.number}: ${escapeLatex(step.title)}}`);
@@ -40,11 +38,9 @@ export function generateLaTeX(equation: string, result: SolverResult): string {
     lines.push('');
   }
   
-  // Final answer
   lines.push('\\section*{Final Answer}');
   lines.push(`\\boxed{${mathToLatex(result.finalAnswer)}}`);
   
-  // Verification
   if (result.verification) {
     lines.push('');
     lines.push('\\section*{Verification}');
@@ -117,6 +113,175 @@ export function exportAsLaTeX(equation: string, result: SolverResult) {
 export function exportAsText(equation: string, result: SolverResult) {
   const text = generatePlainText(equation, result);
   downloadFile(text, 'solution.txt', 'text/plain');
+}
+
+/**
+ * Export solution as a formatted PDF using jsPDF.
+ * Renders: title, classification, step-by-step, final answer, verification.
+ */
+export async function exportAsPDF(equation: string, result: SolverResult) {
+  const { jsPDF } = await import('jspdf');
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 20;
+  const contentWidth = pageWidth - 2 * margin;
+  let y = margin;
+  
+  const addPageIfNeeded = (needed: number) => {
+    if (y + needed > doc.internal.pageSize.getHeight() - margin) {
+      doc.addPage();
+      y = margin;
+    }
+  };
+
+  // Title
+  doc.setFontSize(18);
+  doc.setFont('helvetica', 'bold');
+  const titleLines = doc.splitTextToSize(`Solution: ${equation}`, contentWidth);
+  doc.text(titleLines, margin, y);
+  y += titleLines.length * 8 + 4;
+
+  // Classification
+  if (result.equationType) {
+    addPageIfNeeded(16);
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(80, 80, 80);
+    doc.text('Classification', margin, y);
+    y += 6;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.text(`Type: ${result.equationType}`, margin, y);
+    y += 5;
+    if (result.method) {
+      doc.text(`Method: ${result.method}`, margin, y);
+      y += 5;
+    }
+    y += 4;
+  }
+
+  // Divider
+  doc.setDrawColor(200, 200, 200);
+  doc.line(margin, y, pageWidth - margin, y);
+  y += 6;
+
+  // Steps
+  doc.setTextColor(0, 0, 0);
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Step-by-Step Solution', margin, y);
+  y += 8;
+
+  for (const step of result.steps) {
+    addPageIfNeeded(30);
+
+    // Step header
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(30, 100, 200);
+    doc.text(`Step ${step.number}: ${step.title}`, margin, y);
+    y += 6;
+
+    // Content
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(50, 50, 50);
+    doc.setFontSize(10);
+    const contentLines = doc.splitTextToSize(step.content, contentWidth - 5);
+    for (const line of contentLines) {
+      addPageIfNeeded(6);
+      doc.text(line, margin + 5, y);
+      y += 5;
+    }
+
+    // Result
+    if (step.result) {
+      addPageIfNeeded(8);
+      doc.setFont('courier', 'bold');
+      doc.setTextColor(0, 120, 60);
+      const resultLines = doc.splitTextToSize(`→ ${step.result}`, contentWidth - 10);
+      for (const line of resultLines) {
+        addPageIfNeeded(6);
+        doc.text(line, margin + 10, y);
+        y += 5;
+      }
+    }
+
+    // Rule badge
+    if (step.rule) {
+      addPageIfNeeded(6);
+      doc.setFont('helvetica', 'italic');
+      doc.setTextColor(120, 80, 160);
+      doc.setFontSize(9);
+      doc.text(`Rule: ${step.rule}`, margin + 5, y);
+      y += 5;
+    }
+
+    // Why annotation
+    if (step.why) {
+      addPageIfNeeded(6);
+      doc.setFont('helvetica', 'italic');
+      doc.setTextColor(100, 100, 100);
+      doc.setFontSize(9);
+      const whyLines = doc.splitTextToSize(`Why: ${step.why}`, contentWidth - 10);
+      for (const line of whyLines) {
+        addPageIfNeeded(5);
+        doc.text(line, margin + 5, y);
+        y += 4.5;
+      }
+    }
+
+    y += 4;
+  }
+
+  // Final answer box
+  addPageIfNeeded(20);
+  y += 2;
+  doc.setFillColor(240, 253, 244);
+  doc.setDrawColor(34, 197, 94);
+  doc.roundedRect(margin, y, contentWidth, 16, 3, 3, 'FD');
+  y += 6;
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(22, 163, 74);
+  doc.text('FINAL ANSWER', margin + 5, y);
+  y += 6;
+  doc.setFontSize(12);
+  doc.setFont('courier', 'bold');
+  doc.setTextColor(0, 0, 0);
+  const answerLines = doc.splitTextToSize(result.finalAnswer, contentWidth - 10);
+  doc.text(answerLines[0] || '', margin + 5, y);
+  y += 12;
+
+  // Verification
+  if (result.verification) {
+    addPageIfNeeded(16);
+    y += 4;
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(80, 80, 80);
+    doc.text('Verification', margin, y);
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(result.verification.verified ? 34 : 200, result.verification.verified ? 150 : 100, result.verification.verified ? 34 : 0);
+    doc.text(`${result.verification.verified ? '✓' : '⚠'} ${result.verification.details}`, margin, y);
+    y += 5;
+    doc.setTextColor(120, 120, 120);
+    doc.text(`Method: ${result.verification.method}`, margin, y);
+  }
+
+  // Footer
+  const pageCount = doc.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(160, 160, 160);
+    doc.text(`Generated by DiffCalc — Page ${i}/${pageCount}`, margin, doc.internal.pageSize.getHeight() - 10);
+  }
+
+  doc.save('solution.pdf');
 }
 
 function escapeLatex(s: string): string {
