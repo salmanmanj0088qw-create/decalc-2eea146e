@@ -1506,9 +1506,9 @@ function solveQuadratic(a: number, b: number, c: number): SolverResult {
       equationType: "Quadratic equation",
       method: "Quadratic formula: x = (-b ± √Δ) / 2a",
       steps: [
-        { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified` },
-        { number: 2, title: "Compute discriminant", content: `Δ = ${b * b} − ${4 * a * c} = 0.`, result: `Δ = 0 → one repeated root` },
-        { number: 3, title: "Apply formula", content: `x = −b/2a = ${-b}/${2 * a}.`, result: `x = ${fmtNum(x)}` },
+        { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified`, rule: "Standard Form", why: "Extract coefficients from the quadratic expression." },
+        { number: 2, title: "Compute discriminant", content: `Δ = ${b * b} − ${4 * a * c} = 0.`, result: `Δ = 0 → one repeated root`, rule: "Discriminant = 0", why: "When Δ = 0, the ± term vanishes, leaving a single double root." },
+        { number: 3, title: "Apply formula", content: `x = −b/2a = ${-b}/${2 * a}.`, result: `x = ${fmtNum(x)}`, rule: "Quadratic Formula (simplified)", why: "With Δ = 0, the formula simplifies to x = −b/(2a)." },
       ],
       finalAnswer: `x = ${fmtNum(x)} (repeated root)`,
     };
