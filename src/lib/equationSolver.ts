@@ -429,9 +429,9 @@ function solveEquationCore(equation: string): SolverResult {
       equationType: "Linear equation",
       method: "Algebraic isolation",
       steps: [
-        { number: 1, title: "Identify the equation", content: `${a}x + ${b} = ${c}.`, result: `Linear equation in x` },
-        { number: 2, title: "Isolate x", content: `${a}x = ${c} − (${b}) = ${c - b}.`, result: `${a}x = ${c - b}` },
-        { number: 3, title: "Divide by coefficient", content: `x = ${c - b} / ${a}.`, result: `x = ${fmtNum(x)}` },
+        { number: 1, title: "Identify the equation", content: `${a}x + ${b} = ${c}.`, result: `Linear equation in x`, rule: "Standard Form", why: "Recognize this as a linear equation with one unknown variable x." },
+        { number: 2, title: "Isolate x", content: `${a}x = ${c} − (${b}) = ${c - b}.`, result: `${a}x = ${c - b}`, rule: "Subtraction Property", why: "Move the constant term to the right side by subtracting from both sides." },
+        { number: 3, title: "Divide by coefficient", content: `x = ${c - b} / ${a}.`, result: `x = ${fmtNum(x)}`, rule: "Division Property", why: "Divide both sides by the coefficient of x to isolate the variable." },
       ],
       finalAnswer: `x = ${fmtNum(x)}`,
     };
