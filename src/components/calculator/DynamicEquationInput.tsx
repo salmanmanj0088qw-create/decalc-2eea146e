@@ -196,6 +196,8 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [showClassifier, setShowClassifier] = useState(false);
   const [showVerifier, setShowVerifier] = useState(false);
   const [classification, setClassification] = useState<ClassificationResult | null>(null);
+  const [latexDetected, setLatexDetected] = useState(false);
+  const [latexTransformations, setLatexTransformations] = useState<string[]>([]);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
