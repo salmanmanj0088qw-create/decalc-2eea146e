@@ -344,9 +344,9 @@ function solveEquationCore(equation: string): SolverResult {
       equationType: "Discriminant",
       method: "Quadratic discriminant formula: Δ = b² − 4ac",
       steps: [
-        { number: 1, title: "Identify coefficients", content: `From the quadratic expression.`, result: `a = ${a}, b = ${b}, c = ${c}` },
-        { number: 2, title: "Apply discriminant formula", content: `Δ = b² − 4ac = (${b})² − 4(${a})(${c}).`, result: `Δ = ${b * b} − ${4 * a * c} = ${disc}` },
-        { number: 3, title: "Interpret the result", content: disc > 0 ? "Δ > 0: Two distinct real roots." : disc === 0 ? "Δ = 0: One repeated real root." : "Δ < 0: Two complex conjugate roots.", result: `Δ = ${disc}` },
+        { number: 1, title: "Identify coefficients", content: `From the quadratic expression.`, result: `a = ${a}, b = ${b}, c = ${c}`, rule: "Standard Form", why: "Extract a, b, c from ax² + bx + c to use in the discriminant formula." },
+        { number: 2, title: "Apply discriminant formula", content: `Δ = b² − 4ac = (${b})² − 4(${a})(${c}).`, result: `Δ = ${b * b} − ${4 * a * c} = ${disc}`, rule: "Discriminant Formula", why: "The discriminant Δ = b² − 4ac reveals the nature of roots without solving the full equation." },
+        { number: 3, title: "Interpret the result", content: disc > 0 ? "Δ > 0: Two distinct real roots." : disc === 0 ? "Δ = 0: One repeated real root." : "Δ < 0: Two complex conjugate roots.", result: `Δ = ${disc}`, rule: "Root Classification", why: disc > 0 ? "Positive discriminant means the square root is real, yielding two distinct values from ±." : disc === 0 ? "Zero discriminant means ± contributes nothing, giving a single repeated root." : "Negative discriminant means √Δ is imaginary, producing complex conjugate roots a ± bi." },
       ],
       finalAnswer: `Discriminant Δ = ${disc} → ${disc > 0 ? "two distinct real roots" : disc === 0 ? "one repeated root" : "two complex roots"}`,
     };
@@ -429,9 +429,9 @@ function solveEquationCore(equation: string): SolverResult {
       equationType: "Linear equation",
       method: "Algebraic isolation",
       steps: [
-        { number: 1, title: "Identify the equation", content: `${a}x + ${b} = ${c}.`, result: `Linear equation in x` },
-        { number: 2, title: "Isolate x", content: `${a}x = ${c} − (${b}) = ${c - b}.`, result: `${a}x = ${c - b}` },
-        { number: 3, title: "Divide by coefficient", content: `x = ${c - b} / ${a}.`, result: `x = ${fmtNum(x)}` },
+        { number: 1, title: "Identify the equation", content: `${a}x + ${b} = ${c}.`, result: `Linear equation in x`, rule: "Standard Form", why: "Recognize this as a linear equation with one unknown variable x." },
+        { number: 2, title: "Isolate x", content: `${a}x = ${c} − (${b}) = ${c - b}.`, result: `${a}x = ${c - b}`, rule: "Subtraction Property", why: "Move the constant term to the right side by subtracting from both sides." },
+        { number: 3, title: "Divide by coefficient", content: `x = ${c - b} / ${a}.`, result: `x = ${fmtNum(x)}`, rule: "Division Property", why: "Divide both sides by the coefficient of x to isolate the variable." },
       ],
       finalAnswer: `x = ${fmtNum(x)}`,
     };
@@ -1506,9 +1506,9 @@ function solveQuadratic(a: number, b: number, c: number): SolverResult {
       equationType: "Quadratic equation",
       method: "Quadratic formula: x = (-b ± √Δ) / 2a",
       steps: [
-        { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified` },
-        { number: 2, title: "Compute discriminant", content: `Δ = ${b * b} − ${4 * a * c} = 0.`, result: `Δ = 0 → one repeated root` },
-        { number: 3, title: "Apply formula", content: `x = −b/2a = ${-b}/${2 * a}.`, result: `x = ${fmtNum(x)}` },
+        { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified`, rule: "Standard Form", why: "Extract coefficients from the quadratic expression." },
+        { number: 2, title: "Compute discriminant", content: `Δ = ${b * b} − ${4 * a * c} = 0.`, result: `Δ = 0 → one repeated root`, rule: "Discriminant = 0", why: "When Δ = 0, the ± term vanishes, leaving a single double root." },
+        { number: 3, title: "Apply formula", content: `x = −b/2a = ${-b}/${2 * a}.`, result: `x = ${fmtNum(x)}`, rule: "Quadratic Formula (simplified)", why: "With Δ = 0, the formula simplifies to x = −b/(2a)." },
       ],
       finalAnswer: `x = ${fmtNum(x)} (repeated root)`,
     };
@@ -1519,9 +1519,9 @@ function solveQuadratic(a: number, b: number, c: number): SolverResult {
       equationType: "Quadratic equation",
       method: "Quadratic formula: x = (-b ± √Δ) / 2a",
       steps: [
-        { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified` },
-        { number: 2, title: "Compute discriminant", content: `Δ = ${disc} < 0 → complex roots.`, result: `Δ = ${disc}` },
-        { number: 3, title: "Apply formula", content: `x = (${-b} ± √(${disc})) / ${2 * a} = ${fmtNum(real)} ± ${fmtNum(imag)}i.`, result: `x = ${fmtNum(real)} ± ${fmtNum(imag)}i` },
+        { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified`, rule: "Standard Form", why: "Extract coefficients from ax² + bx + c = 0." },
+        { number: 2, title: "Compute discriminant", content: `Δ = ${disc} < 0 → complex roots.`, result: `Δ = ${disc}`, rule: "Negative Discriminant", why: "Δ < 0 means √Δ is imaginary: √(${disc}) = ${fmtNum(Math.sqrt(-disc))}i." },
+        { number: 3, title: "Apply formula", content: `x = (${-b} ± √(${disc})) / ${2 * a} = ${fmtNum(real)} ± ${fmtNum(imag)}i.`, result: `x = ${fmtNum(real)} ± ${fmtNum(imag)}i`, rule: "Complex Root Formula", why: "Split the result into real part (−b/2a) and imaginary part (√|Δ|/2a)." },
       ],
       finalAnswer: `x = ${fmtNum(real)} ± ${fmtNum(imag)}i`,
     };

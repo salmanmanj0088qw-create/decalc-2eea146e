@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2, Download, FileText, Microscope, FileDown } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2, Download, FileText, Microscope, FileDown, FileCode } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
@@ -12,6 +12,9 @@ import { classifyEquation, type ClassificationResult } from "@/lib/equationClass
 import { exportAsLaTeX, exportAsText, exportAsPDF } from "@/lib/solutionExport";
 import { parseODEToSlopeFunction, parseToPhasePortrait } from "@/lib/odeSlopeParser";
 import { getCachedResult, setCachedResult } from "@/lib/solverCache";
+import { parseLatexToMath, containsLatex } from "@/lib/latexParser";
+
+const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
@@ -193,6 +196,8 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [showClassifier, setShowClassifier] = useState(false);
   const [showVerifier, setShowVerifier] = useState(false);
   const [classification, setClassification] = useState<ClassificationResult | null>(null);
+  const [latexDetected, setLatexDetected] = useState(false);
+  const [latexTransformations, setLatexTransformations] = useState<string[]>([]);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -223,13 +228,27 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     if (!input) return;
 
     const { corrected, corrections } = autocorrectInput(input);
-    if (corrections.length > 0 && !inputOverride) {
+    
+    // LaTeX detection and parsing
+    let processedInput = corrections.length > 0 ? corrected : input;
+    if (containsLatex(processedInput)) {
+      const parsed = parseLatexToMath(processedInput);
+      processedInput = parsed.result;
+      setLatexDetected(true);
+      setLatexTransformations(parsed.transformations);
+      setEquation(processedInput);
+    } else {
+      setLatexDetected(false);
+      setLatexTransformations([]);
+    }
+
+    if (corrections.length > 0 && !inputOverride && !containsLatex(input)) {
       setEquation(corrected);
       setAutocorrections(corrections);
-    } else {
+    } else if (!containsLatex(input)) {
       setAutocorrections([]);
     }
-    const solveInput0 = corrections.length > 0 ? corrected : input;
+    const solveInput0 = processedInput;
 
     const validation = validateMathInput(solveInput0);
     if (!validation.valid) {
@@ -449,6 +468,13 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             <div className="text-base sm:text-lg overflow-x-auto">
               <MathDisplay math={equation.trim()} />
             </div>
+          </div>
+        )}
+
+        {latexDetected && latexTransformations.length > 0 && (
+          <div className="mt-1.5 flex items-center gap-2 text-xs text-primary animate-fade-in">
+            <FileCode className="h-3.5 w-3.5 flex-shrink-0" />
+            <span>LaTeX detected: {latexTransformations.join(', ')}</span>
           </div>
         )}
 
@@ -693,15 +719,26 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               )}
 
               <div className="space-y-3">
-                {result.steps.slice(0, visibleSteps).map((step) => (
-                  <div key={step.number} className="flex gap-3 animate-fade-in">
-                    <div className="w-7 h-7 rounded-full gradient-bg flex items-center justify-center text-primary-foreground text-xs font-bold flex-shrink-0 mt-0.5">{step.number}</div>
-                    <div className="flex-1">
+                {result.steps.slice(0, visibleSteps).map((step, idx) => (
+                  <div key={step.number} className="flex gap-3 animate-fade-in" style={{ animationDelay: `${idx * 60}ms` }}>
+                    <div className="flex flex-col items-center">
+                      <div className="w-7 h-7 rounded-full gradient-bg flex items-center justify-center text-primary-foreground text-xs font-bold flex-shrink-0">{step.number}</div>
+                      {idx < visibleSteps - 1 && <div className="w-px flex-1 bg-border mt-1" />}
+                    </div>
+                    <div className="flex-1 pb-3">
                       <p className="font-display font-semibold text-foreground text-sm">{step.title}</p>
-                      <p className="text-xs text-muted-foreground">{step.content}</p>
-                      {step.rule && <span className="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] font-medium rounded bg-primary/5 text-primary border border-primary/10">Rule: {step.rule}</span>}
-                      {step.why && <p className="text-[10px] text-muted-foreground/70 italic mt-0.5">Why: {step.why}</p>}
-                      {step.result && <div className="code-block text-xs mt-1"><MathDisplay math={step.result} /></div>}
+                      <p className="text-xs text-muted-foreground mt-0.5">{step.content}</p>
+                      {step.rule && (
+                        <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-primary/10 text-primary border border-primary/15">
+                          📐 {step.rule}
+                        </span>
+                      )}
+                      {step.why && (
+                        <p className="text-[10px] text-muted-foreground/80 italic mt-1 pl-2 border-l-2 border-primary/20">
+                          💡 {step.why}
+                        </p>
+                      )}
+                      {step.result && <div className="code-block text-xs mt-1.5"><MathDisplay math={step.result} /></div>}
                     </div>
                   </div>
                 ))}
@@ -742,7 +779,11 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 </div>
               )}
 
-              {/* ═══════ EXPORT & TOOLS BAR ═══════ */}
+              {/* ═══════ EXACT vs NUMERICAL TOGGLE ═══════ */}
+              <Suspense fallback={null}>
+                <NumericalToggle equation={equation} symbolicAnswer={result.finalAnswer} equationType={result.equationType} />
+              </Suspense>
+
               <div className="mt-3 flex flex-wrap gap-2">
                 <button onClick={() => exportAsLaTeX(equation, result)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
                   <Download className="h-3 w-3" /> Export LaTeX
