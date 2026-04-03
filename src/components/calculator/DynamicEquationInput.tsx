@@ -719,15 +719,26 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               )}
 
               <div className="space-y-3">
-                {result.steps.slice(0, visibleSteps).map((step) => (
-                  <div key={step.number} className="flex gap-3 animate-fade-in">
-                    <div className="w-7 h-7 rounded-full gradient-bg flex items-center justify-center text-primary-foreground text-xs font-bold flex-shrink-0 mt-0.5">{step.number}</div>
-                    <div className="flex-1">
+                {result.steps.slice(0, visibleSteps).map((step, idx) => (
+                  <div key={step.number} className="flex gap-3 animate-fade-in" style={{ animationDelay: `${idx * 60}ms` }}>
+                    <div className="flex flex-col items-center">
+                      <div className="w-7 h-7 rounded-full gradient-bg flex items-center justify-center text-primary-foreground text-xs font-bold flex-shrink-0">{step.number}</div>
+                      {idx < visibleSteps - 1 && <div className="w-px flex-1 bg-border mt-1" />}
+                    </div>
+                    <div className="flex-1 pb-3">
                       <p className="font-display font-semibold text-foreground text-sm">{step.title}</p>
-                      <p className="text-xs text-muted-foreground">{step.content}</p>
-                      {step.rule && <span className="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] font-medium rounded bg-primary/5 text-primary border border-primary/10">Rule: {step.rule}</span>}
-                      {step.why && <p className="text-[10px] text-muted-foreground/70 italic mt-0.5">Why: {step.why}</p>}
-                      {step.result && <div className="code-block text-xs mt-1"><MathDisplay math={step.result} /></div>}
+                      <p className="text-xs text-muted-foreground mt-0.5">{step.content}</p>
+                      {step.rule && (
+                        <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-primary/10 text-primary border border-primary/15">
+                          📐 {step.rule}
+                        </span>
+                      )}
+                      {step.why && (
+                        <p className="text-[10px] text-muted-foreground/80 italic mt-1 pl-2 border-l-2 border-primary/20">
+                          💡 {step.why}
+                        </p>
+                      )}
+                      {step.result && <div className="code-block text-xs mt-1.5"><MathDisplay math={step.result} /></div>}
                     </div>
                   </div>
                 ))}
