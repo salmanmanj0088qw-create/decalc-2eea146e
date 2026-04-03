@@ -1519,9 +1519,9 @@ function solveQuadratic(a: number, b: number, c: number): SolverResult {
       equationType: "Quadratic equation",
       method: "Quadratic formula: x = (-b ± √Δ) / 2a",
       steps: [
-        { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified` },
-        { number: 2, title: "Compute discriminant", content: `Δ = ${disc} < 0 → complex roots.`, result: `Δ = ${disc}` },
-        { number: 3, title: "Apply formula", content: `x = (${-b} ± √(${disc})) / ${2 * a} = ${fmtNum(real)} ± ${fmtNum(imag)}i.`, result: `x = ${fmtNum(real)} ± ${fmtNum(imag)}i` },
+        { number: 1, title: "Identify coefficients", content: `a = ${a}, b = ${b}, c = ${c}.`, result: `Coefficients identified`, rule: "Standard Form", why: "Extract coefficients from ax² + bx + c = 0." },
+        { number: 2, title: "Compute discriminant", content: `Δ = ${disc} < 0 → complex roots.`, result: `Δ = ${disc}`, rule: "Negative Discriminant", why: "Δ < 0 means √Δ is imaginary: √(${disc}) = ${fmtNum(Math.sqrt(-disc))}i." },
+        { number: 3, title: "Apply formula", content: `x = (${-b} ± √(${disc})) / ${2 * a} = ${fmtNum(real)} ± ${fmtNum(imag)}i.`, result: `x = ${fmtNum(real)} ± ${fmtNum(imag)}i`, rule: "Complex Root Formula", why: "Split the result into real part (−b/2a) and imaginary part (√|Δ|/2a)." },
       ],
       finalAnswer: `x = ${fmtNum(real)} ± ${fmtNum(imag)}i`,
     };
