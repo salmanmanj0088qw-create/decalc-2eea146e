@@ -768,7 +768,11 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 </div>
               )}
 
-              {/* ═══════ EXPORT & TOOLS BAR ═══════ */}
+              {/* ═══════ EXACT vs NUMERICAL TOGGLE ═══════ */}
+              <Suspense fallback={null}>
+                <NumericalToggle equation={equation} symbolicAnswer={result.finalAnswer} equationType={result.equationType} />
+              </Suspense>
+
               <div className="mt-3 flex flex-wrap gap-2">
                 <button onClick={() => exportAsLaTeX(equation, result)} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted transition-colors">
                   <Download className="h-3 w-3" /> Export LaTeX
