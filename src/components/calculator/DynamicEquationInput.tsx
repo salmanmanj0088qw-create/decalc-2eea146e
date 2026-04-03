@@ -471,6 +471,13 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
           </div>
         )}
 
+        {latexDetected && latexTransformations.length > 0 && (
+          <div className="mt-1.5 flex items-center gap-2 text-xs text-primary animate-fade-in">
+            <FileCode className="h-3.5 w-3.5 flex-shrink-0" />
+            <span>LaTeX detected: {latexTransformations.join(', ')}</span>
+          </div>
+        )}
+
         {autocorrections.length > 0 && (
           <div className="mt-1.5 flex items-center gap-2 text-xs text-primary animate-fade-in">
             <Sparkles className="h-3.5 w-3.5 flex-shrink-0" />
