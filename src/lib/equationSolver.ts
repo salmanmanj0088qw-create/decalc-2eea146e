@@ -344,9 +344,9 @@ function solveEquationCore(equation: string): SolverResult {
       equationType: "Discriminant",
       method: "Quadratic discriminant formula: Δ = b² − 4ac",
       steps: [
-        { number: 1, title: "Identify coefficients", content: `From the quadratic expression.`, result: `a = ${a}, b = ${b}, c = ${c}` },
-        { number: 2, title: "Apply discriminant formula", content: `Δ = b² − 4ac = (${b})² − 4(${a})(${c}).`, result: `Δ = ${b * b} − ${4 * a * c} = ${disc}` },
-        { number: 3, title: "Interpret the result", content: disc > 0 ? "Δ > 0: Two distinct real roots." : disc === 0 ? "Δ = 0: One repeated real root." : "Δ < 0: Two complex conjugate roots.", result: `Δ = ${disc}` },
+        { number: 1, title: "Identify coefficients", content: `From the quadratic expression.`, result: `a = ${a}, b = ${b}, c = ${c}`, rule: "Standard Form", why: "Extract a, b, c from ax² + bx + c to use in the discriminant formula." },
+        { number: 2, title: "Apply discriminant formula", content: `Δ = b² − 4ac = (${b})² − 4(${a})(${c}).`, result: `Δ = ${b * b} − ${4 * a * c} = ${disc}`, rule: "Discriminant Formula", why: "The discriminant Δ = b² − 4ac reveals the nature of roots without solving the full equation." },
+        { number: 3, title: "Interpret the result", content: disc > 0 ? "Δ > 0: Two distinct real roots." : disc === 0 ? "Δ = 0: One repeated real root." : "Δ < 0: Two complex conjugate roots.", result: `Δ = ${disc}`, rule: "Root Classification", why: disc > 0 ? "Positive discriminant means the square root is real, yielding two distinct values from ±." : disc === 0 ? "Zero discriminant means ± contributes nothing, giving a single repeated root." : "Negative discriminant means √Δ is imaginary, producing complex conjugate roots a ± bi." },
       ],
       finalAnswer: `Discriminant Δ = ${disc} → ${disc > 0 ? "two distinct real roots" : disc === 0 ? "one repeated root" : "two complex roots"}`,
     };
