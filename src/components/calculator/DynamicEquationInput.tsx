@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2, Download, FileText, Microscope, FileDown } from "lucide-react";
+import { Play, RotateCcw, Tag, Wrench, ChevronDown, ChevronUp, CheckCircle2, History, Trash2, AlertCircle, HelpCircle, Sparkles, Copy, Check, Eye, EyeOff, ShieldCheck, Link2, Download, FileText, Microscope, FileDown, FileCode } from "lucide-react";
 import { solveEquation, SolverResult } from "@/lib/equationSolver";
 import MathDisplay from "@/components/ui/math-display";
 import { validateMathInput } from "@/lib/inputValidator";
@@ -12,6 +12,9 @@ import { classifyEquation, type ClassificationResult } from "@/lib/equationClass
 import { exportAsLaTeX, exportAsText, exportAsPDF } from "@/lib/solutionExport";
 import { parseODEToSlopeFunction, parseToPhasePortrait } from "@/lib/odeSlopeParser";
 import { getCachedResult, setCachedResult } from "@/lib/solverCache";
+import { parseLatexToMath, containsLatex } from "@/lib/latexParser";
+
+const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
