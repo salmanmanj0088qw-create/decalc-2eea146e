@@ -228,13 +228,27 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     if (!input) return;
 
     const { corrected, corrections } = autocorrectInput(input);
-    if (corrections.length > 0 && !inputOverride) {
+    
+    // LaTeX detection and parsing
+    let processedInput = corrections.length > 0 ? corrected : input;
+    if (containsLatex(processedInput)) {
+      const parsed = parseLatexToMath(processedInput);
+      processedInput = parsed.result;
+      setLatexDetected(true);
+      setLatexTransformations(parsed.transformations);
+      setEquation(processedInput);
+    } else {
+      setLatexDetected(false);
+      setLatexTransformations([]);
+    }
+
+    if (corrections.length > 0 && !inputOverride && !containsLatex(input)) {
       setEquation(corrected);
       setAutocorrections(corrections);
-    } else {
+    } else if (!containsLatex(input)) {
       setAutocorrections([]);
     }
-    const solveInput0 = corrections.length > 0 ? corrected : input;
+    const solveInput0 = processedInput;
 
     const validation = validateMathInput(solveInput0);
     if (!validation.valid) {
