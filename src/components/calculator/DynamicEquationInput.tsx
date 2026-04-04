@@ -15,6 +15,9 @@ import { getCachedResult, setCachedResult } from "@/lib/solverCache";
 import { parseLatexToMath, containsLatex } from "@/lib/latexParser";
 
 const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
+const AlternativeMethodsDisplay = lazy(() => import("@/components/calculator/AlternativeMethodsDisplay"));
+const StepByStepGrading = lazy(() => import("@/components/calculator/StepByStepGrading"));
+const EnhancedGraphInsights = lazy(() => import("@/components/visualization/EnhancedGraphInsights"));
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
