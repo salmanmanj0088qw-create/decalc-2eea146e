@@ -193,7 +193,7 @@ function fullAnalysis(expr: string, xMin: number, xMax: number): InsightItem[] {
   if (domainGaps > 5) {
     insights.push({
       category: "domain",
-      icon: <Infinity className="h-3.5 w-3.5 text-muted-foreground" />,
+      icon: <InfinityIcon className="h-3.5 w-3.5 text-muted-foreground" />,
       label: "Domain Restriction",
       detail: `Function undefined at ~${domainGaps} sample points in [${xMin}, ${xMax}]`,
       importance: 7,
