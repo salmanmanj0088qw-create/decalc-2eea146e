@@ -906,6 +906,31 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               </Suspense>
             </div>
           )}
+
+          {/* Enhanced Graph Insights */}
+          {plotInfo.show && plotInfo.expression && plotInfo.type === 'function' && (
+            <div className="mt-4 animate-fade-in">
+              <Suspense fallback={null}>
+                <EnhancedGraphInsights expression={plotInfo.expression} />
+              </Suspense>
+            </div>
+          )}
+
+          {/* Alternative Methods */}
+          {result && focusMode === 'detailed' && (
+            <div className="mt-4 animate-fade-in">
+              <Suspense fallback={null}>
+                <AlternativeMethodsDisplay result={result} equation={equation} />
+              </Suspense>
+            </div>
+          )}
+
+          {/* Step-by-Step Grading Challenge */}
+          <div className="mt-6 animate-fade-in">
+            <Suspense fallback={null}>
+              <StepByStepGrading />
+            </Suspense>
+          </div>
         </div>
       )}
     </div>
