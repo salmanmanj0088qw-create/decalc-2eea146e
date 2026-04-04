@@ -15,6 +15,9 @@ import { getCachedResult, setCachedResult } from "@/lib/solverCache";
 import { parseLatexToMath, containsLatex } from "@/lib/latexParser";
 
 const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
+const AlternativeMethodsDisplay = lazy(() => import("@/components/calculator/AlternativeMethodsDisplay"));
+const StepByStepGrading = lazy(() => import("@/components/calculator/StepByStepGrading"));
+const EnhancedGraphInsights = lazy(() => import("@/components/visualization/EnhancedGraphInsights"));
 
 const Surface3DPlot = lazy(() => import("@/components/visualization/Surface3DPlot"));
 const Plot2D = lazy(() => import("@/components/visualization/Plot2D"));
@@ -903,6 +906,31 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               </Suspense>
             </div>
           )}
+
+          {/* Enhanced Graph Insights */}
+          {plotInfo.show && plotInfo.expression && plotInfo.type === 'function' && (
+            <div className="mt-4 animate-fade-in">
+              <Suspense fallback={null}>
+                <EnhancedGraphInsights expression={plotInfo.expression} />
+              </Suspense>
+            </div>
+          )}
+
+          {/* Alternative Methods */}
+          {result && focusMode === 'detailed' && (
+            <div className="mt-4 animate-fade-in">
+              <Suspense fallback={null}>
+                <AlternativeMethodsDisplay result={result} equation={equation} />
+              </Suspense>
+            </div>
+          )}
+
+          {/* Step-by-Step Grading Challenge */}
+          <div className="mt-6 animate-fade-in">
+            <Suspense fallback={null}>
+              <StepByStepGrading />
+            </Suspense>
+          </div>
         </div>
       )}
     </div>

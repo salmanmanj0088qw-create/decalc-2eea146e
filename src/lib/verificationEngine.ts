@@ -191,3 +191,60 @@ export function verifyAtPoints(lhsExpr: string, rhsExpr: string, variable = 'x',
     details: ok ? `✓ Verified at ${tested} points (max error: ${maxError.toExponential(2)})` : `✗ Error at test points: ${maxError.toExponential(2)}`,
   };
 }
+
+/** Cross-validate: verify an answer using multiple independent methods */
+export function crossValidate(equation: string, answer: string, equationType: string): {
+  methods: { name: string; result: VerificationResult }[];
+  overallConfidence: 'exact' | 'high' | 'approximate' | 'unverified';
+} {
+  const methods: { name: string; result: VerificationResult }[] = [];
+  const type = equationType.toLowerCase();
+
+  // Method 1: Direct substitution at multiple points
+  if (type.includes('derivative')) {
+    const origMatch = equation.match(/(?:derivative\s+of\s+|d\/dx\s*)(.+)/i);
+    const ansMatch = answer.match(/=\s*(.+)$/);
+    if (origMatch && ansMatch) {
+      methods.push({ name: 'Central Difference', result: verifyDerivative(origMatch[1].trim(), ansMatch[1].trim()) });
+    }
+  }
+
+  // Method 2: For quadratics, verify roots
+  if (type.includes('quadratic')) {
+    const coeffMatch = equation.match(/([+-]?\d*)x[²^]2?\s*([+-]\s*\d*)x\s*([+-]\s*\d+)\s*=\s*0/);
+    if (coeffMatch) {
+      const a = parseFloat(coeffMatch[1] || '1') || 1;
+      const b = parseFloat(coeffMatch[2].replace(/\s/g, '')) || 0;
+      const c = parseFloat(coeffMatch[3].replace(/\s/g, '')) || 0;
+      const rootMatches = answer.match(/[+-]?\d+\.?\d*/g);
+      if (rootMatches) {
+        const roots = rootMatches.map(Number).filter(n => !isNaN(n));
+        if (roots.length > 0) methods.push({ name: 'Root Substitution', result: verifyQuadraticRoots(a, b, c, roots) });
+      }
+    }
+  }
+
+  // Method 3: ODE verification
+  if (type.includes('ode') || type.includes('separable') || type.includes('linear') || type.includes('bernoulli')) {
+    methods.push({ name: 'ODE Substitution', result: verifyODESolution(equation, answer) });
+  }
+
+  // Method 4: Generic LHS = RHS verification
+  if (equation.includes('=')) {
+    const [lhs, rhs] = equation.split('=').map(s => s.trim());
+    if (lhs && rhs && rhs !== '0') {
+      methods.push({ name: 'Equation Balance', result: verifyAtPoints(lhs, rhs) });
+    }
+  }
+
+  // Determine overall confidence
+  const verified = methods.filter(m => m.result.verified);
+  const failed = methods.filter(m => !m.result.verified && m.result.method !== 'Skipped');
+  let overallConfidence: 'exact' | 'high' | 'approximate' | 'unverified';
+  if (verified.length >= 2) overallConfidence = 'exact';
+  else if (verified.length === 1 && failed.length === 0) overallConfidence = 'high';
+  else if (verified.length === 1) overallConfidence = 'approximate';
+  else overallConfidence = 'unverified';
+
+  return { methods, overallConfidence };
+}
