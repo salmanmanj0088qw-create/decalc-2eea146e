@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { TrendingUp, TrendingDown, Circle, AlertTriangle, Activity, Infinity, ArrowUpRight, ArrowDownRight, Gauge } from "lucide-react";
+import { TrendingUp, TrendingDown, Circle, AlertTriangle, Activity, Infinity as InfinityIcon, ArrowUpRight, ArrowDownRight, Gauge } from "lucide-react";
 
 interface EnhancedGraphInsightsProps {
   expression: string;
