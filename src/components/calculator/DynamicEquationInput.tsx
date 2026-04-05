@@ -380,8 +380,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
 
   return (
     <div className="space-y-4">
-      {/* ═══════ STICKY INPUT BAR ═══════ */}
-      <div className="card-elevated p-4 sm:p-6 sticky top-0 z-30 backdrop-blur-sm bg-background/95 border-b border-border shadow-sm">
+      {/* ═══════ INPUT SECTION ═══════ */}
+      <div className="card-elevated p-4 sm:p-6 relative z-30">
+        {/* Sticky input row */}
+        <div className="sticky top-16 z-30 backdrop-blur-sm bg-background/95 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-3 pb-2 border-b border-border shadow-sm rounded-t-xl">
         <div className="flex items-center justify-between mb-2">
           <label htmlFor="dynamic-equation-input" className="block text-sm font-medium text-muted-foreground">
             Enter your equation
@@ -463,8 +465,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             {isLoading ? "..." : buttonLabel}
           </Button>
         </div>
+        </div>
+        {/* End sticky input row */}
 
-        {/* Live LaTeX Preview */}
+
         {equation.trim().length > 0 && (
           <div className="mt-2 p-2 rounded-lg border border-border bg-muted/30 min-h-[36px] flex items-center gap-2">
             <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider shrink-0">Preview</span>
