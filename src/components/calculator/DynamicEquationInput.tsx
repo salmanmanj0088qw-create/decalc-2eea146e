@@ -465,8 +465,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             {isLoading ? "..." : buttonLabel}
           </Button>
         </div>
+        </div>
+        {/* End sticky input row */}
 
-        {/* Live LaTeX Preview */}
+
         {equation.trim().length > 0 && (
           <div className="mt-2 p-2 rounded-lg border border-border bg-muted/30 min-h-[36px] flex items-center gap-2">
             <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider shrink-0">Preview</span>
