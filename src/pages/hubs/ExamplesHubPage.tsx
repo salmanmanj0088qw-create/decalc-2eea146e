@@ -31,7 +31,7 @@ const ExamplesHubPage = () => {
       <Helmet>
         <title>Solved Math Examples | Step-by-Step Solutions</title>
         <meta name="description" content="Browse worked examples with detailed step-by-step solutions for discriminants, quadratics, integrals, and differential equations." />
-        <link rel="canonical" href="https://deqcalc.com/differential-equation-calculator/examples" />
+        <link rel="canonical" href="https://www.diffcalculator.com/differential-equation-calculator/examples" />
       </Helmet>
       <SiteHeader />
       <main>
