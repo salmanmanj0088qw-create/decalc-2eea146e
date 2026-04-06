@@ -36,7 +36,7 @@ const SolversHubPage = () => {
       <Helmet>
         <title>Differential Equation Solvers | Step-by-Step ODE & PDE Solvers</title>
         <meta name="description" content="Free online solvers for exact equations, second-order ODEs, nonhomogeneous equations, systems of DEs, PDEs, and initial value problems." />
-        <link rel="canonical" href="https://deqcalc.com/differential-equation-calculator/solvers" />
+        <link rel="canonical" href="https://www.diffcalculator.com/differential-equation-calculator/solvers" />
       </Helmet>
       <SiteHeader />
       <main>

@@ -18,7 +18,7 @@ const ApplicationsHubPage = () => {
       <Helmet>
         <title>Differential Equation Applications | Physics, Biology, Engineering</title>
         <meta name="description" content="Explore real-world applications of differential equations in physics, biology, engineering, chemistry, and finance." />
-        <link rel="canonical" href="https://deqcalc.com/differential-equation-calculator/applications" />
+        <link rel="canonical" href="https://www.diffcalculator.com/differential-equation-calculator/applications" />
       </Helmet>
       <SiteHeader />
       <main>

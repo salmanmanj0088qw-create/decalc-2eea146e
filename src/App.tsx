@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import DifferentialEquationCalculator from "./pages/DifferentialEquationCalculator";
 import NotFound from "./pages/NotFound";
+import ScrollToTop from "./components/ui/ScrollToTop";
 import { getPagesByType, getCanonicalPath } from "./data/pageConfigs";
 import type { PageType } from "./data/pageTypes";
 
@@ -114,6 +115,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <ScrollToTop />
           <Routes>
             <Route path="/" element={<Navigate to="/differential-equation-calculator" replace />} />
             <Route path="/differential-equation-calculator" element={<DifferentialEquationCalculator />} />
