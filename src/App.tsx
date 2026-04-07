@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import DynamicPageRenderer from "./components/DynamicPageRenderer";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import DifferentialEquationCalculator from "./pages/DifferentialEquationCalculator";
 import NotFound from "./pages/NotFound";
@@ -84,6 +84,12 @@ import IntegralOf1X3Page from "./pages/solve/IntegralOf1X3Page";
 import IntegralOf5XPage from "./pages/solve/IntegralOf5XPage";
 import QuadraticPolynomialPage from "./pages/solve/QuadraticPolynomialPage";
 import SecondDegreePolynomialPage from "./pages/solve/SecondDegreePolynomialPage";
+
+// Helper component for old URL redirects with slug parameter
+const OldRedirect = ({ prefix }: { prefix: string }) => {
+  const { slug } = useParams();
+  return <Navigate to={`${prefix}/${slug}`} replace />;
+};
 
 const queryClient = new QueryClient();
 
