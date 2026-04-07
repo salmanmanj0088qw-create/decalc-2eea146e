@@ -99,15 +99,23 @@ const PageTemplate = ({
     const parts = canonicalPath.split("/").filter(Boolean);
     const items = [
       { "@type": "ListItem", position: 1, name: "Home", item: "https://www.diffcalculator.com/" },
-      { "@type": "ListItem", position: 2, name: "DE Calculator", item: "https://www.diffcalculator.com/differential-equation-calculator" },
     ];
-    if (parts.length > 1) {
+    if (parts.length > 0) {
+      const category = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
       items.push({
         "@type": "ListItem",
-        position: 3,
-        name: h1,
-        item: `https://www.diffcalculator.com${canonicalPath}`,
+        position: 2,
+        name: category,
+        item: `https://www.diffcalculator.com/${parts[0]}`,
       });
+      if (parts.length > 1) {
+        items.push({
+          "@type": "ListItem",
+          position: 3,
+          name: h1,
+          item: `https://www.diffcalculator.com${canonicalPath}`,
+        });
+      }
     }
     return {
       "@context": "https://schema.org",
