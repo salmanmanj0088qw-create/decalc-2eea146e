@@ -6,7 +6,7 @@ const InitialValueProblemSolverPage = () => {
     <SolverPageTemplate
       seoTitle="Initial Value Problem Solver — Solve IVPs Step by Step"
       seoDescription="Free initial value problem calculator. Solve differential equations with given initial conditions to find the particular solution."
-      canonicalPath="/differential-equation-calculator/solvers/initial-value-problem-solver/"
+      canonicalPath="/solvers/initial-value-problem-solver/"
       h1="Initial Value Problem Solver"
       subtitle="Solve differential equations with initial conditions to find the unique particular solution."
       exampleEquation="y' = 3y,  y(0) = 2"
@@ -57,9 +57,9 @@ const InitialValueProblemSolverPage = () => {
         { question: "Can an IVP have no solution or multiple solutions?", answer: "If the existence conditions fail, there may be no solution or multiple solutions. Example: y' = √|y|, y(0) = 0 has infinitely many solutions." },
       ]}
       relatedLinks={[
-        { label: "General Solution Calculator", href: "/differential-equation-calculator/solvers/general-solution-calculator" },
-        { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-        { label: "Improved Euler Method Calculator", href: "/differential-equation-calculator/calculators/improved-euler-method-calculator" },
+        { label: "General Solution Calculator", href: "/solvers/general-solution-calculator" },
+        { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+        { label: "Improved Euler Method Calculator", href: "/calculators/improved-euler-method-calculator" },
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       solverInput={

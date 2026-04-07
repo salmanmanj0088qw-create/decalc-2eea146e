@@ -50,7 +50,7 @@ const QuadraticFormulaCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Quadratic Formula Calculator — Solve ax² + bx + c = 0"
       seoDescription="Free quadratic formula calculator. Enter coefficients a, b, c and get both roots with step-by-step solution using the quadratic formula."
-      canonicalPath="/differential-equation-calculator/calculators/quadratic-formula-calculator/"
+      canonicalPath="/calculators/quadratic-formula-calculator/"
       h1="Quadratic Formula Calculator"
       subtitle="Solve any quadratic equation ax² + bx + c = 0 using the quadratic formula with step-by-step solutions."
       exampleEquation="x² − 5x + 6 = 0"
@@ -96,10 +96,10 @@ const QuadraticFormulaCalculatorPage = () => {
         { question: "Can I use this for cubic or higher equations?", answer: "No. The quadratic formula only works for degree-2 polynomials. Cubic and quartic have their own (more complex) formulas." },
       ]}
       relatedLinks={[
-        { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
-        { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-        { label: "Quadratic Discriminant Example", href: "/differential-equation-calculator/examples/quadratic-discriminant" },
-        { label: "Undetermined Coefficients", href: "/differential-equation-calculator/methods/undetermined-coefficients" },
+        { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
+        { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+        { label: "Quadratic Discriminant Example", href: "/examples/quadratic-discriminant" },
+        { label: "Undetermined Coefficients", href: "/methods/undetermined-coefficients" },
       ]}
       calculatorInput={
         <div className="card-elevated p-6 sm:p-8">

@@ -4,7 +4,7 @@ const InterceptFormulaQuadraticPage = () => (
   <ExamplePageTemplate
     seoTitle="Intercept Formula Quadratic — Find x and y Intercepts"
     seoDescription="Learn how to find the x-intercepts and y-intercept of a quadratic function using the intercept formula. Worked example with step-by-step solution."
-    canonicalPath="/differential-equation-calculator/examples/intercept-formula-quadratic/"
+    canonicalPath="/examples/intercept-formula-quadratic/"
     h1="Intercept Formula for Quadratic Equations"
     subtitle="Find the x-intercepts and y-intercept of a quadratic function with a complete worked example."
     exampleEquation="f(x) = 2x² − 8x + 6"
@@ -59,11 +59,11 @@ const InterceptFormulaQuadraticPage = () => (
       { equation: "f(x) = 3x² − 12x", answer: "y-int: (0, 0), x-ints: (0, 0) and (4, 0)", note: "Factor: 3x(x − 4) = 0. The y-intercept IS an x-intercept here." },
     ]}
     relatedLinks={[
-      { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
-      { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
-      { label: "Quadratic Discriminant Example", href: "/differential-equation-calculator/examples/quadratic-discriminant" },
-      { label: "Domain and Range Calculator", href: "/differential-equation-calculator/calculators/domain-range-calculator" },
-      { label: "Find the Discriminant", href: "/differential-equation-calculator/examples/find-discriminant" },
+      { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
+      { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
+      { label: "Quadratic Discriminant Example", href: "/examples/quadratic-discriminant" },
+      { label: "Domain and Range Calculator", href: "/calculators/domain-range-calculator" },
+      { label: "Find the Discriminant", href: "/examples/find-discriminant" },
     ]}
   />
 );

@@ -143,7 +143,7 @@ const PageTemplate = ({
 
   // Dynamic internal links based on page type
   const dynamicCalculatorLinks = useMemo(() => {
-    const base = "/differential-equation-calculator/calculators/";
+    const base = "/calculators/";
     const all = [
       { label: "Quadratic Formula Calculator", href: `${base}quadratic-formula-calculator`, tags: ["algebra", "solve"] },
       { label: "Anti-Derivative Calculator", href: `${base}anti-derivative-calculator`, tags: ["integral", "calculus"] },
@@ -166,7 +166,7 @@ const PageTemplate = ({
   }, [h1, canonicalPath]);
 
   const dynamicLearnLinks = useMemo(() => {
-    const base = "/differential-equation-calculator/tutorials/";
+    const base = "/tutorials/";
     const all = [
       { label: "Separation of Variables", href: `${base}separation-of-variables`, tags: ["ode"] },
       { label: "Laplace Transform", href: `${base}laplace-transform`, tags: ["ode", "transform"] },

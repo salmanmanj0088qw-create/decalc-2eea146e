@@ -4,7 +4,7 @@ const LaplaceTransformTutorialPage = () => (
   <TutorialPageTemplate
     seoTitle="Laplace Transform — Method, Table & Examples"
     seoDescription="Learn the Laplace transform method for solving differential equations. Includes transform table, properties, inverse Laplace transforms, and worked examples."
-    canonicalPath="/differential-equation-calculator/tutorials/laplace-transform/"
+    canonicalPath="/tutorials/laplace-transform/"
     h1="Laplace Transform for Differential Equations"
     subtitle="Use the Laplace transform to convert differential equations into algebraic equations."
     exampleEquation="y'' + 3y' + 2y = 0,  y(0) = 1, y'(0) = 0"
@@ -55,9 +55,9 @@ const LaplaceTransformTutorialPage = () => (
       { question: "Can Laplace transforms solve PDEs?", answer: "Yes, for certain PDEs — especially those with one unbounded variable. Transform the PDE with respect to t (or x), solve the resulting ODE, then invert." },
     ]}
     relatedLinks={[
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "Initial Value Problem Solver", href: "/differential-equation-calculator/solvers/initial-value-problem-solver" },
-      { label: "Nonhomogeneous Equation Solver", href: "/differential-equation-calculator/solvers/nonhomogeneous-equation-solver" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+      { label: "Initial Value Problem Solver", href: "/solvers/initial-value-problem-solver" },
+      { label: "Nonhomogeneous Equation Solver", href: "/solvers/nonhomogeneous-equation-solver" },
       { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
     ]}
   />

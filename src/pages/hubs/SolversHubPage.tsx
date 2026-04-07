@@ -6,15 +6,15 @@ import { Wrench, ArrowRight } from "lucide-react";
 import { getPagesByType, getCanonicalPath } from "@/data/pageConfigs";
 
 const staticSolvers = [
-  { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver", desc: "Solve exact differential equations M(x,y)dx + N(x,y)dy = 0." },
-  { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver", desc: "Solve second-order linear ODEs with constant coefficients." },
-  { label: "Nonhomogeneous Equation Solver", href: "/differential-equation-calculator/solvers/nonhomogeneous-equation-solver", desc: "Find particular and general solutions for nonhomogeneous ODEs." },
-  { label: "General Solution Calculator", href: "/differential-equation-calculator/solvers/general-solution-calculator", desc: "Compute general solutions for linear differential equations." },
-  { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver", desc: "Solve first-order ordinary differential equations of all types." },
-  { label: "Reduction of Order Solver", href: "/differential-equation-calculator/solvers/reduction-of-order", desc: "Find a second solution using reduction of order technique." },
-  { label: "Systems of DE Solver", href: "/differential-equation-calculator/solvers/systems-of-differential-equations", desc: "Solve systems of differential equations simultaneously." },
-  { label: "Partial Differential Equation Solver", href: "/differential-equation-calculator/solvers/partial-differential-equation-solver", desc: "Solve PDEs using separation of variables and other methods." },
-  { label: "Initial Value Problem Solver", href: "/differential-equation-calculator/solvers/initial-value-problem-solver", desc: "Solve IVPs with given initial conditions for unique solutions." },
+  { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver", desc: "Solve exact differential equations M(x,y)dx + N(x,y)dy = 0." },
+  { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver", desc: "Solve second-order linear ODEs with constant coefficients." },
+  { label: "Nonhomogeneous Equation Solver", href: "/solvers/nonhomogeneous-equation-solver", desc: "Find particular and general solutions for nonhomogeneous ODEs." },
+  { label: "General Solution Calculator", href: "/solvers/general-solution-calculator", desc: "Compute general solutions for linear differential equations." },
+  { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver", desc: "Solve first-order ordinary differential equations of all types." },
+  { label: "Reduction of Order Solver", href: "/solvers/reduction-of-order", desc: "Find a second solution using reduction of order technique." },
+  { label: "Systems of DE Solver", href: "/solvers/systems-of-differential-equations", desc: "Solve systems of differential equations simultaneously." },
+  { label: "Partial Differential Equation Solver", href: "/solvers/partial-differential-equation-solver", desc: "Solve PDEs using separation of variables and other methods." },
+  { label: "Initial Value Problem Solver", href: "/solvers/initial-value-problem-solver", desc: "Solve IVPs with given initial conditions for unique solutions." },
 ];
 
 const SolversHubPage = () => {
@@ -36,7 +36,7 @@ const SolversHubPage = () => {
       <Helmet>
         <title>Differential Equation Solvers | Step-by-Step ODE & PDE Solvers</title>
         <meta name="description" content="Free online solvers for exact equations, second-order ODEs, nonhomogeneous equations, systems of DEs, PDEs, and initial value problems." />
-        <link rel="canonical" href="https://www.diffcalculator.com/differential-equation-calculator/solvers" />
+        <link rel="canonical" href="https://www.diffcalculator.com/solvers" />
       </Helmet>
       <SiteHeader />
       <main>

@@ -4,7 +4,7 @@ const PowerSeriesMethodPage = () => (
   <TutorialPageTemplate
     seoTitle="Power Series Method for Differential Equations — Tutorial"
     seoDescription="Learn the power series method for solving differential equations. Step-by-step tutorial showing how to find series solutions around ordinary and singular points."
-    canonicalPath="/differential-equation-calculator/methods/power-series-method/"
+    canonicalPath="/methods/power-series-method/"
     h1="Power Series Method for Differential Equations"
     subtitle="Solve ODEs by assuming a power series solution y = Σaₙxⁿ and finding recurrence relations."
     exampleEquation="y' = y,  y(0) = 1"
@@ -55,9 +55,9 @@ const PowerSeriesMethodPage = () => (
       { question: "When does a power series solution terminate?", answer: "When the recurrence relation produces aₙ = 0 for all n beyond some value. This happens for special parameter values and gives polynomial solutions." },
     ]}
     relatedLinks={[
-      { label: "Power Series Calculator", href: "/differential-equation-calculator/calculators/power-series-calculator" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "Reduction of Order", href: "/differential-equation-calculator/solvers/reduction-of-order" },
+      { label: "Power Series Calculator", href: "/calculators/power-series-calculator" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+      { label: "Reduction of Order", href: "/solvers/reduction-of-order" },
       { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
     ]}
   />

@@ -4,8 +4,8 @@
 import { PageConfig } from "../pageTypes";
 
 const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
-const odeSolverLink = { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" };
-const secondOrderLink = { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" };
+const odeSolverLink = { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" };
+const secondOrderLink = { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" };
 
 export const queryODEExpansionPages: PageConfig[] = [
   { slug: "solve-dy-dx-equals-x-squared", type: "solve", keywords: ["solve dy/dx = x^2"], seoTitle: "Solve dy/dx = x² — Instant Answer with Steps", seoDescription: "dy/dx = x² → y = x³/3 + C.", h1: "Solve dy/dx = x²", subtitle: "Instant answer: y = x³/3 + C", exampleEquation: "dy/dx = x²", exampleDescription: "Direct integration.", steps: [{ number: 1, title: "Integrate", content: "y = ∫x² dx = x³/3 + C.", result: "y = x³/3 + C" }], finalAnswer: "y = x³/3 + C", explanationTitle: "Direct Integration", explanationContent: "Simply integrate x² to get x³/3 + C.", faqItems: [{ question: "Solution?", answer: "y = x³/3 + C" }], relatedLinks: [odeSolverLink, mainCalcLink] },

@@ -6,7 +6,7 @@ const ExactEquationSolverPage = () => {
     <SolverPageTemplate
       seoTitle="Exact Equation Solver — Solve Exact ODEs Step by Step"
       seoDescription="Free exact differential equation solver. Enter an exact ODE and get a detailed step-by-step solution with the integrating process explained."
-      canonicalPath="/differential-equation-calculator/solvers/exact-equation-solver/"
+      canonicalPath="/solvers/exact-equation-solver/"
       h1="Exact Equation Solver"
       subtitle="Solve exact differential equations M dx + N dy = 0 by finding the potential function F(x,y) = C."
       exampleEquation="(2xy + 3)dx + (x² − 1)dy = 0"
@@ -58,9 +58,9 @@ const ExactEquationSolverPage = () => {
         { question: "Can exact equations be nonlinear?", answer: "Yes. Exactness does not require linearity. Many nonlinear equations like (y²+1)dx + 2xy dy = 0 are exact." },
       ]}
       relatedLinks={[
-        { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-        { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-        { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
+        { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+        { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+        { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       solverInput={

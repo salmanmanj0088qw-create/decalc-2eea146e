@@ -6,11 +6,11 @@ import { Search, ArrowRight } from "lucide-react";
 import { getPagesByType, getCanonicalPath } from "@/data/pageConfigs";
 
 const staticSolvePages = [
-  { label: "Integral of 1/x³", href: "/differential-equation-calculator/solve/integral-of-1-x-3", desc: "Step-by-step solution for ∫(1/x³)dx using the power rule." },
-  { label: "Quadratic Polynomial", href: "/differential-equation-calculator/solve/quadratic-polynomial", desc: "Understand and work with second-degree polynomial expressions." },
-  { label: "Second Degree Polynomial", href: "/differential-equation-calculator/solve/second-degree-polynomial", desc: "Properties and solutions of second-degree polynomials." },
-  { label: "Integral of 5/x", href: "/differential-equation-calculator/solve/integral-5-x", desc: "Solve ∫(5/x)dx step by step using logarithmic integration." },
-  { label: "Integral dx/x", href: "/differential-equation-calculator/solve/integral-dx-x", desc: "The fundamental integral ∫(1/x)dx = ln|x| + C explained." },
+  { label: "Integral of 1/x³", href: "/solve/integral-of-1-x-3", desc: "Step-by-step solution for ∫(1/x³)dx using the power rule." },
+  { label: "Quadratic Polynomial", href: "/solve/quadratic-polynomial", desc: "Understand and work with second-degree polynomial expressions." },
+  { label: "Second Degree Polynomial", href: "/solve/second-degree-polynomial", desc: "Properties and solutions of second-degree polynomials." },
+  { label: "Integral of 5/x", href: "/solve/integral-5-x", desc: "Solve ∫(5/x)dx step by step using logarithmic integration." },
+  { label: "Integral dx/x", href: "/solve/integral-dx-x", desc: "The fundamental integral ∫(1/x)dx = ln|x| + C explained." },
 ];
 
 const SolveHubPage = () => {
@@ -37,7 +37,7 @@ const SolveHubPage = () => {
       <Helmet>
         <title>Quick Solve — Instant Math Solutions | DE Calculator</title>
         <meta name="description" content="Get instant step-by-step solutions for specific derivatives, integrals, and equations. Quick solve pages for common math problems." />
-        <link rel="canonical" href="https://www.diffcalculator.com/differential-equation-calculator/solve" />
+        <link rel="canonical" href="https://www.diffcalculator.com/solve" />
       </Helmet>
       <SiteHeader />
       <main>

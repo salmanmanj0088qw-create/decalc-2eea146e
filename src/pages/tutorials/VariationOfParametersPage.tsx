@@ -4,7 +4,7 @@ const VariationOfParametersPage = () => (
   <TutorialPageTemplate
     seoTitle="Variation of Parameters — Method & Examples"
     seoDescription="Learn the method of variation of parameters for solving nonhomogeneous differential equations. Step-by-step tutorial with worked examples."
-    canonicalPath="/differential-equation-calculator/methods/variation-of-parameters/"
+    canonicalPath="/methods/variation-of-parameters/"
     h1="Variation of Parameters"
     subtitle="Solve nonhomogeneous ODEs using the variation of parameters method — more general than undetermined coefficients."
     exampleEquation="y'' + y = sec(x)"
@@ -56,9 +56,9 @@ const VariationOfParametersPage = () => (
       { question: "What is the Green's function?", answer: "G(x,t) = [y₁(t)y₂(x) − y₂(t)y₁(x)]/W(t) is the kernel that gives yp = ∫G(x,t)g(t)dt. It represents the response at x due to a unit impulse at t." },
     ]}
     relatedLinks={[
-      { label: "Undetermined Coefficients", href: "/differential-equation-calculator/methods/undetermined-coefficients" },
-      { label: "Nonhomogeneous Equation Solver", href: "/differential-equation-calculator/solvers/nonhomogeneous-equation-solver" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
+      { label: "Undetermined Coefficients", href: "/methods/undetermined-coefficients" },
+      { label: "Nonhomogeneous Equation Solver", href: "/solvers/nonhomogeneous-equation-solver" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
       { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
     ]}
   />

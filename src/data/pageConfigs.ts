@@ -59,9 +59,9 @@ export const calculatorPages: PageConfig[] = [
       { question: "Does the Laplace transform work for nonlinear DEs?", answer: "No. The Laplace transform is a linear operator, so it only works for linear DEs. Nonlinear DEs require other techniques like separation of variables, substitution, numerical methods, or phase plane analysis." },
     ],
     relatedLinks: [
-      { label: "Laplace Transform Tutorial", href: "/differential-equation-calculator/tutorials/laplace-transform" },
-      { label: "Initial Value Problem Solver", href: "/differential-equation-calculator/solvers/initial-value-problem-solver" },
-      { label: "Partial Fraction Decomposition", href: "/differential-equation-calculator/calculators/partial-fraction-calculator" },
+      { label: "Laplace Transform Tutorial", href: "/tutorials/laplace-transform" },
+      { label: "Initial Value Problem Solver", href: "/solvers/initial-value-problem-solver" },
+      { label: "Partial Fraction Decomposition", href: "/calculators/partial-fraction-calculator" },
       mainCalcLink,
     ],
   },
@@ -111,9 +111,9 @@ export const calculatorPages: PageConfig[] = [
       { question: "Can non-autonomous equations have equilibria?", answer: "Not in the constant-solution sense. For non-autonomous dy/dt = f(t,y), you look for steady states differently (e.g., periodic solutions or long-time limits). The autonomous case dy/dt = f(y) is special because constant solutions y = y* satisfy f(y*)=0." },
     ],
     relatedLinks: [
-      { label: "Slope Field Calculator", href: "/differential-equation-calculator/calculators/slope-field-calculator" },
-      { label: "Logistic Growth Equation", href: "/differential-equation-calculator/tutorials/logistic-growth-equation" },
-      { label: "Stability Analysis Tutorial", href: "/differential-equation-calculator/tutorials/stability-analysis-tutorial" },
+      { label: "Slope Field Calculator", href: "/calculators/slope-field-calculator" },
+      { label: "Logistic Growth Equation", href: "/tutorials/logistic-growth-equation" },
+      { label: "Stability Analysis Tutorial", href: "/tutorials/stability-analysis-tutorial" },
       mainCalcLink,
     ],
   },
@@ -142,8 +142,8 @@ export const calculatorPages: PageConfig[] = [
       { question: "What if the equation is not exact?", answer: "You may be able to find an integrating factor that makes it exact." },
     ],
     relatedLinks: [
-      { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver" },
-      { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
+      { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
+      { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
       mainCalcLink,
     ],
   },
@@ -169,8 +169,8 @@ export const calculatorPages: PageConfig[] = [
       { question: "What makes a DE autonomous?", answer: "The right-hand side depends only on y, not explicitly on t. For example, dy/dt = y² - 1 is autonomous, but dy/dt = ty is not." },
     ],
     relatedLinks: [
-      { label: "Equilibrium Solution Calculator", href: "/differential-equation-calculator/calculators/equilibrium-solution-calculator" },
-      { label: "Slope Field Calculator", href: "/differential-equation-calculator/calculators/slope-field-calculator" },
+      { label: "Equilibrium Solution Calculator", href: "/calculators/equilibrium-solution-calculator" },
+      { label: "Slope Field Calculator", href: "/calculators/slope-field-calculator" },
       mainCalcLink,
     ],
   },
@@ -202,7 +202,7 @@ export const solverPages: PageConfig[] = [
       { question: "What are singular solutions in separable equations?", answer: "When you divide by g(y), you lose solutions where g(y₀) = 0. These constant solutions should be checked separately." },
     ],
     relatedLinks: [
-      { label: "Separation of Variables Method", href: "/differential-equation-calculator/methods/separation-of-variables" },
+      { label: "Separation of Variables Method", href: "/methods/separation-of-variables" },
       mainCalcLink,
     ],
   },
@@ -228,7 +228,7 @@ export const solverPages: PageConfig[] = [
       { question: "Does the integrating factor method always work?", answer: "Yes, for any first-order linear ODE. The only challenge is computing the integrals ∫P(x)dx and ∫μQ(x)dx." },
     ],
     relatedLinks: [
-      { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
+      { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
       mainCalcLink,
     ],
   },
@@ -254,7 +254,7 @@ export const solverPages: PageConfig[] = [
       { question: "What if the characteristic equation has degree 3 or higher?", answer: "The same principle applies. Find all roots (possibly using numerical methods) and build the solution from the corresponding exponential/oscillatory terms." },
     ],
     relatedLinks: [
-      { label: "Characteristic Equation Calculator", href: "/differential-equation-calculator/calculators/characteristic-equation-calculator" },
+      { label: "Characteristic Equation Calculator", href: "/calculators/characteristic-equation-calculator" },
       mainCalcLink,
     ],
   },
@@ -281,8 +281,8 @@ export const solverPages: PageConfig[] = [
       { question: "How many initial conditions does a third-order ODE need?", answer: "Three: typically y(x₀), y'(x₀), and y''(x₀)." },
     ],
     relatedLinks: [
-      { label: "Characteristic Equation Calculator", href: "/differential-equation-calculator/calculators/characteristic-equation-calculator" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
+      { label: "Characteristic Equation Calculator", href: "/calculators/characteristic-equation-calculator" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
       mainCalcLink,
     ],
   },
@@ -313,8 +313,8 @@ export const examplePages: PageConfig[] = [
       { question: "Why is there a constant C?", answer: "Antiderivatives are only determined up to a constant. Each value of C gives a different solution curve." },
     ],
     relatedLinks: [
-      { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
-      { label: "Introduction to DEs", href: "/differential-equation-calculator/tutorials/introduction-to-differential-equations" },
+      { label: "Anti-Derivative Calculator", href: "/calculators/anti-derivative-calculator" },
+      { label: "Introduction to DEs", href: "/tutorials/introduction-to-differential-equations" },
       mainCalcLink,
     ],
   },
@@ -340,7 +340,7 @@ export const examplePages: PageConfig[] = [
       { question: "How is half-life related to the decay constant?", answer: "t₁/₂ = ln(2)/λ ≈ 0.693/λ." },
     ],
     relatedLinks: [
-      { label: "Separable Equation Calculator", href: "/differential-equation-calculator/calculators/separable-equation-calculator" },
+      { label: "Separable Equation Calculator", href: "/calculators/separable-equation-calculator" },
       mainCalcLink,
     ],
   },
@@ -366,8 +366,8 @@ export const examplePages: PageConfig[] = [
       { question: "What is the time constant?", answer: "τ = L/R. After one time constant, the current reaches about 63.2% of its final value." },
     ],
     relatedLinks: [
-      { label: "Linear ODE Calculator", href: "/differential-equation-calculator/calculators/linear-ode-calculator" },
-      { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
+      { label: "Linear ODE Calculator", href: "/calculators/linear-ode-calculator" },
+      { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
       mainCalcLink,
     ],
   },
@@ -393,7 +393,7 @@ export const examplePages: PageConfig[] = [
       { question: "What is the time constant of an RC circuit?", answer: "τ = RC. After τ seconds, the capacitor is about 63.2% charged." },
     ],
     relatedLinks: [
-      { label: "RL Circuit DE Example", href: "/differential-equation-calculator/examples/rl-circuit-differential-equation" },
+      { label: "RL Circuit DE Example", href: "/examples/rl-circuit-differential-equation" },
       mainCalcLink,
     ],
   },
@@ -419,7 +419,7 @@ export const examplePages: PageConfig[] = [
       { question: "What if the volume changes?", answer: "If inflow ≠ outflow, the volume V(t) changes with time. Replace the constant volume with V(t) = V₀ + (rate_in - rate_out)·t in the ODE." },
     ],
     relatedLinks: [
-      { label: "Linear ODE Calculator", href: "/differential-equation-calculator/calculators/linear-ode-calculator" },
+      { label: "Linear ODE Calculator", href: "/calculators/linear-ode-calculator" },
       mainCalcLink,
     ],
   },
@@ -447,8 +447,8 @@ export const examplePages: PageConfig[] = [
       { question: "At what population does the growth rate peak?", answer: "At P = K/2 = 50. This is the inflection point of the logistic curve." },
     ],
     relatedLinks: [
-      { label: "Logistic Growth Tutorial", href: "/differential-equation-calculator/tutorials/logistic-growth-equation" },
-      { label: "Population Growth DE", href: "/differential-equation-calculator/tutorials/population-growth-differential-equation" },
+      { label: "Logistic Growth Tutorial", href: "/tutorials/logistic-growth-equation" },
+      { label: "Population Growth DE", href: "/tutorials/population-growth-differential-equation" },
       mainCalcLink,
     ],
   },
@@ -475,7 +475,7 @@ export const examplePages: PageConfig[] = [
       { question: "What is the domain of the solution?", answer: "The solution y = (1+x)/(1-x) has a vertical asymptote at x = 1, so the domain is x < 1." },
     ],
     relatedLinks: [
-      { label: "Separable Equation Calculator", href: "/differential-equation-calculator/calculators/separable-equation-calculator" },
+      { label: "Separable Equation Calculator", href: "/calculators/separable-equation-calculator" },
       mainCalcLink,
     ],
   },
@@ -501,8 +501,8 @@ export const examplePages: PageConfig[] = [
       { question: "Why use Laplace over other methods?", answer: "Laplace handles initial conditions directly, works well with piecewise/discontinuous forcing, and avoids solving homogeneous + particular solutions separately." },
     ],
     relatedLinks: [
-      { label: "Laplace Transform Calculator", href: "/differential-equation-calculator/calculators/laplace-transform-calculator" },
-      { label: "Laplace Transform Tutorial", href: "/differential-equation-calculator/tutorials/laplace-transform" },
+      { label: "Laplace Transform Calculator", href: "/calculators/laplace-transform-calculator" },
+      { label: "Laplace Transform Tutorial", href: "/tutorials/laplace-transform" },
       mainCalcLink,
     ],
   },
@@ -528,7 +528,7 @@ export const examplePages: PageConfig[] = [
       { question: "Can the Wronskian be negative?", answer: "Yes. The sign doesn't matter; only whether it's zero or nonzero determines independence." },
     ],
     relatedLinks: [
-      { label: "Wronskian Calculator", href: "/differential-equation-calculator/calculators/wronskian-calculator" },
+      { label: "Wronskian Calculator", href: "/calculators/wronskian-calculator" },
       mainCalcLink,
     ],
   },
@@ -554,7 +554,7 @@ export const examplePages: PageConfig[] = [
       { question: "How accurate is Euler's method?", answer: "The global error is O(h). Halving h roughly halves the error. For better accuracy, use improved Euler or Runge-Kutta methods." },
     ],
     relatedLinks: [
-      { label: "Euler Method Calculator", href: "/differential-equation-calculator/calculators/improved-euler-method-calculator" },
+      { label: "Euler Method Calculator", href: "/calculators/improved-euler-method-calculator" },
       mainCalcLink,
     ],
   },
@@ -585,7 +585,7 @@ export const solvePages: PageConfig[] = [
       { question: "What is the derivative of e^(ax)?", answer: "d/dx[e^(ax)] = a·e^(ax) by the chain rule." },
     ],
     relatedLinks: [
-      { label: "Chain Rule Calculator", href: "/differential-equation-calculator/calculators/chain-rule-derivative-calculator" },
+      { label: "Chain Rule Calculator", href: "/calculators/chain-rule-derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -611,8 +611,8 @@ export const solvePages: PageConfig[] = [
       { question: "How does this relate to differential equations?", answer: "The characteristic equation of ay'' + by' + cy = 0 is ar² + br + c = 0." },
     ],
     relatedLinks: [
-      { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
-      { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
+      { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
+      { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
       mainCalcLink,
     ],
   },
@@ -636,7 +636,7 @@ export const solvePages: PageConfig[] = [
       { question: "What is the derivative of x³?", answer: "d/dx[x³] = 3x² by the power rule." },
     ],
     relatedLinks: [
-      { label: "Chain Rule Calculator", href: "/differential-equation-calculator/calculators/chain-rule-derivative-calculator" },
+      { label: "Chain Rule Calculator", href: "/calculators/chain-rule-derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -661,7 +661,7 @@ export const solvePages: PageConfig[] = [
       { question: "What is d/dx[cos(ax)]?", answer: "d/dx[cos(ax)] = -a·sin(ax) by the chain rule." },
     ],
     relatedLinks: [
-      { label: "Chain Rule Calculator", href: "/differential-equation-calculator/calculators/chain-rule-derivative-calculator" },
+      { label: "Chain Rule Calculator", href: "/calculators/chain-rule-derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -685,7 +685,7 @@ export const solvePages: PageConfig[] = [
       { question: "What is d/dx[e^(3x²)]?", answer: "d/dx[e^(3x²)] = 6x·e^(3x²) by the chain rule." },
     ],
     relatedLinks: [
-      { label: "Chain Rule Calculator", href: "/differential-equation-calculator/calculators/chain-rule-derivative-calculator" },
+      { label: "Chain Rule Calculator", href: "/calculators/chain-rule-derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -709,7 +709,7 @@ export const solvePages: PageConfig[] = [
       { question: "What is d/dx[sec(x)]?", answer: "d/dx[sec(x)] = sec(x)tan(x)." },
     ],
     relatedLinks: [
-      { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
+      { label: "Anti-Derivative Calculator", href: "/calculators/anti-derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -742,7 +742,7 @@ export const tutorialPages: PageConfig[] = [
       { question: "Can the degree be undefined?", answer: "Yes, if the equation involves non-polynomial expressions of derivatives (e.g., sin(y'))." },
     ],
     relatedLinks: [
-      { label: "Introduction to DEs", href: "/differential-equation-calculator/tutorials/introduction-to-differential-equations" },
+      { label: "Introduction to DEs", href: "/tutorials/introduction-to-differential-equations" },
       mainCalcLink,
     ],
   },
@@ -767,7 +767,7 @@ export const tutorialPages: PageConfig[] = [
       { question: "Is y' + xy = x² linear?", answer: "Yes. y and y' appear to the first power only. The coefficient x and forcing function x² are functions of x, which is allowed." },
     ],
     relatedLinks: [
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       mainCalcLink,
     ],
   },
@@ -793,8 +793,8 @@ export const tutorialPages: PageConfig[] = [
       { question: "What happens when uniqueness fails?", answer: "Multiple solutions pass through the same initial point. This occurs at points where ∂f/∂y is discontinuous or undefined." },
     ],
     relatedLinks: [
-      { label: "Initial Value Problem Solver", href: "/differential-equation-calculator/solvers/initial-value-problem-solver" },
-      { label: "Introduction to DEs", href: "/differential-equation-calculator/tutorials/introduction-to-differential-equations" },
+      { label: "Initial Value Problem Solver", href: "/solvers/initial-value-problem-solver" },
+      { label: "Introduction to DEs", href: "/tutorials/introduction-to-differential-equations" },
       mainCalcLink,
     ],
   },
@@ -820,8 +820,8 @@ export const tutorialPages: PageConfig[] = [
       { question: "What is a saddle point?", answer: "An equilibrium with one positive and one negative eigenvalue. Solutions approach along one direction and recede along the other." },
     ],
     relatedLinks: [
-      { label: "Systems of DE Solver", href: "/differential-equation-calculator/solvers/systems-of-differential-equations" },
-      { label: "Equilibrium Calculator", href: "/differential-equation-calculator/calculators/equilibrium-solution-calculator" },
+      { label: "Systems of DE Solver", href: "/solvers/systems-of-differential-equations" },
+      { label: "Equilibrium Calculator", href: "/calculators/equilibrium-solution-calculator" },
       mainCalcLink,
     ],
   },
@@ -855,7 +855,7 @@ export const methodPages: PageConfig[] = [
       { question: "How does RK4 compare to Euler's method?", answer: "RK4 has global error O(h⁴) vs O(h) for Euler. With h=0.1, RK4 is roughly 1000× more accurate." },
     ],
     relatedLinks: [
-      { label: "Euler Method Calculator", href: "/differential-equation-calculator/calculators/improved-euler-method-calculator" },
+      { label: "Euler Method Calculator", href: "/calculators/improved-euler-method-calculator" },
       mainCalcLink,
     ],
   },
@@ -881,7 +881,7 @@ export const methodPages: PageConfig[] = [
       { question: "Can integrating factors be used for nonlinear equations?", answer: "Sometimes. Certain nonlinear equations can be made exact by multiplying by a suitable function, but there's no general formula." },
     ],
     relatedLinks: [
-      { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
+      { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
       mainCalcLink,
     ],
   },

@@ -8,10 +8,10 @@ import { getCanonicalPath } from "@/data/pageTypes";
 
 const navLinks = [
   { label: "Home", href: "/differential-equation-calculator", icon: Home },
-  { label: "Calculators", href: "/differential-equation-calculator/calculators" },
-  { label: "Solvers", href: "/differential-equation-calculator/solvers" },
-  { label: "Examples", href: "/differential-equation-calculator/examples" },
-  { label: "Tutorials", href: "/differential-equation-calculator/tutorials" },
+  { label: "Calculators", href: "/calculators" },
+  { label: "Solvers", href: "/solvers" },
+  { label: "Examples", href: "/examples" },
+  { label: "Tutorials", href: "/tutorials" },
 ];
 
 function useTheme() {

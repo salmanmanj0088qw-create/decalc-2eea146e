@@ -6,7 +6,7 @@ const AntiDerivativeCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Antiderivative Calculator — Find Integrals Step by Step"
       seoDescription="Free antiderivative calculator. Enter any function and get the indefinite integral with step-by-step solution using power rule, substitution, and more."
-      canonicalPath="/differential-equation-calculator/calculators/anti-derivative-calculator/"
+      canonicalPath="/calculators/anti-derivative-calculator/"
       h1="Antiderivative Calculator"
       subtitle="Find the antiderivative (indefinite integral) of any function with detailed steps."
       exampleEquation="∫ (3x² + 2x − 5) dx"
@@ -58,9 +58,9 @@ const AntiDerivativeCalculatorPage = () => {
         { question: "How are antiderivatives used in differential equations?", answer: "Solving separable ODEs requires integrating both sides. The antiderivative of the right side gives the explicit solution. Integration techniques like substitution and partial fractions are essential DE-solving skills." },
       ]}
       relatedLinks={[
-        { label: "U-Substitution Calculator", href: "/differential-equation-calculator/calculators/u-substitution-calculator" },
-        { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-        { label: "Integral of 1/x³", href: "/differential-equation-calculator/solve/integral-of-1-x-3" },
+        { label: "U-Substitution Calculator", href: "/calculators/u-substitution-calculator" },
+        { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+        { label: "Integral of 1/x³", href: "/solve/integral-of-1-x-3" },
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={

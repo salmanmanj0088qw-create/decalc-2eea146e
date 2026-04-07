@@ -6,7 +6,7 @@ const NonhomogeneousEquationSolverPage = () => {
     <SolverPageTemplate
       seoTitle="Nonhomogeneous Differential Equation Solver — Step by Step"
       seoDescription="Free nonhomogeneous differential equation solver. Find particular and general solutions using undetermined coefficients or variation of parameters."
-      canonicalPath="/differential-equation-calculator/solvers/nonhomogeneous-equation-solver/"
+      canonicalPath="/solvers/nonhomogeneous-equation-solver/"
       h1="Nonhomogeneous Differential Equation Solver"
       subtitle="Solve nonhomogeneous ODEs of the form y'' + by' + cy = g(x) with detailed step-by-step solutions."
       exampleEquation="y'' − 3y' + 2y = 4eˣ"
@@ -61,9 +61,9 @@ const NonhomogeneousEquationSolverPage = () => {
         { question: "What is resonance in differential equations?", answer: "Resonance occurs when the forcing frequency matches a natural frequency of the system. Mathematically, this means g(x) contains terms that are solutions of the homogeneous equation, requiring modification of the particular solution guess." },
       ]}
       relatedLinks={[
-        { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-        { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-        { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
+        { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+        { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+        { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       solverInput={

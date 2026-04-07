@@ -4,7 +4,7 @@ const SlopeFieldsTutorialPage = () => (
   <TutorialPageTemplate
     seoTitle="Slope Fields — How to Sketch & Interpret Direction Fields"
     seoDescription="Learn how to sketch and interpret slope fields (direction fields) for first-order ODEs. Step-by-step tutorial with examples for AP Calculus."
-    canonicalPath="/differential-equation-calculator/tutorials/slope-fields/"
+    canonicalPath="/tutorials/slope-fields/"
     h1="Slope Fields Tutorial"
     subtitle="Learn how to sketch, read, and interpret slope fields for first-order differential equations."
     exampleEquation="dy/dx = x − y"
@@ -56,9 +56,9 @@ const SlopeFieldsTutorialPage = () => (
       { question: "How are slope fields tested on AP Calculus exams?", answer: "Common question types: match a slope field to its equation, sketch a solution curve through a given point, determine qualitative behavior (increasing/decreasing) from the field." },
     ]}
     relatedLinks={[
-      { label: "Slope Field Calculator", href: "/differential-equation-calculator/calculators/slope-field-calculator" },
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-      { label: "Orthogonal Trajectories", href: "/differential-equation-calculator/tutorials/orthogonal-trajectories" },
+      { label: "Slope Field Calculator", href: "/calculators/slope-field-calculator" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+      { label: "Orthogonal Trajectories", href: "/tutorials/orthogonal-trajectories" },
       { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
     ]}
   />

@@ -6,7 +6,7 @@ const ChainRuleCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Chain Rule Derivative Calculator — Step-by-Step Solutions"
       seoDescription="Free chain rule calculator. Differentiate composite functions step by step using the chain rule. Enter f(g(x)) and get the derivative instantly."
-      canonicalPath="/differential-equation-calculator/calculators/chain-rule-derivative-calculator/"
+      canonicalPath="/calculators/chain-rule-derivative-calculator/"
       h1="Chain Rule Derivative Calculator"
       subtitle="Differentiate composite functions using the chain rule: d/dx[f(g(x))] = f'(g(x))·g'(x)."
       exampleEquation="d/dx [sin(x²)]"
@@ -57,9 +57,9 @@ const ChainRuleCalculatorPage = () => {
         { question: "What is the multivariable chain rule?", answer: "For z = f(x(t), y(t)), dz/dt = (∂f/∂x)(dx/dt) + (∂f/∂y)(dy/dt). It extends the single-variable chain rule to functions of multiple intermediate variables." },
       ]}
       relatedLinks={[
-        { label: "Implicit Differentiation Calculator", href: "/differential-equation-calculator/calculators/implicit-differentiation-calculator" },
-        { label: "Quotient Rule Calculator", href: "/differential-equation-calculator/calculators/quotient-rule-calculator" },
-        { label: "Partial Derivative Calculator", href: "/differential-equation-calculator/calculators/partial-derivative-calculator" },
+        { label: "Implicit Differentiation Calculator", href: "/calculators/implicit-differentiation-calculator" },
+        { label: "Quotient Rule Calculator", href: "/calculators/quotient-rule-calculator" },
+        { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={

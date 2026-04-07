@@ -4,7 +4,7 @@ const IntroductionToDEPage = () => (
   <TutorialPageTemplate
     seoTitle="Introduction to Differential Equations — Basics & Classification"
     seoDescription="A beginner-friendly introduction to differential equations. Learn what ODEs and PDEs are, their classification by order, linearity, and solution methods."
-    canonicalPath="/differential-equation-calculator/tutorials/introduction-to-differential-equations/"
+    canonicalPath="/tutorials/introduction-to-differential-equations/"
     h1="Introduction to Differential Equations"
     subtitle="A comprehensive beginner's guide to differential equations: what they are, why they matter, and how to classify them."
     exampleEquation="dy/dx = 2x → y = x² + C"
@@ -55,9 +55,9 @@ const IntroductionToDEPage = () => (
       { question: "What are the main methods for solving DEs?", answer: "Separation of variables, integrating factors, exact equations, undetermined coefficients, variation of parameters, Laplace transforms, power series, and numerical methods." },
     ]}
     relatedLinks={[
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "Separation of Variables", href: "/differential-equation-calculator/methods/separation-of-variables" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+      { label: "Separation of Variables", href: "/methods/separation-of-variables" },
       { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
     ]}
   />

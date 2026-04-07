@@ -30,7 +30,7 @@ const DiscriminantCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Discriminant Calculator — Find b²-4ac Step by Step"
       seoDescription="Free discriminant calculator. Enter coefficients a, b, c to compute b²-4ac and determine root nature. Step-by-step solution."
-      canonicalPath="/differential-equation-calculator/calculators/discriminant-calculator/"
+      canonicalPath="/calculators/discriminant-calculator/"
       h1="Discriminant Calculator"
       subtitle="Calculate the discriminant (b²−4ac) of any quadratic equation and determine the nature of its roots instantly."
       exampleEquation="2x² + 5x − 3 = 0"
@@ -75,9 +75,9 @@ const DiscriminantCalculatorPage = () => {
         { question: "Does the discriminant work for cubics?", answer: "Yes, but the formula is more complex: Δ = 18abcd − 4b³d + b²c² − 4ac³ − 27a²d² for ax³ + bx² + cx + d." },
       ]}
       relatedLinks={[
-        { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
-        { label: "Find the Discriminant (Example)", href: "/differential-equation-calculator/examples/find-discriminant" },
-        { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
+        { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
+        { label: "Find the Discriminant (Example)", href: "/examples/find-discriminant" },
+        { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
       ]}
       calculatorInput={
         <div className="card-elevated p-6 sm:p-8">

@@ -6,7 +6,7 @@ const SlopeFieldCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Slope Field Calculator — Graph Direction Fields Online"
       seoDescription="Free slope field calculator and generator. Visualize the direction field for any first-order ODE dy/dx = f(x,y) and understand solution behavior."
-      canonicalPath="/differential-equation-calculator/calculators/slope-field-calculator/"
+      canonicalPath="/calculators/slope-field-calculator/"
       h1="Slope Field Calculator"
       subtitle="Generate and visualize slope fields (direction fields) for first-order differential equations."
       exampleEquation="dy/dx = x + y"
@@ -56,9 +56,9 @@ const SlopeFieldCalculatorPage = () => {
         { question: "What is an autonomous slope field?", answer: "When dy/dx = g(y) depends only on y, the slope field has horizontal symmetry — slopes are the same along any horizontal line. This simplifies analysis significantly." },
       ]}
       relatedLinks={[
-        { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-        { label: "Slope Fields Tutorial", href: "/differential-equation-calculator/tutorials/slope-fields" },
-        { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver" },
+        { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+        { label: "Slope Fields Tutorial", href: "/tutorials/slope-fields" },
+        { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={

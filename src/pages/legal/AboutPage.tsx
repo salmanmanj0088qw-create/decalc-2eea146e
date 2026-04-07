@@ -9,7 +9,7 @@ const AboutPage = () => {
       <Helmet>
         <title>About Us — DiffCalc</title>
         <meta name="description" content="Learn about DiffCalc — a free online platform offering 500+ math calculators, equation solvers, and step-by-step tutorials for students and educators." />
-        <link rel="canonical" href="https://diffcalc.com/differential-equation-calculator/about" />
+        <link rel="canonical" href="https://diffcalc.com/about" />
       </Helmet>
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader />

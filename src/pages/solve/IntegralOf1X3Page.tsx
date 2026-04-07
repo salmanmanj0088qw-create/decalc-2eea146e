@@ -4,7 +4,7 @@ const IntegralOf1X3Page = () => (
   <ProgrammaticSolverTemplate
     seoTitle="Integral of 1/x³ — Step-by-Step Solution"
     seoDescription="Find the integral of 1/x³ (or x⁻³) with a detailed step-by-step solution. Learn the power rule for integration applied to negative exponents."
-    canonicalPath="/differential-equation-calculator/solve/integral-of-1-x-3/"
+    canonicalPath="/solve/integral-of-1-x-3/"
     h1="Integral of 1/x³"
     subtitle="Evaluate ∫(1/x³)dx step by step using the power rule for integration."
     exampleEquation="∫ (1/x³) dx = ∫ x⁻³ dx"
@@ -57,11 +57,11 @@ const IntegralOf1X3Page = () => (
       { equation: "∫ (7/x³) dx", answer: "−7/(2x²) + C", note: "Factor out the constant 7: 7·∫x⁻³dx = 7·(−1/(2x²))." },
     ]}
     relatedLinks={[
-      { label: "Integral of dx/x", href: "/differential-equation-calculator/solve/integral-dx-x" },
-      { label: "Integral of 5/x", href: "/differential-equation-calculator/solve/integral-5-x" },
-      { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
-      { label: "U-Substitution Calculator", href: "/differential-equation-calculator/calculators/u-substitution-calculator" },
-      { label: "Power Series Calculator", href: "/differential-equation-calculator/calculators/power-series-calculator" },
+      { label: "Integral of dx/x", href: "/solve/integral-dx-x" },
+      { label: "Integral of 5/x", href: "/solve/integral-5-x" },
+      { label: "Anti-Derivative Calculator", href: "/calculators/anti-derivative-calculator" },
+      { label: "U-Substitution Calculator", href: "/calculators/u-substitution-calculator" },
+      { label: "Power Series Calculator", href: "/calculators/power-series-calculator" },
     ]}
   />
 );

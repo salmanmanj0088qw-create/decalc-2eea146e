@@ -6,7 +6,7 @@ const SystemsOfDESolverPage = () => {
     <SolverPageTemplate
       seoTitle="Systems of Differential Equations Solver — Step by Step"
       seoDescription="Free systems of differential equations solver. Solve systems of ODEs using eigenvalues and eigenvectors with step-by-step solutions."
-      canonicalPath="/differential-equation-calculator/solvers/systems-of-differential-equations/"
+      canonicalPath="/solvers/systems-of-differential-equations/"
       h1="Systems of Differential Equations Solver"
       subtitle="Solve systems of linear ODEs using eigenvalues, eigenvectors, and matrix methods."
       exampleEquation="x' = 3x − y,  y' = x + y"
@@ -58,9 +58,9 @@ const SystemsOfDESolverPage = () => {
         { question: "How do you convert a higher-order ODE to a system?", answer: "Introduce new variables: let x₁ = y, x₂ = y', etc. Then y'' + py' + qy = 0 becomes x₁' = x₂, x₂' = −qx₁ − px₂ — a first-order system." },
       ]}
       relatedLinks={[
-        { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-        { label: "General Solution Calculator", href: "/differential-equation-calculator/solvers/general-solution-calculator" },
-        { label: "Nonhomogeneous Equation Solver", href: "/differential-equation-calculator/solvers/nonhomogeneous-equation-solver" },
+        { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+        { label: "General Solution Calculator", href: "/solvers/general-solution-calculator" },
+        { label: "Nonhomogeneous Equation Solver", href: "/solvers/nonhomogeneous-equation-solver" },
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       solverInput={

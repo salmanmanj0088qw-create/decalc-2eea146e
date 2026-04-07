@@ -4,7 +4,7 @@ const QuadraticDiscriminantExamplePage = () => (
   <ExamplePageTemplate
     seoTitle="Quadratic Discriminant Example — Find Discriminant Step by Step"
     seoDescription="Worked example: find the discriminant of a quadratic equation using the formula b²-4ac. Full step-by-step solution with explanation."
-    canonicalPath="/differential-equation-calculator/examples/quadratic-discriminant/"
+    canonicalPath="/examples/quadratic-discriminant/"
     h1="Quadratic Formula Discriminant — Worked Example"
     subtitle="Learn how to find and interpret the discriminant of a quadratic equation with this detailed worked example."
     exampleEquation="3x² − 6x + 2 = 0"
@@ -59,11 +59,11 @@ const QuadraticDiscriminantExamplePage = () => (
       { equation: "5x² − 2x − 1 = 0", answer: "Δ = 4 + 20 = 24 → Irrational roots (2 ± 2√6)/10", note: "Δ = 24 is not a perfect square: simplify √24 = 2√6." },
     ]}
     relatedLinks={[
-      { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
-      { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "b²−4ac Explained", href: "/differential-equation-calculator/examples/b2-4ac-discriminant" },
-      { label: "Find the Discriminant", href: "/differential-equation-calculator/examples/find-discriminant" },
+      { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
+      { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+      { label: "b²−4ac Explained", href: "/examples/b2-4ac-discriminant" },
+      { label: "Find the Discriminant", href: "/examples/find-discriminant" },
     ]}
   />
 );

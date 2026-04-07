@@ -6,7 +6,7 @@ const PolynomialExpansionCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Polynomial Expansion Calculator — Expand Expressions Step by Step"
       seoDescription="Free polynomial expansion calculator. Expand expressions like (x+a)ⁿ using the binomial theorem or FOIL method with step-by-step solutions."
-      canonicalPath="/differential-equation-calculator/calculators/polynomial-expansion-calculator/"
+      canonicalPath="/calculators/polynomial-expansion-calculator/"
       h1="Polynomial Expansion Calculator"
       subtitle="Expand polynomial expressions using the binomial theorem, FOIL, and distribution."
       exampleEquation="(x + 3)⁴"
@@ -50,9 +50,9 @@ const PolynomialExpansionCalculatorPage = () => {
         { question: "How is polynomial expansion used in differential equations?", answer: "Power series solutions expand y = Σaₙxⁿ and require multiplying series together. The Cauchy product handles this systematically." },
       ]}
       relatedLinks={[
-        { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
-        { label: "Power Series Calculator", href: "/differential-equation-calculator/calculators/power-series-calculator" },
-        { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
+        { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
+        { label: "Power Series Calculator", href: "/calculators/power-series-calculator" },
+        { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       calculatorInput={

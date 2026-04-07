@@ -4,7 +4,7 @@ const IntegralDxXPage = () => (
   <ProgrammaticSolverTemplate
     seoTitle="Integral of dx/x — Step-by-Step Solution"
     seoDescription="Find the integral of dx/x. Step-by-step solution showing why ∫dx/x = ln|x| + C using the fundamental logarithm rule."
-    canonicalPath="/differential-equation-calculator/solve/integral-dx-x/"
+    canonicalPath="/solve/integral-dx-x/"
     h1="Integral of dx/x"
     subtitle="Evaluate ∫(dx/x) = ∫(1/x)dx using the natural logarithm rule."
     exampleEquation="∫ dx/x"
@@ -56,11 +56,11 @@ const IntegralDxXPage = () => (
       { equation: "∫₂⁸ (1/x) dx", answer: "ln(8) − ln(2) = ln(4) = 2·ln(2) ≈ 1.386", note: "Use logarithm properties: ln(8/2) = ln(4)." },
     ]}
     relatedLinks={[
-      { label: "Integral of 5/x", href: "/differential-equation-calculator/solve/integral-5-x" },
-      { label: "Integral of 1/x³", href: "/differential-equation-calculator/solve/integral-of-1-x-3" },
-      { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
-      { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-      { label: "Separation of Variables Tutorial", href: "/differential-equation-calculator/tutorials/separation-of-variables" },
+      { label: "Integral of 5/x", href: "/solve/integral-5-x" },
+      { label: "Integral of 1/x³", href: "/solve/integral-of-1-x-3" },
+      { label: "Anti-Derivative Calculator", href: "/calculators/anti-derivative-calculator" },
+      { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+      { label: "Separation of Variables Tutorial", href: "/tutorials/separation-of-variables" },
     ]}
   />
 );

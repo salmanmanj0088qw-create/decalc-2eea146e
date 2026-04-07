@@ -4,7 +4,7 @@ const PopulationGrowthDEPage = () => (
   <TutorialPageTemplate
     seoTitle="Population Growth Differential Equation — Exponential & Logistic Models"
     seoDescription="Learn how differential equations model population growth. Compare exponential and logistic models with worked examples and real-world applications."
-    canonicalPath="/differential-equation-calculator/tutorials/population-growth-differential-equation/"
+    canonicalPath="/tutorials/population-growth-differential-equation/"
     h1="Population Growth Differential Equation"
     subtitle="Model population dynamics using exponential and logistic differential equations."
     exampleEquation="dP/dt = 0.03P,  P(0) = 1000"
@@ -55,9 +55,9 @@ const PopulationGrowthDEPage = () => (
       { question: "Can population models predict the future accurately?", answer: "Models provide qualitative insight and short-term forecasts, but long-term predictions depend heavily on parameter estimates and model assumptions. Stochastic models capture uncertainty." },
     ]}
     relatedLinks={[
-      { label: "Logistic Growth Equation", href: "/differential-equation-calculator/tutorials/logistic-growth-equation" },
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-      { label: "Systems of Differential Equations", href: "/differential-equation-calculator/solvers/systems-of-differential-equations" },
+      { label: "Logistic Growth Equation", href: "/tutorials/logistic-growth-equation" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+      { label: "Systems of Differential Equations", href: "/solvers/systems-of-differential-equations" },
       { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
     ]}
   />

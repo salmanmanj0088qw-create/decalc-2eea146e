@@ -8,7 +8,7 @@ const PrivacyPolicyPage = () => {
       <Helmet>
         <title>Privacy Policy — DiffCalc</title>
         <meta name="description" content="DiffCalc privacy policy. Learn how we collect, use, and protect your information when you use our math calculators and solvers." />
-        <link rel="canonical" href="https://diffcalc.com/differential-equation-calculator/privacy-policy" />
+        <link rel="canonical" href="https://diffcalc.com/privacy-policy" />
       </Helmet>
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader />

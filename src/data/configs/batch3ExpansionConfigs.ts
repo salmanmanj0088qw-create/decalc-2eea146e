@@ -54,8 +54,8 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "How are Taylor series used in DEs?", answer: "The power series method assumes y = Σaₙxⁿ, substitutes into the DE, and solves for coefficients via recurrence relations." },
     ],
     relatedLinks: [
-      { label: "Power Series Calculator", href: "/differential-equation-calculator/calculators/power-series-calculator" },
-      { label: "Maclaurin Series Calculator", href: "/differential-equation-calculator/calculators/maclaurin-series-calculator" },
+      { label: "Power Series Calculator", href: "/calculators/power-series-calculator" },
+      { label: "Maclaurin Series Calculator", href: "/calculators/maclaurin-series-calculator" },
       mainCalcLink,
     ],
   },
@@ -83,8 +83,8 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "How many terms do I need for a good approximation?", answer: "Depends on |x| and desired accuracy. Use the Lagrange remainder to bound the error." },
     ],
     relatedLinks: [
-      { label: "Taylor Series Calculator", href: "/differential-equation-calculator/calculators/taylor-series-calculator" },
-      { label: "Power Series Calculator", href: "/differential-equation-calculator/calculators/power-series-calculator" },
+      { label: "Taylor Series Calculator", href: "/calculators/taylor-series-calculator" },
+      { label: "Power Series Calculator", href: "/calculators/power-series-calculator" },
       mainCalcLink,
     ],
   },
@@ -127,8 +127,8 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "What are k₁, k₂, k₃, k₄?", answer: "Four slope estimates: k₁ at start, k₂ and k₃ at midpoint, k₄ at end. Their weighted average gives an accurate slope estimate." },
     ],
     relatedLinks: [
-      { label: "Euler Method Calculator", href: "/differential-equation-calculator/calculators/euler-method-calculator" },
-      { label: "Initial Value Problem Solver", href: "/differential-equation-calculator/solvers/initial-value-problem-solver" },
+      { label: "Euler Method Calculator", href: "/calculators/euler-method-calculator" },
+      { label: "Initial Value Problem Solver", href: "/solvers/initial-value-problem-solver" },
       mainCalcLink,
     ],
   },
@@ -159,8 +159,8 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "What is a stiff equation?", answer: "One with multiple time scales where explicit methods need impractically small steps." },
     ],
     relatedLinks: [
-      { label: "Runge-Kutta Calculator", href: "/differential-equation-calculator/calculators/runge-kutta-calculator" },
-      { label: "Euler Method Calculator", href: "/differential-equation-calculator/calculators/euler-method-calculator" },
+      { label: "Runge-Kutta Calculator", href: "/calculators/runge-kutta-calculator" },
+      { label: "Euler Method Calculator", href: "/calculators/euler-method-calculator" },
       mainCalcLink,
     ],
   },
@@ -189,7 +189,7 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "Why does eˣ appear in DE solutions?", answer: "Because d/dx[eʳˣ] = reʳˣ — exponentials turn differentiation into multiplication, converting DEs into algebra." },
     ],
     relatedLinks: [
-      { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
+      { label: "Anti-Derivative Calculator", href: "/calculators/anti-derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -217,7 +217,7 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "Why the negative sign?", answer: "Because d/dx[cos(x)] = -sin(x), so we need the negative to cancel." },
     ],
     relatedLinks: [
-      { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
+      { label: "Anti-Derivative Calculator", href: "/calculators/anti-derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -244,7 +244,7 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "What is ∫cos²(x) dx?", answer: "x/2 + sin(2x)/4 + C, using cos²(x) = (1+cos(2x))/2." },
     ],
     relatedLinks: [
-      { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
+      { label: "Anti-Derivative Calculator", href: "/calculators/anti-derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -272,7 +272,7 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "What is ∫(1/x) dx?", answer: "ln|x| + C — not the same as ∫ln(x) dx!" },
     ],
     relatedLinks: [
-      { label: "Integration by Parts Calculator", href: "/differential-equation-calculator/calculators/integration-by-parts-calculator" },
+      { label: "Integration by Parts Calculator", href: "/calculators/integration-by-parts-calculator" },
       mainCalcLink,
     ],
   },
@@ -300,7 +300,7 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "Is -ln|cos(x)| the same as ln|sec(x)|?", answer: "Yes! -ln|cos x| = ln|1/cos x| = ln|sec x|." },
     ],
     relatedLinks: [
-      { label: "U-Substitution Calculator", href: "/differential-equation-calculator/calculators/u-substitution-calculator" },
+      { label: "U-Substitution Calculator", href: "/calculators/u-substitution-calculator" },
       mainCalcLink,
     ],
   },
@@ -330,8 +330,8 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "How does this relate to population growth?", answer: "dP/dt = rP models unrestricted population growth with solution P = P₀e^(rt)." },
     ],
     relatedLinks: [
-      { label: "Separable Equation Calculator", href: "/differential-equation-calculator/calculators/separable-equation-calculator" },
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
+      { label: "Separable Equation Calculator", href: "/calculators/separable-equation-calculator" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       mainCalcLink,
     ],
   },
@@ -361,8 +361,8 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "What is resonance?", answer: "When external forcing frequency equals the natural frequency. Amplitude grows without bound (in the undamped case)." },
     ],
     relatedLinks: [
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "Characteristic Equation Calculator", href: "/differential-equation-calculator/calculators/characteristic-equation-calculator" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+      { label: "Characteristic Equation Calculator", href: "/calculators/characteristic-equation-calculator" },
       mainCalcLink,
     ],
   },
@@ -391,8 +391,8 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "How does RL circuit differ?", answer: "RL: L·dI/dt + RI = E, with τ = L/R. Same math, different physical quantities." },
     ],
     relatedLinks: [
-      { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
+      { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       mainCalcLink,
     ],
   },
@@ -423,8 +423,8 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "Why does this matter practically?", answer: "It ensures that physical models have meaningful, predictable solutions. Without uniqueness, the model would be ambiguous." },
     ],
     relatedLinks: [
-      { label: "Introduction to DEs", href: "/differential-equation-calculator/tutorials/introduction-to-differential-equations" },
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
+      { label: "Introduction to DEs", href: "/tutorials/introduction-to-differential-equations" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       mainCalcLink,
     ],
   },
@@ -453,7 +453,7 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "How many solutions do you need?", answer: "For an nth-order linear ODE, you need n linearly independent solutions to form the general solution." },
     ],
     relatedLinks: [
-      { label: "Wronskian Calculator", href: "/differential-equation-calculator/calculators/wronskian-calculator" },
+      { label: "Wronskian Calculator", href: "/calculators/wronskian-calculator" },
       mainCalcLink,
     ],
   },
@@ -482,8 +482,8 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "Can direction fields show stability?", answer: "Yes — if nearby field lines converge, the behavior is stable. If they diverge, it's unstable." },
     ],
     relatedLinks: [
-      { label: "Slope Field Calculator", href: "/differential-equation-calculator/calculators/slope-field-calculator" },
-      { label: "Slope Fields Tutorial", href: "/differential-equation-calculator/tutorials/slope-fields" },
+      { label: "Slope Field Calculator", href: "/calculators/slope-field-calculator" },
+      { label: "Slope Fields Tutorial", href: "/tutorials/slope-fields" },
       mainCalcLink,
     ],
   },
@@ -511,7 +511,7 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "What is the half-life?", answer: "t₁/₂ = ln(2)/1 = ln(2) ≈ 0.693 for this equation." },
     ],
     relatedLinks: [
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       mainCalcLink,
     ],
   },
@@ -538,8 +538,8 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "Can it also be written with amplitude and phase?", answer: "Yes: y = A·cos(x - φ) where A = √(C₁²+C₂²) and tan(φ) = C₂/C₁." },
     ],
     relatedLinks: [
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "Characteristic Equation Calculator", href: "/differential-equation-calculator/calculators/characteristic-equation-calculator" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+      { label: "Characteristic Equation Calculator", href: "/calculators/characteristic-equation-calculator" },
       mainCalcLink,
     ],
   },
@@ -566,7 +566,7 @@ export const batch3ExpansionPages: PageConfig[] = [
       { question: "What physical system does this model?", answer: "An unstable equilibrium — like a ball balanced on top of a hill." },
     ],
     relatedLinks: [
-      { label: "Characteristic Equation Calculator", href: "/differential-equation-calculator/calculators/characteristic-equation-calculator" },
+      { label: "Characteristic Equation Calculator", href: "/calculators/characteristic-equation-calculator" },
       mainCalcLink,
     ],
   },

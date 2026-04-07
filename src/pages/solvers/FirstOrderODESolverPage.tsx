@@ -6,7 +6,7 @@ const FirstOrderODESolverPage = () => {
     <SolverPageTemplate
       seoTitle="First Order ODE Solver — Step-by-Step Solutions"
       seoDescription="Free first order ODE solver. Enter any first-order differential equation and get the complete solution with step-by-step work using separation, integrating factors, or exact methods."
-      canonicalPath="/differential-equation-calculator/solvers/first-order-ode-solver/"
+      canonicalPath="/solvers/first-order-ode-solver/"
       h1="First Order ODE Solver"
       subtitle="Solve any first-order ordinary differential equation step by step — separable, linear, exact, Bernoulli, and more."
       exampleEquation="dy/dx = 2xy"
@@ -62,9 +62,9 @@ const FirstOrderODESolverPage = () => {
         { question: "When does a unique solution exist?", answer: "The Picard-Lindelöf theorem guarantees a unique local solution when f(x,y) and ∂f/∂y are continuous in a neighborhood of the initial point (x₀,y₀)." },
       ]}
       relatedLinks={[
-        { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-        { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-        { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver" },
+        { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+        { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+        { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
         { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
       ]}
       solverInput={

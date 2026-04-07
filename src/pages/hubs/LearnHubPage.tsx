@@ -18,7 +18,7 @@ const LearnHubPage = () => {
       <Helmet>
         <title>Learn Differential Equations | Concepts & Foundations</title>
         <meta name="description" content="Learn differential equations from the ground up. Understand concepts, solution types, classification, and solving strategies." />
-        <link rel="canonical" href="https://www.diffcalculator.com/differential-equation-calculator/learn" />
+        <link rel="canonical" href="https://www.diffcalculator.com/learn" />
       </Helmet>
       <SiteHeader />
       <main>

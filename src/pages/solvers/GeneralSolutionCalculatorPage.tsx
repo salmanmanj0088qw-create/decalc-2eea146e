@@ -6,7 +6,7 @@ const GeneralSolutionCalculatorPage = () => {
     <SolverPageTemplate
       seoTitle="General Solution Calculator — Find the General Solution"
       seoDescription="Free general solution calculator for differential equations. Enter an ODE and find the complete general solution with arbitrary constants."
-      canonicalPath="/differential-equation-calculator/solvers/general-solution-calculator/"
+      canonicalPath="/solvers/general-solution-calculator/"
       h1="General Solution Calculator"
       subtitle="Find the general solution of any ordinary differential equation with all arbitrary constants."
       exampleEquation="y'' + y = 0"
@@ -57,10 +57,10 @@ const GeneralSolutionCalculatorPage = () => {
         { question: "What is a fundamental set of solutions?", answer: "A set of n linearly independent solutions of an nth-order homogeneous linear ODE. Every solution can be written as a linear combination of the fundamental set." },
       ]}
       relatedLinks={[
-        { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-        { label: "Nonhomogeneous Equation Solver", href: "/differential-equation-calculator/solvers/nonhomogeneous-equation-solver" },
-        { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver" },
-        { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
+        { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+        { label: "Nonhomogeneous Equation Solver", href: "/solvers/nonhomogeneous-equation-solver" },
+        { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
+        { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., y'' + y = 0" buttonLabel="Find General Solution" />

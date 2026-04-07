@@ -5,8 +5,8 @@
 import { PageConfig } from "../pageTypes";
 
 const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
-const odeSolverLink = { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" };
-const secondOrderLink = { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" };
+const odeSolverLink = { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" };
+const secondOrderLink = { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" };
 
 export const queryODEPages: PageConfig[] = [
   // First-order separable
