@@ -88,14 +88,13 @@ import SecondDegreePolynomialPage from "./pages/solve/SecondDegreePolynomialPage
 const queryClient = new QueryClient();
 
 // Generate all static routes from page configs
-const prefix = "/";
 const typeToPrefix: Record<PageType, string> = {
-  calculator: `${prefix}/calculators`,
-  solver: `${prefix}/solvers`,
-  example: `${prefix}/examples`,
-  tutorial: `${prefix}/tutorials`,
-  method: `${prefix}/methods`,
-  solve: `${prefix}/solve`,
+  calculator: "/calculators",
+  solver: "/solvers",
+  example: "/examples",
+  tutorial: "/tutorials",
+  method: "/methods",
+  solve: "/solve",
 };
 
 const allTypes: PageType[] = ["calculator", "solver", "example", "tutorial", "method", "solve"];
@@ -117,8 +116,30 @@ const App = () => (
         <BrowserRouter>
           <ScrollToTop />
           <Routes>
-            <Route path="/" element={<Navigate to="/" replace />} />
             <Route path="/" element={<DifferentialEquationCalculator />} />
+
+            {/* 301-style client redirects from old /differential-equation-calculator/* paths */}
+            <Route path="/differential-equation-calculator" element={<Navigate to="/" replace />} />
+            <Route path="/differential-equation-calculator/calculators" element={<Navigate to="/calculators" replace />} />
+            <Route path="/differential-equation-calculator/solvers" element={<Navigate to="/solvers" replace />} />
+            <Route path="/differential-equation-calculator/examples" element={<Navigate to="/examples" replace />} />
+            <Route path="/differential-equation-calculator/tutorials" element={<Navigate to="/tutorials" replace />} />
+            <Route path="/differential-equation-calculator/methods/*" element={<Navigate to="/tutorials" replace />} />
+            <Route path="/differential-equation-calculator/solve" element={<Navigate to="/solve" replace />} />
+            <Route path="/differential-equation-calculator/applications" element={<Navigate to="/applications" replace />} />
+            <Route path="/differential-equation-calculator/learn" element={<Navigate to="/learn" replace />} />
+            <Route path="/differential-equation-calculator/calculators/:slug" element={<OldRedirect prefix="/calculators" />} />
+            <Route path="/differential-equation-calculator/solvers/:slug" element={<OldRedirect prefix="/solvers" />} />
+            <Route path="/differential-equation-calculator/examples/:slug" element={<OldRedirect prefix="/examples" />} />
+            <Route path="/differential-equation-calculator/tutorials/:slug" element={<OldRedirect prefix="/tutorials" />} />
+            <Route path="/differential-equation-calculator/solve/:slug" element={<OldRedirect prefix="/solve" />} />
+            <Route path="/differential-equation-calculator/applications/:slug" element={<OldRedirect prefix="/applications" />} />
+            <Route path="/differential-equation-calculator/learn/:slug" element={<OldRedirect prefix="/learn" />} />
+            <Route path="/differential-equation-calculator/contact" element={<Navigate to="/contact" replace />} />
+            <Route path="/differential-equation-calculator/privacy-policy" element={<Navigate to="/privacy-policy" replace />} />
+            <Route path="/differential-equation-calculator/terms" element={<Navigate to="/terms" replace />} />
+            <Route path="/differential-equation-calculator/disclaimer" element={<Navigate to="/disclaimer" replace />} />
+            <Route path="/differential-equation-calculator/about" element={<Navigate to="/about" replace />} />
 
             {/* Hub pages */}
             <Route path={`${prefix}/calculators`} element={<CalculatorsHubPage />} />
