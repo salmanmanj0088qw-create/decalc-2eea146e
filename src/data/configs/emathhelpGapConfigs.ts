@@ -56,7 +56,7 @@ export const emathhelpGapPages: PageConfig[] = [
       { question: "When do I need the Wronskian?", answer: "To verify fundamental sets, apply variation of parameters, or prove existence/uniqueness of ODE solutions." },
     ],
     relatedLinks: [
-      { label: "Variation of Parameters", href: "/tutorials/variation-of-parameters" },
+      { label: "Variation of Parameters", href: "/methods/variation-of-parameters" },
       { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
       { label: "Determinant Calculator", href: "/calculators/determinant-calculator" },
       mainCalcLink,
