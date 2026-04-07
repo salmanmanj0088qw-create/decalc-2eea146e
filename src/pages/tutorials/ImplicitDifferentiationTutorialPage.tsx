@@ -4,7 +4,7 @@ const ImplicitDifferentiationTutorialPage = () => (
   <TutorialPageTemplate
     seoTitle="Implicit Differentiation with Partial Derivatives — Tutorial"
     seoDescription="Learn implicit differentiation using partial derivatives. Step-by-step tutorial with examples showing how to find dy/dx from implicit equations."
-    canonicalPath="/differential-equation-calculator/tutorials/implicit-differentiation-partial-derivatives/"
+    canonicalPath="/tutorials/implicit-differentiation-partial-derivatives/"
     h1="Implicit Differentiation with Partial Derivatives"
     subtitle="Learn how to use partial derivatives to differentiate implicitly defined functions."
     exampleEquation="x² + y² = 25"
@@ -55,10 +55,10 @@ const ImplicitDifferentiationTutorialPage = () => (
       { question: "How does implicit differentiation connect to differential equations?", answer: "Many DEs arise from differentiating implicit curves. Conversely, solutions to DEs are often given implicitly (e.g., exact equations yield F(x,y) = C)." },
     ]}
     relatedLinks={[
-      { label: "Partial Derivatives Tutorial", href: "/differential-equation-calculator/tutorials/partial-derivatives-introduction" },
-      { label: "Partial Derivative Calculator", href: "/differential-equation-calculator/calculators/partial-derivative-calculator" },
-      { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver" },
-      { label: "Domain and Range Calculator", href: "/differential-equation-calculator/calculators/domain-range-calculator" },
+      { label: "Partial Derivatives Tutorial", href: "/tutorials/partial-derivatives-introduction" },
+      { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
+      { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
+      { label: "Domain and Range Calculator", href: "/calculators/domain-range-calculator" },
     ]}
   />
 );

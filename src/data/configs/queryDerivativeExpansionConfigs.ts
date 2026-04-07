@@ -3,8 +3,8 @@
  */
 import { PageConfig } from "../pageTypes";
 
-const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
-const chainRuleLink = { label: "Chain Rule Calculator", href: "/differential-equation-calculator/calculators/chain-rule-derivative-calculator" };
+const mainCalcLink = { label: "Differential Equation Calculator", href: "/" };
+const chainRuleLink = { label: "Chain Rule Calculator", href: "/calculators/chain-rule-derivative-calculator" };
 
 function derivPage(slug: string, fn: string, answer: string, rule: string, keywords: string[], steps: PageConfig['steps'], explanation: string): PageConfig {
   return {

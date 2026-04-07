@@ -9,7 +9,7 @@ const ContactPage = () => {
       <Helmet>
         <title>Contact Us — DiffCalc</title>
         <meta name="description" content="Get in touch with DiffCalc. Questions about our differential equation calculators, math solvers, or tutorials? Email us anytime." />
-        <link rel="canonical" href="https://diffcalc.com/differential-equation-calculator/contact" />
+        <link rel="canonical" href="https://diffcalc.com/contact" />
       </Helmet>
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader />

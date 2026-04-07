@@ -6,7 +6,7 @@ const EulerMethodCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Improved Euler Method Calculator — Heun's Method Step by Step"
       seoDescription="Free improved Euler method (Heun's method) calculator. Numerically solve differential equations with step-by-step computation of each iteration."
-      canonicalPath="/differential-equation-calculator/calculators/improved-euler-method-calculator/"
+      canonicalPath="/calculators/improved-euler-method-calculator/"
       h1="Improved Euler Method Calculator"
       subtitle="Solve ODEs numerically using the improved Euler method (Heun's method) with step-by-step iterations."
       exampleEquation="y' = x + y,  y(0) = 1,  h = 0.1"
@@ -57,10 +57,10 @@ const EulerMethodCalculatorPage = () => {
         { question: "Can the improved Euler method handle systems of ODEs?", answer: "Yes — apply the predictor-corrector to each equation simultaneously. The predictor updates all variables, then the corrector refines all of them using the averaged slopes." },
       ]}
       relatedLinks={[
-        { label: "General Solution Calculator", href: "/differential-equation-calculator/solvers/general-solution-calculator" },
-        { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-        { label: "Slope Field Calculator", href: "/differential-equation-calculator/calculators/slope-field-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "General Solution Calculator", href: "/solvers/general-solution-calculator" },
+        { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+        { label: "Slope Field Calculator", href: "/calculators/slope-field-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., euler method y' = x + y, y(0)=1, h=0.1" buttonLabel="Compute" />

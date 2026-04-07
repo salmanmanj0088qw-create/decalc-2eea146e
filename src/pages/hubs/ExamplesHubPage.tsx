@@ -6,10 +6,10 @@ import { BookOpen, ArrowRight } from "lucide-react";
 import { getPagesByType, getCanonicalPath } from "@/data/pageConfigs";
 
 const staticExamples = [
-  { label: "Quadratic Discriminant Example", href: "/differential-equation-calculator/examples/quadratic-discriminant", desc: "Worked example computing the discriminant of a quadratic equation." },
-  { label: "Find the Discriminant", href: "/differential-equation-calculator/examples/find-discriminant", desc: "Step-by-step example of finding the discriminant b²−4ac." },
-  { label: "b²−4ac Discriminant", href: "/differential-equation-calculator/examples/b2-4ac-discriminant", desc: "Detailed walkthrough of the discriminant formula with real numbers." },
-  { label: "Intercept Formula for Quadratics", href: "/differential-equation-calculator/examples/intercept-formula-quadratic", desc: "Find x-intercepts of quadratic functions using the quadratic formula." },
+  { label: "Quadratic Discriminant Example", href: "/examples/quadratic-discriminant", desc: "Worked example computing the discriminant of a quadratic equation." },
+  { label: "Find the Discriminant", href: "/examples/find-discriminant", desc: "Step-by-step example of finding the discriminant b²−4ac." },
+  { label: "b²−4ac Discriminant", href: "/examples/b2-4ac-discriminant", desc: "Detailed walkthrough of the discriminant formula with real numbers." },
+  { label: "Intercept Formula for Quadratics", href: "/examples/intercept-formula-quadratic", desc: "Find x-intercepts of quadratic functions using the quadratic formula." },
 ];
 
 const ExamplesHubPage = () => {
@@ -31,7 +31,7 @@ const ExamplesHubPage = () => {
       <Helmet>
         <title>Solved Math Examples | Step-by-Step Solutions</title>
         <meta name="description" content="Browse worked examples with detailed step-by-step solutions for discriminants, quadratics, integrals, and differential equations." />
-        <link rel="canonical" href="https://www.diffcalculator.com/differential-equation-calculator/examples" />
+        <link rel="canonical" href="https://www.diffcalculator.com/examples" />
       </Helmet>
       <SiteHeader />
       <main>
@@ -39,7 +39,7 @@ const ExamplesHubPage = () => {
           <div className="section-container">
             <nav className="text-sm text-muted-foreground mb-6" aria-label="Breadcrumb">
               <ol className="flex items-center gap-1.5">
-                <li><Link to="/differential-equation-calculator" className="hover:text-primary transition-colors">DE Calculator</Link></li>
+                <li><Link to="/" className="hover:text-primary transition-colors">DE Calculator</Link></li>
                 <li>/</li>
                 <li className="text-foreground font-medium">Examples</li>
               </ol>

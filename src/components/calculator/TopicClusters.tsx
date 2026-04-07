@@ -32,21 +32,21 @@ const TopicClusters = () => {
     {
       title: "Calculators",
       icon: <Calculator className="h-5 w-5" />,
-      hubHref: "/differential-equation-calculator/calculators",
+      hubHref: "/calculators",
       hubLabel: "All Calculators →",
       pages: getPagesByType("calculator").map(toLink),
     },
     {
       title: "Solvers",
       icon: <Wrench className="h-5 w-5" />,
-      hubHref: "/differential-equation-calculator/solvers",
+      hubHref: "/solvers",
       hubLabel: "All Solvers →",
       pages: getPagesByType("solver").map(toLink),
     },
     {
       title: "Tutorials & Methods",
       icon: <GraduationCap className="h-5 w-5" />,
-      hubHref: "/differential-equation-calculator/tutorials",
+      hubHref: "/tutorials",
       hubLabel: "All Tutorials →",
       pages: [
         ...getPagesByType("tutorial").map(toLink),
@@ -56,21 +56,21 @@ const TopicClusters = () => {
     {
       title: "Worked Examples",
       icon: <BookOpen className="h-5 w-5" />,
-      hubHref: "/differential-equation-calculator/examples",
+      hubHref: "/examples",
       hubLabel: "All Examples →",
       pages: getPagesByType("example").map(toLink),
     },
     {
       title: "Quick Solve (Derivatives & Integrals)",
       icon: <Search className="h-5 w-5" />,
-      hubHref: "/differential-equation-calculator/solve",
+      hubHref: "/solve",
       hubLabel: "All Solve Pages →",
       pages: getPagesByType("solve").map(toLink),
     },
     {
       title: "Real-World Applications",
       icon: <Beaker className="h-5 w-5" />,
-      hubHref: "/differential-equation-calculator/applications",
+      hubHref: "/applications",
       hubLabel: "All Applications →",
       pages: getPagesByType("tutorial")
         .filter(
@@ -95,7 +95,7 @@ const TopicClusters = () => {
     {
       title: "Learn — Concepts & Foundations",
       icon: <Lightbulb className="h-5 w-5" />,
-      hubHref: "/differential-equation-calculator/learn",
+      hubHref: "/learn",
       hubLabel: "All Learning Pages →",
       pages: getPagesByType("tutorial")
         .filter(

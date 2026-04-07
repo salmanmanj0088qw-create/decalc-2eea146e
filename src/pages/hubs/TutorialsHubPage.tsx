@@ -6,23 +6,23 @@ import { GraduationCap, ArrowRight } from "lucide-react";
 import { getPagesByType, getCanonicalPath } from "@/data/pageConfigs";
 
 const staticTutorials = [
-  { label: "Introduction to Differential Equations", href: "/differential-equation-calculator/tutorials/introduction-to-differential-equations", desc: "Learn the fundamentals — what DEs are, classification, and notation." },
-  { label: "Partial Derivatives Introduction", href: "/differential-equation-calculator/tutorials/partial-derivatives-introduction", desc: "Understand partial derivatives for multivariable functions." },
-  { label: "How to Find the Discriminant", href: "/differential-equation-calculator/tutorials/how-to-find-discriminant", desc: "Master the discriminant formula b²−4ac and its meaning." },
-  { label: "Implicit Differentiation & Partial Derivatives", href: "/differential-equation-calculator/tutorials/implicit-differentiation-partial-derivatives", desc: "Connect implicit differentiation with partial derivatives." },
-  { label: "Slope Fields", href: "/differential-equation-calculator/tutorials/slope-fields", desc: "Visualize solutions to DEs using directional field plots." },
-  { label: "Exactness of Differential Equations", href: "/differential-equation-calculator/tutorials/exactness-of-differential-equation", desc: "Test and solve exact differential equations." },
-  { label: "Orthogonal Trajectories", href: "/differential-equation-calculator/tutorials/orthogonal-trajectories", desc: "Find curves perpendicular to a family of curves using DEs." },
-  { label: "Logistic Growth Equation", href: "/differential-equation-calculator/tutorials/logistic-growth-equation", desc: "Model population dynamics with the logistic differential equation." },
-  { label: "Population Growth DE", href: "/differential-equation-calculator/tutorials/population-growth-differential-equation", desc: "Apply DEs to exponential and logistic population growth models." },
-  { label: "Laplace Transform Tutorial", href: "/differential-equation-calculator/tutorials/laplace-transform", desc: "Use Laplace transforms to solve linear ODEs with initial conditions." },
+  { label: "Introduction to Differential Equations", href: "/tutorials/introduction-to-differential-equations", desc: "Learn the fundamentals — what DEs are, classification, and notation." },
+  { label: "Partial Derivatives Introduction", href: "/tutorials/partial-derivatives-introduction", desc: "Understand partial derivatives for multivariable functions." },
+  { label: "How to Find the Discriminant", href: "/tutorials/how-to-find-discriminant", desc: "Master the discriminant formula b²−4ac and its meaning." },
+  { label: "Implicit Differentiation & Partial Derivatives", href: "/tutorials/implicit-differentiation-partial-derivatives", desc: "Connect implicit differentiation with partial derivatives." },
+  { label: "Slope Fields", href: "/tutorials/slope-fields", desc: "Visualize solutions to DEs using directional field plots." },
+  { label: "Exactness of Differential Equations", href: "/tutorials/exactness-of-differential-equation", desc: "Test and solve exact differential equations." },
+  { label: "Orthogonal Trajectories", href: "/tutorials/orthogonal-trajectories", desc: "Find curves perpendicular to a family of curves using DEs." },
+  { label: "Logistic Growth Equation", href: "/tutorials/logistic-growth-equation", desc: "Model population dynamics with the logistic differential equation." },
+  { label: "Population Growth DE", href: "/tutorials/population-growth-differential-equation", desc: "Apply DEs to exponential and logistic population growth models." },
+  { label: "Laplace Transform Tutorial", href: "/tutorials/laplace-transform", desc: "Use Laplace transforms to solve linear ODEs with initial conditions." },
 ];
 
 const staticMethods = [
-  { label: "Separation of Variables", href: "/differential-equation-calculator/methods/separation-of-variables", desc: "The most fundamental method for solving separable DEs." },
-  { label: "Undetermined Coefficients", href: "/differential-equation-calculator/methods/undetermined-coefficients", desc: "Find particular solutions by guessing the solution form." },
-  { label: "Variation of Parameters", href: "/differential-equation-calculator/methods/variation-of-parameters", desc: "A general method for nonhomogeneous second-order ODEs." },
-  { label: "Power Series Method", href: "/differential-equation-calculator/methods/power-series-method", desc: "Solve DEs by assuming power series solutions." },
+  { label: "Separation of Variables", href: "/methods/separation-of-variables", desc: "The most fundamental method for solving separable DEs." },
+  { label: "Undetermined Coefficients", href: "/methods/undetermined-coefficients", desc: "Find particular solutions by guessing the solution form." },
+  { label: "Variation of Parameters", href: "/methods/variation-of-parameters", desc: "A general method for nonhomogeneous second-order ODEs." },
+  { label: "Power Series Method", href: "/methods/power-series-method", desc: "Solve DEs by assuming power series solutions." },
 ];
 
 const TutorialsHubPage = () => {
@@ -56,7 +56,7 @@ const TutorialsHubPage = () => {
       <Helmet>
         <title>Differential Equations Tutorials & Methods | Learn Step by Step</title>
         <meta name="description" content="Free tutorials on differential equations — separation of variables, Laplace transforms, slope fields, logistic growth, variation of parameters, and more." />
-        <link rel="canonical" href="https://www.diffcalculator.com/differential-equation-calculator/tutorials" />
+        <link rel="canonical" href="https://www.diffcalculator.com/tutorials" />
       </Helmet>
       <SiteHeader />
       <main>
@@ -64,7 +64,7 @@ const TutorialsHubPage = () => {
           <div className="section-container">
             <nav className="text-sm text-muted-foreground mb-6" aria-label="Breadcrumb">
               <ol className="flex items-center gap-1.5">
-                <li><Link to="/differential-equation-calculator" className="hover:text-primary transition-colors">DE Calculator</Link></li>
+                <li><Link to="/" className="hover:text-primary transition-colors">DE Calculator</Link></li>
                 <li>/</li>
                 <li className="text-foreground font-medium">Tutorials & Methods</li>
               </ol>

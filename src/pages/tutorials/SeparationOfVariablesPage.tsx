@@ -4,7 +4,7 @@ const SeparationOfVariablesPage = () => (
   <TutorialPageTemplate
     seoTitle="Separation of Variables — Method, Steps & Examples"
     seoDescription="Learn the separation of variables method for solving differential equations. Step-by-step tutorial with examples showing how to separate, integrate, and solve."
-    canonicalPath="/differential-equation-calculator/methods/separation-of-variables/"
+    canonicalPath="/methods/separation-of-variables/"
     h1="Separation of Variables"
     subtitle="Master the separation of variables technique for solving first-order ODEs and PDEs."
     exampleEquation="dy/dx = y·sin(x)"
@@ -54,10 +54,10 @@ const SeparationOfVariablesPage = () => (
       { question: "What is the difference between general and particular solutions?", answer: "The general solution contains an arbitrary constant C and represents a family of curves. A particular solution uses an initial condition to determine C, giving one specific curve." },
     ]}
     relatedLinks={[
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-      { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-      { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+      { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+      { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );

@@ -4,7 +4,7 @@ const ExactnessTutorialPage = () => (
   <TutorialPageTemplate
     seoTitle="Exactness of Differential Equations — Test & Solve"
     seoDescription="Learn how to test for exactness in differential equations and solve exact ODEs. Step-by-step tutorial with the exactness condition ∂M/∂y = ∂N/∂x."
-    canonicalPath="/differential-equation-calculator/tutorials/exactness-of-differential-equation/"
+    canonicalPath="/tutorials/exactness-of-differential-equation/"
     h1="Exactness of Differential Equations"
     subtitle="Learn to test if M dx + N dy = 0 is exact and solve it when ∂M/∂y = ∂N/∂x."
     exampleEquation="(2xy + 3)dx + (x² + 4y)dy = 0"
@@ -55,10 +55,10 @@ const ExactnessTutorialPage = () => (
       { question: "What does the solution F(x,y) = C represent geometrically?", answer: "It represents a family of level curves (contour lines) of the potential function F. Each value of C gives a different solution curve." },
     ]}
     relatedLinks={[
-      { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver" },
-      { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-      { label: "Partial Derivative Calculator", href: "/differential-equation-calculator/calculators/partial-derivative-calculator" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
+      { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+      { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );

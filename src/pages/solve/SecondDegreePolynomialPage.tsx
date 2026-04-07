@@ -4,7 +4,7 @@ const SecondDegreePolynomialPage = () => (
   <ProgrammaticSolverTemplate
     seoTitle="Second Degree Polynomial — How to Solve & Examples"
     seoDescription="Learn about second degree polynomials (quadratics). See how to find roots, graph them, and their role in differential equations."
-    canonicalPath="/differential-equation-calculator/solve/second-degree-polynomial/"
+    canonicalPath="/solve/second-degree-polynomial/"
     h1="Second Degree Polynomial"
     subtitle="Everything you need to know about second degree polynomials and how to solve them."
     exampleEquation="2x² + 3x − 5 = 0"
@@ -58,11 +58,11 @@ const SecondDegreePolynomialPage = () => (
       { equation: "5x² − 20 = 0", answer: "x = ±2", note: "Isolate: x² = 4, so x = ±√4 = ±2. Direct square root method." },
     ]}
     relatedLinks={[
-      { label: "Quadratic Polynomial", href: "/differential-equation-calculator/solve/quadratic-polynomial" },
-      { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
-      { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "How to Find the Discriminant", href: "/differential-equation-calculator/tutorials/how-to-find-discriminant" },
+      { label: "Quadratic Polynomial", href: "/solve/quadratic-polynomial" },
+      { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
+      { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+      { label: "How to Find the Discriminant", href: "/tutorials/how-to-find-discriminant" },
     ]}
   />
 );

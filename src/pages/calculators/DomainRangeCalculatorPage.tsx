@@ -6,7 +6,7 @@ const DomainRangeCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Domain and Range Calculator — Find Domain Step by Step"
       seoDescription="Free domain and range calculator. Enter any function and find its domain and range with step-by-step analysis of restrictions."
-      canonicalPath="/differential-equation-calculator/calculators/domain-range-calculator/"
+      canonicalPath="/calculators/domain-range-calculator/"
       h1="Domain and Range Calculator"
       subtitle="Find the domain and range of any function with detailed step-by-step analysis."
       exampleEquation="f(x) = √(x − 3) / (x − 5)"
@@ -58,10 +58,10 @@ const DomainRangeCalculatorPage = () => {
         { question: "Can the domain be all real numbers?", answer: "Yes — polynomials, exponentials (eˣ), sine, and cosine all have domain (−∞,∞). No division, roots, or logarithms means no restrictions." },
       ]}
       relatedLinks={[
-        { label: "Partial Derivative Calculator", href: "/differential-equation-calculator/calculators/partial-derivative-calculator" },
-        { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
-        { label: "General Solution Calculator", href: "/differential-equation-calculator/solvers/general-solution-calculator" },
-        { label: "Implicit Differentiation Tutorial", href: "/differential-equation-calculator/tutorials/implicit-differentiation-partial-derivatives" },
+        { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
+        { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
+        { label: "General Solution Calculator", href: "/solvers/general-solution-calculator" },
+        { label: "Implicit Differentiation Tutorial", href: "/tutorials/implicit-differentiation-partial-derivatives" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., domain of sqrt(x-3)/(x-5)" buttonLabel="Find Domain" />

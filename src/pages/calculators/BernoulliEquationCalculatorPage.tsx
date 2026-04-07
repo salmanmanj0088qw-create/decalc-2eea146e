@@ -6,7 +6,7 @@ const BernoulliEquationCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Bernoulli Equation Calculator — Solve Bernoulli DEs Online"
       seoDescription="Free Bernoulli equation calculator. Enter a Bernoulli differential equation and get a step-by-step solution using the substitution method."
-      canonicalPath="/differential-equation-calculator/calculators/bernoulli-equation-calculator/"
+      canonicalPath="/calculators/bernoulli-equation-calculator/"
       h1="Bernoulli Equation Calculator"
       subtitle="Solve Bernoulli differential equations of the form y' + P(x)y = Q(x)yⁿ step by step."
       exampleEquation="y' + y/x = x·y²"
@@ -58,10 +58,10 @@ const BernoulliEquationCalculatorPage = () => {
         { question: "Why is the Bernoulli equation important?", answer: "It demonstrates that nonlinear ODEs can sometimes be solved exactly through clever substitutions. This principle extends to many other nonlinear equations in physics and engineering." },
       ]}
       relatedLinks={[
-        { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-        { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-        { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+        { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+        { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., y' + y/x = x·y² (Bernoulli)" buttonLabel="Solve" />

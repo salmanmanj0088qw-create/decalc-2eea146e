@@ -4,7 +4,7 @@ const HowToFindDiscriminantPage = () => (
   <TutorialPageTemplate
     seoTitle="How to Find the Discriminant of a Quadratic Equation"
     seoDescription="Step-by-step tutorial on how to find the discriminant of a quadratic equation. Learn the formula b²−4ac, examples, and how to interpret results."
-    canonicalPath="/differential-equation-calculator/tutorials/how-to-find-discriminant/"
+    canonicalPath="/tutorials/how-to-find-discriminant/"
     h1="How to Find the Discriminant of a Quadratic Equation"
     subtitle="A complete tutorial on computing and interpreting the discriminant with multiple examples."
     exampleEquation="5x² − 3x + 1 = 0"
@@ -94,10 +94,10 @@ const HowToFindDiscriminantPage = () => (
       { question: "What is a perfect square discriminant?", answer: "When Δ = 0, 1, 4, 9, 16, ... (a perfect square), the roots of the quadratic are rational numbers, and the quadratic can be factored over the rationals." },
     ]}
     relatedLinks={[
-      { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
-      { label: "Find the Discriminant Example", href: "/differential-equation-calculator/examples/find-discriminant" },
-      { label: "b²−4ac Explained", href: "/differential-equation-calculator/examples/b2-4ac-discriminant" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
+      { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
+      { label: "Find the Discriminant Example", href: "/examples/find-discriminant" },
+      { label: "b²−4ac Explained", href: "/examples/b2-4ac-discriminant" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
     ]}
   />
 );

@@ -3,8 +3,8 @@
  */
 import { PageConfig } from "../pageTypes";
 
-const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
-const quadCalcLink = { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" };
+const mainCalcLink = { label: "Differential Equation Calculator", href: "/" };
+const quadCalcLink = { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" };
 
 function quadPage(slug: string, a: number, b: number, c: number, keywords: string[]): PageConfig {
   const disc = b * b - 4 * a * c;

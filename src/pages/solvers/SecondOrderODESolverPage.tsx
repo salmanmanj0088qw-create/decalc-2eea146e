@@ -6,7 +6,7 @@ const SecondOrderODESolverPage = () => {
     <SolverPageTemplate
       seoTitle="Second Order ODE Solver — Step-by-Step Solutions"
       seoDescription="Free second order ODE solver. Solve y'' + by' + cy = g(x) with the characteristic equation method, undetermined coefficients, and variation of parameters."
-      canonicalPath="/differential-equation-calculator/solvers/second-order-ode-solver/"
+      canonicalPath="/solvers/second-order-ode-solver/"
       h1="Second Order ODE Solver"
       subtitle="Solve second-order ordinary differential equations with constant coefficients step by step."
       exampleEquation="y'' + 4y' + 4y = 0"
@@ -62,10 +62,10 @@ const SecondOrderODESolverPage = () => {
         { question: "What is resonance in second-order equations?", answer: "Resonance occurs when the forcing function's frequency matches a natural frequency of the homogeneous solution, causing the particular solution to grow without bound (in the undamped case)." },
       ]}
       relatedLinks={[
-        { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
-        { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
-        { label: "Nonhomogeneous Equation Solver", href: "/differential-equation-calculator/solvers/nonhomogeneous-equation-solver" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
+        { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
+        { label: "Nonhomogeneous Equation Solver", href: "/solvers/nonhomogeneous-equation-solver" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., y'' + 4y' + 4y = 0" buttonLabel="Solve" />

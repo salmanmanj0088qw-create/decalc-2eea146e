@@ -27,13 +27,12 @@ export interface PageConfig {
 }
 
 export const getCanonicalPath = (type: PageType, slug: string) => {
-  const prefix = "/differential-equation-calculator";
   switch (type) {
-    case "calculator": return `${prefix}/calculators/${slug}`;
-    case "solver": return `${prefix}/solvers/${slug}`;
-    case "example": return `${prefix}/examples/${slug}`;
-    case "tutorial": return `${prefix}/tutorials/${slug}`;
-    case "method": return `${prefix}/methods/${slug}`;
-    case "solve": return `${prefix}/solve/${slug}`;
+    case "calculator": return `/calculators/${slug}`;
+    case "solver": return `/solvers/${slug}`;
+    case "example": return `/examples/${slug}`;
+    case "tutorial": return `/tutorials/${slug}`;
+    case "method": return `/methods/${slug}`;
+    case "solve": return `/solve/${slug}`;
   }
 };

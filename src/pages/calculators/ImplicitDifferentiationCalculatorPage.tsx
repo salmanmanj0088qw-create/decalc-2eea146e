@@ -6,7 +6,7 @@ const ImplicitDifferentiationCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Implicit Differentiation Calculator — Step-by-Step Solutions"
       seoDescription="Free implicit differentiation calculator. Enter an implicit equation and find dy/dx step by step using the chain rule and implicit differentiation."
-      canonicalPath="/differential-equation-calculator/calculators/implicit-differentiation-calculator/"
+      canonicalPath="/calculators/implicit-differentiation-calculator/"
       h1="Implicit Differentiation Calculator"
       subtitle="Find dy/dx for implicitly defined functions using the chain rule and implicit differentiation."
       exampleEquation="x² + y² = 25"
@@ -57,10 +57,10 @@ const ImplicitDifferentiationCalculatorPage = () => {
         { question: "What is the Implicit Function Theorem?", answer: "It guarantees that if F(x₀,y₀) = 0 and ∂F/∂y(x₀,y₀) ≠ 0, then y can be expressed as a function of x near (x₀,y₀), and dy/dx = −Fₓ/Fy." },
       ]}
       relatedLinks={[
-        { label: "Chain Rule Derivative Calculator", href: "/differential-equation-calculator/calculators/chain-rule-derivative-calculator" },
-        { label: "Partial Derivative Calculator", href: "/differential-equation-calculator/calculators/partial-derivative-calculator" },
-        { label: "Implicit Differentiation Tutorial", href: "/differential-equation-calculator/tutorials/implicit-differentiation-partial-derivatives" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Chain Rule Derivative Calculator", href: "/calculators/chain-rule-derivative-calculator" },
+        { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
+        { label: "Implicit Differentiation Tutorial", href: "/tutorials/implicit-differentiation-partial-derivatives" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., implicit x² + y² = 25" buttonLabel="Differentiate" solverContext="implicit-diff" />

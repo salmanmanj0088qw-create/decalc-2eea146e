@@ -6,7 +6,7 @@ const IntegratingFactorCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Integrating Factor Calculator — Solve First-Order ODEs"
       seoDescription="Free integrating factor calculator. Enter a first-order linear ODE and get the integrating factor and complete solution step by step."
-      canonicalPath="/differential-equation-calculator/calculators/integrating-factor-calculator/"
+      canonicalPath="/calculators/integrating-factor-calculator/"
       h1="Integrating Factor Calculator"
       subtitle="Find the integrating factor for first-order linear ODEs and solve them step by step."
       exampleEquation="dy/dx + 2y = 4x"
@@ -59,10 +59,10 @@ const IntegratingFactorCalculatorPage = () => {
         { question: "What if I can't integrate μ·Q?", answer: "If ∫μQ dx has no elementary antiderivative, express the solution using a definite integral: y = (1/μ(x))[∫ₓ₀ˣ μ(t)Q(t)dt + C·μ(x₀)]." },
       ]}
       relatedLinks={[
-        { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver" },
-        { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-        { label: "U-Substitution Calculator", href: "/differential-equation-calculator/calculators/u-substitution-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
+        { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+        { label: "U-Substitution Calculator", href: "/calculators/u-substitution-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., integrating factor dy/dx + 2y = 4x" buttonLabel="Find Factor" />

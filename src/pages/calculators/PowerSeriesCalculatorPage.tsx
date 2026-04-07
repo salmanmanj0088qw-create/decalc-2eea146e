@@ -6,7 +6,7 @@ const PowerSeriesCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Power Series Calculator — Expand Functions into Series"
       seoDescription="Free power series calculator. Find the Taylor or Maclaurin series expansion of any function with radius of convergence and step-by-step solution."
-      canonicalPath="/differential-equation-calculator/calculators/power-series-calculator/"
+      canonicalPath="/calculators/power-series-calculator/"
       h1="Power Series Calculator"
       subtitle="Expand functions into power series (Taylor/Maclaurin series) and find the radius of convergence."
       exampleEquation="e^x = Σ xⁿ/n!"
@@ -57,10 +57,10 @@ const PowerSeriesCalculatorPage = () => {
         { question: "What is the Frobenius method?", answer: "An extension of power series for regular singular points. Assume y = x^r·Σaₙxⁿ, find r from the indicial equation, then determine the coefficients aₙ via recurrence." },
       ]}
       relatedLinks={[
-        { label: "Power Series Method Tutorial", href: "/differential-equation-calculator/methods/power-series-method" },
-        { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-        { label: "Polynomial Expansion Calculator", href: "/differential-equation-calculator/calculators/polynomial-expansion-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Power Series Method Tutorial", href: "/methods/power-series-method" },
+        { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+        { label: "Polynomial Expansion Calculator", href: "/calculators/polynomial-expansion-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., power series e^x or series solution y'' + xy = 0" buttonLabel="Expand" />

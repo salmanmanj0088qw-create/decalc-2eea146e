@@ -20,31 +20,31 @@ const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
           <div>
             <h4 className="font-display font-semibold text-foreground mb-3 text-sm">Calculators</h4>
             <nav className="space-y-2 text-sm" aria-label="Calculator links">
-              <Link to="/differential-equation-calculator/calculators/discriminant-calculator" className="block text-muted-foreground hover:text-foreground transition-colors">Discriminant Calculator</Link>
-              <Link to="/differential-equation-calculator/calculators/partial-derivative-calculator" className="block text-muted-foreground hover:text-foreground transition-colors">Partial Derivative Calculator</Link>
-              <Link to="/differential-equation-calculator/calculators/integrating-factor-calculator" className="block text-muted-foreground hover:text-foreground transition-colors">Integrating Factor Calculator</Link>
-              <Link to="/differential-equation-calculator/calculators/u-substitution-calculator" className="block text-muted-foreground hover:text-foreground transition-colors">U-Substitution Calculator</Link>
+              <Link to="/calculators/discriminant-calculator" className="block text-muted-foreground hover:text-foreground transition-colors">Discriminant Calculator</Link>
+              <Link to="/calculators/partial-derivative-calculator" className="block text-muted-foreground hover:text-foreground transition-colors">Partial Derivative Calculator</Link>
+              <Link to="/calculators/integrating-factor-calculator" className="block text-muted-foreground hover:text-foreground transition-colors">Integrating Factor Calculator</Link>
+              <Link to="/calculators/u-substitution-calculator" className="block text-muted-foreground hover:text-foreground transition-colors">U-Substitution Calculator</Link>
             </nav>
           </div>
 
           <div>
             <h4 className="font-display font-semibold text-foreground mb-3 text-sm">Resources</h4>
             <nav className="space-y-2 text-sm" aria-label="Resource links">
-              <Link to="/differential-equation-calculator/tutorials" className="block text-muted-foreground hover:text-foreground transition-colors">Tutorials</Link>
-              <Link to="/differential-equation-calculator/examples" className="block text-muted-foreground hover:text-foreground transition-colors">Solved Examples</Link>
-              <Link to="/differential-equation-calculator/solvers" className="block text-muted-foreground hover:text-foreground transition-colors">Equation Solvers</Link>
-              <Link to="/differential-equation-calculator/solve" className="block text-muted-foreground hover:text-foreground transition-colors">Quick Solve</Link>
+              <Link to="/tutorials" className="block text-muted-foreground hover:text-foreground transition-colors">Tutorials</Link>
+              <Link to="/examples" className="block text-muted-foreground hover:text-foreground transition-colors">Solved Examples</Link>
+              <Link to="/solvers" className="block text-muted-foreground hover:text-foreground transition-colors">Equation Solvers</Link>
+              <Link to="/solve" className="block text-muted-foreground hover:text-foreground transition-colors">Quick Solve</Link>
             </nav>
           </div>
 
           <div>
             <h4 className="font-display font-semibold text-foreground mb-3 text-sm">Company</h4>
             <nav className="space-y-2 text-sm" aria-label="Company links">
-              <Link to="/differential-equation-calculator/about" className="block text-muted-foreground hover:text-foreground transition-colors">About Us</Link>
-              <Link to="/differential-equation-calculator/contact" className="block text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
-              <Link to="/differential-equation-calculator/privacy-policy" className="block text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
-              <Link to="/differential-equation-calculator/terms" className="block text-muted-foreground hover:text-foreground transition-colors">Terms & Conditions</Link>
-              <Link to="/differential-equation-calculator/disclaimer" className="block text-muted-foreground hover:text-foreground transition-colors">Disclaimer</Link>
+              <Link to="/about" className="block text-muted-foreground hover:text-foreground transition-colors">About Us</Link>
+              <Link to="/contact" className="block text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
+              <Link to="/privacy-policy" className="block text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
+              <Link to="/terms" className="block text-muted-foreground hover:text-foreground transition-colors">Terms & Conditions</Link>
+              <Link to="/disclaimer" className="block text-muted-foreground hover:text-foreground transition-colors">Disclaimer</Link>
             </nav>
           </div>
         </div>

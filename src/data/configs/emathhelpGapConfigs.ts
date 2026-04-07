@@ -1,6 +1,6 @@
 import { PageConfig } from "../pageTypes";
 
-const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
+const mainCalcLink = { label: "Differential Equation Calculator", href: "/" };
 
 /**
  * Configs for calculators that eMathHelp offers but we were missing:
@@ -56,9 +56,9 @@ export const emathhelpGapPages: PageConfig[] = [
       { question: "When do I need the Wronskian?", answer: "To verify fundamental sets, apply variation of parameters, or prove existence/uniqueness of ODE solutions." },
     ],
     relatedLinks: [
-      { label: "Variation of Parameters", href: "/differential-equation-calculator/tutorials/variation-of-parameters" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "Determinant Calculator", href: "/differential-equation-calculator/calculators/determinant-calculator" },
+      { label: "Variation of Parameters", href: "/tutorials/variation-of-parameters" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+      { label: "Determinant Calculator", href: "/calculators/determinant-calculator" },
       mainCalcLink,
     ],
   },
@@ -107,9 +107,9 @@ export const emathhelpGapPages: PageConfig[] = [
       { question: "Can I use Heun's method for systems?", answer: "Yes. Apply the predictor-corrector to each component of the system simultaneously. Use vector notation: k₁ = F(tₙ, Yₙ), ỹ = Yₙ + h·k₁, k₂ = F(tₙ₊₁, ỹ)." },
     ],
     relatedLinks: [
-      { label: "Euler Method Calculator", href: "/differential-equation-calculator/calculators/euler-method-calculator" },
-      { label: "Runge-Kutta Calculator", href: "/differential-equation-calculator/calculators/runge-kutta-calculator" },
-      { label: "Modified Euler Calculator", href: "/differential-equation-calculator/calculators/modified-euler-method-calculator" },
+      { label: "Euler Method Calculator", href: "/calculators/euler-method-calculator" },
+      { label: "Runge-Kutta Calculator", href: "/calculators/runge-kutta-calculator" },
+      { label: "Modified Euler Calculator", href: "/calculators/modified-euler-method-calculator" },
       mainCalcLink,
     ],
   },
@@ -156,9 +156,9 @@ export const emathhelpGapPages: PageConfig[] = [
       { question: "Can I extend this to higher order?", answer: "Yes — RK4 is the natural extension. It evaluates at 4 points instead of 2, achieving O(h⁴) accuracy." },
     ],
     relatedLinks: [
-      { label: "Heun's Method Calculator", href: "/differential-equation-calculator/calculators/heuns-method-calculator" },
-      { label: "Euler Method Calculator", href: "/differential-equation-calculator/calculators/euler-method-calculator" },
-      { label: "Runge-Kutta Calculator", href: "/differential-equation-calculator/calculators/runge-kutta-calculator" },
+      { label: "Heun's Method Calculator", href: "/calculators/heuns-method-calculator" },
+      { label: "Euler Method Calculator", href: "/calculators/euler-method-calculator" },
+      { label: "Runge-Kutta Calculator", href: "/calculators/runge-kutta-calculator" },
       mainCalcLink,
     ],
   },
@@ -209,9 +209,9 @@ export const emathhelpGapPages: PageConfig[] = [
       { question: "How many half-lives until a substance is 'gone'?", answer: "After 7 half-lives, <1% remains. After 10 half-lives, <0.1% remains. In practice, 10 half-lives is often considered complete decay." },
     ],
     relatedLinks: [
-      { label: "Separation of Variables", href: "/differential-equation-calculator/tutorials/separation-of-variables" },
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-      { label: "Population Growth DE", href: "/differential-equation-calculator/tutorials/population-growth-differential-equation" },
+      { label: "Separation of Variables", href: "/tutorials/separation-of-variables" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+      { label: "Population Growth DE", href: "/tutorials/population-growth-differential-equation" },
       mainCalcLink,
     ],
   },
@@ -262,9 +262,9 @@ export const emathhelpGapPages: PageConfig[] = [
       { question: "Can I invert transforms with e⁻ᵃˢ factors?", answer: "Yes! L⁻¹{e⁻ᵃˢF(s)} = u(t−a)·f(t−a), where u is the unit step function. This represents a time delay of a units." },
     ],
     relatedLinks: [
-      { label: "Laplace Transform Tutorial", href: "/differential-equation-calculator/tutorials/laplace-transform" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "Partial Fractions", href: "/differential-equation-calculator/calculators/partial-fraction-calculator" },
+      { label: "Laplace Transform Tutorial", href: "/tutorials/laplace-transform" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+      { label: "Partial Fractions", href: "/calculators/partial-fraction-calculator" },
       mainCalcLink,
     ],
   },

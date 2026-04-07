@@ -4,7 +4,7 @@ const QuadraticPolynomialPage = () => (
   <ProgrammaticSolverTemplate
     seoTitle="Quadratic Polynomial — Definition, Examples & Solutions"
     seoDescription="Learn what a quadratic polynomial is, how to solve it, and see worked examples. Understand the connection to differential equations."
-    canonicalPath="/differential-equation-calculator/solve/quadratic-polynomial/"
+    canonicalPath="/solve/quadratic-polynomial/"
     h1="Quadratic Polynomial"
     subtitle="Understand quadratic polynomials, their properties, and how to solve them step by step."
     exampleEquation="f(x) = x² − 7x + 12"
@@ -58,11 +58,11 @@ const QuadraticPolynomialPage = () => (
       { equation: "x² − 6x + 9 = 0", answer: "x = 3 (double root)", note: "Perfect square: (x − 3)² = 0. Discriminant Δ = 0." },
     ]}
     relatedLinks={[
-      { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
-      { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "Second Degree Polynomial", href: "/differential-equation-calculator/solve/second-degree-polynomial" },
-      { label: "How to Find the Discriminant", href: "/differential-equation-calculator/tutorials/how-to-find-discriminant" },
+      { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
+      { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+      { label: "Second Degree Polynomial", href: "/solve/second-degree-polynomial" },
+      { label: "How to Find the Discriminant", href: "/tutorials/how-to-find-discriminant" },
     ]}
   />
 );

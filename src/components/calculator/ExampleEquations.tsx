@@ -80,7 +80,7 @@ const ExampleEquations = () => {
 
         <div className="mt-8 text-center">
           <Link
-            to="/differential-equation-calculator/examples"
+            to="/examples"
             className="inline-flex items-center gap-2 text-primary font-medium hover:underline"
           >
             View all examples <ArrowRight className="h-4 w-4" />

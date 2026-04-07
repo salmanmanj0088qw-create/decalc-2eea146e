@@ -1,4 +1,28 @@
 {
+  "redirects": [
+    { "source": "/differential-equation-calculator/calculators/:slug", "destination": "/calculators/:slug", "permanent": true },
+    { "source": "/differential-equation-calculator/solvers/:slug", "destination": "/solvers/:slug", "permanent": true },
+    { "source": "/differential-equation-calculator/examples/:slug", "destination": "/examples/:slug", "permanent": true },
+    { "source": "/differential-equation-calculator/tutorials/:slug", "destination": "/tutorials/:slug", "permanent": true },
+    { "source": "/differential-equation-calculator/methods/:slug", "destination": "/methods/:slug", "permanent": true },
+    { "source": "/differential-equation-calculator/solve/:slug", "destination": "/solve/:slug", "permanent": true },
+    { "source": "/differential-equation-calculator/learn/:slug", "destination": "/learn/:slug", "permanent": true },
+    { "source": "/differential-equation-calculator/applications/:slug", "destination": "/applications/:slug", "permanent": true },
+    { "source": "/differential-equation-calculator/calculators", "destination": "/calculators", "permanent": true },
+    { "source": "/differential-equation-calculator/solvers", "destination": "/solvers", "permanent": true },
+    { "source": "/differential-equation-calculator/examples", "destination": "/examples", "permanent": true },
+    { "source": "/differential-equation-calculator/tutorials", "destination": "/tutorials", "permanent": true },
+    { "source": "/differential-equation-calculator/methods", "destination": "/tutorials", "permanent": true },
+    { "source": "/differential-equation-calculator/solve", "destination": "/solve", "permanent": true },
+    { "source": "/differential-equation-calculator/applications", "destination": "/applications", "permanent": true },
+    { "source": "/differential-equation-calculator/learn", "destination": "/learn", "permanent": true },
+    { "source": "/differential-equation-calculator/contact", "destination": "/contact", "permanent": true },
+    { "source": "/differential-equation-calculator/privacy-policy", "destination": "/privacy-policy", "permanent": true },
+    { "source": "/differential-equation-calculator/terms", "destination": "/terms", "permanent": true },
+    { "source": "/differential-equation-calculator/disclaimer", "destination": "/disclaimer", "permanent": true },
+    { "source": "/differential-equation-calculator/about", "destination": "/about", "permanent": true },
+    { "source": "/differential-equation-calculator", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]

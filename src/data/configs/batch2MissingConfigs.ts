@@ -1,6 +1,6 @@
 import { PageConfig } from "../pageTypes";
 
-const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
+const mainCalcLink = { label: "Differential Equation Calculator", href: "/" };
 
 /**
  * Batch 2: Missing page configs for slugs referenced in relatedLinks
@@ -53,8 +53,8 @@ export const batch2MissingPages: PageConfig[] = [
       { question: "What if I can't evaluate the integral?", answer: "Leave the solution in implicit integral form, or use numerical methods. Not all separable equations have closed-form solutions." },
     ],
     relatedLinks: [
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-      { label: "Separation of Variables Tutorial", href: "/differential-equation-calculator/tutorials/separation-of-variables" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+      { label: "Separation of Variables Tutorial", href: "/tutorials/separation-of-variables" },
       mainCalcLink,
     ],
   },
@@ -85,8 +85,8 @@ export const batch2MissingPages: PageConfig[] = [
       { question: "What is convergence of Fourier series?", answer: "At points of continuity, the series converges to f(x). At jumps, it converges to the average of left and right limits." },
     ],
     relatedLinks: [
-      { label: "Heat Equation Solver", href: "/differential-equation-calculator/solvers/heat-equation-solver" },
-      { label: "Wave Equation Solver", href: "/differential-equation-calculator/solvers/wave-equation-solver" },
+      { label: "Heat Equation Solver", href: "/solvers/heat-equation-solver" },
+      { label: "Wave Equation Solver", href: "/solvers/wave-equation-solver" },
       mainCalcLink,
     ],
   },
@@ -117,7 +117,7 @@ export const batch2MissingPages: PageConfig[] = [
       { question: "Can there be no solution?", answer: "Yes — if simplification gives a contradiction like 0 = 5, there's no solution (inconsistent)." },
     ],
     relatedLinks: [
-      { label: "Linear Equation Calculator", href: "/differential-equation-calculator/calculators/linear-equation-calculator" },
+      { label: "Linear Equation Calculator", href: "/calculators/linear-equation-calculator" },
       mainCalcLink,
     ],
   },
@@ -146,8 +146,8 @@ export const batch2MissingPages: PageConfig[] = [
       { question: "How does this connect to DEs?", answer: "The characteristic equation of an nth-order linear constant-coefficient DE is a degree-n polynomial. Its roots determine the form of the general solution." },
     ],
     relatedLinks: [
-      { label: "Polynomial Roots Calculator", href: "/differential-equation-calculator/calculators/polynomial-roots-calculator" },
-      { label: "Factoring Polynomials Calculator", href: "/differential-equation-calculator/calculators/factoring-polynomials-calculator" },
+      { label: "Polynomial Roots Calculator", href: "/calculators/polynomial-roots-calculator" },
+      { label: "Factoring Polynomials Calculator", href: "/calculators/factoring-polynomials-calculator" },
       mainCalcLink,
     ],
   },
@@ -177,8 +177,8 @@ export const batch2MissingPages: PageConfig[] = [
       { question: "Can this handle nonlinear systems?", answer: "Not directly. Linearize near equilibria using the Jacobian to analyze local behavior." },
     ],
     relatedLinks: [
-      { label: "Systems of DE Solver", href: "/differential-equation-calculator/solvers/systems-of-differential-equations" },
-      { label: "Eigenvalue Calculator", href: "/differential-equation-calculator/calculators/eigenvalue-calculator" },
+      { label: "Systems of DE Solver", href: "/solvers/systems-of-differential-equations" },
+      { label: "Eigenvalue Calculator", href: "/calculators/eigenvalue-calculator" },
       mainCalcLink,
     ],
   },
@@ -220,8 +220,8 @@ export const batch2MissingPages: PageConfig[] = [
       { question: "How does this relate to Frobenius method?", answer: "Cauchy-Euler equations are the simplest case of ODEs with regular singular points. The Frobenius method generalizes the y = xʳ approach to include power series corrections." },
     ],
     relatedLinks: [
-      { label: "Frobenius Method Solver", href: "/differential-equation-calculator/solvers/frobenius-method-solver" },
-      { label: "Reduction of Order Solver", href: "/differential-equation-calculator/solvers/reduction-of-order" },
+      { label: "Frobenius Method Solver", href: "/solvers/frobenius-method-solver" },
+      { label: "Reduction of Order Solver", href: "/solvers/reduction-of-order" },
       mainCalcLink,
     ],
   },
@@ -250,8 +250,8 @@ export const batch2MissingPages: PageConfig[] = [
       { question: "How is this different from separable?", answer: "Linear equations have y' + P(x)y = Q(x) structure. Separable equations have dy/dx = f(x)·g(y) structure. Some equations are both." },
     ],
     relatedLinks: [
-      { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
+      { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       mainCalcLink,
     ],
   },
@@ -280,8 +280,8 @@ export const batch2MissingPages: PageConfig[] = [
       { question: "Why do exponentials work?", answer: "Because d/dx[eʳˣ] = reʳˣ. Substituting y = eʳˣ converts the DE into a polynomial equation in r." },
     ],
     relatedLinks: [
-      { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
+      { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
       mainCalcLink,
     ],
   },
@@ -313,7 +313,7 @@ export const batch2MissingPages: PageConfig[] = [
       { question: "Why do order and degree matter?", answer: "Order determines the number of initial conditions needed. Degree affects solvability — most standard methods assume degree 1." },
     ],
     relatedLinks: [
-      { label: "Introduction to DEs", href: "/differential-equation-calculator/tutorials/introduction-to-differential-equations" },
+      { label: "Introduction to DEs", href: "/tutorials/introduction-to-differential-equations" },
       mainCalcLink,
     ],
   },

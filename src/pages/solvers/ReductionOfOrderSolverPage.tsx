@@ -6,7 +6,7 @@ const ReductionOfOrderSolverPage = () => {
     <SolverPageTemplate
       seoTitle="Reduction of Order — Solve 2nd Order ODEs Step by Step"
       seoDescription="Free reduction of order solver. Given one solution to a second-order ODE, find the second linearly independent solution using the reduction of order method."
-      canonicalPath="/differential-equation-calculator/solvers/reduction-of-order/"
+      canonicalPath="/solvers/reduction-of-order/"
       h1="Reduction of Order Solver"
       subtitle="Find a second solution to a second-order ODE when one solution is already known."
       exampleEquation="y'' − 2y'/x + 2y/x² = 0,  y₁ = x"
@@ -57,10 +57,10 @@ const ReductionOfOrderSolverPage = () => {
         { question: "Can reduction of order be applied to higher-order equations?", answer: "Yes. If you know one solution of an nth-order equation, you can reduce to an (n-1)th-order equation. The process can be repeated if additional solutions are known." },
       ]}
       relatedLinks={[
-        { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-        { label: "Variation of Parameters", href: "/differential-equation-calculator/methods/variation-of-parameters" },
-        { label: "General Solution Calculator", href: "/differential-equation-calculator/solvers/general-solution-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+        { label: "Variation of Parameters", href: "/methods/variation-of-parameters" },
+        { label: "General Solution Calculator", href: "/solvers/general-solution-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., reduction of order y'' − 2y'/x + 2y/x² = 0, y₁ = x" buttonLabel="Find y₂" />

@@ -4,7 +4,7 @@ const OrthogonalTrajectoriesPage = () => (
   <TutorialPageTemplate
     seoTitle="Orthogonal Trajectories — Find Perpendicular Curves"
     seoDescription="Learn how to find orthogonal trajectories of a family of curves. Step-by-step method using differential equations and negative reciprocal slopes."
-    canonicalPath="/differential-equation-calculator/tutorials/orthogonal-trajectories/"
+    canonicalPath="/tutorials/orthogonal-trajectories/"
     h1="Orthogonal Trajectories"
     subtitle="Find curves that intersect a given family of curves at right angles using differential equations."
     exampleEquation="Family: y = Cx²"
@@ -55,10 +55,10 @@ const OrthogonalTrajectoriesPage = () => (
       { question: "What is the connection to complex analysis?", answer: "For an analytic function f(z) = u(x,y) + iv(x,y), the level curves u = const and v = const are orthogonal trajectories of each other (by the Cauchy-Riemann equations)." },
     ]}
     relatedLinks={[
-      { label: "Slope Fields Tutorial", href: "/differential-equation-calculator/tutorials/slope-fields" },
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-      { label: "Exact Equation Solver", href: "/differential-equation-calculator/solvers/exact-equation-solver" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "Slope Fields Tutorial", href: "/tutorials/slope-fields" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+      { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );

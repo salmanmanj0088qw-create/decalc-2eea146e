@@ -6,7 +6,7 @@ const USubstitutionCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="U-Substitution Calculator — Integrate Step by Step"
       seoDescription="Free u-substitution calculator. Enter an integral and get a step-by-step solution using u-substitution (integration by substitution)."
-      canonicalPath="/differential-equation-calculator/calculators/u-substitution-calculator/"
+      canonicalPath="/calculators/u-substitution-calculator/"
       h1="U-Substitution Calculator"
       subtitle="Solve integrals using u-substitution (integration by substitution) with detailed step-by-step solutions."
       exampleEquation="∫ 2x·cos(x²) dx"
@@ -59,10 +59,10 @@ const USubstitutionCalculatorPage = () => {
         { question: "What if u-substitution doesn't work?", answer: "Try integration by parts, trig substitution, partial fractions, or algebraic manipulation. Not all integrals yield to u-substitution alone." },
       ]}
       relatedLinks={[
-        { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-        { label: "Antiderivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
-        { label: "Integral of 1/x³", href: "/differential-equation-calculator/solve/integral-of-1-x-3" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+        { label: "Antiderivative Calculator", href: "/calculators/anti-derivative-calculator" },
+        { label: "Integral of 1/x³", href: "/solve/integral-of-1-x-3" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., u-sub ∫ 2x·cos(x²) dx" buttonLabel="Integrate" solverContext="integral" />

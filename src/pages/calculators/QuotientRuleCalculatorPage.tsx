@@ -6,7 +6,7 @@ const QuotientRuleCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Quotient Rule Calculator — Differentiate Fractions Step by Step"
       seoDescription="Free quotient rule calculator. Find the derivative of a fraction f(x)/g(x) using the quotient rule with step-by-step solutions."
-      canonicalPath="/differential-equation-calculator/calculators/quotient-rule-calculator/"
+      canonicalPath="/calculators/quotient-rule-calculator/"
       h1="Quotient Rule Calculator"
       subtitle="Differentiate rational functions using the quotient rule: d/dx[f/g] = (f'g − fg')/g²."
       exampleEquation="d/dx [(x² + 1)/(x − 3)]"
@@ -52,10 +52,10 @@ const QuotientRuleCalculatorPage = () => {
         { question: "Why is the quotient rule important in differential equations?", answer: "Rational coefficient functions P(x)/Q(x) appear in many ODEs. The Wronskian ratio y₂/y₁ and reduction of order both use quotient-rule derivatives." },
       ]}
       relatedLinks={[
-        { label: "Chain Rule Calculator", href: "/differential-equation-calculator/calculators/chain-rule-derivative-calculator" },
-        { label: "Implicit Differentiation Calculator", href: "/differential-equation-calculator/calculators/implicit-differentiation-calculator" },
-        { label: "Partial Derivative Calculator", href: "/differential-equation-calculator/calculators/partial-derivative-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Chain Rule Calculator", href: "/calculators/chain-rule-derivative-calculator" },
+        { label: "Implicit Differentiation Calculator", href: "/calculators/implicit-differentiation-calculator" },
+        { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., quotient rule (x² + 1)/(x − 3)" buttonLabel="Differentiate" solverContext="derivative" />

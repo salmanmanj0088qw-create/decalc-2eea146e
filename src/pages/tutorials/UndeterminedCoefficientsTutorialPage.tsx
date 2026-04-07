@@ -4,7 +4,7 @@ const UndeterminedCoefficientsTutorialPage = () => (
   <TutorialPageTemplate
     seoTitle="Method of Undetermined Coefficients — Tutorial & Examples"
     seoDescription="Learn the method of undetermined coefficients for solving nonhomogeneous differential equations. Step-by-step tutorial with guess table and worked examples."
-    canonicalPath="/differential-equation-calculator/methods/undetermined-coefficients/"
+    canonicalPath="/methods/undetermined-coefficients/"
     h1="Method of Undetermined Coefficients"
     subtitle="A complete guide to solving nonhomogeneous ODEs using the method of undetermined coefficients."
     exampleEquation="y'' + 3y' + 2y = 10sin(x)"
@@ -86,10 +86,10 @@ const UndeterminedCoefficientsTutorialPage = () => (
       { question: "What is the annihilator method?", answer: "A theoretical framework where differential operators that 'kill' g(x) are applied to both sides, converting the problem to a higher-order homogeneous equation. The guess rules are shortcuts derived from this method." },
     ]}
     relatedLinks={[
-      { label: "Nonhomogeneous Equation Solver", href: "/differential-equation-calculator/solvers/nonhomogeneous-equation-solver" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-      { label: "Variation of Parameters", href: "/differential-equation-calculator/methods/variation-of-parameters" },
-      { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
+      { label: "Nonhomogeneous Equation Solver", href: "/solvers/nonhomogeneous-equation-solver" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+      { label: "Variation of Parameters", href: "/methods/variation-of-parameters" },
+      { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
     ]}
   />
 );

@@ -6,7 +6,7 @@ const InflectionPointCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Inflection Point Calculator — Find Points of Inflection"
       seoDescription="Free inflection point calculator. Find where the concavity of a function changes by computing the second derivative and solving f''(x) = 0."
-      canonicalPath="/differential-equation-calculator/calculators/inflection-point-calculator/"
+      canonicalPath="/calculators/inflection-point-calculator/"
       h1="Inflection Point Calculator"
       subtitle="Find inflection points where the concavity of a function changes sign."
       exampleEquation="f(x) = x³ − 3x² + 2"
@@ -58,10 +58,10 @@ const InflectionPointCalculatorPage = () => {
         { question: "What is the relationship between inflection points and the first derivative?", answer: "Inflection points of f(x) correspond to local extrema of f'(x). If f' has a local max or min at x = c, then f has an inflection point there." },
       ]}
       relatedLinks={[
-        { label: "Chain Rule Calculator", href: "/differential-equation-calculator/calculators/chain-rule-derivative-calculator" },
-        { label: "Domain and Range Calculator", href: "/differential-equation-calculator/calculators/domain-range-calculator" },
-        { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Chain Rule Calculator", href: "/calculators/chain-rule-derivative-calculator" },
+        { label: "Domain and Range Calculator", href: "/calculators/domain-range-calculator" },
+        { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., inflection x³ − 3x² + 2" buttonLabel="Find Inflection Points" solverContext="derivative" />

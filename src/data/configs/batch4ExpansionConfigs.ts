@@ -1,6 +1,6 @@
 import { PageConfig } from "../pageTypes";
 
-const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
+const mainCalcLink = { label: "Differential Equation Calculator", href: "/" };
 
 /**
  * Batch 4: Pages 300+
@@ -34,7 +34,7 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "Where does this come up in DEs?", answer: "Variation of parameters for y'' + y = sec(x) produces this integral." },
     ],
     relatedLinks: [
-      { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
+      { label: "Anti-Derivative Calculator", href: "/calculators/anti-derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -63,7 +63,7 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "What about ∫(1/x) dx from -1 to 1?", answer: "This integral diverges — the function has a non-integrable singularity at x = 0." },
     ],
     relatedLinks: [
-      { label: "Separation of Variables Tutorial", href: "/differential-equation-calculator/tutorials/separation-of-variables" },
+      { label: "Separation of Variables Tutorial", href: "/tutorials/separation-of-variables" },
       mainCalcLink,
     ],
   },
@@ -89,7 +89,7 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "What about definite integrals?", answer: "∫₀¹ x² dx = [x³/3]₀¹ = 1/3." },
     ],
     relatedLinks: [
-      { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator" },
+      { label: "Anti-Derivative Calculator", href: "/calculators/anti-derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -116,8 +116,8 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "What about d/dx[aˣ] for general a?", answer: "d/dx[aˣ] = aˣ·ln(a). This reduces to eˣ when a = e since ln(e) = 1." },
     ],
     relatedLinks: [
-      { label: "Derivative Calculator", href: "/differential-equation-calculator/calculators/derivative-calculator" },
-      { label: "Characteristic Equation Calculator", href: "/differential-equation-calculator/calculators/characteristic-equation-calculator" },
+      { label: "Derivative Calculator", href: "/calculators/derivative-calculator" },
+      { label: "Characteristic Equation Calculator", href: "/calculators/characteristic-equation-calculator" },
       mainCalcLink,
     ],
   },
@@ -144,7 +144,7 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "What is d/dx[sin²(x)]?", answer: "2sin(x)cos(x) = sin(2x) by the chain rule." },
     ],
     relatedLinks: [
-      { label: "Derivative Calculator", href: "/differential-equation-calculator/calculators/derivative-calculator" },
+      { label: "Derivative Calculator", href: "/calculators/derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -170,7 +170,7 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "What is d/dx[log_a(x)]?", answer: "1/(x·ln(a)). For common log: 1/(x·ln(10))." },
     ],
     relatedLinks: [
-      { label: "Derivative Calculator", href: "/differential-equation-calculator/calculators/derivative-calculator" },
+      { label: "Derivative Calculator", href: "/calculators/derivative-calculator" },
       mainCalcLink,
     ],
   },
@@ -212,8 +212,8 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "How is this used in forensics?", answer: "Body temperature at death ≈ 37°C. Measuring current temperature and knowing ambient temperature lets you estimate time of death." },
     ],
     relatedLinks: [
-      { label: "Separable Equation Calculator", href: "/differential-equation-calculator/calculators/separable-equation-calculator" },
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
+      { label: "Separable Equation Calculator", href: "/calculators/separable-equation-calculator" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       mainCalcLink,
     ],
   },
@@ -244,8 +244,8 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "What if P₀ > K?", answer: "Population decreases toward K. The carrying capacity is an attractor." },
     ],
     relatedLinks: [
-      { label: "Logistic Growth Tutorial", href: "/differential-equation-calculator/tutorials/logistic-growth-equation" },
-      { label: "Separable Equation Calculator", href: "/differential-equation-calculator/calculators/separable-equation-calculator" },
+      { label: "Logistic Growth Tutorial", href: "/tutorials/logistic-growth-equation" },
+      { label: "Separable Equation Calculator", href: "/calculators/separable-equation-calculator" },
       mainCalcLink,
     ],
   },
@@ -274,7 +274,7 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "Does the substance ever fully decay?", answer: "Mathematically, e^(-λt) → 0 but never equals 0. Physically, individual atoms decay randomly, so eventually all decay." },
     ],
     relatedLinks: [
-      { label: "Separable Equation Calculator", href: "/differential-equation-calculator/calculators/separable-equation-calculator" },
+      { label: "Separable Equation Calculator", href: "/calculators/separable-equation-calculator" },
       mainCalcLink,
     ],
   },
@@ -306,8 +306,8 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "What if W = 0 at one point?", answer: "For ODE solutions: W = 0 everywhere → the solutions are dependent. You need a different second solution." },
     ],
     relatedLinks: [
-      { label: "Wronskian Calculator", href: "/differential-equation-calculator/calculators/wronskian-calculator" },
-      { label: "Variation of Parameters Solver", href: "/differential-equation-calculator/solvers/variation-of-parameters-solver" },
+      { label: "Wronskian Calculator", href: "/calculators/wronskian-calculator" },
+      { label: "Variation of Parameters Solver", href: "/solvers/variation-of-parameters-solver" },
       mainCalcLink,
     ],
   },
@@ -337,8 +337,8 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "Is this the same as a homogeneous linear equation?", answer: "No! 'Homogeneous ODE' (v=y/x method) ≠ 'homogeneous linear ODE' (right side = 0). Same word, different meanings." },
     ],
     relatedLinks: [
-      { label: "Separable Equation Calculator", href: "/differential-equation-calculator/calculators/separable-equation-calculator" },
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
+      { label: "Separable Equation Calculator", href: "/calculators/separable-equation-calculator" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       mainCalcLink,
     ],
   },
@@ -368,8 +368,8 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "Is the logistic equation Bernoulli?", answer: "Yes! dP/dt = rP - rP²/K is Bernoulli with n = 2. The substitution gives a linear ODE." },
     ],
     relatedLinks: [
-      { label: "Bernoulli Equation Solver", href: "/differential-equation-calculator/solvers/bernoulli-equation-solver" },
-      { label: "Bernoulli Equation Calculator", href: "/differential-equation-calculator/calculators/bernoulli-equation-calculator" },
+      { label: "Bernoulli Equation Solver", href: "/solvers/bernoulli-equation-solver" },
+      { label: "Bernoulli Equation Calculator", href: "/calculators/bernoulli-equation-calculator" },
       mainCalcLink,
     ],
   },
@@ -400,8 +400,8 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "What is the Q factor?", answer: "Q = ω₀/(2ζω₀) = 1/(2ζ). Higher Q means sharper resonance peak. Low damping → high Q." },
     ],
     relatedLinks: [
-      { label: "Undetermined Coefficients Solver", href: "/differential-equation-calculator/solvers/undetermined-coefficients-solver" },
-      { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
+      { label: "Undetermined Coefficients Solver", href: "/solvers/undetermined-coefficients-solver" },
+      { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
       mainCalcLink,
     ],
   },
@@ -431,7 +431,7 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "Connection to DEs?", answer: "When separating variables: ∫dy/y = ln|y|. The |y| accounts for both y > 0 and y < 0." },
     ],
     relatedLinks: [
-      { label: "Linear Equation Calculator", href: "/differential-equation-calculator/calculators/linear-equation-calculator" },
+      { label: "Linear Equation Calculator", href: "/calculators/linear-equation-calculator" },
       mainCalcLink,
     ],
   },
@@ -460,8 +460,8 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "When should I use matrices?", answer: "For 3×3 or larger systems, Gaussian elimination with augmented matrices is most systematic." },
     ],
     relatedLinks: [
-      { label: "Matrix Calculator", href: "/differential-equation-calculator/calculators/matrix-calculator" },
-      { label: "Eigenvalue Calculator", href: "/differential-equation-calculator/calculators/eigenvalue-calculator" },
+      { label: "Matrix Calculator", href: "/calculators/matrix-calculator" },
+      { label: "Eigenvalue Calculator", href: "/calculators/eigenvalue-calculator" },
       mainCalcLink,
     ],
   },
@@ -490,8 +490,8 @@ export const batch4ExpansionPages: PageConfig[] = [
       { question: "Connection to the quadratic formula?", answer: "The quadratic formula is derived by completing the square on ax² + bx + c = 0. The ±√(b²-4ac) comes from the square root step." },
     ],
     relatedLinks: [
-      { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator" },
-      { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator" },
+      { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
+      { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
       mainCalcLink,
     ],
   },

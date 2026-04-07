@@ -6,7 +6,7 @@ const PartialDerivativeCalculatorPage = () => {
     <CalculatorPageTemplate
       seoTitle="Partial Derivative Calculator — Step-by-Step Solutions"
       seoDescription="Free partial derivative calculator. Enter a multivariable function and get step-by-step partial derivatives with respect to x, y, or any variable."
-      canonicalPath="/differential-equation-calculator/calculators/partial-derivative-calculator/"
+      canonicalPath="/calculators/partial-derivative-calculator/"
       h1="Partial Derivative Calculator"
       subtitle="Compute partial derivatives of any multivariable function instantly with step-by-step solutions."
       exampleEquation="f(x,y) = x³y² + 2xy − sin(xy)"
@@ -57,10 +57,10 @@ const PartialDerivativeCalculatorPage = () => {
         { question: "How are partial derivatives used in machine learning?", answer: "Gradient descent computes ∂Loss/∂wᵢ for each parameter wᵢ, then updates weights in the negative gradient direction to minimize loss. This is the core of neural network training." },
       ]}
       relatedLinks={[
-        { label: "Partial Derivatives Tutorial", href: "/differential-equation-calculator/tutorials/partial-derivatives-introduction" },
-        { label: "PDE Solver", href: "/differential-equation-calculator/solvers/partial-differential-equation-solver" },
-        { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Partial Derivatives Tutorial", href: "/tutorials/partial-derivatives-introduction" },
+        { label: "PDE Solver", href: "/solvers/partial-differential-equation-solver" },
+        { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., x³y² + 2xy − sin(xy)" buttonLabel="Differentiate" solverContext="partial-derivative" expectedAnswer="∂f/∂x = 3x²y² + 2y − y·cos(xy),  ∂f/∂y = 2x³y + 2x − x·cos(xy)" />

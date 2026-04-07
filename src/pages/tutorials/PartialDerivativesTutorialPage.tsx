@@ -5,7 +5,7 @@ const PartialDerivativesTutorialPage = () => {
     <TutorialPageTemplate
       seoTitle="Partial Derivatives — Complete Tutorial with Examples"
       seoDescription="Learn partial derivatives from scratch. This tutorial covers notation, rules, examples, and applications to differential equations. Step-by-step guide."
-      canonicalPath="/differential-equation-calculator/tutorials/partial-derivatives-introduction/"
+      canonicalPath="/tutorials/partial-derivatives-introduction/"
       h1="Partial Derivatives — A Complete Introduction"
       subtitle="Learn what partial derivatives are, how to compute them, and why they're essential for solving partial differential equations."
       exampleEquation="f(x,y) = x²y + 3xy² − 5y"
@@ -79,10 +79,10 @@ const PartialDerivativesTutorialPage = () => {
         { question: "What is the Laplacian?", answer: "∇²f = ∂²f/∂x² + ∂²f/∂y² (in 2D). It measures the average deviation of f from its value at a point and appears in the heat, wave, and Laplace equations." },
       ]}
       relatedLinks={[
-        { label: "Partial Derivative Calculator", href: "/differential-equation-calculator/calculators/partial-derivative-calculator" },
-        { label: "Implicit Differentiation Tutorial", href: "/differential-equation-calculator/tutorials/implicit-differentiation-partial-derivatives" },
-        { label: "PDE Solver", href: "/differential-equation-calculator/solvers/partial-differential-equation-solver" },
-        { label: "Exactness Tutorial", href: "/differential-equation-calculator/tutorials/exactness-of-differential-equation" },
+        { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
+        { label: "Implicit Differentiation Tutorial", href: "/tutorials/implicit-differentiation-partial-derivatives" },
+        { label: "PDE Solver", href: "/solvers/partial-differential-equation-solver" },
+        { label: "Exactness Tutorial", href: "/tutorials/exactness-of-differential-equation" },
       ]}
     />
   );

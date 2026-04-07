@@ -6,22 +6,22 @@ import { Calculator, ArrowRight, Zap, BookOpen, TrendingUp } from "lucide-react"
 import { getPagesByType, getCanonicalPath } from "@/data/pageConfigs";
 
 const staticCalculators = [
-  { label: "Discriminant Calculator", href: "/differential-equation-calculator/calculators/discriminant-calculator", desc: "Calculate the discriminant of quadratic equations using b²−4ac." },
-  { label: "Partial Derivative Calculator", href: "/differential-equation-calculator/calculators/partial-derivative-calculator", desc: "Compute partial derivatives of multivariable functions step by step." },
-  { label: "Integrating Factor Calculator", href: "/differential-equation-calculator/calculators/integrating-factor-calculator", desc: "Find integrating factors for first-order linear ODEs." },
-  { label: "U-Substitution Calculator", href: "/differential-equation-calculator/calculators/u-substitution-calculator", desc: "Solve integrals using u-substitution with detailed steps." },
-  { label: "Quadratic Formula Calculator", href: "/differential-equation-calculator/calculators/quadratic-formula-calculator", desc: "Solve quadratic equations using the quadratic formula." },
-  { label: "Domain & Range Calculator", href: "/differential-equation-calculator/calculators/domain-range-calculator", desc: "Find domain and range of mathematical functions." },
-  { label: "Bernoulli Equation Calculator", href: "/differential-equation-calculator/calculators/bernoulli-equation-calculator", desc: "Solve Bernoulli differential equations step by step." },
-  { label: "Slope Field Calculator", href: "/differential-equation-calculator/calculators/slope-field-calculator", desc: "Generate and visualize slope fields for differential equations." },
-  { label: "Anti-Derivative Calculator", href: "/differential-equation-calculator/calculators/anti-derivative-calculator", desc: "Find antiderivatives and indefinite integrals." },
-  { label: "Implicit Differentiation Calculator", href: "/differential-equation-calculator/calculators/implicit-differentiation-calculator", desc: "Differentiate implicit functions with step-by-step solutions." },
-  { label: "Chain Rule Calculator", href: "/differential-equation-calculator/calculators/chain-rule-derivative-calculator", desc: "Apply the chain rule to composite functions." },
-  { label: "Quotient Rule Calculator", href: "/differential-equation-calculator/calculators/quotient-rule-calculator", desc: "Differentiate quotients of functions using the quotient rule." },
-  { label: "Power Series Calculator", href: "/differential-equation-calculator/calculators/power-series-calculator", desc: "Find power series representations and radius of convergence." },
-  { label: "Inflection Point Calculator", href: "/differential-equation-calculator/calculators/inflection-point-calculator", desc: "Find inflection points where concavity changes." },
-  { label: "Euler Method Calculator", href: "/differential-equation-calculator/calculators/improved-euler-method-calculator", desc: "Approximate ODE solutions using Euler's numerical method." },
-  { label: "Polynomial Expansion Calculator", href: "/differential-equation-calculator/calculators/polynomial-expansion-calculator", desc: "Expand and simplify polynomial expressions." },
+  { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator", desc: "Calculate the discriminant of quadratic equations using b²−4ac." },
+  { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator", desc: "Compute partial derivatives of multivariable functions step by step." },
+  { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator", desc: "Find integrating factors for first-order linear ODEs." },
+  { label: "U-Substitution Calculator", href: "/calculators/u-substitution-calculator", desc: "Solve integrals using u-substitution with detailed steps." },
+  { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator", desc: "Solve quadratic equations using the quadratic formula." },
+  { label: "Domain & Range Calculator", href: "/calculators/domain-range-calculator", desc: "Find domain and range of mathematical functions." },
+  { label: "Bernoulli Equation Calculator", href: "/calculators/bernoulli-equation-calculator", desc: "Solve Bernoulli differential equations step by step." },
+  { label: "Slope Field Calculator", href: "/calculators/slope-field-calculator", desc: "Generate and visualize slope fields for differential equations." },
+  { label: "Anti-Derivative Calculator", href: "/calculators/anti-derivative-calculator", desc: "Find antiderivatives and indefinite integrals." },
+  { label: "Implicit Differentiation Calculator", href: "/calculators/implicit-differentiation-calculator", desc: "Differentiate implicit functions with step-by-step solutions." },
+  { label: "Chain Rule Calculator", href: "/calculators/chain-rule-derivative-calculator", desc: "Apply the chain rule to composite functions." },
+  { label: "Quotient Rule Calculator", href: "/calculators/quotient-rule-calculator", desc: "Differentiate quotients of functions using the quotient rule." },
+  { label: "Power Series Calculator", href: "/calculators/power-series-calculator", desc: "Find power series representations and radius of convergence." },
+  { label: "Inflection Point Calculator", href: "/calculators/inflection-point-calculator", desc: "Find inflection points where concavity changes." },
+  { label: "Euler Method Calculator", href: "/calculators/improved-euler-method-calculator", desc: "Approximate ODE solutions using Euler's numerical method." },
+  { label: "Polynomial Expansion Calculator", href: "/calculators/polynomial-expansion-calculator", desc: "Expand and simplify polynomial expressions." },
 ];
 
 const CalculatorsHubPage = () => {
@@ -43,7 +43,7 @@ const CalculatorsHubPage = () => {
       <Helmet>
         <title>Free Math Calculators | Differential Equation Calculator</title>
         <meta name="description" content="Browse our complete collection of free math calculators — discriminant, partial derivative, integrating factor, chain rule, power series, and more." />
-        <link rel="canonical" href="https://www.diffcalculator.com/differential-equation-calculator/calculators" />
+        <link rel="canonical" href="https://www.diffcalculator.com/calculators" />
       </Helmet>
       <SiteHeader />
       <main>
@@ -51,7 +51,7 @@ const CalculatorsHubPage = () => {
           <div className="section-container">
             <nav className="text-sm text-muted-foreground mb-6" aria-label="Breadcrumb">
               <ol className="flex items-center gap-1.5">
-                <li><Link to="/differential-equation-calculator" className="hover:text-primary transition-colors">DE Calculator</Link></li>
+                <li><Link to="/" className="hover:text-primary transition-colors">DE Calculator</Link></li>
                 <li>/</li>
                 <li className="text-foreground font-medium">Calculators</li>
               </ol>

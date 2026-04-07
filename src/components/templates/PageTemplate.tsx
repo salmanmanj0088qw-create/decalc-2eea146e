@@ -99,15 +99,23 @@ const PageTemplate = ({
     const parts = canonicalPath.split("/").filter(Boolean);
     const items = [
       { "@type": "ListItem", position: 1, name: "Home", item: "https://www.diffcalculator.com/" },
-      { "@type": "ListItem", position: 2, name: "DE Calculator", item: "https://www.diffcalculator.com/differential-equation-calculator" },
     ];
-    if (parts.length > 1) {
+    if (parts.length > 0) {
+      const category = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
       items.push({
         "@type": "ListItem",
-        position: 3,
-        name: h1,
-        item: `https://www.diffcalculator.com${canonicalPath}`,
+        position: 2,
+        name: category,
+        item: `https://www.diffcalculator.com/${parts[0]}`,
       });
+      if (parts.length > 1) {
+        items.push({
+          "@type": "ListItem",
+          position: 3,
+          name: h1,
+          item: `https://www.diffcalculator.com${canonicalPath}`,
+        });
+      }
     }
     return {
       "@context": "https://schema.org",
@@ -143,7 +151,7 @@ const PageTemplate = ({
 
   // Dynamic internal links based on page type
   const dynamicCalculatorLinks = useMemo(() => {
-    const base = "/differential-equation-calculator/calculators/";
+    const base = "/calculators/";
     const all = [
       { label: "Quadratic Formula Calculator", href: `${base}quadratic-formula-calculator`, tags: ["algebra", "solve"] },
       { label: "Anti-Derivative Calculator", href: `${base}anti-derivative-calculator`, tags: ["integral", "calculus"] },
@@ -166,7 +174,7 @@ const PageTemplate = ({
   }, [h1, canonicalPath]);
 
   const dynamicLearnLinks = useMemo(() => {
-    const base = "/differential-equation-calculator/tutorials/";
+    const base = "/tutorials/";
     const all = [
       { label: "Separation of Variables", href: `${base}separation-of-variables`, tags: ["ode"] },
       { label: "Laplace Transform", href: `${base}laplace-transform`, tags: ["ode", "transform"] },
@@ -240,7 +248,7 @@ const PageTemplate = ({
             <nav className="mt-4 text-sm text-muted-foreground" aria-label="Breadcrumb">
               <ol className="flex items-center gap-1.5 flex-wrap">
                 <li>
-                  <Link to="/differential-equation-calculator" className="hover:text-primary transition-colors">
+                  <Link to="/" className="hover:text-primary transition-colors">
                     DE Calculator
                   </Link>
                 </li>
@@ -703,7 +711,7 @@ const PageTemplate = ({
             </div>
 
             <Link
-              to="/differential-equation-calculator"
+              to="/"
               className="card-elevated-hover p-4 flex items-center justify-between group border-primary/20"
             >
               <span className="text-sm font-medium text-primary">
@@ -718,7 +726,7 @@ const PageTemplate = ({
         <section className="py-10 border-t border-border">
           <div className="section-container">
             <p className="text-xs text-muted-foreground leading-relaxed max-w-3xl">
-              This page is part of our comprehensive <Link to="/differential-equation-calculator" className="text-primary hover:underline">Differential Equation Calculator</Link> — a free online resource covering calculators, solvers, step-by-step tutorials, worked examples, and quick-solve tools for differential equations, calculus, and advanced mathematics. All content is verified for mathematical accuracy.
+              This page is part of our comprehensive <Link to="/" className="text-primary hover:underline">Differential Equation Calculator</Link> — a free online resource covering calculators, solvers, step-by-step tutorials, worked examples, and quick-solve tools for differential equations, calculus, and advanced mathematics. All content is verified for mathematical accuracy.
             </p>
           </div>
         </section>

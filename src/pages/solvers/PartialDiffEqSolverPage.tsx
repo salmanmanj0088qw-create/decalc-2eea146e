@@ -6,7 +6,7 @@ const PartialDiffEqSolverPage = () => {
     <SolverPageTemplate
       seoTitle="Partial Differential Equation Solver — Solve PDEs Step by Step"
       seoDescription="Free partial differential equation solver. Solve common PDEs including heat, wave, and Laplace equations using separation of variables."
-      canonicalPath="/differential-equation-calculator/solvers/partial-differential-equation-solver/"
+      canonicalPath="/solvers/partial-differential-equation-solver/"
       h1="Partial Differential Equation Solver"
       subtitle="Solve common PDEs using separation of variables, Fourier series, and other analytical methods."
       exampleEquation="∂u/∂t = k·∂²u/∂x² (heat equation)"
@@ -63,10 +63,10 @@ const PartialDiffEqSolverPage = () => {
         { question: "Can all PDEs be solved analytically?", answer: "No. Most nonlinear PDEs and PDEs on irregular domains require numerical methods (finite differences, finite elements, spectral methods). Analytical solutions exist mainly for linear PDEs on simple geometries." },
       ]}
       relatedLinks={[
-        { label: "Second Order ODE Solver", href: "/differential-equation-calculator/solvers/second-order-ode-solver" },
-        { label: "Partial Derivative Calculator", href: "/differential-equation-calculator/calculators/partial-derivative-calculator" },
-        { label: "Power Series Calculator", href: "/differential-equation-calculator/calculators/power-series-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
+        { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
+        { label: "Power Series Calculator", href: "/calculators/power-series-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., separation of variables ∂u/∂t = k·∂²u/∂x²" buttonLabel="Solve PDE" />

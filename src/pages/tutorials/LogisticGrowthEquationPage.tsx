@@ -4,7 +4,7 @@ const LogisticGrowthEquationPage = () => (
   <TutorialPageTemplate
     seoTitle="Logistic Growth Equation — Model, Solution & Examples"
     seoDescription="Learn the logistic growth differential equation dP/dt = rP(1 − P/K). See the full derivation, solution formula, and real-world applications."
-    canonicalPath="/differential-equation-calculator/tutorials/logistic-growth-equation/"
+    canonicalPath="/tutorials/logistic-growth-equation/"
     h1="Logistic Growth Equation"
     subtitle="Understand the logistic differential equation dP/dt = rP(1 − P/K) and its solution."
     exampleEquation="dP/dt = 0.5P(1 − P/100),  P(0) = 10"
@@ -56,10 +56,10 @@ const LogisticGrowthEquationPage = () => (
       { question: "How does the logistic equation relate to the Bernoulli equation?", answer: "The logistic equation is a Bernoulli equation with n = 2. The substitution v = 1/P transforms it into a linear first-order ODE." },
     ]}
     relatedLinks={[
-      { label: "Population Growth DE Tutorial", href: "/differential-equation-calculator/tutorials/population-growth-differential-equation" },
-      { label: "First Order ODE Solver", href: "/differential-equation-calculator/solvers/first-order-ode-solver" },
-      { label: "Separation of Variables", href: "/differential-equation-calculator/methods/separation-of-variables" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "Population Growth DE Tutorial", href: "/tutorials/population-growth-differential-equation" },
+      { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
+      { label: "Separation of Variables", href: "/methods/separation-of-variables" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );
