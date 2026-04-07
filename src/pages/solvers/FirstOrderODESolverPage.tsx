@@ -65,7 +65,7 @@ const FirstOrderODESolverPage = () => {
         { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
         { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
         { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., dy/dx = 2xy or y' + 3y = 6" buttonLabel="Solve" />

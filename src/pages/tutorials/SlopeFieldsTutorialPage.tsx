@@ -59,7 +59,7 @@ const SlopeFieldsTutorialPage = () => (
       { label: "Slope Field Calculator", href: "/calculators/slope-field-calculator" },
       { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       { label: "Orthogonal Trajectories", href: "/tutorials/orthogonal-trajectories" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );

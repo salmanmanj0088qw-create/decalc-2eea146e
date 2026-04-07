@@ -60,7 +60,7 @@ const PowerSeriesCalculatorPage = () => {
         { label: "Power Series Method Tutorial", href: "/methods/power-series-method" },
         { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
         { label: "Polynomial Expansion Calculator", href: "/calculators/polynomial-expansion-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., power series e^x or series solution y'' + xy = 0" buttonLabel="Expand" />

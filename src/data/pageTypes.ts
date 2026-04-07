@@ -27,7 +27,7 @@ export interface PageConfig {
 }
 
 export const getCanonicalPath = (type: PageType, slug: string) => {
-  const prefix = "/differential-equation-calculator";
+  const prefix = "/";
   switch (type) {
     case "calculator": return `${prefix}/calculators/${slug}`;
     case "solver": return `${prefix}/solvers/${slug}`;

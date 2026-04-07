@@ -60,7 +60,7 @@ const PartialDerivativeCalculatorPage = () => {
         { label: "Partial Derivatives Tutorial", href: "/tutorials/partial-derivatives-introduction" },
         { label: "PDE Solver", href: "/solvers/partial-differential-equation-solver" },
         { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., x³y² + 2xy − sin(xy)" buttonLabel="Differentiate" solverContext="partial-derivative" expectedAnswer="∂f/∂x = 3x²y² + 2y − y·cos(xy),  ∂f/∂y = 2x³y + 2x − x·cos(xy)" />

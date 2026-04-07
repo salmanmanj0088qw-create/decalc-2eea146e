@@ -65,7 +65,7 @@ const SecondOrderODESolverPage = () => {
         { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
         { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
         { label: "Nonhomogeneous Equation Solver", href: "/solvers/nonhomogeneous-equation-solver" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., y'' + 4y' + 4y = 0" buttonLabel="Solve" />

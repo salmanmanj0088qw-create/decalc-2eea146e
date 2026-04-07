@@ -58,7 +58,7 @@ const PowerSeriesMethodPage = () => (
       { label: "Power Series Calculator", href: "/calculators/power-series-calculator" },
       { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
       { label: "Reduction of Order", href: "/solvers/reduction-of-order" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );

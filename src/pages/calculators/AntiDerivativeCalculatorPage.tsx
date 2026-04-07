@@ -61,7 +61,7 @@ const AntiDerivativeCalculatorPage = () => {
         { label: "U-Substitution Calculator", href: "/calculators/u-substitution-calculator" },
         { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
         { label: "Integral of 1/x³", href: "/solve/integral-of-1-x-3" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., integral of 3x² + 2x − 5" buttonLabel="Find Antiderivative" solverContext="integral" />

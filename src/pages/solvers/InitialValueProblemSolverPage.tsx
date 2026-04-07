@@ -60,7 +60,7 @@ const InitialValueProblemSolverPage = () => {
         { label: "General Solution Calculator", href: "/solvers/general-solution-calculator" },
         { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
         { label: "Improved Euler Method Calculator", href: "/calculators/improved-euler-method-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., y' = 3y, y(0) = 2" buttonLabel="Solve IVP" />

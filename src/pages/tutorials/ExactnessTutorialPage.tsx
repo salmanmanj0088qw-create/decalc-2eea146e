@@ -58,7 +58,7 @@ const ExactnessTutorialPage = () => (
       { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
       { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
       { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );

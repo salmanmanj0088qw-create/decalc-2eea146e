@@ -240,7 +240,7 @@ const PageTemplate = ({
             <nav className="mt-4 text-sm text-muted-foreground" aria-label="Breadcrumb">
               <ol className="flex items-center gap-1.5 flex-wrap">
                 <li>
-                  <Link to="/differential-equation-calculator" className="hover:text-primary transition-colors">
+                  <Link to="/" className="hover:text-primary transition-colors">
                     DE Calculator
                   </Link>
                 </li>
@@ -703,7 +703,7 @@ const PageTemplate = ({
             </div>
 
             <Link
-              to="/differential-equation-calculator"
+              to="/"
               className="card-elevated-hover p-4 flex items-center justify-between group border-primary/20"
             >
               <span className="text-sm font-medium text-primary">
@@ -718,7 +718,7 @@ const PageTemplate = ({
         <section className="py-10 border-t border-border">
           <div className="section-container">
             <p className="text-xs text-muted-foreground leading-relaxed max-w-3xl">
-              This page is part of our comprehensive <Link to="/differential-equation-calculator" className="text-primary hover:underline">Differential Equation Calculator</Link> — a free online resource covering calculators, solvers, step-by-step tutorials, worked examples, and quick-solve tools for differential equations, calculus, and advanced mathematics. All content is verified for mathematical accuracy.
+              This page is part of our comprehensive <Link to="/" className="text-primary hover:underline">Differential Equation Calculator</Link> — a free online resource covering calculators, solvers, step-by-step tutorials, worked examples, and quick-solve tools for differential equations, calculus, and advanced mathematics. All content is verified for mathematical accuracy.
             </p>
           </div>
         </section>

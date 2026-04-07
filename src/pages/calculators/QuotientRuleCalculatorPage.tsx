@@ -55,7 +55,7 @@ const QuotientRuleCalculatorPage = () => {
         { label: "Chain Rule Calculator", href: "/calculators/chain-rule-derivative-calculator" },
         { label: "Implicit Differentiation Calculator", href: "/calculators/implicit-differentiation-calculator" },
         { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., quotient rule (x² + 1)/(x − 3)" buttonLabel="Differentiate" solverContext="derivative" />

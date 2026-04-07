@@ -45,7 +45,7 @@ const SolveHubPage = () => {
           <div className="section-container">
             <nav className="text-sm text-muted-foreground mb-6" aria-label="Breadcrumb">
               <ol className="flex items-center gap-1.5">
-                <li><Link to="/differential-equation-calculator" className="hover:text-primary transition-colors">DE Calculator</Link></li>
+                <li><Link to="/" className="hover:text-primary transition-colors">DE Calculator</Link></li>
                 <li>/</li>
                 <li className="text-foreground font-medium">Quick Solve</li>
               </ol>

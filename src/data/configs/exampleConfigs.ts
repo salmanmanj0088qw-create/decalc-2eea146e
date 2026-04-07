@@ -1,6 +1,6 @@
 import { PageConfig } from "../pageTypes";
 
-const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
+const mainCalcLink = { label: "Differential Equation Calculator", href: "/" };
 
 export const extraExamplePages: PageConfig[] = [
   // ===== FIRST-ORDER EXAMPLES =====

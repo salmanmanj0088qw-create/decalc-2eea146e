@@ -88,7 +88,7 @@ import SecondDegreePolynomialPage from "./pages/solve/SecondDegreePolynomialPage
 const queryClient = new QueryClient();
 
 // Generate all static routes from page configs
-const prefix = "/differential-equation-calculator";
+const prefix = "/";
 const typeToPrefix: Record<PageType, string> = {
   calculator: `${prefix}/calculators`,
   solver: `${prefix}/solvers`,
@@ -117,8 +117,8 @@ const App = () => (
         <BrowserRouter>
           <ScrollToTop />
           <Routes>
-            <Route path="/" element={<Navigate to="/differential-equation-calculator" replace />} />
-            <Route path="/differential-equation-calculator" element={<DifferentialEquationCalculator />} />
+            <Route path="/" element={<Navigate to="/" replace />} />
+            <Route path="/" element={<DifferentialEquationCalculator />} />
 
             {/* Hub pages */}
             <Route path={`${prefix}/calculators`} element={<CalculatorsHubPage />} />

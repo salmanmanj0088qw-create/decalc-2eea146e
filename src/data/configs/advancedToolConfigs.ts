@@ -1,6 +1,6 @@
 import { PageConfig } from "../pageTypes";
 
-const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
+const mainCalcLink = { label: "Differential Equation Calculator", href: "/" };
 
 // CLUSTERS 9-20: Advanced topics, specific solvers, algebra, calculus, graphing, polynomial, linear algebra, log/exp, integral/derivative, AI, tutorials
 export const advancedToolPages: PageConfig[] = [

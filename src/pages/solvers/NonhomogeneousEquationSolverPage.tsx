@@ -64,7 +64,7 @@ const NonhomogeneousEquationSolverPage = () => {
         { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
         { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
         { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., y'' - 3y' + 2y = 4e^x" buttonLabel="Solve" />

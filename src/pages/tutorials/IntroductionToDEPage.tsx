@@ -58,7 +58,7 @@ const IntroductionToDEPage = () => (
       { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
       { label: "Separation of Variables", href: "/methods/separation-of-variables" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );

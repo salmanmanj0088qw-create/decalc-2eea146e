@@ -60,7 +60,7 @@ const ReductionOfOrderSolverPage = () => {
         { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
         { label: "Variation of Parameters", href: "/methods/variation-of-parameters" },
         { label: "General Solution Calculator", href: "/solvers/general-solution-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., reduction of order y'' − 2y'/x + 2y/x² = 0, y₁ = x" buttonLabel="Find y₂" />

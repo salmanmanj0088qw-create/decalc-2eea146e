@@ -1,6 +1,6 @@
 import { PageConfig } from "../pageTypes";
 
-const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
+const mainCalcLink = { label: "Differential Equation Calculator", href: "/" };
 
 /**
  * Batch 2: Missing page configs for slugs referenced in relatedLinks

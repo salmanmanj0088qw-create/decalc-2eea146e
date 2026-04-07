@@ -60,7 +60,7 @@ const ImplicitDifferentiationCalculatorPage = () => {
         { label: "Chain Rule Derivative Calculator", href: "/calculators/chain-rule-derivative-calculator" },
         { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
         { label: "Implicit Differentiation Tutorial", href: "/tutorials/implicit-differentiation-partial-derivatives" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., implicit x² + y² = 25" buttonLabel="Differentiate" solverContext="implicit-diff" />

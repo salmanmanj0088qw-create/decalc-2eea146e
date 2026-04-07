@@ -1,6 +1,6 @@
 import { PageConfig } from "../pageTypes";
 
-const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
+const mainCalcLink = { label: "Differential Equation Calculator", href: "/" };
 
 // CLUSTER 7 — Free Online Math Calculators
 // CLUSTER 8 — STEM Education Resources

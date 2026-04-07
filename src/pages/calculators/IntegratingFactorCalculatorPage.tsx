@@ -62,7 +62,7 @@ const IntegratingFactorCalculatorPage = () => {
         { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
         { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
         { label: "U-Substitution Calculator", href: "/calculators/u-substitution-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., integrating factor dy/dx + 2y = 4x" buttonLabel="Find Factor" />

@@ -59,7 +59,7 @@ const VariationOfParametersPage = () => (
       { label: "Undetermined Coefficients", href: "/methods/undetermined-coefficients" },
       { label: "Nonhomogeneous Equation Solver", href: "/solvers/nonhomogeneous-equation-solver" },
       { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );

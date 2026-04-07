@@ -4,7 +4,7 @@ export { getCanonicalPath } from "./pageTypes";
 import type { PageConfig, PageType } from "./pageTypes";
 import { FAQItem, SolutionStep, RelatedLink } from "@/components/templates/PageTemplate";
 
-const mainCalcLink: RelatedLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
+const mainCalcLink: RelatedLink = { label: "Differential Equation Calculator", href: "/" };
 
 // ======================================================================
 // CALCULATOR PAGES

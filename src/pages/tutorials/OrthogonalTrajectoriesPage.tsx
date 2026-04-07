@@ -58,7 +58,7 @@ const OrthogonalTrajectoriesPage = () => (
       { label: "Slope Fields Tutorial", href: "/tutorials/slope-fields" },
       { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );

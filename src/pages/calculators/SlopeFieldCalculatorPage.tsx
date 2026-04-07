@@ -59,7 +59,7 @@ const SlopeFieldCalculatorPage = () => {
         { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
         { label: "Slope Fields Tutorial", href: "/tutorials/slope-fields" },
         { label: "Exact Equation Solver", href: "/solvers/exact-equation-solver" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., slope field dy/dx = x + y" buttonLabel="Generate" />

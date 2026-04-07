@@ -53,7 +53,7 @@ const PolynomialExpansionCalculatorPage = () => {
         { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
         { label: "Power Series Calculator", href: "/calculators/power-series-calculator" },
         { label: "Discriminant Calculator", href: "/calculators/discriminant-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., expand (x + 3)⁴" buttonLabel="Expand" />

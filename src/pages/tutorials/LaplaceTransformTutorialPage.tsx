@@ -58,7 +58,7 @@ const LaplaceTransformTutorialPage = () => (
       { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
       { label: "Initial Value Problem Solver", href: "/solvers/initial-value-problem-solver" },
       { label: "Nonhomogeneous Equation Solver", href: "/solvers/nonhomogeneous-equation-solver" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );

@@ -4,7 +4,7 @@
  */
 import { PageConfig } from "../pageTypes";
 
-const mainCalcLink = { label: "Differential Equation Calculator", href: "/differential-equation-calculator" };
+const mainCalcLink = { label: "Differential Equation Calculator", href: "/" };
 const integralCalcLink = { label: "Anti-Derivative Calculator", href: "/calculators/anti-derivative-calculator" };
 
 function integralPage(slug: string, fn: string, answer: string, method: string, keywords: string[], steps: PageConfig['steps'], explanation: string): PageConfig {

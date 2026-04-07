@@ -62,7 +62,7 @@ const USubstitutionCalculatorPage = () => {
         { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
         { label: "Antiderivative Calculator", href: "/calculators/anti-derivative-calculator" },
         { label: "Integral of 1/x³", href: "/solve/integral-of-1-x-3" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., u-sub ∫ 2x·cos(x²) dx" buttonLabel="Integrate" solverContext="integral" />

@@ -58,7 +58,7 @@ const PopulationGrowthDEPage = () => (
       { label: "Logistic Growth Equation", href: "/tutorials/logistic-growth-equation" },
       { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       { label: "Systems of Differential Equations", href: "/solvers/systems-of-differential-equations" },
-      { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+      { label: "Differential Equation Calculator", href: "/" },
     ]}
   />
 );

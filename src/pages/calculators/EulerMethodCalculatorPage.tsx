@@ -60,7 +60,7 @@ const EulerMethodCalculatorPage = () => {
         { label: "General Solution Calculator", href: "/solvers/general-solution-calculator" },
         { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
         { label: "Slope Field Calculator", href: "/calculators/slope-field-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., euler method y' = x + y, y(0)=1, h=0.1" buttonLabel="Compute" />

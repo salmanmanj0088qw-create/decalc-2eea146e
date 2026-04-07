@@ -61,7 +61,7 @@ const InflectionPointCalculatorPage = () => {
         { label: "Chain Rule Calculator", href: "/calculators/chain-rule-derivative-calculator" },
         { label: "Domain and Range Calculator", href: "/calculators/domain-range-calculator" },
         { label: "Quadratic Formula Calculator", href: "/calculators/quadratic-formula-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       calculatorInput={
         <DynamicEquationInput placeholder="e.g., inflection x³ − 3x² + 2" buttonLabel="Find Inflection Points" solverContext="derivative" />

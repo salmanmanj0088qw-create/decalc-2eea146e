@@ -66,7 +66,7 @@ const PartialDiffEqSolverPage = () => {
         { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
         { label: "Partial Derivative Calculator", href: "/calculators/partial-derivative-calculator" },
         { label: "Power Series Calculator", href: "/calculators/power-series-calculator" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., separation of variables ∂u/∂t = k·∂²u/∂x²" buttonLabel="Solve PDE" />

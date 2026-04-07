@@ -61,7 +61,7 @@ const ExactEquationSolverPage = () => {
         { label: "Integrating Factor Calculator", href: "/calculators/integrating-factor-calculator" },
         { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
         { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., exact (2xy + 3)dx + (x² − 1)dy = 0" buttonLabel="Solve" />

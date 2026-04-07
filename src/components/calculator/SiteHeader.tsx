@@ -7,7 +7,7 @@ import type { PageConfig } from "@/data/pageTypes";
 import { getCanonicalPath } from "@/data/pageTypes";
 
 const navLinks = [
-  { label: "Home", href: "/differential-equation-calculator", icon: Home },
+  { label: "Home", href: "/", icon: Home },
   { label: "Calculators", href: "/calculators" },
   { label: "Solvers", href: "/solvers" },
   { label: "Examples", href: "/examples" },
@@ -116,7 +116,7 @@ const SiteHeader = () => {
     <header className="border-b border-border bg-surface-elevated/80 backdrop-blur-sm sticky top-0 z-50">
       <div className="section-container flex items-center justify-between h-16 gap-3">
         {/* Logo */}
-        <Link to="/differential-equation-calculator" className="flex items-center gap-2.5 flex-shrink-0">
+        <Link to="/" className="flex items-center gap-2.5 flex-shrink-0">
           <img src={logoImg} alt="DiffCalc logo" className="w-8 h-8" />
           <span className="font-display font-bold text-foreground text-lg hidden sm:inline">
             DiffCalc

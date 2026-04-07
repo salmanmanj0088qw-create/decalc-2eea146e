@@ -61,7 +61,7 @@ const SystemsOfDESolverPage = () => {
         { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
         { label: "General Solution Calculator", href: "/solvers/general-solution-calculator" },
         { label: "Nonhomogeneous Equation Solver", href: "/solvers/nonhomogeneous-equation-solver" },
-        { label: "Differential Equation Calculator", href: "/differential-equation-calculator" },
+        { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
         <DynamicEquationInput placeholder="e.g., system x' = 3x − y, y' = x + y" buttonLabel="Solve System" />
