@@ -1,8 +1,11 @@
-import { ReactNode, useMemo } from "react";
+import { ReactNode, useMemo, lazy, Suspense } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
+import AuthorBio from "@/components/calculator/AuthorBio";
+import RelatedProblems from "@/components/calculator/RelatedProblems";
+import { generateUniqueIntro } from "@/lib/uniqueIntros";
 import {
   Accordion,
   AccordionContent,
@@ -10,12 +13,14 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { ArrowRight, HelpCircle, LinkIcon, Lightbulb, CheckCircle2, BookOpen, AlertTriangle, Zap, Globe, Share2, Shuffle, Copy, ShieldCheck, Sparkles, MessageCircle, GraduationCap } from "lucide-react";
-import CheckMyAnswer from "@/components/calculator/CheckMyAnswer";
-import VerificationBlock from "@/components/calculator/VerificationBlock";
-import MethodExplanation from "@/components/calculator/MethodExplanation";
-import GraphInsights from "@/components/visualization/GraphInsights";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+
+// Lazy-load heavy below-fold components for Core Web Vitals
+const CheckMyAnswer = lazy(() => import("@/components/calculator/CheckMyAnswer"));
+const VerificationBlock = lazy(() => import("@/components/calculator/VerificationBlock"));
+const MethodExplanation = lazy(() => import("@/components/calculator/MethodExplanation"));
+const GraphInsights = lazy(() => import("@/components/visualization/GraphInsights"));
 
 export interface FAQItem {
   question: string;
