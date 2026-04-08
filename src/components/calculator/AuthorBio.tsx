@@ -17,7 +17,7 @@ const AuthorBio = () => {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h3 className="text-base font-display font-semibold text-foreground">
-                Dr. Sarah Chen, Ph.D.
+                Salman Ali
               </h3>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-semibold uppercase tracking-wider">
                 <Award className="h-3 w-3" />
