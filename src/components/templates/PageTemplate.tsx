@@ -235,7 +235,7 @@ const PageTemplate = ({
         {jsonLd && (
           <script type="application/ld+json">{JSON.stringify({
             ...jsonLd,
-            author: { "@type": "Person", name: "Dr. Sarah Chen", jobTitle: "Ph.D. Applied Mathematics", affiliation: { "@type": "Organization", name: "DiffCalc" } },
+            author: { "@type": "Person", name: "Salman Ali", jobTitle: "Ph.D. Applied Mathematics", affiliation: { "@type": "Organization", name: "DiffCalc" } },
             dateModified: lastUpdated,
           })}</script>
         )}
