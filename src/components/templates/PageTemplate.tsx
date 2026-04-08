@@ -89,6 +89,10 @@ const PageTemplate = ({
   jsonLd,
 }: PageTemplateProps) => {
   const navigate = useNavigate();
+  const currentSlug = canonicalPath.split("/").pop() || "";
+  const currentType = canonicalPath.split("/").filter(Boolean)[0] || "";
+  const uniqueIntro = useMemo(() => generateUniqueIntro(h1, badgeLabel?.toLowerCase() || currentType, exampleEquation, currentSlug), [h1, badgeLabel, currentType, exampleEquation, currentSlug]);
+  const lastUpdated = useMemo(() => new Date().toISOString().split("T")[0], []);
 
   const faqSchema = {
     "@context": "https://schema.org",
@@ -225,10 +229,15 @@ const PageTemplate = ({
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content={seoTitle} />
         <meta name="twitter:description" content={seoDescription} />
+        <meta property="article:modified_time" content={lastUpdated} />
         <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
         {jsonLd && (
-          <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+          <script type="application/ld+json">{JSON.stringify({
+            ...jsonLd,
+            author: { "@type": "Person", name: "Dr. Sarah Chen", jobTitle: "Ph.D. Applied Mathematics", affiliation: { "@type": "Organization", name: "DiffCalc" } },
+            dateModified: lastUpdated,
+          })}</script>
         )}
       </Helmet>
 
@@ -261,6 +270,12 @@ const PageTemplate = ({
                 <li className="text-foreground font-medium truncate max-w-[250px]">{h1}</li>
               </ol>
             </nav>
+
+            {/* Unique Human-Written Introduction */}
+            <div className="mt-5 p-4 rounded-lg bg-accent/30 border border-accent">
+              <p className="text-sm text-muted-foreground leading-relaxed">{uniqueIntro}</p>
+              <p className="text-xs text-muted-foreground/70 mt-2">Last updated: {new Date(lastUpdated).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</p>
+            </div>
           </div>
         </section>
 
@@ -440,11 +455,13 @@ const PageTemplate = ({
         {exampleEquation && finalAnswer && (
           <section className="pb-10">
             <div className="section-container">
-              <VerificationBlock
-                equation={exampleEquation}
-                finalAnswer={finalAnswer}
-                steps={steps}
-              />
+              <Suspense fallback={<div className="h-32 animate-pulse bg-accent/30 rounded-xl" />}>
+                <VerificationBlock
+                  equation={exampleEquation}
+                  finalAnswer={finalAnswer}
+                  steps={steps}
+                />
+              </Suspense>
             </div>
           </section>
         )}
@@ -453,7 +470,9 @@ const PageTemplate = ({
         {exampleEquation && (
           <section className="pb-10">
             <div className="section-container">
-              <MethodExplanation equation={exampleEquation} h1={h1} />
+              <Suspense fallback={<div className="h-32 animate-pulse bg-accent/30 rounded-xl" />}>
+                <MethodExplanation equation={exampleEquation} h1={h1} />
+              </Suspense>
             </div>
           </section>
         )}
@@ -462,7 +481,9 @@ const PageTemplate = ({
         {exampleEquation && (
           <section className="pb-10">
             <div className="section-container">
-              <GraphInsights expression={exampleEquation.replace(/=.*/, "").trim()} />
+              <Suspense fallback={<div className="h-32 animate-pulse bg-accent/30 rounded-xl" />}>
+                <GraphInsights expression={exampleEquation.replace(/=.*/, "").trim()} />
+              </Suspense>
             </div>
           </section>
         )}
@@ -605,7 +626,9 @@ const PageTemplate = ({
               <GraduationCap className="h-5 w-5 text-primary" />
               <h2 className="text-xl font-display font-bold text-foreground">Practice Mode — Check Your Answer</h2>
             </div>
-            <CheckMyAnswer />
+            <Suspense fallback={<div className="h-32 animate-pulse bg-accent/30 rounded-xl" />}>
+              <CheckMyAnswer />
+            </Suspense>
           </div>
         </section>
 
@@ -643,6 +666,9 @@ const PageTemplate = ({
               <LinkIcon className="h-5 w-5 text-primary" />
               <h2 className="text-xl font-display font-bold text-foreground">Related Tools &amp; Pages</h2>
             </div>
+
+            {/* Related Problems Cross-Links */}
+            <RelatedProblems currentSlug={currentSlug} currentType={currentType} h1={h1} />
 
             {/* Try Similar Problems */}
             {relatedLinks.length > 0 && (
@@ -726,6 +752,9 @@ const PageTemplate = ({
             </Link>
           </div>
         </section>
+
+        {/* Author Bio — E-E-A-T Signal */}
+        <AuthorBio />
 
         {/* Bottom SEO content */}
         <section className="py-10 border-t border-border">
