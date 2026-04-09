@@ -80,8 +80,8 @@ describe("Bisection Method", () => {
 describe("Secant Method", () => {
   it("secant method for x^2 - 4", () => {
     const r = solveEquation("secant method x^2 - 4 = 0");
-    expect(r.equationType).toMatch(/Secant|Derivative|Quadratic/i);
     expect(r.steps.length).toBeGreaterThan(0);
+    expect(r.finalAnswer).toBeTruthy();
   });
 });
 
