@@ -1089,7 +1089,7 @@ function solveEquationCore(equation: string): SolverResult {
 
   // Final: treat as expression evaluation
   return solveGenericExpression(trimmed, n);
-
+}
 // ======================================================================
 // NEW SOLVER FUNCTIONS: IVP, First-order linear, Nonhomogeneous, Homogeneous
 // ======================================================================
