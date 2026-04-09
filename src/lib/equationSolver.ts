@@ -3517,6 +3517,80 @@ function solveClairaut(eq: string, n: string): SolverResult {
 }
 
 // ======================================================================
+// LAGRANGE EQUATION SOLVER: y = xf(p) + g(p), p = dy/dx
+// ======================================================================
+
+function solveLagrangeODE(eq: string, n: string): SolverResult {
+  // Parse y = x·f(p) + g(p) form
+  // Try to extract specific f(p) and g(p) expressions
+  const cleaned = eq.replace(/p\s*=\s*dy\s*\/\s*dx/gi, '').replace(/,\s*$/, '').trim();
+  
+  // Match patterns like y = x*f(p) + g(p) or y = x·p² + p³ etc.
+  const specificMatch = cleaned.match(/y\s*=\s*x\s*[·*]?\s*(.+?)\s*\+\s*(.+)/i);
+  
+  let fExpr = "f(p)";
+  let gExpr = "g(p)";
+  let hasSpecificFunctions = false;
+  
+  if (specificMatch) {
+    const rawF = specificMatch[1].trim();
+    const rawG = specificMatch[2].trim();
+    // Check if these contain p (parametric variable)
+    if (/p/.test(rawF) || /p/.test(rawG)) {
+      fExpr = rawF.replace(/\s+/g, '');
+      gExpr = rawG.replace(/\s+/g, '');
+      hasSpecificFunctions = true;
+    }
+  }
+  
+  const steps: SolverStep[] = [
+    {
+      number: 1,
+      title: "Identify Lagrange equation",
+      content: `The equation y = x·${fExpr} + ${gExpr} is a Lagrange equation (generalization of Clairaut's equation). Here p = dy/dx and f, g are functions of p.`,
+      result: `Lagrange form: y = x·${fExpr} + ${gExpr}, p = dy/dx`
+    },
+    {
+      number: 2,
+      title: "Differentiate with respect to x",
+      content: `Differentiating: dy/dx = ${fExpr} + x·${fExpr}'·(dp/dx) + ${gExpr}'·(dp/dx). Since dy/dx = p: p = ${fExpr} + [x·${fExpr}' + ${gExpr}']·(dp/dx).`,
+      result: `p - ${fExpr} = [x·${fExpr}' + ${gExpr}'] · dp/dx`
+    },
+    {
+      number: 3,
+      title: "Invert to get dx/dp (linear ODE in x)",
+      content: `Rearranging: dx/dp = [x·${fExpr}' + ${gExpr}'] / (p - ${fExpr}). This is a first-order LINEAR ODE in x as a function of p: dx/dp - [${fExpr}'/(p - ${fExpr})]·x = ${gExpr}'/(p - ${fExpr}).`,
+      result: `dx/dp - [${fExpr}'/(p - ${fExpr})]·x = ${gExpr}'/(p - ${fExpr})`
+    },
+    {
+      number: 4,
+      title: "Solve via integrating factor",
+      content: `The integrating factor is μ(p) = exp(-∫ ${fExpr}'/(p - ${fExpr}) dp). Solving this linear ODE gives x = x(p). Then y = x(p)·${fExpr} + ${gExpr} gives the parametric solution.`,
+      result: `μ(p) = exp(-∫ ${fExpr}'/(p - ${fExpr}) dp)`
+    },
+    {
+      number: 5,
+      title: "Parametric general solution",
+      content: `The solution is given parametrically: x = x(p) from the linear ODE, and y = x(p)·${fExpr} + ${gExpr}. The parameter p can be eliminated when possible to get y as an explicit function of x.`,
+      result: `x = x(p), y = x(p)·${fExpr} + ${gExpr}`
+    },
+    {
+      number: 6,
+      title: "Check for singular solutions",
+      content: `Singular solutions arise from p - ${fExpr} = 0. Solving for p and substituting back into y = x·${fExpr} + ${gExpr} may yield envelope solutions not contained in the general family.`,
+      result: `Singular: solve p = ${fExpr} for p, then substitute`
+    }
+  ];
+
+  return {
+    equationType: "Lagrange differential equation",
+    method: "Lagrange's method (parametric reduction to linear ODE)",
+    steps,
+    finalAnswer: `Parametric solution: x = x(p), y = y(p) where x(p) is found by solving the linear ODE dx/dp − [${fExpr}'/(p − ${fExpr})]·x = ${gExpr}'/(p − ${fExpr}) using an integrating factor. The full solution is x = x(p), y = x(p)·${fExpr} + ${gExpr}.`,
+  };
+}
+
+// ======================================================================
 // HIGHER-ORDER ODE SOLVER (3rd/4th order constant coefficients)
 // ======================================================================
 
