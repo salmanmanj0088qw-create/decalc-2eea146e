@@ -35,6 +35,7 @@ function initAlgebrite() {
   import('algebrite').then(m => {
     algebriteModule = m.default || m;
     algebriteReady = true;
+    (globalThis as any).__algebrite_module = algebriteModule;
   }).catch(() => { algebriteReady = false; });
 }
 initAlgebrite();
