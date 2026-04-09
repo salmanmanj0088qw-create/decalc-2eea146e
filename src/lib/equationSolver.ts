@@ -1066,23 +1066,29 @@ function solveEquationCore(equation: string): SolverResult {
     }
   } catch {}
 
-  // ---- Generic fallback ----
-  const suggestions = [
-    "y'' + 2y' + y = 0",
-    "dy/dx = y²sin(x)",
-    "∫x²dx",
-    "d/dx[sin(x)cos(x)]",
-    "x² - 5x + 6 = 0",
-  ];
-  return {
-    steps: [
-      { number: 1, title: "Equation received", content: `We received: ${trimmed}`, result: "Parsing input" },
-      { number: 2, title: "Analysis", content: "Our pattern matching and CAS engine could not classify this equation. This may be an unsupported format.", result: "Try reformatting" },
-      { number: 3, title: "Suggestions", content: `Our solver handles: quadratics, linear equations, derivatives, integrals, first/second-order ODEs, separable/exact/Bernoulli/Cauchy-Euler equations, Laplace transforms, and more.`, result: `Try: ${suggestions.slice(0, 3).join(" • ")}` },
-    ],
-    finalAnswer: `Could not solve "${trimmed}". Try: ${suggestions[Math.floor(Math.random() * suggestions.length)]}`,
-  };
-}
+  // ---- Smart fallback: attempt generic ODE / algebraic interpretation ----
+  // Try to detect if it looks like an ODE with p notation
+  if (/p\s*=\s*dy\s*\/\s*dx/i.test(trimmed) || (/\bf\(p\)/.test(trimmed) && /\bg\(p\)/.test(trimmed))) {
+    return solveLagrangeODE(trimmed, n);
+  }
+  
+  // Try generic first-order ODE: anything with dy/dx or y'
+  if (/dy\s*\/\s*dx/.test(trimmed) || /y'/.test(trimmed)) {
+    return solveGenericFirstOrderODE(trimmed, n);
+  }
+  
+  // Try generic second-order ODE: anything with y''
+  if (/y''/.test(trimmed) || /d²y/.test(trimmed) || /d2y/.test(trimmed)) {
+    return solveGenericSecondOrderODE(trimmed, n);
+  }
+
+  // Try as algebraic equation if it has = sign
+  if (trimmed.includes('=')) {
+    return solveGenericAlgebraic(trimmed, n);
+  }
+
+  // Final: treat as expression evaluation
+  return solveGenericExpression(trimmed, n);
 
 // ======================================================================
 // NEW SOLVER FUNCTIONS: IVP, First-order linear, Nonhomogeneous, Homogeneous
