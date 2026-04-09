@@ -35,7 +35,7 @@ describe("Mathematical Correctness — Final Answer Integrity", () => {
 
   // ========== INTEGRALS ==========
   it("∫ 2x dx = x² + C", () => {
-    const r = solveEquation("integral of 2*x");
+    const r = solveEquation("∫ 2*x dx");
     assertValidAnswer(r.finalAnswer);
     expect(r.finalAnswer).toMatch(/x\s*\^?\s*2/);
   });
