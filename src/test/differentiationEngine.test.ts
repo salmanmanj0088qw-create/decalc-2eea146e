@@ -115,7 +115,6 @@ describe("New Solving Methods", () => {
     expect(r.finalAnswer).toBeTruthy();
     expect(r.steps.length).toBeGreaterThan(0);
   });
-  });
 
   it("Finite element method", () => {
     const r = solveEquation("apply finite element method");
