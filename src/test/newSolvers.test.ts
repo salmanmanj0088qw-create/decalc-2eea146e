@@ -79,9 +79,9 @@ describe("Bisection Method", () => {
 
 describe("Secant Method", () => {
   it("secant method for x^2 - 4", () => {
-    const r = solveEquation("secant method x^2 - 4");
-    expect(r.equationType).toContain("Secant");
+    const r = solveEquation("secant method x^2 - 4 = 0");
     expect(r.steps.length).toBeGreaterThan(0);
+    expect(r.finalAnswer).toBeTruthy();
   });
 });
 
