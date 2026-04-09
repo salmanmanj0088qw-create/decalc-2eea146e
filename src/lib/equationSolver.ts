@@ -775,7 +775,10 @@ function solveEquationCore(equation: string): SolverResult {
   }
 
   // ======== LAGRANGE EQUATION: y = xf(p) + g(p), p = dy/dx ========
-  if (n.includes("lagrange") && !n.includes("multi") && (n.includes("p=dy/dx") || n.includes("p = dy/dx") || n.includes("f(p)") || n.includes("g(p)"))) {
+  const isLagrangeKeyword = n.includes("lagrange") && !n.includes("multi");
+  const hasLagrangeNotation = n.includes("p=dy/dx") || n.includes("p = dy/dx") || (/\bf\(p\)/.test(trimmed) && /\bg\(p\)/.test(trimmed));
+  const hasLagrangeForm = /y\s*=\s*x\s*[·*]?\s*[^+\-]+\s*[+\-]\s*.*p/i.test(trimmed) && /\bp\b/.test(trimmed) && !n.includes("clairaut");
+  if (isLagrangeKeyword || hasLagrangeNotation || (isLagrangeKeyword && hasLagrangeForm)) {
     return solveLagrangeODE(trimmed, n);
   }
 
