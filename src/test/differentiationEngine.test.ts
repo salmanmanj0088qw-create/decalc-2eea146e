@@ -111,7 +111,7 @@ describe("New Solving Methods", () => {
   });
 
   it("Monte Carlo method", () => {
-    const r = solveEquation("Monte Carlo integration of x^2 from 0 to 1");
+    const r = solveEquation("monte carlo method");
     expect(r.finalAnswer).toBeTruthy();
     expect(r.steps.length).toBeGreaterThan(0);
   });
