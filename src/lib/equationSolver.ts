@@ -774,7 +774,12 @@ function solveEquationCore(equation: string): SolverResult {
     return solveRiccati(trimmed, n);
   }
 
-  if (n.includes("clairaut") || /y\s*=\s*x\s*y'/.test(trimmed) || /y\s*=\s*xy'/.test(n)) {
+  // ======== LAGRANGE EQUATION: y = xf(p) + g(p), p = dy/dx ========
+  if (n.includes("lagrange") && !n.includes("multi") && (n.includes("p=dy/dx") || n.includes("p = dy/dx") || n.includes("f(p)") || n.includes("g(p)"))) {
+    return solveLagrangeODE(trimmed, n);
+  }
+
+  if (n.includes("clairaut") || /y\s*=\s*x\s*y'/.test(trimmed) || /y\s*=\s*xy'/.test(n) || /y\s*=\s*x\s*p\b/.test(n)) {
     return solveClairaut(trimmed, n);
   }
 
