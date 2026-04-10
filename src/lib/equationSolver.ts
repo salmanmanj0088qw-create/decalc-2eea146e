@@ -2361,8 +2361,70 @@ function solveExactEquation(eq: string, n: string): SolverResult {
 }
 
 // ======================================================================
-// CAUCHY-EULER — computes for specific forms
+// BESSEL ODE SOLVER: x²y'' + xy' + (x² - n²)y = 0
 // ======================================================================
+
+function solveBesselODE(eq: string, n: string): SolverResult {
+  // Try to extract order ν
+  const orderMatch = eq.match(/[-−]\s*(\d*\.?\d+)\s*[²2]?\s*\)?\s*y/);
+  const nuSq = orderMatch ? parseFloat(orderMatch[1]) : 0;
+  const nu = Math.sqrt(nuSq) === Math.round(Math.sqrt(nuSq)) ? Math.round(Math.sqrt(nuSq)) : Math.sqrt(nuSq);
+  const nuStr = Number.isInteger(nu) ? String(nu) : fmtNum(nu);
+
+  return {
+    equationType: "Bessel differential equation",
+    method: "Standard Bessel equation of order ν",
+    steps: [
+      { number: 1, title: "Identify Bessel equation", content: `x²y'' + xy' + (x² − ν²)y = 0`, result: `ν = ${nuStr}`, rule: "Bessel classification", why: "This is the standard Bessel equation. Solutions are Bessel functions of the first and second kind." },
+      { number: 2, title: "Solution structure", content: `The general solution is given in terms of Bessel functions:\ny = C₁·J_ν(x) + C₂·Y_ν(x)\nwhere J_ν is the Bessel function of the first kind and Y_ν of the second kind.`, result: `y = C₁·J_${nuStr}(x) + C₂·Y_${nuStr}(x)`, rule: "Bessel function theory" },
+      { number: 3, title: "Series representation", content: `J_ν(x) = Σ_{k=0}^∞ [(-1)^k / (k! · Γ(k+ν+1))] · (x/2)^(2k+ν)\nY_ν(x) is defined via the limit formula for non-integer ν.`, result: "Power series converges for all x" },
+      { number: 4, title: "Note on Y_ν(x)", content: `Y_ν(x) → −∞ as x → 0⁺. If the solution must be bounded at x = 0, set C₂ = 0.`, result: `Bounded solution: y = C₁·J_${nuStr}(x)` },
+    ],
+    finalAnswer: `y = C₁·J_${nuStr}(x) + C₂·Y_${nuStr}(x)`,
+  };
+}
+
+// ======================================================================
+// LEGENDRE ODE SOLVER: (1-x²)y'' - 2xy' + n(n+1)y = 0
+// ======================================================================
+
+function solveLegendreODE(eq: string, n_str: string): SolverResult {
+  const nMatch = eq.match(/(\d+)\s*\(\s*\1\s*\+\s*1\s*\)/);
+  const orderN = nMatch ? parseInt(nMatch[1]) : 2;
+
+  return {
+    equationType: "Legendre differential equation",
+    method: "Legendre polynomials and functions",
+    steps: [
+      { number: 1, title: "Identify Legendre equation", content: `(1 − x²)y'' − 2xy' + n(n+1)y = 0`, result: `n = ${orderN}`, rule: "Legendre classification" },
+      { number: 2, title: "Solution structure", content: `y = C₁·P_n(x) + C₂·Q_n(x)\nwhere P_n is the Legendre polynomial and Q_n is the Legendre function of the second kind.`, result: `y = C₁·P_${orderN}(x) + C₂·Q_${orderN}(x)` },
+      { number: 3, title: "Legendre polynomial", content: `P_n(x) is a polynomial of degree n. For |x| ≤ 1, P_n is bounded.\nQ_n(x) has logarithmic singularities at x = ±1.`, result: `P_${orderN}(x) is a degree-${orderN} polynomial` },
+      { number: 4, title: "Bounded solution on [-1,1]", content: `If solution must be bounded on [-1,1], set C₂ = 0.`, result: `Bounded: y = C₁·P_${orderN}(x)` },
+    ],
+    finalAnswer: `y = C₁·P_${orderN}(x) + C₂·Q_${orderN}(x)`,
+  };
+}
+
+// ======================================================================
+// AIRY ODE SOLVER: y'' − xy = 0 or y'' + xy = 0
+// ======================================================================
+
+function solveAiryODE(eq: string, n: string): SolverResult {
+  const isStandard = /y''\s*[-−]\s*x\s*y/.test(eq);
+
+  return {
+    equationType: "Airy differential equation",
+    method: "Airy functions Ai(x) and Bi(x)",
+    steps: [
+      { number: 1, title: "Identify Airy equation", content: isStandard ? `y'' − xy = 0 (standard Airy equation)` : `y'' + xy = 0 (modified Airy equation)`, result: "Airy equation identified", rule: "Airy classification" },
+      { number: 2, title: "Solution structure", content: `The general solution uses Airy functions:\ny = C₁·Ai(x) + C₂·Bi(x)\nwhere Ai and Bi are the Airy functions of the first and second kind.`, result: `y = C₁·Ai(x) + C₂·Bi(x)` },
+      { number: 3, title: "Asymptotic behavior", content: `As x → +∞: Ai(x) → 0 (decays), Bi(x) → ∞ (grows)\nAs x → −∞: both oscillate.`, result: "Ai decays, Bi grows for large positive x" },
+      { number: 4, title: "Bounded solution", content: `If y must be bounded as x → +∞, set C₂ = 0.`, result: `Bounded: y = C₁·Ai(x)` },
+    ],
+    finalAnswer: `y = C₁·Ai(x) + C₂·Bi(x)`,
+  };
+}
+
 
 function solveCauchyEuler(eq: string, n: string): SolverResult {
   // x²y'' + bxy' + cy = 0
