@@ -26,17 +26,17 @@ describe("Lagrange Equations", () => {
     expect(step2?.result).toBeTruthy();
   });
 
-  it("shows P(p) and Q(p) in step 3", () => {
+  it("shows P(p) and Q(p) in step 5", () => {
     const r = solveEquation("lagrange y = x*p^2 + p^3");
-    const step3 = r.steps.find(s => s.number === 3);
-    expect(step3?.result).toContain("P(p)");
-    expect(step3?.result).toContain("Q(p)");
+    const step5 = r.steps.find(s => s.number === 5);
+    expect(step5?.result).toContain("P(p)");
+    expect(step5?.result).toContain("Q(p)");
   });
 
-  it("shows integrating factor in step 4", () => {
+  it("shows integrating factor in step 6", () => {
     const r = solveEquation("lagrange y = x*p^2 + p^3");
-    const step4 = r.steps.find(s => s.number === 4);
-    expect(step4?.result).toContain("μ(p)");
+    const step6 = r.steps.find(s => s.number === 6);
+    expect(step6?.result).toContain("μ(p)");
   });
 
   it("never returns x(p) = x(p) (self-referential)", () => {
