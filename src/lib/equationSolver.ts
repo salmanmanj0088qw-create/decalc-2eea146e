@@ -945,6 +945,24 @@ function solveEquationCore(equation: string): SolverResult {
     return solveClairaut(trimmed, n);
   }
 
+  // ======== BESSEL ODE: x²y'' + xy' + (x² - n²)y = 0 ========
+  if (/x\s*[²2]\s*y''\s*\+\s*x\s*y'\s*\+\s*\(?\s*x\s*[²2]\s*[-−]\s*(\d*\.?\d*)[²2]?\s*\)?\s*y\s*=\s*0/i.test(trimmed) ||
+      (n.includes("bessel") && n.includes("y''"))) {
+    return solveBesselODE(trimmed, n);
+  }
+
+  // ======== LEGENDRE ODE: (1-x²)y'' - 2xy' + n(n+1)y = 0 ========
+  if (/\(1\s*[-−]\s*x\s*[²2]\)\s*y''\s*[-−]\s*2\s*x\s*y'/i.test(trimmed) ||
+      (n.includes("legendre") && n.includes("y''"))) {
+    return solveLegendreODE(trimmed, n);
+  }
+
+  // ======== AIRY ODE: y'' - xy = 0 or y'' + xy = 0 ========
+  if (/y''\s*[-−]\s*x\s*y\s*=\s*0/i.test(trimmed) || /y''\s*\+\s*x\s*y\s*=\s*0/i.test(trimmed) ||
+      (n.includes("airy") && n.includes("y''"))) {
+    return solveAiryODE(trimmed, n);
+  }
+
   // ======== HIGHER-ORDER ODEs (3rd/4th order) ========
   if (n.includes("y'''") || n.includes("y''''") || n.includes("d³y/dx³") || n.includes("d⁴y/dx⁴") || n.includes("d3y/dx3") || n.includes("d4y/dx4") || /y\({3,4}\)/.test(n)) {
     return solveHigherOrderODE(trimmed, n);
