@@ -1004,6 +1004,9 @@ function solveEquationCore(equation: string): SolverResult {
 
   // ======== CAUCHY-EULER / EULER-CAUCHY ========
   if (n.includes("cauchy") || n.includes("euler-cauchy") || /x\s*[²2]\s*y''/.test(trimmed) || /x²y''/.test(n)) {
+    // Try nonhomogeneous Cauchy-Euler first (has RHS)
+    const nhCE = solveNonhomCauchyEuler(trimmed);
+    if (nhCE) return { steps: nhCE.steps.map(s => ({ ...s })), finalAnswer: nhCE.finalAnswer, equationType: nhCE.equationType, method: nhCE.method };
     return solveCauchyEuler(trimmed, n);
   }
 
