@@ -5,7 +5,7 @@
 
 import { create, all } from 'mathjs';
 import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, casDefiniteIntegral, casTrigEquation, casLogExpEquation, casSummation, casSystemOfEquations, casHyperbolicDerivative, casInverseLaplace, casFourierTransform, casZTransform, casNewtonRaphson, casRungeKutta, casFiniteDifference, casPDE, casLagrangeMultiplier, casGradientDescent, casLinearProgramming, casIntegralEquation, casRecurrence, casSpecialFunction, casStatistics, casProduct, casCubicEquation, casQuarticEquation, casRationalEquation, casRadicalEquation, casAbsoluteValueEquation, casBisectionMethod, casSecantMethod, casFixedPointIteration, casModifiedEuler, casBesselFunction, casAiryFunction, casPhasePlane, casPDEClassification, casSignFunction, casPiecewiseFunction, casNonlinearRecurrence, casPartialDerivative, casAbsDerivative, casAdamsBashforth, casAdamsMoulton, casShootingMethod, casGreensFunction, casPerturbationMethod, casResidueTheorem, casMonteCarloMethod, casFiniteElementMethod } from './casEngine';
-import { solveSeparableCAS, solveAutonomousODE, solveNonhomCauchyEuler, solveNonlinearODE, solveStiffODE, solveExactWithIntFactor, solveNonhomPolynomial, solveHypergeometricODE, solveModifiedBesselODE, solveSphericalBesselODE, solveTransportPDE, solveBurgersTypePDE } from './advancedODESolvers';
+import { solveSeparableCAS, solveAutonomousODE, solveNonhomCauchyEuler, solveNonlinearODE, solveStiffODE, solveExactWithIntFactor, solveNonhomPolynomial, solveHypergeometricODE, solveModifiedBesselODE, solveSphericalBesselODE, solveTransportPDE, solveBurgersTypePDE, solveImplicitFirstOrder } from './advancedODESolvers';
 
 const math = create(all);
 
@@ -921,7 +921,16 @@ function solveEquationCore(equation: string): SolverResult {
 
   // ======== EXACT EQUATION ========
   if (n.includes("exact") || /\(.*\)\s*dx\s*\+\s*\(.*\)\s*dy\s*=\s*0/.test(trimmed)) {
-    return solveExactEquation(trimmed, n);
+    const exactResult = solveExactEquation(trimmed, n);
+    // If not exact, try integrating factor approach
+    if (exactResult.finalAnswer && !exactResult.finalAnswer.includes('Could not')) return exactResult;
+    // Try integrating factor
+    const mMatch = trimmed.match(/\(([^)]+)\)\s*dx\s*\+\s*\(([^)]+)\)\s*dy\s*=\s*0/);
+    if (mMatch) {
+      const intFactorResult = solveExactWithIntFactor(mMatch[1], mMatch[2]);
+      if (intFactorResult) return { steps: intFactorResult.steps.map(s => ({ ...s })), finalAnswer: intFactorResult.finalAnswer, equationType: intFactorResult.equationType, method: intFactorResult.method };
+    }
+    return exactResult;
   }
 
   // ======== ABEL EQUATION: y' = f₀ + f₁y + f₂y² + f₃y³ (must be before Riccati) ========
@@ -949,7 +958,31 @@ function solveEquationCore(equation: string): SolverResult {
   // ======== BESSEL ODE: x²y'' + xy' + (x² - n²)y = 0 ========
   if (/x\s*[²2]\s*y''\s*\+\s*x\s*y'\s*\+\s*\(?\s*x\s*[²2]\s*[-−]\s*(\d*\.?\d*)[²2]?\s*\)?\s*y\s*=\s*0/i.test(trimmed) ||
       (n.includes("bessel") && n.includes("y''"))) {
+    // Try modified Bessel first (has minus sign before x²)
+    const modResult = solveModifiedBesselODE(trimmed);
+    if (modResult) return { steps: modResult.steps.map(s => ({ ...s })), finalAnswer: modResult.finalAnswer, equationType: modResult.equationType, method: modResult.method };
+    // Try spherical Bessel
+    const sphResult = solveSphericalBesselODE(trimmed);
+    if (sphResult) return { steps: sphResult.steps.map(s => ({ ...s })), finalAnswer: sphResult.finalAnswer, equationType: sphResult.equationType, method: sphResult.method };
     return solveBesselODE(trimmed, n);
+  }
+
+  // ======== MODIFIED BESSEL ODE: x²y'' + xy' - (x² + n²)y = 0 ========
+  if (/modified\s*bessel/i.test(trimmed) || /x[²2]\s*y''\s*\+\s*x\s*y'\s*[-−]\s*\(\s*x[²2]\s*\+/i.test(trimmed)) {
+    const modResult = solveModifiedBesselODE(trimmed);
+    if (modResult) return { steps: modResult.steps.map(s => ({ ...s })), finalAnswer: modResult.finalAnswer, equationType: modResult.equationType, method: modResult.method };
+  }
+
+  // ======== SPHERICAL BESSEL ODE: x²y'' + 2xy' + [x² - n(n+1)]y = 0 ========
+  if (/spherical\s*bessel/i.test(trimmed) || /x[²2]\s*y''\s*\+\s*2\s*x\s*y'/i.test(trimmed)) {
+    const sphResult = solveSphericalBesselODE(trimmed);
+    if (sphResult) return { steps: sphResult.steps.map(s => ({ ...s })), finalAnswer: sphResult.finalAnswer, equationType: sphResult.equationType, method: sphResult.method };
+  }
+
+  // ======== HYPERGEOMETRIC ODE: x(1-x)y'' + [c-(a+b+1)x]y' - aby = 0 ========
+  if (/hypergeometric/i.test(trimmed) || /x\s*\(\s*1\s*[-−]\s*x\s*\)\s*y''/i.test(trimmed)) {
+    const hypResult = solveHypergeometricODE(trimmed);
+    if (hypResult) return { steps: hypResult.steps.map(s => ({ ...s })), finalAnswer: hypResult.finalAnswer, equationType: hypResult.equationType, method: hypResult.method };
   }
 
   // ======== LEGENDRE ODE: (1-x²)y'' - 2xy' + n(n+1)y = 0 ========
@@ -971,6 +1004,9 @@ function solveEquationCore(equation: string): SolverResult {
 
   // ======== CAUCHY-EULER / EULER-CAUCHY ========
   if (n.includes("cauchy") || n.includes("euler-cauchy") || /x\s*[²2]\s*y''/.test(trimmed) || /x²y''/.test(n)) {
+    // Try nonhomogeneous Cauchy-Euler first (has RHS)
+    const nhCE = solveNonhomCauchyEuler(trimmed);
+    if (nhCE) return { steps: nhCE.steps.map(s => ({ ...s })), finalAnswer: nhCE.finalAnswer, equationType: nhCE.equationType, method: nhCE.method };
     return solveCauchyEuler(trimmed, n);
   }
 
@@ -1116,9 +1152,21 @@ function solveEquationCore(equation: string): SolverResult {
     };
   }
 
+  // ---- CAS-powered separable ODE (before pattern matching) ----
+  {
+    const casSepResult = solveSeparableCAS(trimmed);
+    if (casSepResult) return { steps: casSepResult.steps.map(s => ({ ...s })), finalAnswer: casSepResult.finalAnswer, equationType: casSepResult.equationType, method: casSepResult.method };
+  }
+
   // ---- Separable: dy/dx = f(x)*g(y) patterns ----
   const sepMatch = n.match(/dy\/dx\s*=\s*(-?\d*)x\^?(\d*)\s*\*?\s*y\^?(\d*)/);
   if (sepMatch) return solveSeparable(sepMatch);
+
+  // ---- Autonomous ODE: dy/dx = f(y) with stability analysis ----
+  {
+    const autoResult = solveAutonomousODE(trimmed);
+    if (autoResult) return { steps: autoResult.steps.map(s => ({ ...s })), finalAnswer: autoResult.finalAnswer, equationType: autoResult.equationType, method: autoResult.method };
+  }
 
   // ---- Broad separable detection ----
   const broadSepResult = tryBroadSeparable(trimmed, n);
@@ -1246,6 +1294,38 @@ function solveEquationCore(equation: string): SolverResult {
       };
     }
   } catch {}
+
+  // ---- Advanced solver fallbacks: stiff, nonlinear, implicit, PDE ----
+  
+  // Stiff ODE detection: y' = -Ky (K >> 1)
+  {
+    const stiffResult = solveStiffODE(trimmed);
+    if (stiffResult) return { steps: stiffResult.steps.map(s => ({ ...s })), finalAnswer: stiffResult.finalAnswer, equationType: stiffResult.equationType, method: stiffResult.method };
+  }
+
+  // Nonlinear ODE detection: Van der Pol, Duffing, Lorenz
+  {
+    const nlResult = solveNonlinearODE(trimmed);
+    if (nlResult) return { steps: nlResult.steps.map(s => ({ ...s })), finalAnswer: nlResult.finalAnswer, equationType: nlResult.equationType, method: nlResult.method };
+  }
+
+  // Implicit first-order: (M)dx + (N)dy = 0 that aren't exact
+  {
+    const implResult = solveImplicitFirstOrder(trimmed);
+    if (implResult) return { steps: implResult.steps.map(s => ({ ...s })), finalAnswer: implResult.finalAnswer, equationType: implResult.equationType, method: implResult.method };
+  }
+
+  // Transport PDE: u_t + c*u_x = 0
+  {
+    const tpdeResult = solveTransportPDE(trimmed);
+    if (tpdeResult) return { steps: tpdeResult.steps.map(s => ({ ...s })), finalAnswer: tpdeResult.finalAnswer, equationType: tpdeResult.equationType, method: tpdeResult.method };
+  }
+
+  // Burgers-type PDE: u*u_x + u_y = 0
+  {
+    const bpdeResult = solveBurgersTypePDE(trimmed);
+    if (bpdeResult) return { steps: bpdeResult.steps.map(s => ({ ...s })), finalAnswer: bpdeResult.finalAnswer, equationType: bpdeResult.equationType, method: bpdeResult.method };
+  }
 
   // ---- Smart fallback: attempt generic ODE / algebraic interpretation ----
   // Try to detect if it looks like an ODE with p notation
