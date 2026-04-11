@@ -921,7 +921,16 @@ function solveEquationCore(equation: string): SolverResult {
 
   // ======== EXACT EQUATION ========
   if (n.includes("exact") || /\(.*\)\s*dx\s*\+\s*\(.*\)\s*dy\s*=\s*0/.test(trimmed)) {
-    return solveExactEquation(trimmed, n);
+    const exactResult = solveExactEquation(trimmed, n);
+    // If not exact, try integrating factor approach
+    if (exactResult.finalAnswer && !exactResult.finalAnswer.includes('Could not')) return exactResult;
+    // Try integrating factor
+    const mMatch = trimmed.match(/\(([^)]+)\)\s*dx\s*\+\s*\(([^)]+)\)\s*dy\s*=\s*0/);
+    if (mMatch) {
+      const intFactorResult = solveExactWithIntFactor(mMatch[1], mMatch[2]);
+      if (intFactorResult) return { steps: intFactorResult.steps.map(s => ({ ...s })), finalAnswer: intFactorResult.finalAnswer, equationType: intFactorResult.equationType, method: intFactorResult.method };
+    }
+    return exactResult;
   }
 
   // ======== ABEL EQUATION: y' = f₀ + f₁y + f₂y² + f₃y³ (must be before Riccati) ========
@@ -949,7 +958,31 @@ function solveEquationCore(equation: string): SolverResult {
   // ======== BESSEL ODE: x²y'' + xy' + (x² - n²)y = 0 ========
   if (/x\s*[²2]\s*y''\s*\+\s*x\s*y'\s*\+\s*\(?\s*x\s*[²2]\s*[-−]\s*(\d*\.?\d*)[²2]?\s*\)?\s*y\s*=\s*0/i.test(trimmed) ||
       (n.includes("bessel") && n.includes("y''"))) {
+    // Try modified Bessel first (has minus sign before x²)
+    const modResult = solveModifiedBesselODE(trimmed);
+    if (modResult) return { steps: modResult.steps.map(s => ({ ...s })), finalAnswer: modResult.finalAnswer, equationType: modResult.equationType, method: modResult.method };
+    // Try spherical Bessel
+    const sphResult = solveSphericalBesselODE(trimmed);
+    if (sphResult) return { steps: sphResult.steps.map(s => ({ ...s })), finalAnswer: sphResult.finalAnswer, equationType: sphResult.equationType, method: sphResult.method };
     return solveBesselODE(trimmed, n);
+  }
+
+  // ======== MODIFIED BESSEL ODE: x²y'' + xy' - (x² + n²)y = 0 ========
+  if (/modified\s*bessel/i.test(trimmed) || /x[²2]\s*y''\s*\+\s*x\s*y'\s*[-−]\s*\(\s*x[²2]\s*\+/i.test(trimmed)) {
+    const modResult = solveModifiedBesselODE(trimmed);
+    if (modResult) return { steps: modResult.steps.map(s => ({ ...s })), finalAnswer: modResult.finalAnswer, equationType: modResult.equationType, method: modResult.method };
+  }
+
+  // ======== SPHERICAL BESSEL ODE: x²y'' + 2xy' + [x² - n(n+1)]y = 0 ========
+  if (/spherical\s*bessel/i.test(trimmed) || /x[²2]\s*y''\s*\+\s*2\s*x\s*y'/i.test(trimmed)) {
+    const sphResult = solveSphericalBesselODE(trimmed);
+    if (sphResult) return { steps: sphResult.steps.map(s => ({ ...s })), finalAnswer: sphResult.finalAnswer, equationType: sphResult.equationType, method: sphResult.method };
+  }
+
+  // ======== HYPERGEOMETRIC ODE: x(1-x)y'' + [c-(a+b+1)x]y' - aby = 0 ========
+  if (/hypergeometric/i.test(trimmed) || /x\s*\(\s*1\s*[-−]\s*x\s*\)\s*y''/i.test(trimmed)) {
+    const hypResult = solveHypergeometricODE(trimmed);
+    if (hypResult) return { steps: hypResult.steps.map(s => ({ ...s })), finalAnswer: hypResult.finalAnswer, equationType: hypResult.equationType, method: hypResult.method };
   }
 
   // ======== LEGENDRE ODE: (1-x²)y'' - 2xy' + n(n+1)y = 0 ========
