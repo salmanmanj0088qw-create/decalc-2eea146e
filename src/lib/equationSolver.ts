@@ -1292,6 +1292,38 @@ function solveEquationCore(equation: string): SolverResult {
     }
   } catch {}
 
+  // ---- Advanced solver fallbacks: stiff, nonlinear, implicit, PDE ----
+  
+  // Stiff ODE detection: y' = -Ky (K >> 1)
+  {
+    const stiffResult = solveStiffODE(trimmed);
+    if (stiffResult) return { steps: stiffResult.steps.map(s => ({ ...s })), finalAnswer: stiffResult.finalAnswer, equationType: stiffResult.equationType, method: stiffResult.method };
+  }
+
+  // Nonlinear ODE detection: Van der Pol, Duffing, Lorenz
+  {
+    const nlResult = solveNonlinearODE(trimmed);
+    if (nlResult) return { steps: nlResult.steps.map(s => ({ ...s })), finalAnswer: nlResult.finalAnswer, equationType: nlResult.equationType, method: nlResult.method };
+  }
+
+  // Implicit first-order: (M)dx + (N)dy = 0 that aren't exact
+  {
+    const implResult = solveImplicitFirstOrder(trimmed);
+    if (implResult) return { steps: implResult.steps.map(s => ({ ...s })), finalAnswer: implResult.finalAnswer, equationType: implResult.equationType, method: implResult.method };
+  }
+
+  // Transport PDE: u_t + c*u_x = 0
+  {
+    const tpdeResult = solveTransportPDE(trimmed);
+    if (tpdeResult) return { steps: tpdeResult.steps.map(s => ({ ...s })), finalAnswer: tpdeResult.finalAnswer, equationType: tpdeResult.equationType, method: tpdeResult.method };
+  }
+
+  // Burgers-type PDE: u*u_x + u_y = 0
+  {
+    const bpdeResult = solveBurgersTypePDE(trimmed);
+    if (bpdeResult) return { steps: bpdeResult.steps.map(s => ({ ...s })), finalAnswer: bpdeResult.finalAnswer, equationType: bpdeResult.equationType, method: bpdeResult.method };
+  }
+
   // ---- Smart fallback: attempt generic ODE / algebraic interpretation ----
   // Try to detect if it looks like an ODE with p notation
   if (/p\s*=\s*dy\s*\/\s*dx/i.test(trimmed) || (/\bf\(p\)/.test(trimmed) && /\bg\(p\)/.test(trimmed))) {
