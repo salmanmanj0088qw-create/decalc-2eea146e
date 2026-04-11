@@ -1149,9 +1149,21 @@ function solveEquationCore(equation: string): SolverResult {
     };
   }
 
+  // ---- CAS-powered separable ODE (before pattern matching) ----
+  {
+    const casSepResult = solveSeparableCAS(trimmed);
+    if (casSepResult) return { steps: casSepResult.steps.map(s => ({ ...s })), finalAnswer: casSepResult.finalAnswer, equationType: casSepResult.equationType, method: casSepResult.method };
+  }
+
   // ---- Separable: dy/dx = f(x)*g(y) patterns ----
   const sepMatch = n.match(/dy\/dx\s*=\s*(-?\d*)x\^?(\d*)\s*\*?\s*y\^?(\d*)/);
   if (sepMatch) return solveSeparable(sepMatch);
+
+  // ---- Autonomous ODE: dy/dx = f(y) with stability analysis ----
+  {
+    const autoResult = solveAutonomousODE(trimmed);
+    if (autoResult) return { steps: autoResult.steps.map(s => ({ ...s })), finalAnswer: autoResult.finalAnswer, equationType: autoResult.equationType, method: autoResult.method };
+  }
 
   // ---- Broad separable detection ----
   const broadSepResult = tryBroadSeparable(trimmed, n);
