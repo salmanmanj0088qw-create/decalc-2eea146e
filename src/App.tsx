@@ -26,6 +26,7 @@ import PrivacyPolicyPage from "./pages/legal/PrivacyPolicyPage";
 import TermsPage from "./pages/legal/TermsPage";
 import DisclaimerPage from "./pages/legal/DisclaimerPage";
 import AboutPage from "./pages/legal/AboutPage";
+import AuthorPage from "./pages/AuthorPage";
 
 // Standalone calculator pages
 import AntiDerivativeCalculatorPage from "./pages/calculators/AntiDerivativeCalculatorPage";
@@ -163,6 +164,7 @@ const App = () => (
             <Route path={`/terms`} element={<TermsPage />} />
             <Route path={`/disclaimer`} element={<DisclaimerPage />} />
             <Route path={`/about`} element={<AboutPage />} />
+            <Route path={`/author`} element={<AuthorPage />} />
 
             {/* Standalone calculator pages */}
             <Route path={`/calculators/anti-derivative-calculator`} element={<AntiDerivativeCalculatorPage />} />

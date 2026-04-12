@@ -41,6 +41,7 @@ const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
             <h4 className="font-display font-semibold text-foreground mb-3 text-sm">Company</h4>
             <nav className="space-y-2 text-sm" aria-label="Company links">
               <Link to="/about" className="block text-muted-foreground hover:text-foreground transition-colors">About Us</Link>
+              <Link to="/author" className="block text-muted-foreground hover:text-foreground transition-colors">Author</Link>
               <Link to="/contact" className="block text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
               <Link to="/privacy-policy" className="block text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
               <Link to="/terms" className="block text-muted-foreground hover:text-foreground transition-colors">Terms & Conditions</Link>
