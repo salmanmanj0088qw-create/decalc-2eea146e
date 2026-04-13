@@ -6,6 +6,7 @@ import SiteFooter from "@/components/calculator/SiteFooter";
 import AuthorBio from "@/components/calculator/AuthorBio";
 import RelatedProblems from "@/components/calculator/RelatedProblems";
 import { generateUniqueIntro } from "@/lib/uniqueIntros";
+import { generateEliteContent } from "@/lib/eliteContentEngine";
 import {
   Accordion,
   AccordionContent,
@@ -21,6 +22,13 @@ const CheckMyAnswer = lazy(() => import("@/components/calculator/CheckMyAnswer")
 const VerificationBlock = lazy(() => import("@/components/calculator/VerificationBlock"));
 const MethodExplanation = lazy(() => import("@/components/calculator/MethodExplanation"));
 const GraphInsights = lazy(() => import("@/components/visualization/GraphInsights"));
+const ClassificationPanel = lazy(() => import("@/components/calculator/ClassificationPanel"));
+const SpecialCasesBlock = lazy(() => import("@/components/calculator/SpecialCasesBlock"));
+const ComparisonTable = lazy(() => import("@/components/calculator/ComparisonTable"));
+const SymbolMeaningBox = lazy(() => import("@/components/calculator/SymbolMeaningBox"));
+const ExpertInsightBox = lazy(() => import("@/components/calculator/ExpertInsightBox"));
+const SolutionInterpretationBlock = lazy(() => import("@/components/calculator/SolutionInterpretationBlock"));
+const MethodSelectionGuide = lazy(() => import("@/components/calculator/MethodSelectionGuide"));
 
 export interface FAQItem {
   question: string;
