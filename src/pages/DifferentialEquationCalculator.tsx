@@ -9,6 +9,7 @@ import ExplanationSection from "@/components/calculator/ExplanationSection";
 import FAQSection from "@/components/calculator/FAQSection";
 import InternalLinks from "@/components/calculator/InternalLinks";
 import { Sparkles, TrendingUp, Shield, BookOpen, GraduationCap, Wrench, Calculator } from "lucide-react";
+import AuthorBio from "@/components/calculator/AuthorBio";
 import { solveEquation } from "@/lib/equationSolver";
 import TopicClusters from "@/components/calculator/TopicClusters";
 
@@ -321,6 +322,7 @@ const DifferentialEquationCalculator = () => {
         <ExplanationSection />
         <FAQSection />
         <InternalLinks />
+        <AuthorBio />
       </main>
 
       <SiteFooter />
