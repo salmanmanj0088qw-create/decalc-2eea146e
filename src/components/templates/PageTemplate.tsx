@@ -564,6 +564,7 @@ const PageTemplate = ({
           </div>
         </section>
 
+        {additionalExamples && additionalExamples.length > 0 && (
           <section className="py-10">
             <div className="section-container">
               <h2 className="text-2xl font-display font-bold text-foreground mb-6">More Worked Examples</h2>
