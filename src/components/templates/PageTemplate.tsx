@@ -510,7 +510,60 @@ const PageTemplate = ({
           </section>
         )}
 
-        {additionalExamples && additionalExamples.length > 0 && (
+        {/* ═══════ METHOD SELECTION GUIDE ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <MethodSelectionGuide guide={eliteContent.methodSelectionGuide} />
+            </Suspense>
+          </div>
+        </section>
+
+        {/* ═══════ SYMBOL REFERENCE ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <SymbolMeaningBox symbols={eliteContent.symbolDefinitions} />
+            </Suspense>
+          </div>
+        </section>
+
+        {/* ═══════ SOLUTION INTERPRETATION ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <SolutionInterpretationBlock interpretation={eliteContent.solutionInterpretation} />
+            </Suspense>
+          </div>
+        </section>
+
+        {/* ═══════ EXPERT INSIGHTS ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <ExpertInsightBox insights={eliteContent.expertInsights} />
+            </Suspense>
+          </div>
+        </section>
+
+        {/* ═══════ SPECIAL CASES & EDGE CONDITIONS ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <SpecialCasesBlock cases={eliteContent.specialCases} />
+            </Suspense>
+          </div>
+        </section>
+
+        {/* ═══════ COMPARISON TABLE ═══════ */}
+        <section className="pb-10">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <ComparisonTable entries={eliteContent.comparisonTable} />
+            </Suspense>
+          </div>
+        </section>
+
           <section className="py-10">
             <div className="section-container">
               <h2 className="text-2xl font-display font-bold text-foreground mb-6">More Worked Examples</h2>
