@@ -100,6 +100,8 @@ const PageTemplate = ({
   const currentSlug = canonicalPath.split("/").pop() || "";
   const currentType = canonicalPath.split("/").filter(Boolean)[0] || "";
   const uniqueIntro = useMemo(() => generateUniqueIntro(h1, badgeLabel?.toLowerCase() || currentType, exampleEquation, currentSlug), [h1, badgeLabel, currentType, exampleEquation, currentSlug]);
+  const eliteContent = useMemo(() => generateEliteContent(exampleEquation || h1, h1, currentSlug), [exampleEquation, h1, currentSlug]);
+
   const lastUpdated = useMemo(() => new Date().toISOString().split("T")[0], []);
 
   const faqSchema = {
