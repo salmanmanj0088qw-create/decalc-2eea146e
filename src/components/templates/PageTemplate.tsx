@@ -359,6 +359,18 @@ const PageTemplate = ({
           </section>
         )}
 
+        {/* ═══════ EQUATION CLASSIFICATION PANEL ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-32 animate-pulse bg-accent/30 rounded-xl" />}>
+              <ClassificationPanel
+                data={eliteContent.classificationPanel}
+                detectorReason={eliteContent.equationDetectorReason}
+              />
+            </Suspense>
+          </div>
+        </section>
+
         {/* ═══════ SIMPLE EXPLANATION BLOCK ═══════ */}
         {simpleExplanation && (
           <section className="pb-8">
