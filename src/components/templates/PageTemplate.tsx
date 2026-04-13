@@ -6,6 +6,7 @@ import SiteFooter from "@/components/calculator/SiteFooter";
 import AuthorBio from "@/components/calculator/AuthorBio";
 import RelatedProblems from "@/components/calculator/RelatedProblems";
 import { generateUniqueIntro } from "@/lib/uniqueIntros";
+import { generateEliteContent } from "@/lib/eliteContentEngine";
 import {
   Accordion,
   AccordionContent,
@@ -21,6 +22,13 @@ const CheckMyAnswer = lazy(() => import("@/components/calculator/CheckMyAnswer")
 const VerificationBlock = lazy(() => import("@/components/calculator/VerificationBlock"));
 const MethodExplanation = lazy(() => import("@/components/calculator/MethodExplanation"));
 const GraphInsights = lazy(() => import("@/components/visualization/GraphInsights"));
+const ClassificationPanel = lazy(() => import("@/components/calculator/ClassificationPanel"));
+const SpecialCasesBlock = lazy(() => import("@/components/calculator/SpecialCasesBlock"));
+const ComparisonTable = lazy(() => import("@/components/calculator/ComparisonTable"));
+const SymbolMeaningBox = lazy(() => import("@/components/calculator/SymbolMeaningBox"));
+const ExpertInsightBox = lazy(() => import("@/components/calculator/ExpertInsightBox"));
+const SolutionInterpretationBlock = lazy(() => import("@/components/calculator/SolutionInterpretationBlock"));
+const MethodSelectionGuide = lazy(() => import("@/components/calculator/MethodSelectionGuide"));
 
 export interface FAQItem {
   question: string;
@@ -92,6 +100,8 @@ const PageTemplate = ({
   const currentSlug = canonicalPath.split("/").pop() || "";
   const currentType = canonicalPath.split("/").filter(Boolean)[0] || "";
   const uniqueIntro = useMemo(() => generateUniqueIntro(h1, badgeLabel?.toLowerCase() || currentType, exampleEquation, currentSlug), [h1, badgeLabel, currentType, exampleEquation, currentSlug]);
+  const eliteContent = useMemo(() => generateEliteContent(exampleEquation || h1, h1, currentSlug), [exampleEquation, h1, currentSlug]);
+
   const lastUpdated = useMemo(() => new Date().toISOString().split("T")[0], []);
 
   const faqSchema = {
@@ -349,6 +359,18 @@ const PageTemplate = ({
           </section>
         )}
 
+        {/* ═══════ EQUATION CLASSIFICATION PANEL ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-32 animate-pulse bg-accent/30 rounded-xl" />}>
+              <ClassificationPanel
+                data={eliteContent.classificationPanel}
+                detectorReason={eliteContent.equationDetectorReason}
+              />
+            </Suspense>
+          </div>
+        </section>
+
         {/* ═══════ SIMPLE EXPLANATION BLOCK ═══════ */}
         {simpleExplanation && (
           <section className="pb-8">
@@ -487,6 +509,60 @@ const PageTemplate = ({
             </div>
           </section>
         )}
+
+        {/* ═══════ METHOD SELECTION GUIDE ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <MethodSelectionGuide guide={eliteContent.methodSelectionGuide} />
+            </Suspense>
+          </div>
+        </section>
+
+        {/* ═══════ SYMBOL REFERENCE ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <SymbolMeaningBox symbols={eliteContent.symbolDefinitions} />
+            </Suspense>
+          </div>
+        </section>
+
+        {/* ═══════ SOLUTION INTERPRETATION ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <SolutionInterpretationBlock interpretation={eliteContent.solutionInterpretation} />
+            </Suspense>
+          </div>
+        </section>
+
+        {/* ═══════ EXPERT INSIGHTS ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <ExpertInsightBox insights={eliteContent.expertInsights} />
+            </Suspense>
+          </div>
+        </section>
+
+        {/* ═══════ SPECIAL CASES & EDGE CONDITIONS ═══════ */}
+        <section className="pb-8">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <SpecialCasesBlock cases={eliteContent.specialCases} />
+            </Suspense>
+          </div>
+        </section>
+
+        {/* ═══════ COMPARISON TABLE ═══════ */}
+        <section className="pb-10">
+          <div className="section-container">
+            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+              <ComparisonTable entries={eliteContent.comparisonTable} />
+            </Suspense>
+          </div>
+        </section>
 
         {additionalExamples && additionalExamples.length > 0 && (
           <section className="py-10">
