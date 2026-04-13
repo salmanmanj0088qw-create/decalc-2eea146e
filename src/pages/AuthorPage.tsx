@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import { Link } from "react-router-dom";
+import authorPhoto from "@/assets/author-salman-ali.jpg";
 import {
   BookOpen,
   Calculator,
@@ -35,6 +36,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Salman Ali",
+  image: "https://www.diffcalculator.com/assets/author-salman-ali.jpg",
   url: "https://www.diffcalculator.com/author",
   jobTitle: "Differential Equations Specialist & Founder",
   worksFor: {
@@ -77,11 +79,13 @@ const AuthorPage = () => {
           <section className="py-16 md:py-24 bg-gradient-to-b from-primary/5 to-background">
             <div className="section-container max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-8">
               {/* Avatar placeholder */}
-              <div className="w-36 h-36 md:w-44 md:h-44 rounded-full bg-primary/10 border-4 border-primary/20 flex items-center justify-center flex-shrink-0 shadow-lg">
-                <span className="text-5xl md:text-6xl font-display font-bold text-primary select-none">
-                  SA
-                </span>
-              </div>
+              <img
+                src={authorPhoto}
+                alt="Salman Ali – Differential Equations Expert and Founder of DiffCalc"
+                className="w-36 h-36 md:w-44 md:h-44 rounded-full border-4 border-primary/20 object-cover flex-shrink-0 shadow-lg"
+                width={512}
+                height={512}
+              />
 
               <div className="text-center md:text-left">
                 <h1 className="font-display text-3xl md:text-5xl font-bold mb-2">Salman Ali</h1>

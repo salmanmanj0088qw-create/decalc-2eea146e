@@ -1,4 +1,5 @@
 import { Award, BookOpen, Linkedin, ExternalLink } from "lucide-react";
+import authorPhoto from "@/assets/author-salman-ali.jpg";
 import { Link } from "react-router-dom";
 
 const AuthorBio = () => {
@@ -14,10 +15,17 @@ const AuthorBio = () => {
         <div className="card-elevated p-5 sm:p-6 flex flex-col sm:flex-row gap-4 items-start">
           <Link
             to="/author"
-            className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-xl font-display font-bold text-primary hover:bg-primary/20 transition-colors"
+            className="flex-shrink-0"
             aria-label="View Salman Ali's author profile"
           >
-            SA
+            <img
+              src={authorPhoto}
+              alt="Salman Ali – Differential Equations Expert"
+              className="w-14 h-14 rounded-full object-cover hover:opacity-90 transition-opacity"
+              width={56}
+              height={56}
+              loading="lazy"
+            />
           </Link>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-1">
