@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import { Link } from "react-router-dom";
+import authorPhoto from "@/assets/author-salman-ali.jpg";
 import {
   BookOpen,
   Calculator,
