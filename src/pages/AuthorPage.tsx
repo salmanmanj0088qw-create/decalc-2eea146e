@@ -36,6 +36,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Salman Ali",
+  image: "https://www.diffcalculator.com/assets/author-salman-ali.jpg",
   url: "https://www.diffcalculator.com/author",
   jobTitle: "Differential Equations Specialist & Founder",
   worksFor: {
