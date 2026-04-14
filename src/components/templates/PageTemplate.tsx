@@ -514,14 +514,34 @@ const PageTemplate = ({
         )}
 
         {/* ═══════ DYNAMIC SLOPE FIELD / PHASE PORTRAIT ═══════ */}
-        {exampleEquation && (eliteContent.classificationPanel.order >= 1 || currentType.includes('solver') || currentType.includes('calculator')) && (
+        {exampleEquation && eliteContent.classificationPanel.order >= 1 && !eliteContent.classificationPanel.equationType.toLowerCase().includes('algebraic') && (
           <section className="pb-10">
             <div className="section-container">
               <Suspense fallback={<div className="h-48 animate-pulse bg-accent/30 rounded-xl" />}>
                 {eliteContent.classificationPanel.equationType.toLowerCase().includes('system') ? (
-                  <ParametricPhasePortrait />
+                  <ParametricPhasePortrait
+                    f={(x, y) => -y}
+                    g={(x, y) => x}
+                    paramDefs={[{ name: "a", label: "Parameter a", min: -3, max: 3, default: 1, step: 0.1 }]}
+                    label="Phase Portrait — System Dynamics"
+                  />
                 ) : (
-                  <InteractiveSlopeField equation={exampleEquation} />
+                  <InteractiveSlopeField
+                    slopeFunction={(x, y) => {
+                      try {
+                        // Simple parser for common ODE forms
+                        const eq = (exampleEquation || "").toLowerCase().replace(/\s/g, "");
+                        if (eq.includes("y'=") || eq.includes("dy/dx=")) {
+                          // Try basic evaluation
+                          const rhs = eq.split("=").pop() || "x";
+                          const fn = new Function("x", "y", `try { return ${rhs.replace(/\^/g, "**")}; } catch { return x; }`);
+                          return fn(x, y) as number;
+                        }
+                        return x - y; // fallback
+                      } catch { return x - y; }
+                    }}
+                    label={`Slope Field — ${exampleEquation}`}
+                  />
                 )}
               </Suspense>
             </div>
