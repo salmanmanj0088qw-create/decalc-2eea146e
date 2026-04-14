@@ -513,59 +513,166 @@ const PageTemplate = ({
           </section>
         )}
 
-        {/* ═══════ METHOD SELECTION GUIDE ═══════ */}
-        <section className="pb-8">
-          <div className="section-container">
-            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
-              <MethodSelectionGuide guide={eliteContent.methodSelectionGuide} />
-            </Suspense>
-          </div>
-        </section>
+        {/* ═══════ DYNAMIC SLOPE FIELD / PHASE PORTRAIT ═══════ */}
+        {exampleEquation && (eliteContent.classificationPanel.order >= 1 || currentType.includes('solver') || currentType.includes('calculator')) && (
+          <section className="pb-10">
+            <div className="section-container">
+              <Suspense fallback={<div className="h-48 animate-pulse bg-accent/30 rounded-xl" />}>
+                {eliteContent.classificationPanel.equationType.toLowerCase().includes('system') ? (
+                  <ParametricPhasePortrait />
+                ) : (
+                  <InteractiveSlopeField equation={exampleEquation} />
+                )}
+              </Suspense>
+            </div>
+          </section>
+        )}
 
-        {/* ═══════ SYMBOL REFERENCE ═══════ */}
-        <section className="pb-8">
-          <div className="section-container">
-            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
-              <SymbolMeaningBox symbols={eliteContent.symbolDefinitions} />
-            </Suspense>
-          </div>
-        </section>
+        {/* ═══════ PAGE-TYPE DIFFERENTIATED SECTIONS ═══════ */}
+        
+        {/* CALCULATOR/SOLVER emphasis: Method Guide → Symbol Ref → Interpretation → Comparison */}
+        {(pageEmphasis === 'calculator' || pageEmphasis === 'solver' || pageEmphasis === 'solve') && (
+          <>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <MethodSelectionGuide guide={eliteContent.methodSelectionGuide} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <SymbolMeaningBox symbols={eliteContent.symbolDefinitions} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <SolutionInterpretationBlock interpretation={eliteContent.solutionInterpretation} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <ExpertInsightBox insights={eliteContent.expertInsights} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <SpecialCasesBlock cases={eliteContent.specialCases} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-10">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <ComparisonTable entries={eliteContent.comparisonTable} />
+                </Suspense>
+              </div>
+            </section>
+          </>
+        )}
 
-        {/* ═══════ SOLUTION INTERPRETATION ═══════ */}
-        <section className="pb-8">
-          <div className="section-container">
-            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
-              <SolutionInterpretationBlock interpretation={eliteContent.solutionInterpretation} />
-            </Suspense>
-          </div>
-        </section>
+        {/* TUTORIAL emphasis: Expert Insights → Deep Theory → Symbol Ref → Special Cases → Comparison → Method Guide */}
+        {pageEmphasis === 'tutorial' && (
+          <>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <ExpertInsightBox insights={eliteContent.expertInsights} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <SymbolMeaningBox symbols={eliteContent.symbolDefinitions} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <SolutionInterpretationBlock interpretation={eliteContent.solutionInterpretation} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <SpecialCasesBlock cases={eliteContent.specialCases} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-10">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <ComparisonTable entries={eliteContent.comparisonTable} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <MethodSelectionGuide guide={eliteContent.methodSelectionGuide} />
+                </Suspense>
+              </div>
+            </section>
+          </>
+        )}
 
-        {/* ═══════ EXPERT INSIGHTS ═══════ */}
-        <section className="pb-8">
-          <div className="section-container">
-            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
-              <ExpertInsightBox insights={eliteContent.expertInsights} />
-            </Suspense>
-          </div>
-        </section>
-
-        {/* ═══════ SPECIAL CASES & EDGE CONDITIONS ═══════ */}
-        <section className="pb-8">
-          <div className="section-container">
-            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
-              <SpecialCasesBlock cases={eliteContent.specialCases} />
-            </Suspense>
-          </div>
-        </section>
-
-        {/* ═══════ COMPARISON TABLE ═══════ */}
-        <section className="pb-10">
-          <div className="section-container">
-            <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
-              <ComparisonTable entries={eliteContent.comparisonTable} />
-            </Suspense>
-          </div>
-        </section>
+        {/* EXAMPLE emphasis: Solution Interpretation → Symbol Ref → Expert Insights → Special Cases → Method Guide → Comparison */}
+        {pageEmphasis === 'example' && (
+          <>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <SolutionInterpretationBlock interpretation={eliteContent.solutionInterpretation} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <SymbolMeaningBox symbols={eliteContent.symbolDefinitions} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <ExpertInsightBox insights={eliteContent.expertInsights} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <SpecialCasesBlock cases={eliteContent.specialCases} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-8">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <MethodSelectionGuide guide={eliteContent.methodSelectionGuide} />
+                </Suspense>
+              </div>
+            </section>
+            <section className="pb-10">
+              <div className="section-container">
+                <Suspense fallback={<div className="h-20 animate-pulse bg-accent/30 rounded-xl" />}>
+                  <ComparisonTable entries={eliteContent.comparisonTable} />
+                </Suspense>
+              </div>
+            </section>
+          </>
+        )}
 
         {additionalExamples && additionalExamples.length > 0 && (
           <section className="py-10">
