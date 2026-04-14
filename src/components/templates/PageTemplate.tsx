@@ -29,6 +29,8 @@ const SymbolMeaningBox = lazy(() => import("@/components/calculator/SymbolMeanin
 const ExpertInsightBox = lazy(() => import("@/components/calculator/ExpertInsightBox"));
 const SolutionInterpretationBlock = lazy(() => import("@/components/calculator/SolutionInterpretationBlock"));
 const MethodSelectionGuide = lazy(() => import("@/components/calculator/MethodSelectionGuide"));
+const InteractiveSlopeField = lazy(() => import("@/components/visualization/InteractiveSlopeField"));
+const ParametricPhasePortrait = lazy(() => import("@/components/visualization/ParametricPhasePortrait"));
 
 export interface FAQItem {
   question: string;
