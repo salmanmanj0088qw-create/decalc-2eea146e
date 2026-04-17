@@ -7,7 +7,9 @@ import { resolve } from "path";
 // pageConfigs.ts re-exports from pageTypes which only imports types.
 // But config files may import from PageTemplate purely for types — TS-only, runtime-safe with bun.
 
-const { allPages } = await import("../src/data/pageConfigs");
+const { getPagesByType } = await import("../src/data/pageConfigs");
+const allTypes = ["calculator", "solver", "example", "tutorial", "method", "solve"] as const;
+const allPages = allTypes.flatMap((t) => getPagesByType(t));
 
 const DOMAIN = "https://www.diffcalculator.com";
 const today = new Date().toISOString().split("T")[0];
@@ -49,7 +51,7 @@ const typePriority: Record<string, string> = {
   solve: "0.7",
 };
 
-const dynamicRoutes: Entry[] = (allPages as Array<{ slug: string; type: keyof typeof typeToPrefix }>).map((p) => ({
+const dynamicRoutes: Entry[] = allPages.map((p) => ({
   loc: `${typeToPrefix[p.type]}/${p.slug}`,
   priority: typePriority[p.type] ?? "0.6",
   changefreq: "monthly",
