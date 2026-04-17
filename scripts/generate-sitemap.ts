@@ -1,0 +1,81 @@
+// Sitemap generator: enumerates all static + dynamic routes from page configs
+// Run with: bun scripts/generate-sitemap.ts
+import { writeFileSync } from "fs";
+import { resolve } from "path";
+
+// Stub the React/Helmet imports inside config files (they only export data)
+// pageConfigs.ts re-exports from pageTypes which only imports types.
+// But config files may import from PageTemplate purely for types — TS-only, runtime-safe with bun.
+
+const { getPagesByType } = await import("../src/data/pageConfigs");
+const allTypes = ["calculator", "solver", "example", "tutorial", "method", "solve"] as const;
+const allPages = allTypes.flatMap((t) => getPagesByType(t));
+
+const DOMAIN = "https://www.diffcalculator.com";
+const today = new Date().toISOString().split("T")[0];
+
+type Entry = { loc: string; priority: string; changefreq: string };
+
+const staticRoutes: Entry[] = [
+  { loc: "/", priority: "1.0", changefreq: "weekly" },
+  { loc: "/calculators", priority: "0.9", changefreq: "weekly" },
+  { loc: "/solvers", priority: "0.9", changefreq: "weekly" },
+  { loc: "/examples", priority: "0.8", changefreq: "weekly" },
+  { loc: "/tutorials", priority: "0.9", changefreq: "weekly" },
+  { loc: "/solve", priority: "0.8", changefreq: "weekly" },
+  { loc: "/applications", priority: "0.7", changefreq: "monthly" },
+  { loc: "/learn", priority: "0.7", changefreq: "monthly" },
+  { loc: "/about", priority: "0.5", changefreq: "monthly" },
+  { loc: "/author", priority: "0.6", changefreq: "monthly" },
+  { loc: "/contact", priority: "0.4", changefreq: "yearly" },
+  { loc: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
+  { loc: "/terms", priority: "0.3", changefreq: "yearly" },
+  { loc: "/disclaimer", priority: "0.3", changefreq: "yearly" },
+];
+
+const typeToPrefix: Record<string, string> = {
+  calculator: "/calculators",
+  solver: "/solvers",
+  example: "/examples",
+  tutorial: "/tutorials",
+  method: "/methods",
+  solve: "/solve",
+};
+
+const typePriority: Record<string, string> = {
+  calculator: "0.85",
+  solver: "0.85",
+  tutorial: "0.8",
+  method: "0.75",
+  example: "0.75",
+  solve: "0.7",
+};
+
+const dynamicRoutes: Entry[] = allPages.map((p) => ({
+  loc: `${typeToPrefix[p.type]}/${p.slug}`,
+  priority: typePriority[p.type] ?? "0.6",
+  changefreq: "monthly",
+}));
+
+// Deduplicate
+const seen = new Set<string>();
+const all: Entry[] = [...staticRoutes, ...dynamicRoutes].filter((e) => {
+  if (seen.has(e.loc)) return false;
+  seen.add(e.loc);
+  return true;
+});
+
+const xml =
+  `<?xml version="1.0" encoding="UTF-8"?>\n` +
+  `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  all
+    .map(
+      (e) =>
+        `  <url><loc>${DOMAIN}${e.loc}</loc><lastmod>${today}</lastmod><changefreq>${e.changefreq}</changefreq><priority>${e.priority}</priority></url>`
+    )
+    .join("\n") +
+  `\n</urlset>\n`;
+
+const out = resolve("public/sitemap.xml");
+writeFileSync(out, xml, "utf8");
+console.log(`✓ Sitemap written: ${all.length} URLs → ${out}`);
