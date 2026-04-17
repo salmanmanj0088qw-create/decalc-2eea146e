@@ -229,27 +229,58 @@ const PageTemplate = ({
   // Determine confidence level
   const isExact = finalAnswer && !finalAnswer.includes("≈") && !finalAnswer.includes("approximate");
 
+  const fullCanonical = `https://www.diffcalculator.com${canonicalPath}`;
+  const ogImage = "https://www.diffcalculator.com/logo.png";
+
   return (
     <>
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDescription} />
-        <link rel="canonical" href={`https://www.diffcalculator.com${canonicalPath}`} />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="author" content="Salman Ali" />
+        <link rel="canonical" href={fullCanonical} />
+
+        {/* Open Graph */}
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDescription} />
         <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://www.diffcalculator.com${canonicalPath}`} />
-        <meta name="twitter:card" content="summary" />
+        <meta property="og:url" content={fullCanonical} />
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:image:alt" content={h1} />
+        <meta property="og:site_name" content="DiffCalc" />
+        <meta property="og:locale" content="en_US" />
+
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={seoTitle} />
         <meta name="twitter:description" content={seoDescription} />
+        <meta name="twitter:image" content={ogImage} />
+        <meta name="twitter:image:alt" content={h1} />
+
+        {/* Article timestamps */}
         <meta property="article:modified_time" content={lastUpdated} />
+        <meta property="article:author" content="Salman Ali" />
+        <meta property="article:section" content="Mathematics" />
+
+        {/* Structured Data */}
         <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "DiffCalc",
+          url: "https://www.diffcalculator.com/",
+          logo: "https://www.diffcalculator.com/logo.png",
+          sameAs: ["https://www.diffcalculator.com/author"],
+        })}</script>
         {jsonLd && (
           <script type="application/ld+json">{JSON.stringify({
             ...jsonLd,
-            author: { "@type": "Person", name: "Salman Ali", jobTitle: "Ph.D. Applied Mathematics", affiliation: { "@type": "Organization", name: "DiffCalc" } },
+            author: { "@type": "Person", name: "Salman Ali", jobTitle: "Ph.D. Applied Mathematics", url: "https://www.diffcalculator.com/author", affiliation: { "@type": "Organization", name: "DiffCalc" } },
+            publisher: { "@type": "Organization", name: "DiffCalc", logo: { "@type": "ImageObject", url: "https://www.diffcalculator.com/logo.png" } },
             dateModified: lastUpdated,
+            mainEntityOfPage: { "@type": "WebPage", "@id": fullCanonical },
           })}</script>
         )}
       </Helmet>
