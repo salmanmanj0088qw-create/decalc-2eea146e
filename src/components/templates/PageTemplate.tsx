@@ -894,7 +894,7 @@ const PageTemplate = ({
             </h2>
             <div className="card-elevated">
               <Accordion type="single" collapsible className="w-full">
-                {faqItems.map((item, i) => (
+                {mergedFaqItems.map((item, i) => (
                   <AccordionItem key={i} value={`faq-${i}`} className="border-border px-6">
                     <AccordionTrigger className="text-left font-display font-medium text-foreground hover:text-primary py-5">
                       {item.question}
@@ -905,6 +905,18 @@ const PageTemplate = ({
                   </AccordionItem>
                 ))}
               </Accordion>
+            </div>
+
+            {/* Academic citations — E-E-A-T outbound trust signal */}
+            <div className="mt-8">
+              <Suspense fallback={<div className="h-40 animate-pulse bg-accent/30 rounded-xl" />}>
+                <AcademicCitations slug={currentSlug} topic={h1} />
+              </Suspense>
+            </div>
+
+            {/* Reviewer block — full variant for prominence at end of content */}
+            <div className="mt-6">
+              <ReviewedByBadge lastReviewed={lastUpdated} variant="full" />
             </div>
           </div>
         </section>
