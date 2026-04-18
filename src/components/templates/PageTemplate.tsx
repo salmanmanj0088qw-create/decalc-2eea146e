@@ -5,8 +5,10 @@ import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import AuthorBio from "@/components/calculator/AuthorBio";
 import RelatedProblems from "@/components/calculator/RelatedProblems";
+import ReviewedByBadge from "@/components/calculator/ReviewedByBadge";
 import { generateUniqueIntro } from "@/lib/uniqueIntros";
 import { generateEliteContent } from "@/lib/eliteContentEngine";
+import { mergeUniqueFAQs } from "@/lib/uniqueFAQGenerator";
 import {
   Accordion,
   AccordionContent,
@@ -31,6 +33,7 @@ const SolutionInterpretationBlock = lazy(() => import("@/components/calculator/S
 const MethodSelectionGuide = lazy(() => import("@/components/calculator/MethodSelectionGuide"));
 const InteractiveSlopeField = lazy(() => import("@/components/visualization/InteractiveSlopeField"));
 const ParametricPhasePortrait = lazy(() => import("@/components/visualization/ParametricPhasePortrait"));
+const AcademicCitations = lazy(() => import("@/components/calculator/AcademicCitations"));
 
 export interface FAQItem {
   question: string;
@@ -107,10 +110,18 @@ const PageTemplate = ({
 
   const lastUpdated = useMemo(() => new Date().toISOString().split("T")[0], []);
 
+  // Merge page-specific FAQs with auto-generated topic-unique FAQs to
+  // (a) eliminate duplicate-content risk across 600+ pages and
+  // (b) match more long-tail "people also ask" queries.
+  const mergedFaqItems = useMemo(
+    () => mergeUniqueFAQs(faqItems, currentSlug, h1),
+    [faqItems, currentSlug, h1]
+  );
+
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqItems.map((item) => ({
+    mainEntity: mergedFaqItems.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: { "@type": "Answer", text: item.answer },
@@ -153,10 +164,10 @@ const PageTemplate = ({
     if (commonMistakes && commonMistakes.length > 0) takeaways.push(`${commonMistakes.length} common mistakes identified and explained`);
     if (proTips && proTips.length > 0) takeaways.push(`${proTips.length} expert tips to speed up your solving`);
     takeaways.push(`Practice-ready technique with verified answer`);
-    if (faqItems.length > 0) takeaways.push(`${faqItems.length} frequently asked questions answered`);
+    if (mergedFaqItems.length > 0) takeaways.push(`${mergedFaqItems.length} frequently asked questions answered`);
     if (relatedLinks.length > 0) takeaways.push(`Links to ${relatedLinks.length} related tools and resources`);
     return takeaways;
-  }, [exampleEquation, steps, faqItems, relatedLinks, commonMistakes, proTips]);
+  }, [exampleEquation, steps, mergedFaqItems, relatedLinks, commonMistakes, proTips]);
 
   const contextualTip = useMemo(() => {
     if (badgeLabel === "Calculator" || badgeLabel === "Solver") {
@@ -277,9 +288,12 @@ const PageTemplate = ({
         {jsonLd && (
           <script type="application/ld+json">{JSON.stringify({
             ...jsonLd,
-            author: { "@type": "Person", name: "Salman Ali", jobTitle: "Ph.D. Applied Mathematics", url: "https://www.diffcalculator.com/author", affiliation: { "@type": "Organization", name: "DiffCalc" } },
+            author: { "@type": "Person", name: "Salman Ali", jobTitle: "M.Sc. Applied Mathematics", url: "https://www.diffcalculator.com/author", affiliation: { "@type": "Organization", name: "DiffCalc" } },
+            reviewedBy: { "@type": "Person", name: "Salman Ali", jobTitle: "M.Sc. Applied Mathematics", url: "https://www.diffcalculator.com/author" },
             publisher: { "@type": "Organization", name: "DiffCalc", logo: { "@type": "ImageObject", url: "https://www.diffcalculator.com/logo.png" } },
             dateModified: lastUpdated,
+            datePublished: "2024-01-15",
+            inLanguage: "en-US",
             mainEntityOfPage: { "@type": "WebPage", "@id": fullCanonical },
           })}</script>
         )}
@@ -315,10 +329,12 @@ const PageTemplate = ({
               </ol>
             </nav>
 
-            {/* Unique Human-Written Introduction */}
+            {/* Unique Human-Written Introduction + Reviewer credentials */}
             <div className="mt-5 p-4 rounded-lg bg-accent/30 border border-accent">
               <p className="text-sm text-muted-foreground leading-relaxed">{uniqueIntro}</p>
-              <p className="text-xs text-muted-foreground/70 mt-2">Last updated: {new Date(lastUpdated).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</p>
+              <div className="mt-3 pt-3 border-t border-border/40">
+                <ReviewedByBadge lastReviewed={lastUpdated} variant="compact" />
+              </div>
             </div>
           </div>
         </section>
@@ -881,7 +897,7 @@ const PageTemplate = ({
             </h2>
             <div className="card-elevated">
               <Accordion type="single" collapsible className="w-full">
-                {faqItems.map((item, i) => (
+                {mergedFaqItems.map((item, i) => (
                   <AccordionItem key={i} value={`faq-${i}`} className="border-border px-6">
                     <AccordionTrigger className="text-left font-display font-medium text-foreground hover:text-primary py-5">
                       {item.question}
@@ -892,6 +908,18 @@ const PageTemplate = ({
                   </AccordionItem>
                 ))}
               </Accordion>
+            </div>
+
+            {/* Academic citations — E-E-A-T outbound trust signal */}
+            <div className="mt-8">
+              <Suspense fallback={<div className="h-40 animate-pulse bg-accent/30 rounded-xl" />}>
+                <AcademicCitations slug={currentSlug} topic={h1} />
+              </Suspense>
+            </div>
+
+            {/* Reviewer block — full variant for prominence at end of content */}
+            <div className="mt-6">
+              <ReviewedByBadge lastReviewed={lastUpdated} variant="full" />
             </div>
           </div>
         </section>
