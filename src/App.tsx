@@ -2,89 +2,95 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import DynamicPageRenderer from "./components/DynamicPageRenderer";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
-import DifferentialEquationCalculator from "./pages/DifferentialEquationCalculator";
-import NotFound from "./pages/NotFound";
 import ScrollToTop from "./components/ui/ScrollToTop";
-import { getPagesByType, getCanonicalPath } from "./data/pageConfigs";
+import RouteLoader from "./components/ui/RouteLoader";
+import { getPagesByType } from "./data/pageConfigs";
 import type { PageType } from "./data/pageTypes";
 
-// Hub pages
-import CalculatorsHubPage from "./pages/hubs/CalculatorsHubPage";
-import SolversHubPage from "./pages/hubs/SolversHubPage";
-import ExamplesHubPage from "./pages/hubs/ExamplesHubPage";
-import TutorialsHubPage from "./pages/hubs/TutorialsHubPage";
-import SolveHubPage from "./pages/hubs/SolveHubPage";
-import ApplicationsHubPage from "./pages/hubs/ApplicationsHubPage";
-import LearnHubPage from "./pages/hubs/LearnHubPage";
+// Eager: homepage (LCP-critical) + 404 (small)
+import DifferentialEquationCalculator from "./pages/DifferentialEquationCalculator";
+import NotFound from "./pages/NotFound";
 
-// Legal & info pages
-import ContactPage from "./pages/legal/ContactPage";
-import PrivacyPolicyPage from "./pages/legal/PrivacyPolicyPage";
-import TermsPage from "./pages/legal/TermsPage";
-import DisclaimerPage from "./pages/legal/DisclaimerPage";
-import AboutPage from "./pages/legal/AboutPage";
-import AuthorPage from "./pages/AuthorPage";
+// Dynamic page renderer — eager because used by 600+ routes (single shared chunk)
+import DynamicPageRenderer from "./components/DynamicPageRenderer";
 
-// Standalone calculator pages
-import AntiDerivativeCalculatorPage from "./pages/calculators/AntiDerivativeCalculatorPage";
-import BernoulliEquationCalculatorPage from "./pages/calculators/BernoulliEquationCalculatorPage";
-import ChainRuleCalculatorPage from "./pages/calculators/ChainRuleCalculatorPage";
-import DiscriminantCalculatorPage from "./pages/calculators/DiscriminantCalculatorPage";
-import DomainRangeCalculatorPage from "./pages/calculators/DomainRangeCalculatorPage";
-import EulerMethodCalculatorPage from "./pages/calculators/EulerMethodCalculatorPage";
-import ImplicitDifferentiationCalculatorPage from "./pages/calculators/ImplicitDifferentiationCalculatorPage";
-import InflectionPointCalculatorPage from "./pages/calculators/InflectionPointCalculatorPage";
-import IntegratingFactorCalculatorPage from "./pages/calculators/IntegratingFactorCalculatorPage";
-import PartialDerivativeCalculatorPage from "./pages/calculators/PartialDerivativeCalculatorPage";
-import PolynomialExpansionCalculatorPage from "./pages/calculators/PolynomialExpansionCalculatorPage";
-import PowerSeriesCalculatorPage from "./pages/calculators/PowerSeriesCalculatorPage";
-import QuadraticFormulaCalculatorPage from "./pages/calculators/QuadraticFormulaCalculatorPage";
-import QuotientRuleCalculatorPage from "./pages/calculators/QuotientRuleCalculatorPage";
-import SlopeFieldCalculatorPage from "./pages/calculators/SlopeFieldCalculatorPage";
-import USubstitutionCalculatorPage from "./pages/calculators/USubstitutionCalculatorPage";
+// ===== Hub pages — lazy =====
+const CalculatorsHubPage = lazy(() => import("./pages/hubs/CalculatorsHubPage"));
+const SolversHubPage = lazy(() => import("./pages/hubs/SolversHubPage"));
+const ExamplesHubPage = lazy(() => import("./pages/hubs/ExamplesHubPage"));
+const TutorialsHubPage = lazy(() => import("./pages/hubs/TutorialsHubPage"));
+const SolveHubPage = lazy(() => import("./pages/hubs/SolveHubPage"));
+const ApplicationsHubPage = lazy(() => import("./pages/hubs/ApplicationsHubPage"));
+const LearnHubPage = lazy(() => import("./pages/hubs/LearnHubPage"));
 
-// Standalone solver pages
-import ExactEquationSolverPage from "./pages/solvers/ExactEquationSolverPage";
-import FirstOrderODESolverPage from "./pages/solvers/FirstOrderODESolverPage";
-import GeneralSolutionCalculatorPage from "./pages/solvers/GeneralSolutionCalculatorPage";
-import InitialValueProblemSolverPage from "./pages/solvers/InitialValueProblemSolverPage";
-import NonhomogeneousEquationSolverPage from "./pages/solvers/NonhomogeneousEquationSolverPage";
-import PartialDiffEqSolverPage from "./pages/solvers/PartialDiffEqSolverPage";
-import ReductionOfOrderSolverPage from "./pages/solvers/ReductionOfOrderSolverPage";
-import SecondOrderODESolverPage from "./pages/solvers/SecondOrderODESolverPage";
-import SystemsOfDESolverPage from "./pages/solvers/SystemsOfDESolverPage";
+// ===== Legal & info — lazy =====
+const ContactPage = lazy(() => import("./pages/legal/ContactPage"));
+const PrivacyPolicyPage = lazy(() => import("./pages/legal/PrivacyPolicyPage"));
+const TermsPage = lazy(() => import("./pages/legal/TermsPage"));
+const DisclaimerPage = lazy(() => import("./pages/legal/DisclaimerPage"));
+const AboutPage = lazy(() => import("./pages/legal/AboutPage"));
+const AuthorPage = lazy(() => import("./pages/AuthorPage"));
 
-// Standalone tutorial pages
-import ExactnessTutorialPage from "./pages/tutorials/ExactnessTutorialPage";
-import HowToFindDiscriminantPage from "./pages/tutorials/HowToFindDiscriminantPage";
-import ImplicitDifferentiationTutorialPage from "./pages/tutorials/ImplicitDifferentiationTutorialPage";
-import IntroductionToDEPage from "./pages/tutorials/IntroductionToDEPage";
-import LaplaceTransformTutorialPage from "./pages/tutorials/LaplaceTransformTutorialPage";
-import LogisticGrowthEquationPage from "./pages/tutorials/LogisticGrowthEquationPage";
-import OrthogonalTrajectoriesPage from "./pages/tutorials/OrthogonalTrajectoriesPage";
-import PartialDerivativesTutorialPage from "./pages/tutorials/PartialDerivativesTutorialPage";
-import PopulationGrowthDEPage from "./pages/tutorials/PopulationGrowthDEPage";
-import PowerSeriesMethodPage from "./pages/tutorials/PowerSeriesMethodPage";
-import SeparationOfVariablesPage from "./pages/tutorials/SeparationOfVariablesPage";
-import SlopeFieldsTutorialPage from "./pages/tutorials/SlopeFieldsTutorialPage";
-import UndeterminedCoefficientsTutorialPage from "./pages/tutorials/UndeterminedCoefficientsTutorialPage";
-import VariationOfParametersPage from "./pages/tutorials/VariationOfParametersPage";
+// ===== Standalone calculator pages — lazy =====
+const AntiDerivativeCalculatorPage = lazy(() => import("./pages/calculators/AntiDerivativeCalculatorPage"));
+const BernoulliEquationCalculatorPage = lazy(() => import("./pages/calculators/BernoulliEquationCalculatorPage"));
+const ChainRuleCalculatorPage = lazy(() => import("./pages/calculators/ChainRuleCalculatorPage"));
+const DiscriminantCalculatorPage = lazy(() => import("./pages/calculators/DiscriminantCalculatorPage"));
+const DomainRangeCalculatorPage = lazy(() => import("./pages/calculators/DomainRangeCalculatorPage"));
+const EulerMethodCalculatorPage = lazy(() => import("./pages/calculators/EulerMethodCalculatorPage"));
+const ImplicitDifferentiationCalculatorPage = lazy(() => import("./pages/calculators/ImplicitDifferentiationCalculatorPage"));
+const InflectionPointCalculatorPage = lazy(() => import("./pages/calculators/InflectionPointCalculatorPage"));
+const IntegratingFactorCalculatorPage = lazy(() => import("./pages/calculators/IntegratingFactorCalculatorPage"));
+const PartialDerivativeCalculatorPage = lazy(() => import("./pages/calculators/PartialDerivativeCalculatorPage"));
+const PolynomialExpansionCalculatorPage = lazy(() => import("./pages/calculators/PolynomialExpansionCalculatorPage"));
+const PowerSeriesCalculatorPage = lazy(() => import("./pages/calculators/PowerSeriesCalculatorPage"));
+const QuadraticFormulaCalculatorPage = lazy(() => import("./pages/calculators/QuadraticFormulaCalculatorPage"));
+const QuotientRuleCalculatorPage = lazy(() => import("./pages/calculators/QuotientRuleCalculatorPage"));
+const SlopeFieldCalculatorPage = lazy(() => import("./pages/calculators/SlopeFieldCalculatorPage"));
+const USubstitutionCalculatorPage = lazy(() => import("./pages/calculators/USubstitutionCalculatorPage"));
 
-// Standalone example pages
-import B24acDiscriminantPage from "./pages/examples/B24acDiscriminantPage";
-import FindDiscriminantExamplePage from "./pages/examples/FindDiscriminantExamplePage";
-import InterceptFormulaQuadraticPage from "./pages/examples/InterceptFormulaQuadraticPage";
-import QuadraticDiscriminantExamplePage from "./pages/examples/QuadraticDiscriminantExamplePage";
+// ===== Standalone solver pages — lazy =====
+const ExactEquationSolverPage = lazy(() => import("./pages/solvers/ExactEquationSolverPage"));
+const FirstOrderODESolverPage = lazy(() => import("./pages/solvers/FirstOrderODESolverPage"));
+const GeneralSolutionCalculatorPage = lazy(() => import("./pages/solvers/GeneralSolutionCalculatorPage"));
+const InitialValueProblemSolverPage = lazy(() => import("./pages/solvers/InitialValueProblemSolverPage"));
+const NonhomogeneousEquationSolverPage = lazy(() => import("./pages/solvers/NonhomogeneousEquationSolverPage"));
+const PartialDiffEqSolverPage = lazy(() => import("./pages/solvers/PartialDiffEqSolverPage"));
+const ReductionOfOrderSolverPage = lazy(() => import("./pages/solvers/ReductionOfOrderSolverPage"));
+const SecondOrderODESolverPage = lazy(() => import("./pages/solvers/SecondOrderODESolverPage"));
+const SystemsOfDESolverPage = lazy(() => import("./pages/solvers/SystemsOfDESolverPage"));
 
-// Standalone solve pages
-import IntegralDxXPage from "./pages/solve/IntegralDxXPage";
-import IntegralOf1X3Page from "./pages/solve/IntegralOf1X3Page";
-import IntegralOf5XPage from "./pages/solve/IntegralOf5XPage";
-import QuadraticPolynomialPage from "./pages/solve/QuadraticPolynomialPage";
-import SecondDegreePolynomialPage from "./pages/solve/SecondDegreePolynomialPage";
+// ===== Standalone tutorial pages — lazy =====
+const ExactnessTutorialPage = lazy(() => import("./pages/tutorials/ExactnessTutorialPage"));
+const HowToFindDiscriminantPage = lazy(() => import("./pages/tutorials/HowToFindDiscriminantPage"));
+const ImplicitDifferentiationTutorialPage = lazy(() => import("./pages/tutorials/ImplicitDifferentiationTutorialPage"));
+const IntroductionToDEPage = lazy(() => import("./pages/tutorials/IntroductionToDEPage"));
+const LaplaceTransformTutorialPage = lazy(() => import("./pages/tutorials/LaplaceTransformTutorialPage"));
+const LogisticGrowthEquationPage = lazy(() => import("./pages/tutorials/LogisticGrowthEquationPage"));
+const OrthogonalTrajectoriesPage = lazy(() => import("./pages/tutorials/OrthogonalTrajectoriesPage"));
+const PartialDerivativesTutorialPage = lazy(() => import("./pages/tutorials/PartialDerivativesTutorialPage"));
+const PopulationGrowthDEPage = lazy(() => import("./pages/tutorials/PopulationGrowthDEPage"));
+const PowerSeriesMethodPage = lazy(() => import("./pages/tutorials/PowerSeriesMethodPage"));
+const SeparationOfVariablesPage = lazy(() => import("./pages/tutorials/SeparationOfVariablesPage"));
+const SlopeFieldsTutorialPage = lazy(() => import("./pages/tutorials/SlopeFieldsTutorialPage"));
+const UndeterminedCoefficientsTutorialPage = lazy(() => import("./pages/tutorials/UndeterminedCoefficientsTutorialPage"));
+const VariationOfParametersPage = lazy(() => import("./pages/tutorials/VariationOfParametersPage"));
+
+// ===== Standalone example pages — lazy =====
+const B24acDiscriminantPage = lazy(() => import("./pages/examples/B24acDiscriminantPage"));
+const FindDiscriminantExamplePage = lazy(() => import("./pages/examples/FindDiscriminantExamplePage"));
+const InterceptFormulaQuadraticPage = lazy(() => import("./pages/examples/InterceptFormulaQuadraticPage"));
+const QuadraticDiscriminantExamplePage = lazy(() => import("./pages/examples/QuadraticDiscriminantExamplePage"));
+
+// ===== Standalone solve pages — lazy =====
+const IntegralDxXPage = lazy(() => import("./pages/solve/IntegralDxXPage"));
+const IntegralOf1X3Page = lazy(() => import("./pages/solve/IntegralOf1X3Page"));
+const IntegralOf5XPage = lazy(() => import("./pages/solve/IntegralOf5XPage"));
+const QuadraticPolynomialPage = lazy(() => import("./pages/solve/QuadraticPolynomialPage"));
+const SecondDegreePolynomialPage = lazy(() => import("./pages/solve/SecondDegreePolynomialPage"));
 
 // Helper component for old URL redirects with slug parameter
 const OldRedirect = ({ prefix }: { prefix: string }) => {
@@ -122,147 +128,149 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <ScrollToTop />
-          <Routes>
-            <Route path="/" element={<DifferentialEquationCalculator />} />
+          <Suspense fallback={<RouteLoader />}>
+            <Routes>
+              <Route path="/" element={<DifferentialEquationCalculator />} />
 
-            {/* 301-style client redirects from old /differential-equation-calculator/* paths */}
-            <Route path="/differential-equation-calculator" element={<Navigate to="/" replace />} />
-            <Route path="/differential-equation-calculator/calculators" element={<Navigate to="/calculators" replace />} />
-            <Route path="/differential-equation-calculator/solvers" element={<Navigate to="/solvers" replace />} />
-            <Route path="/differential-equation-calculator/examples" element={<Navigate to="/examples" replace />} />
-            <Route path="/differential-equation-calculator/tutorials" element={<Navigate to="/tutorials" replace />} />
-            <Route path="/differential-equation-calculator/methods/*" element={<Navigate to="/tutorials" replace />} />
-            <Route path="/differential-equation-calculator/solve" element={<Navigate to="/solve" replace />} />
-            <Route path="/differential-equation-calculator/applications" element={<Navigate to="/applications" replace />} />
-            <Route path="/differential-equation-calculator/learn" element={<Navigate to="/learn" replace />} />
-            <Route path="/differential-equation-calculator/calculators/:slug" element={<OldRedirect prefix="/calculators" />} />
-            <Route path="/differential-equation-calculator/solvers/:slug" element={<OldRedirect prefix="/solvers" />} />
-            <Route path="/differential-equation-calculator/examples/:slug" element={<OldRedirect prefix="/examples" />} />
-            <Route path="/differential-equation-calculator/tutorials/:slug" element={<OldRedirect prefix="/tutorials" />} />
-            <Route path="/differential-equation-calculator/solve/:slug" element={<OldRedirect prefix="/solve" />} />
-            <Route path="/differential-equation-calculator/applications/:slug" element={<OldRedirect prefix="/applications" />} />
-            <Route path="/differential-equation-calculator/learn/:slug" element={<OldRedirect prefix="/learn" />} />
-            <Route path="/differential-equation-calculator/contact" element={<Navigate to="/contact" replace />} />
-            <Route path="/differential-equation-calculator/privacy-policy" element={<Navigate to="/privacy-policy" replace />} />
-            <Route path="/differential-equation-calculator/terms" element={<Navigate to="/terms" replace />} />
-            <Route path="/differential-equation-calculator/disclaimer" element={<Navigate to="/disclaimer" replace />} />
-            <Route path="/differential-equation-calculator/about" element={<Navigate to="/about" replace />} />
+              {/* 301-style client redirects from old /differential-equation-calculator/* paths */}
+              <Route path="/differential-equation-calculator" element={<Navigate to="/" replace />} />
+              <Route path="/differential-equation-calculator/calculators" element={<Navigate to="/calculators" replace />} />
+              <Route path="/differential-equation-calculator/solvers" element={<Navigate to="/solvers" replace />} />
+              <Route path="/differential-equation-calculator/examples" element={<Navigate to="/examples" replace />} />
+              <Route path="/differential-equation-calculator/tutorials" element={<Navigate to="/tutorials" replace />} />
+              <Route path="/differential-equation-calculator/methods/*" element={<Navigate to="/tutorials" replace />} />
+              <Route path="/differential-equation-calculator/solve" element={<Navigate to="/solve" replace />} />
+              <Route path="/differential-equation-calculator/applications" element={<Navigate to="/applications" replace />} />
+              <Route path="/differential-equation-calculator/learn" element={<Navigate to="/learn" replace />} />
+              <Route path="/differential-equation-calculator/calculators/:slug" element={<OldRedirect prefix="/calculators" />} />
+              <Route path="/differential-equation-calculator/solvers/:slug" element={<OldRedirect prefix="/solvers" />} />
+              <Route path="/differential-equation-calculator/examples/:slug" element={<OldRedirect prefix="/examples" />} />
+              <Route path="/differential-equation-calculator/tutorials/:slug" element={<OldRedirect prefix="/tutorials" />} />
+              <Route path="/differential-equation-calculator/solve/:slug" element={<OldRedirect prefix="/solve" />} />
+              <Route path="/differential-equation-calculator/applications/:slug" element={<OldRedirect prefix="/applications" />} />
+              <Route path="/differential-equation-calculator/learn/:slug" element={<OldRedirect prefix="/learn" />} />
+              <Route path="/differential-equation-calculator/contact" element={<Navigate to="/contact" replace />} />
+              <Route path="/differential-equation-calculator/privacy-policy" element={<Navigate to="/privacy-policy" replace />} />
+              <Route path="/differential-equation-calculator/terms" element={<Navigate to="/terms" replace />} />
+              <Route path="/differential-equation-calculator/disclaimer" element={<Navigate to="/disclaimer" replace />} />
+              <Route path="/differential-equation-calculator/about" element={<Navigate to="/about" replace />} />
 
-            {/* Hub pages */}
-            <Route path={`/calculators`} element={<CalculatorsHubPage />} />
-            <Route path={`/solvers`} element={<SolversHubPage />} />
-            <Route path={`/examples`} element={<ExamplesHubPage />} />
-            <Route path={`/tutorials`} element={<TutorialsHubPage />} />
-            <Route path={`/methods`} element={<Navigate to={`/tutorials`} replace />} />
-            <Route path={`/solve`} element={<SolveHubPage />} />
-            <Route path={`/applications`} element={<ApplicationsHubPage />} />
-            <Route path={`/learn`} element={<LearnHubPage />} />
+              {/* Hub pages */}
+              <Route path={`/calculators`} element={<CalculatorsHubPage />} />
+              <Route path={`/solvers`} element={<SolversHubPage />} />
+              <Route path={`/examples`} element={<ExamplesHubPage />} />
+              <Route path={`/tutorials`} element={<TutorialsHubPage />} />
+              <Route path={`/methods`} element={<Navigate to={`/tutorials`} replace />} />
+              <Route path={`/solve`} element={<SolveHubPage />} />
+              <Route path={`/applications`} element={<ApplicationsHubPage />} />
+              <Route path={`/learn`} element={<LearnHubPage />} />
 
-            {/* Legal & info pages */}
-            <Route path={`/contact`} element={<ContactPage />} />
-            <Route path={`/privacy-policy`} element={<PrivacyPolicyPage />} />
-            <Route path={`/terms`} element={<TermsPage />} />
-            <Route path={`/disclaimer`} element={<DisclaimerPage />} />
-            <Route path={`/about`} element={<AboutPage />} />
-            <Route path={`/author`} element={<AuthorPage />} />
+              {/* Legal & info pages */}
+              <Route path={`/contact`} element={<ContactPage />} />
+              <Route path={`/privacy-policy`} element={<PrivacyPolicyPage />} />
+              <Route path={`/terms`} element={<TermsPage />} />
+              <Route path={`/disclaimer`} element={<DisclaimerPage />} />
+              <Route path={`/about`} element={<AboutPage />} />
+              <Route path={`/author`} element={<AuthorPage />} />
 
-            {/* Standalone calculator pages */}
-            <Route path={`/calculators/anti-derivative-calculator`} element={<AntiDerivativeCalculatorPage />} />
-            <Route path={`/calculators/bernoulli-equation-calculator`} element={<BernoulliEquationCalculatorPage />} />
-            <Route path={`/calculators/chain-rule-derivative-calculator`} element={<ChainRuleCalculatorPage />} />
-            <Route path={`/calculators/chain-rule-calculator`} element={<ChainRuleCalculatorPage />} />
-            <Route path={`/calculators/discriminant-calculator`} element={<DiscriminantCalculatorPage />} />
-            <Route path={`/calculators/domain-range-calculator`} element={<DomainRangeCalculatorPage />} />
-            <Route path={`/calculators/euler-method-calculator`} element={<EulerMethodCalculatorPage />} />
-            <Route path={`/calculators/improved-euler-method-calculator`} element={<EulerMethodCalculatorPage />} />
-            <Route path={`/calculators/implicit-differentiation-calculator`} element={<ImplicitDifferentiationCalculatorPage />} />
-            <Route path={`/calculators/inflection-point-calculator`} element={<InflectionPointCalculatorPage />} />
-            <Route path={`/calculators/integrating-factor-calculator`} element={<IntegratingFactorCalculatorPage />} />
-            <Route path={`/calculators/partial-derivative-calculator`} element={<PartialDerivativeCalculatorPage />} />
-            <Route path={`/calculators/polynomial-expansion-calculator`} element={<PolynomialExpansionCalculatorPage />} />
-            <Route path={`/calculators/power-series-calculator`} element={<PowerSeriesCalculatorPage />} />
-            <Route path={`/calculators/quadratic-formula-calculator`} element={<QuadraticFormulaCalculatorPage />} />
-            <Route path={`/calculators/quotient-rule-calculator`} element={<QuotientRuleCalculatorPage />} />
-            <Route path={`/calculators/slope-field-calculator`} element={<SlopeFieldCalculatorPage />} />
-            <Route path={`/calculators/u-substitution-calculator`} element={<USubstitutionCalculatorPage />} />
+              {/* Standalone calculator pages */}
+              <Route path={`/calculators/anti-derivative-calculator`} element={<AntiDerivativeCalculatorPage />} />
+              <Route path={`/calculators/bernoulli-equation-calculator`} element={<BernoulliEquationCalculatorPage />} />
+              <Route path={`/calculators/chain-rule-derivative-calculator`} element={<ChainRuleCalculatorPage />} />
+              <Route path={`/calculators/chain-rule-calculator`} element={<ChainRuleCalculatorPage />} />
+              <Route path={`/calculators/discriminant-calculator`} element={<DiscriminantCalculatorPage />} />
+              <Route path={`/calculators/domain-range-calculator`} element={<DomainRangeCalculatorPage />} />
+              <Route path={`/calculators/euler-method-calculator`} element={<EulerMethodCalculatorPage />} />
+              <Route path={`/calculators/improved-euler-method-calculator`} element={<EulerMethodCalculatorPage />} />
+              <Route path={`/calculators/implicit-differentiation-calculator`} element={<ImplicitDifferentiationCalculatorPage />} />
+              <Route path={`/calculators/inflection-point-calculator`} element={<InflectionPointCalculatorPage />} />
+              <Route path={`/calculators/integrating-factor-calculator`} element={<IntegratingFactorCalculatorPage />} />
+              <Route path={`/calculators/partial-derivative-calculator`} element={<PartialDerivativeCalculatorPage />} />
+              <Route path={`/calculators/polynomial-expansion-calculator`} element={<PolynomialExpansionCalculatorPage />} />
+              <Route path={`/calculators/power-series-calculator`} element={<PowerSeriesCalculatorPage />} />
+              <Route path={`/calculators/quadratic-formula-calculator`} element={<QuadraticFormulaCalculatorPage />} />
+              <Route path={`/calculators/quotient-rule-calculator`} element={<QuotientRuleCalculatorPage />} />
+              <Route path={`/calculators/slope-field-calculator`} element={<SlopeFieldCalculatorPage />} />
+              <Route path={`/calculators/u-substitution-calculator`} element={<USubstitutionCalculatorPage />} />
 
-            {/* Standalone solver pages */}
-            <Route path={`/solvers/exact-equation-solver`} element={<ExactEquationSolverPage />} />
-            <Route path={`/solvers/first-order-ode-solver`} element={<FirstOrderODESolverPage />} />
-            <Route path={`/solvers/general-solution-calculator`} element={<GeneralSolutionCalculatorPage />} />
-            <Route path={`/solvers/initial-value-problem-solver`} element={<InitialValueProblemSolverPage />} />
-            <Route path={`/solvers/nonhomogeneous-equation-solver`} element={<NonhomogeneousEquationSolverPage />} />
-            <Route path={`/solvers/partial-differential-equation-solver`} element={<PartialDiffEqSolverPage />} />
-            <Route path={`/solvers/partial-diff-eq-solver`} element={<PartialDiffEqSolverPage />} />
-            <Route path={`/solvers/reduction-of-order`} element={<ReductionOfOrderSolverPage />} />
-            <Route path={`/solvers/second-order-ode-solver`} element={<SecondOrderODESolverPage />} />
-            <Route path={`/solvers/systems-of-differential-equations`} element={<SystemsOfDESolverPage />} />
-            <Route path={`/solvers/systems-of-de-solver`} element={<SystemsOfDESolverPage />} />
+              {/* Standalone solver pages */}
+              <Route path={`/solvers/exact-equation-solver`} element={<ExactEquationSolverPage />} />
+              <Route path={`/solvers/first-order-ode-solver`} element={<FirstOrderODESolverPage />} />
+              <Route path={`/solvers/general-solution-calculator`} element={<GeneralSolutionCalculatorPage />} />
+              <Route path={`/solvers/initial-value-problem-solver`} element={<InitialValueProblemSolverPage />} />
+              <Route path={`/solvers/nonhomogeneous-equation-solver`} element={<NonhomogeneousEquationSolverPage />} />
+              <Route path={`/solvers/partial-differential-equation-solver`} element={<PartialDiffEqSolverPage />} />
+              <Route path={`/solvers/partial-diff-eq-solver`} element={<PartialDiffEqSolverPage />} />
+              <Route path={`/solvers/reduction-of-order`} element={<ReductionOfOrderSolverPage />} />
+              <Route path={`/solvers/second-order-ode-solver`} element={<SecondOrderODESolverPage />} />
+              <Route path={`/solvers/systems-of-differential-equations`} element={<SystemsOfDESolverPage />} />
+              <Route path={`/solvers/systems-of-de-solver`} element={<SystemsOfDESolverPage />} />
 
-            {/* Standalone tutorial pages */}
-            <Route path={`/tutorials/exactness-of-differential-equation`} element={<ExactnessTutorialPage />} />
-            <Route path={`/tutorials/test-for-exactness`} element={<ExactnessTutorialPage />} />
-            <Route path={`/tutorials/how-to-find-discriminant`} element={<HowToFindDiscriminantPage />} />
-            <Route path={`/tutorials/implicit-differentiation-partial-derivatives`} element={<ImplicitDifferentiationTutorialPage />} />
-            <Route path={`/tutorials/introduction-to-differential-equations`} element={<IntroductionToDEPage />} />
-            <Route path={`/tutorials/laplace-transform`} element={<LaplaceTransformTutorialPage />} />
-            <Route path={`/tutorials/logistic-growth-equation`} element={<LogisticGrowthEquationPage />} />
-            <Route path={`/tutorials/orthogonal-trajectories`} element={<OrthogonalTrajectoriesPage />} />
-            <Route path={`/tutorials/partial-derivatives-introduction`} element={<PartialDerivativesTutorialPage />} />
-            <Route path={`/tutorials/population-growth-differential-equation`} element={<PopulationGrowthDEPage />} />
-            <Route path={`/tutorials/slope-fields`} element={<SlopeFieldsTutorialPage />} />
-            <Route path={`/tutorials/separation-of-variables`} element={<SeparationOfVariablesPage />} />
-            <Route path={`/tutorials/phase-portrait-tutorial`} element={<IntroductionToDEPage />} />
+              {/* Standalone tutorial pages */}
+              <Route path={`/tutorials/exactness-of-differential-equation`} element={<ExactnessTutorialPage />} />
+              <Route path={`/tutorials/test-for-exactness`} element={<ExactnessTutorialPage />} />
+              <Route path={`/tutorials/how-to-find-discriminant`} element={<HowToFindDiscriminantPage />} />
+              <Route path={`/tutorials/implicit-differentiation-partial-derivatives`} element={<ImplicitDifferentiationTutorialPage />} />
+              <Route path={`/tutorials/introduction-to-differential-equations`} element={<IntroductionToDEPage />} />
+              <Route path={`/tutorials/laplace-transform`} element={<LaplaceTransformTutorialPage />} />
+              <Route path={`/tutorials/logistic-growth-equation`} element={<LogisticGrowthEquationPage />} />
+              <Route path={`/tutorials/orthogonal-trajectories`} element={<OrthogonalTrajectoriesPage />} />
+              <Route path={`/tutorials/partial-derivatives-introduction`} element={<PartialDerivativesTutorialPage />} />
+              <Route path={`/tutorials/population-growth-differential-equation`} element={<PopulationGrowthDEPage />} />
+              <Route path={`/tutorials/slope-fields`} element={<SlopeFieldsTutorialPage />} />
+              <Route path={`/tutorials/separation-of-variables`} element={<SeparationOfVariablesPage />} />
+              <Route path={`/tutorials/phase-portrait-tutorial`} element={<IntroductionToDEPage />} />
 
-            {/* Standalone method pages */}
-            <Route path={`/methods/power-series-method`} element={<PowerSeriesMethodPage />} />
-            <Route path={`/methods/separation-of-variables`} element={<SeparationOfVariablesPage />} />
-            <Route path={`/methods/undetermined-coefficients`} element={<UndeterminedCoefficientsTutorialPage />} />
-            <Route path={`/methods/variation-of-parameters`} element={<VariationOfParametersPage />} />
-            <Route path={`/methods/integrating-factor-method-tutorial`} element={<IntegratingFactorCalculatorPage />} />
-            <Route path={`/methods/runge-kutta-method`} element={<EulerMethodCalculatorPage />} />
+              {/* Standalone method pages */}
+              <Route path={`/methods/power-series-method`} element={<PowerSeriesMethodPage />} />
+              <Route path={`/methods/separation-of-variables`} element={<SeparationOfVariablesPage />} />
+              <Route path={`/methods/undetermined-coefficients`} element={<UndeterminedCoefficientsTutorialPage />} />
+              <Route path={`/methods/variation-of-parameters`} element={<VariationOfParametersPage />} />
+              <Route path={`/methods/integrating-factor-method-tutorial`} element={<IntegratingFactorCalculatorPage />} />
+              <Route path={`/methods/runge-kutta-method`} element={<EulerMethodCalculatorPage />} />
 
-            {/* Standalone example pages */}
-            <Route path={`/examples/b2-4ac-discriminant`} element={<B24acDiscriminantPage />} />
-            <Route path={`/examples/find-discriminant`} element={<FindDiscriminantExamplePage />} />
-            <Route path={`/examples/intercept-formula-quadratic`} element={<InterceptFormulaQuadraticPage />} />
-            <Route path={`/examples/quadratic-discriminant`} element={<QuadraticDiscriminantExamplePage />} />
-            <Route path={`/examples/rl-circuit-differential-equation`} element={<IntroductionToDEPage />} />
+              {/* Standalone example pages */}
+              <Route path={`/examples/b2-4ac-discriminant`} element={<B24acDiscriminantPage />} />
+              <Route path={`/examples/find-discriminant`} element={<FindDiscriminantExamplePage />} />
+              <Route path={`/examples/intercept-formula-quadratic`} element={<InterceptFormulaQuadraticPage />} />
+              <Route path={`/examples/quadratic-discriminant`} element={<QuadraticDiscriminantExamplePage />} />
+              <Route path={`/examples/rl-circuit-differential-equation`} element={<IntroductionToDEPage />} />
 
-            {/* Standalone solve pages */}
-            <Route path={`/solve/integral-dx-x`} element={<IntegralDxXPage />} />
-            <Route path={`/solve/integral-of-1-x-3`} element={<IntegralOf1X3Page />} />
-            <Route path={`/solve/integral-5-x`} element={<IntegralOf5XPage />} />
-            <Route path={`/solve/quadratic-polynomial`} element={<QuadraticPolynomialPage />} />
-            <Route path={`/solve/second-degree-polynomial`} element={<SecondDegreePolynomialPage />} />
+              {/* Standalone solve pages */}
+              <Route path={`/solve/integral-dx-x`} element={<IntegralDxXPage />} />
+              <Route path={`/solve/integral-of-1-x-3`} element={<IntegralOf1X3Page />} />
+              <Route path={`/solve/integral-5-x`} element={<IntegralOf5XPage />} />
+              <Route path={`/solve/quadratic-polynomial`} element={<QuadraticPolynomialPage />} />
+              <Route path={`/solve/second-degree-polynomial`} element={<SecondDegreePolynomialPage />} />
 
-            {/* All content pages — statically generated from configs */}
-            {staticPageRoutes.map((route) => (
-              <Route
-                key={route.path}
-                path={route.path}
-                element={<DynamicPageRenderer type={route.type} slug={route.slug} />}
-              />
-            ))}
+              {/* All content pages — statically generated from configs */}
+              {staticPageRoutes.map((route) => (
+                <Route
+                  key={route.path}
+                  path={route.path}
+                  element={<DynamicPageRenderer type={route.type} slug={route.slug} />}
+                />
+              ))}
 
-            {/* Learn & application slug aliases (rendered as tutorials) */}
-            {getPagesByType("tutorial").map((page) => (
-              <Route
-                key={`learn-${page.slug}`}
-                path={`/learn/${page.slug}`}
-                element={<DynamicPageRenderer type="tutorial" slug={page.slug} />}
-              />
-            ))}
-            {getPagesByType("tutorial").map((page) => (
-              <Route
-                key={`app-${page.slug}`}
-                path={`/applications/${page.slug}`}
-                element={<DynamicPageRenderer type="tutorial" slug={page.slug} />}
-              />
-            ))}
+              {/* Learn & application slug aliases (rendered as tutorials) */}
+              {getPagesByType("tutorial").map((page) => (
+                <Route
+                  key={`learn-${page.slug}`}
+                  path={`/learn/${page.slug}`}
+                  element={<DynamicPageRenderer type="tutorial" slug={page.slug} />}
+                />
+              ))}
+              {getPagesByType("tutorial").map((page) => (
+                <Route
+                  key={`app-${page.slug}`}
+                  path={`/applications/${page.slug}`}
+                  element={<DynamicPageRenderer type="tutorial" slug={page.slug} />}
+                />
+              ))}
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
