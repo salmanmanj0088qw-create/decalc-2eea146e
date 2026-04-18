@@ -288,9 +288,12 @@ const PageTemplate = ({
         {jsonLd && (
           <script type="application/ld+json">{JSON.stringify({
             ...jsonLd,
-            author: { "@type": "Person", name: "Salman Ali", jobTitle: "Ph.D. Applied Mathematics", url: "https://www.diffcalculator.com/author", affiliation: { "@type": "Organization", name: "DiffCalc" } },
+            author: { "@type": "Person", name: "Salman Ali", jobTitle: "M.Sc. Applied Mathematics", url: "https://www.diffcalculator.com/author", affiliation: { "@type": "Organization", name: "DiffCalc" } },
+            reviewedBy: { "@type": "Person", name: "Salman Ali", jobTitle: "M.Sc. Applied Mathematics", url: "https://www.diffcalculator.com/author" },
             publisher: { "@type": "Organization", name: "DiffCalc", logo: { "@type": "ImageObject", url: "https://www.diffcalculator.com/logo.png" } },
             dateModified: lastUpdated,
+            datePublished: "2024-01-15",
+            inLanguage: "en-US",
             mainEntityOfPage: { "@type": "WebPage", "@id": fullCanonical },
           })}</script>
         )}
