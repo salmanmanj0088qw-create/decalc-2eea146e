@@ -164,10 +164,10 @@ const PageTemplate = ({
     if (commonMistakes && commonMistakes.length > 0) takeaways.push(`${commonMistakes.length} common mistakes identified and explained`);
     if (proTips && proTips.length > 0) takeaways.push(`${proTips.length} expert tips to speed up your solving`);
     takeaways.push(`Practice-ready technique with verified answer`);
-    if (faqItems.length > 0) takeaways.push(`${faqItems.length} frequently asked questions answered`);
+    if (mergedFaqItems.length > 0) takeaways.push(`${mergedFaqItems.length} frequently asked questions answered`);
     if (relatedLinks.length > 0) takeaways.push(`Links to ${relatedLinks.length} related tools and resources`);
     return takeaways;
-  }, [exampleEquation, steps, faqItems, relatedLinks, commonMistakes, proTips]);
+  }, [exampleEquation, steps, mergedFaqItems, relatedLinks, commonMistakes, proTips]);
 
   const contextualTip = useMemo(() => {
     if (badgeLabel === "Calculator" || badgeLabel === "Solver") {
@@ -326,10 +326,12 @@ const PageTemplate = ({
               </ol>
             </nav>
 
-            {/* Unique Human-Written Introduction */}
+            {/* Unique Human-Written Introduction + Reviewer credentials */}
             <div className="mt-5 p-4 rounded-lg bg-accent/30 border border-accent">
               <p className="text-sm text-muted-foreground leading-relaxed">{uniqueIntro}</p>
-              <p className="text-xs text-muted-foreground/70 mt-2">Last updated: {new Date(lastUpdated).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</p>
+              <div className="mt-3 pt-3 border-t border-border/40">
+                <ReviewedByBadge lastReviewed={lastUpdated} variant="compact" />
+              </div>
             </div>
           </div>
         </section>
