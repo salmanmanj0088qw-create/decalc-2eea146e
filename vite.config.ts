@@ -18,4 +18,33 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    // Split heavy vendor chunks for long-term caching and lower initial bundle size.
+    rollupOptions: {
+      output: {
+        manualChunks: (id) => {
+          if (!id.includes("node_modules")) return undefined;
+          // 3D / WebGL — only loaded when Surface3DPlot mounts
+          if (id.includes("three") || id.includes("@react-three")) return "vendor-three";
+          // Symbolic math engines — heavy
+          if (id.includes("algebrite") || id.includes("big-integer")) return "vendor-algebrite";
+          if (id.includes("mathjs")) return "vendor-mathjs";
+          // Math typesetting
+          if (id.includes("katex")) return "vendor-katex";
+          // PDF export
+          if (id.includes("jspdf") || id.includes("html2canvas")) return "vendor-jspdf";
+          // Charts
+          if (id.includes("recharts") || id.includes("d3-")) return "vendor-recharts";
+          // UI primitives
+          if (id.includes("@radix-ui")) return "vendor-radix";
+          // Routing + state
+          if (id.includes("react-router") || id.includes("@tanstack/react-query")) return "vendor-router";
+          // Core react bundle
+          if (id.includes("react-dom") || id.includes("scheduler") || id.includes("react/")) return "vendor-react";
+          return "vendor";
+        },
+      },
+    },
+    chunkSizeWarningLimit: 1000,
+  },
 }));
