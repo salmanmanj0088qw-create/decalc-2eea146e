@@ -5,8 +5,10 @@ import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import AuthorBio from "@/components/calculator/AuthorBio";
 import RelatedProblems from "@/components/calculator/RelatedProblems";
+import ReviewedByBadge from "@/components/calculator/ReviewedByBadge";
 import { generateUniqueIntro } from "@/lib/uniqueIntros";
 import { generateEliteContent } from "@/lib/eliteContentEngine";
+import { mergeUniqueFAQs } from "@/lib/uniqueFAQGenerator";
 import {
   Accordion,
   AccordionContent,
@@ -31,6 +33,7 @@ const SolutionInterpretationBlock = lazy(() => import("@/components/calculator/S
 const MethodSelectionGuide = lazy(() => import("@/components/calculator/MethodSelectionGuide"));
 const InteractiveSlopeField = lazy(() => import("@/components/visualization/InteractiveSlopeField"));
 const ParametricPhasePortrait = lazy(() => import("@/components/visualization/ParametricPhasePortrait"));
+const AcademicCitations = lazy(() => import("@/components/calculator/AcademicCitations"));
 
 export interface FAQItem {
   question: string;
