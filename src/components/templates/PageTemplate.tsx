@@ -110,10 +110,18 @@ const PageTemplate = ({
 
   const lastUpdated = useMemo(() => new Date().toISOString().split("T")[0], []);
 
+  // Merge page-specific FAQs with auto-generated topic-unique FAQs to
+  // (a) eliminate duplicate-content risk across 600+ pages and
+  // (b) match more long-tail "people also ask" queries.
+  const mergedFaqItems = useMemo(
+    () => mergeUniqueFAQs(faqItems, currentSlug, h1),
+    [faqItems, currentSlug, h1]
+  );
+
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqItems.map((item) => ({
+    mainEntity: mergedFaqItems.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: { "@type": "Answer", text: item.answer },
