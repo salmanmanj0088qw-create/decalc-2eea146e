@@ -34,6 +34,7 @@ const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
               <Link to="/examples" className="block text-muted-foreground hover:text-foreground transition-colors">Solved Examples</Link>
               <Link to="/solvers" className="block text-muted-foreground hover:text-foreground transition-colors">Equation Solvers</Link>
               <Link to="/solve" className="block text-muted-foreground hover:text-foreground transition-colors">Quick Solve</Link>
+              <Link to="/glossary" className="block text-muted-foreground hover:text-foreground transition-colors">Math Glossary A–Z</Link>
             </nav>
           </div>
 

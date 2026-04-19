@@ -33,6 +33,7 @@ const TermsPage = lazy(() => import("./pages/legal/TermsPage"));
 const DisclaimerPage = lazy(() => import("./pages/legal/DisclaimerPage"));
 const AboutPage = lazy(() => import("./pages/legal/AboutPage"));
 const AuthorPage = lazy(() => import("./pages/AuthorPage"));
+const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 
 // ===== Standalone calculator pages — lazy =====
 const AntiDerivativeCalculatorPage = lazy(() => import("./pages/calculators/AntiDerivativeCalculatorPage"));
@@ -172,6 +173,7 @@ const App = () => (
               <Route path={`/disclaimer`} element={<DisclaimerPage />} />
               <Route path={`/about`} element={<AboutPage />} />
               <Route path={`/author`} element={<AuthorPage />} />
+              <Route path={`/glossary`} element={<GlossaryPage />} />
 
               {/* Standalone calculator pages */}
               <Route path={`/calculators/anti-derivative-calculator`} element={<AntiDerivativeCalculatorPage />} />
