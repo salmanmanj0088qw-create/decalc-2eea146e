@@ -6,9 +6,12 @@ import SiteFooter from "@/components/calculator/SiteFooter";
 import AuthorBio from "@/components/calculator/AuthorBio";
 import RelatedProblems from "@/components/calculator/RelatedProblems";
 import ReviewedByBadge from "@/components/calculator/ReviewedByBadge";
+import PrefetchLink from "@/components/ui/PrefetchLink";
 import { generateUniqueIntro } from "@/lib/uniqueIntros";
 import { generateEliteContent } from "@/lib/eliteContentEngine";
 import { mergeUniqueFAQs } from "@/lib/uniqueFAQGenerator";
+import { getContextualLinks } from "@/lib/contextualLinkEngine";
+import type { PageType } from "@/data/pageConfigs";
 import {
   Accordion,
   AccordionContent,
