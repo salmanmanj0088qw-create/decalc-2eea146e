@@ -228,6 +228,23 @@ const PageTemplate = ({
     return scored.slice(0, 3);
   }, [h1, canonicalPath]);
 
+  // ===== Phase 4 — Contextual cross-type internal links =====
+  // Pulls 8 topically-related pages from across the entire 620+ page corpus
+  // so every page gets at least 8 inbound contextual links pointing back.
+  const contextualLinks = useMemo(
+    () => getContextualLinks(currentSlug, currentType as PageType, h1, 8),
+    [currentSlug, currentType, h1]
+  );
+
+  const linkTypeLabel: Record<string, string> = {
+    calculator: "Calculator",
+    solver: "Solver",
+    tutorial: "Tutorial",
+    example: "Example",
+    method: "Method",
+    solve: "Quick Solve",
+  };
+
   // Generate simple explanation from steps
   const simpleExplanation = useMemo(() => {
     if (steps.length === 0) return null;
