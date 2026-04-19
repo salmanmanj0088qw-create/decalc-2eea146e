@@ -6,9 +6,12 @@ import SiteFooter from "@/components/calculator/SiteFooter";
 import AuthorBio from "@/components/calculator/AuthorBio";
 import RelatedProblems from "@/components/calculator/RelatedProblems";
 import ReviewedByBadge from "@/components/calculator/ReviewedByBadge";
+import PrefetchLink from "@/components/ui/PrefetchLink";
 import { generateUniqueIntro } from "@/lib/uniqueIntros";
 import { generateEliteContent } from "@/lib/eliteContentEngine";
 import { mergeUniqueFAQs } from "@/lib/uniqueFAQGenerator";
+import { getContextualLinks } from "@/lib/contextualLinkEngine";
+import type { PageType } from "@/data/pageConfigs";
 import {
   Accordion,
   AccordionContent,
@@ -224,6 +227,23 @@ const PageTemplate = ({
       .sort((a, b) => (b.tags.includes(typeHints) ? 1 : 0) - (a.tags.includes(typeHints) ? 1 : 0));
     return scored.slice(0, 3);
   }, [h1, canonicalPath]);
+
+  // ===== Phase 4 — Contextual cross-type internal links =====
+  // Pulls 8 topically-related pages from across the entire 620+ page corpus
+  // so every page gets at least 8 inbound contextual links pointing back.
+  const contextualLinks = useMemo(
+    () => getContextualLinks(currentSlug, currentType as PageType, h1, 8),
+    [currentSlug, currentType, h1]
+  );
+
+  const linkTypeLabel: Record<string, string> = {
+    calculator: "Calculator",
+    solver: "Solver",
+    tutorial: "Tutorial",
+    example: "Example",
+    method: "Method",
+    solve: "Quick Solve",
+  };
 
   // Generate simple explanation from steps
   const simpleExplanation = useMemo(() => {
@@ -978,7 +998,34 @@ const PageTemplate = ({
               ))}
             </div>
 
-            {/* Generate Similar Problem button */}
+            {/* Phase 4 — Cross-type "More to Explore" — auto-generated */}
+            {contextualLinks.length > 0 && (
+              <>
+                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <LinkIcon className="h-3.5 w-3.5" /> More to Explore
+                </h3>
+                <p className="text-xs text-muted-foreground mb-3">
+                  Hand-picked pages most relevant to <span className="font-semibold text-foreground">{h1}</span>.
+                </p>
+                <div className="grid sm:grid-cols-2 gap-2 mb-8">
+                  {contextualLinks.map((lnk) => (
+                    <PrefetchLink
+                      key={`${lnk.type}-${lnk.href}`}
+                      to={lnk.href}
+                      className="text-sm text-primary hover:underline p-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center justify-between gap-2 border border-transparent hover:border-primary/20"
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <ArrowRight className="h-3 w-3 flex-shrink-0" />
+                        <span className="truncate">{lnk.label}</span>
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider text-muted-foreground bg-muted px-1.5 py-0.5 rounded flex-shrink-0">
+                        {linkTypeLabel[lnk.type] || lnk.type}
+                      </span>
+                    </PrefetchLink>
+                  ))}
+                </div>
+              </>
+            )}
             <div className="flex flex-wrap gap-3 mb-6">
               {relatedLinks.length > 0 && (
                 <Button

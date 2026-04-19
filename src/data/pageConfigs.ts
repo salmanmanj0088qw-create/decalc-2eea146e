@@ -979,10 +979,20 @@ const allPages = (): PageConfig[] => {
   });
 };
 
+// Cached single computation (allPages is referentially stable across the app's lifetime)
+let _cachedAllPages: PageConfig[] | null = null;
+const getAllPagesCached = (): PageConfig[] => {
+  if (!_cachedAllPages) _cachedAllPages = allPages();
+  return _cachedAllPages;
+};
+
 export const findPage = (type: PageType, slug: string): PageConfig | undefined => {
-  return allPages().find(p => p.type === type && p.slug === slug);
+  return getAllPagesCached().find(p => p.type === type && p.slug === slug);
 };
 
 export const getPagesByType = (type: PageType): PageConfig[] => {
-  return allPages().filter(p => p.type === type);
+  return getAllPagesCached().filter(p => p.type === type);
 };
+
+/** Public accessor — used by the contextual-link engine. */
+export const getAllPages = (): PageConfig[] => getAllPagesCached();
