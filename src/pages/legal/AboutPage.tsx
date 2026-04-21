@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { Calculator, BookOpen, Zap, Users } from "lucide-react";
 
 const AboutPage = () => {
@@ -14,6 +15,7 @@ const AboutPage = () => {
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader />
         <main className="section-container py-16 max-w-3xl mx-auto">
+          <Breadcrumbs items={[{ label: "About" }]} className="mb-6" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-6">About DiffCalc</h1>
           <p className="text-lg text-muted-foreground mb-10">
             DiffCalc is a free, comprehensive online platform dedicated to making mathematics accessible to everyone — from high school students tackling their first equations to university students solving complex differential equations.

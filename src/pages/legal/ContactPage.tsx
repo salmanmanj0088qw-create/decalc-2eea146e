@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { Mail, Clock, MessageSquare } from "lucide-react";
 
 const ContactPage = () => {
@@ -14,6 +15,7 @@ const ContactPage = () => {
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader />
         <main className="section-container py-16 max-w-3xl mx-auto">
+          <Breadcrumbs items={[{ label: "Contact" }]} className="mb-6" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-6">Contact Us</h1>
           <p className="text-lg text-muted-foreground mb-10">
             Have a question, suggestion, or found a bug? We'd love to hear from you. Reach out and we'll get back to you as soon as possible.
