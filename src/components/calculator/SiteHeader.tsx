@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Menu, X, Search, Sun, Moon, Home } from "lucide-react";
-import logoImg from "/logo.png";
+import logoImg from "/logo.webp";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { getPagesByType } from "@/data/pageConfigs";
 import type { PageConfig } from "@/data/pageTypes";
@@ -117,7 +117,7 @@ const SiteHeader = () => {
       <div className="section-container flex items-center justify-between h-16 gap-3">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2.5 flex-shrink-0">
-          <img src={logoImg} alt="DiffCalc logo" className="w-8 h-8" />
+          <img src={logoImg} alt="DiffCalc logo" className="w-8 h-8" width={32} height={32} fetchPriority="high" decoding="async" />
           <span className="font-display font-bold text-foreground text-lg hidden sm:inline">
             DiffCalc
           </span>

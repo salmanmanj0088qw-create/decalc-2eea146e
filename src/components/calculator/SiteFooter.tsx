@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import { Link } from "react-router-dom";
-import logoImg from "/logo.png";
+import logoImg from "/logo.webp";
 
 const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
   return (
@@ -9,7 +9,7 @@ const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <img src={logoImg} alt="DiffCalc logo" className="w-7 h-7" loading="lazy" />
+              <img src={logoImg} alt="DiffCalc logo" className="w-7 h-7" width={28} height={28} loading="lazy" decoding="async" />
               <span className="font-display font-bold text-foreground">DiffCalc</span>
             </div>
             <p className="text-sm text-muted-foreground">
