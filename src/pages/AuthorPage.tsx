@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { Link } from "react-router-dom";
 import authorPhoto from "@/assets/author-salman-ali.jpg";
 import {
@@ -76,7 +77,10 @@ const AuthorPage = () => {
 
         <main>
           {/* Hero */}
-          <section className="py-16 md:py-24 bg-gradient-to-b from-primary/5 to-background">
+          <section className="pt-8 pb-16 md:pt-10 md:pb-24 bg-gradient-to-b from-primary/5 to-background">
+            <div className="section-container max-w-4xl mx-auto">
+              <Breadcrumbs items={[{ label: "Author" }]} className="mb-8" />
+            </div>
             <div className="section-container max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-8">
               {/* Avatar placeholder */}
               <img

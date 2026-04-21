@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 const TermsPage = () => {
   return (
@@ -13,6 +14,7 @@ const TermsPage = () => {
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader />
         <main className="section-container py-16 max-w-3xl mx-auto prose prose-neutral dark:prose-invert">
+          <Breadcrumbs items={[{ label: "Terms & Conditions" }]} className="mb-6 not-prose" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-6 !text-foreground">Terms & Conditions</h1>
           <p className="text-muted-foreground text-sm mb-8">Last updated: {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
 
