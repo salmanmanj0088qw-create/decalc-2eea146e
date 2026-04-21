@@ -261,7 +261,7 @@ const PageTemplate = ({
   const isExact = finalAnswer && !finalAnswer.includes("≈") && !finalAnswer.includes("approximate");
 
   const fullCanonical = `https://www.diffcalculator.com${canonicalPath}`;
-  const ogImage = "https://www.diffcalculator.com/logo.png";
+  const ogImage = "https://www.diffcalculator.com/og-image.jpg";
 
   return (
     <>
