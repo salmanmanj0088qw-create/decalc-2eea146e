@@ -80,26 +80,20 @@ const DifferentialEquationCalculator = () => {
               </p>
             </div>
 
-            <DynamicEquationInput
-              placeholder="e.g., y'' + 2y' + y = 0"
-              buttonLabel="Solve"
-              onSolved={(result) => {
-                setSolution({
-                  equation: "",
-                  steps: result.steps,
-                  finalAnswer: result.finalAnswer,
-                });
-              }}
-            />
+            <Suspense fallback={<InputSkeleton />}>
+              <DynamicEquationInput
+                placeholder="e.g., y'' + 2y' + y = 0"
+                buttonLabel="Solve"
+                onSolved={(result) => {
+                  setSolution({
+                    equation: "",
+                    steps: result.steps,
+                    finalAnswer: result.finalAnswer,
+                  });
+                }}
+              />
+            </Suspense>
 
-            {isLoading && (
-              <div className="mt-8 text-center animate-pulse-subtle">
-                <div className="inline-flex items-center gap-2 text-muted-foreground">
-                  <Sparkles className="h-4 w-4" />
-                  <span className="text-sm">Analyzing and solving your equation...</span>
-                </div>
-              </div>
-            )}
 
             {solution && (
               <div className="mt-8">
