@@ -23,6 +23,10 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         manualChunks: (id) => {
+          // Split static page-config data so it caches separately from app code.
+          if (id.includes("/src/data/configs/") || id.endsWith("/src/data/pageConfigs.ts")) {
+            return "page-configs";
+          }
           if (!id.includes("node_modules")) return undefined;
           // 3D / WebGL — only loaded when Surface3DPlot mounts
           if (id.includes("three") || id.includes("@react-three")) return "vendor-three";
