@@ -1,8 +1,7 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { Helmet } from "react-helmet-async";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
-import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
 import StepByStepSolution from "@/components/calculator/StepByStepSolution";
 import ExampleEquations from "@/components/calculator/ExampleEquations";
 import ExplanationSection from "@/components/calculator/ExplanationSection";
@@ -10,8 +9,24 @@ import FAQSection from "@/components/calculator/FAQSection";
 import InternalLinks from "@/components/calculator/InternalLinks";
 import { Sparkles, TrendingUp, Shield, BookOpen, GraduationCap, Wrench, Calculator } from "lucide-react";
 import AuthorBio from "@/components/calculator/AuthorBio";
-import { solveEquation } from "@/lib/equationSolver";
 import TopicClusters from "@/components/calculator/TopicClusters";
+
+// Lazy-load the heavy solver UI (pulls in mathjs + algebrite ~900KB).
+// The page shell, hero, SEO content, and footer render immediately for fast LCP.
+const DynamicEquationInput = lazy(() =>
+  import("@/components/calculator/DynamicEquationInput")
+);
+
+/** Lightweight placeholder shown while the math engine streams in. */
+const InputSkeleton = () => (
+  <div className="card-elevated p-4 sm:p-6 animate-pulse">
+    <div className="h-12 bg-muted rounded-lg mb-3" />
+    <div className="flex gap-2">
+      <div className="h-10 flex-1 bg-muted rounded-lg" />
+      <div className="h-10 w-24 bg-muted rounded-lg" />
+    </div>
+  </div>
+);
 
 const DifferentialEquationCalculator = () => {
   const [solution, setSolution] = useState<{
@@ -19,22 +34,6 @@ const DifferentialEquationCalculator = () => {
     steps: { number: number; title: string; content: string; result?: string }[];
     finalAnswer: string;
   } | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleSolve = (equation: string) => {
-    setIsLoading(true);
-    setSolution(null);
-
-    setTimeout(() => {
-      const result = solveEquation(equation);
-      setSolution({
-        equation,
-        steps: result.steps,
-        finalAnswer: result.finalAnswer,
-      });
-      setIsLoading(false);
-    }, 1200);
-  };
 
   return (
     <>
@@ -81,26 +80,20 @@ const DifferentialEquationCalculator = () => {
               </p>
             </div>
 
-            <DynamicEquationInput
-              placeholder="e.g., y'' + 2y' + y = 0"
-              buttonLabel="Solve"
-              onSolved={(result) => {
-                setSolution({
-                  equation: "",
-                  steps: result.steps,
-                  finalAnswer: result.finalAnswer,
-                });
-              }}
-            />
+            <Suspense fallback={<InputSkeleton />}>
+              <DynamicEquationInput
+                placeholder="e.g., y'' + 2y' + y = 0"
+                buttonLabel="Solve"
+                onSolved={(result) => {
+                  setSolution({
+                    equation: "",
+                    steps: result.steps,
+                    finalAnswer: result.finalAnswer,
+                  });
+                }}
+              />
+            </Suspense>
 
-            {isLoading && (
-              <div className="mt-8 text-center animate-pulse-subtle">
-                <div className="inline-flex items-center gap-2 text-muted-foreground">
-                  <Sparkles className="h-4 w-4" />
-                  <span className="text-sm">Analyzing and solving your equation...</span>
-                </div>
-              </div>
-            )}
 
             {solution && (
               <div className="mt-8">
