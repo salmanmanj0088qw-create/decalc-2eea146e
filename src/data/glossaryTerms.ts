@@ -1,9 +1,10 @@
 /**
  * glossaryTerms.ts
  *
- * Comprehensive A–Z math glossary — 220+ definitions covering algebra,
+ * Comprehensive A–Z math glossary — 400+ definitions covering algebra,
  * calculus, differential equations, linear algebra, series, transforms,
- * numerical methods, and applied math.
+ * numerical methods, applied math, statistics, discrete math, complex
+ * analysis, topology, set theory, logic, and number theory.
  *
  * Each term is short enough for a definition list but rich enough to
  * stand alone in JSON-LD DefinedTerm schema. Many entries link to
