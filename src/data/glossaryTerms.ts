@@ -31,6 +31,13 @@ export interface GlossaryTerm {
     | "numerical"
     | "applied"
     | "geometry"
+    | "statistics"
+    | "discrete"
+    | "complex"
+    | "topology"
+    | "set-theory"
+    | "logic"
+    | "number-theory"
     | "general";
 }
 
