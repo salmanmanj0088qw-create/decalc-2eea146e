@@ -23,6 +23,12 @@ export interface RK45Result {
   rejected: number;
   errorEstimate: number;
   stiffnessDetected: boolean;
+  /** Per-step k-stages, used by denseOutput() for 5th-order interpolation. */
+  kStages?: number[][][];   // kStages[i] = [k1..k7] at t[i]
+  hSteps?: number[];        // step size taken from t[i] to t[i+1]
+  /** When stiff, the engine auto-switched to BDF2/Implicit Euler. */
+  switchedToStiff?: boolean;
+  stiffMethod?: 'BDF2' | 'ImplicitEuler' | null;
 }
 
 // Dormand-Prince coefficients
