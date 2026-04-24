@@ -16,6 +16,12 @@ export interface SolverStep {
   result?: string;
   rule?: string; // e.g. "Chain Rule", "Product Rule", "Integration by Parts"
   why?: string;  // WHY this step is done
+  /**
+   * Optional LaTeX representation of the step's result.
+   * When omitted, the UI auto-converts `result` via plainToLatex().
+   * Adding this is purely additive — no existing step needs to set it.
+   */
+  latex?: string;
 }
 
 export interface VerificationInfo {
