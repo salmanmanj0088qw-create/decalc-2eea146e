@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, Eye, EyeOff } from "lucide-react";
 import MathDisplay from "@/components/ui/math-display";
+import { plainToLatex } from "@/lib/plainToLatex";
 import type { SolverStep } from "@/lib/equationSolver";
 
 interface StepRevealProps {
@@ -47,7 +48,7 @@ const StepReveal = ({ steps, finalAnswer }: StepRevealProps) => {
             <p className="text-xs text-muted-foreground">{step.content}</p>
             {step.result && (
               <div className="code-block text-xs mt-1">
-                <MathDisplay math={step.result} />
+                <MathDisplay math={step.latex ?? plainToLatex(step.result)} />
               </div>
             )}
           </div>

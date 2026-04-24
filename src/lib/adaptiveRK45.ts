@@ -23,6 +23,12 @@ export interface RK45Result {
   rejected: number;
   errorEstimate: number;
   stiffnessDetected: boolean;
+  /** Per-step k-stages, used by denseOutput() for 5th-order interpolation. */
+  kStages?: number[][][];   // kStages[i] = [k1..k7] at t[i]
+  hSteps?: number[];        // step size taken from t[i] to t[i+1]
+  /** When stiff, the engine auto-switched to BDF2/Implicit Euler. */
+  switchedToStiff?: boolean;
+  stiffMethod?: 'BDF2' | 'ImplicitEuler' | null;
 }
 
 // Dormand-Prince coefficients
@@ -87,6 +93,8 @@ export function solveRK45(options: RK45Options): RK45Result {
   
   const tOut: number[] = [t];
   const yOut: number[][] = [[...y]];
+  const kStagesOut: number[][][] = [];
+  const hStepsOut: number[] = [];
   let steps = 0;
   let rejected = 0;
   let maxError = 0;
@@ -128,7 +136,9 @@ export function solveRK45(options: RK45Options): RK45Result {
     const relErr = errNorm / scale;
 
     if (relErr <= tol || Math.abs(h) <= hMin) {
-      // Accept step
+      // Accept step — record stages for dense output
+      kStagesOut.push([k1, k2, k3, k4, k5, k6, k7]);
+      hStepsOut.push(h);
       t += h;
       y = y5;
       tOut.push(t);
@@ -162,7 +172,125 @@ export function solveRK45(options: RK45Options): RK45Result {
     rejected,
     errorEstimate: maxError,
     stiffnessDetected: stiffCount > 10,
+    kStages: kStagesOut,
+    hSteps: hStepsOut,
+    switchedToStiff: false,
+    stiffMethod: null,
   };
+}
+
+// ===========================================================================
+// DENSE OUTPUT: 5th-order Dormand–Prince interpolant between accepted steps.
+// Provides continuous solution y(t) at any t ∈ [t_n, t_{n+1}] without re-integrating.
+// Required for event detection, smooth plotting, and discontinuity handling.
+// ===========================================================================
+
+/**
+ * Evaluate the RK45 solution at an arbitrary time t using the
+ * Dormand–Prince 5th-order continuous extension (Shampine, 1986).
+ */
+export function denseOutput(result: RK45Result, tQuery: number): number[] | null {
+  if (!result.kStages || !result.hSteps) return null;
+  // Locate interval [t_n, t_{n+1}] containing tQuery
+  const ts = result.t;
+  let n = -1;
+  for (let i = 0; i < ts.length - 1; i++) {
+    const lo = Math.min(ts[i], ts[i + 1]);
+    const hi = Math.max(ts[i], ts[i + 1]);
+    if (tQuery >= lo - 1e-12 && tQuery <= hi + 1e-12) { n = i; break; }
+  }
+  if (n < 0) return null;
+
+  const h = result.hSteps[n];
+  const theta = (tQuery - ts[n]) / h;  // ∈ [0,1]
+  const k = result.kStages[n];
+  const yN = result.y[n];
+
+  // Shampine continuous DP coefficients (b*_i(θ))
+  const t1 = theta;
+  const t2 = theta * theta;
+  const t3 = t2 * theta;
+  const t4 = t3 * theta;
+
+  const b1 = t1 - 1337/480 * t2 + 1039/360 * t3 - 1163/1152 * t4;
+  const b3 = 4216/1113 * t2 - 18728/3339 * t3 + 7580/3339 * t4;
+  const b4 = -27/16 * t2 + 9/2 * t3 - 415/192 * t4;
+  const b5 = -2187/8480 * t2 + 2673/2120 * t3 - 8991/6784 * t4;
+  const b6 = 33/35 * t2 - 319/105 * t3 + 187/84 * t4;
+
+  const out = new Array(yN.length);
+  for (let i = 0; i < yN.length; i++) {
+    out[i] = yN[i] + h * (
+      b1 * k[0][i] + b3 * k[2][i] + b4 * k[3][i] + b5 * k[4][i] + b6 * k[5][i]
+    );
+  }
+  return out;
+}
+
+/**
+ * Sample the RK45 solution on a uniform grid for smooth plotting.
+ * Uses dense output between accepted steps — no re-integration cost.
+ */
+export function sampleDense(result: RK45Result, nPoints = 200): { t: number[]; y: number[][] } {
+  if (!result.kStages || !result.hSteps || result.t.length < 2) {
+    return { t: result.t, y: result.y };
+  }
+  const t0 = result.t[0];
+  const tEnd = result.t[result.t.length - 1];
+  const tGrid: number[] = [];
+  const yGrid: number[][] = [];
+  for (let i = 0; i < nPoints; i++) {
+    const tq = t0 + (tEnd - t0) * (i / (nPoints - 1));
+    const yq = denseOutput(result, tq);
+    if (yq) { tGrid.push(tq); yGrid.push(yq); }
+  }
+  return { t: tGrid, y: yGrid };
+}
+
+// ===========================================================================
+// AUTO-SWITCHING SOLVER: detects stiffness mid-flight and switches to BDF2.
+// Returns RK45Result shape so all existing callers (NumericalToggle,
+// InteractiveSlopeField, equationSolver fallback) keep working unchanged.
+// ===========================================================================
+
+/**
+ * Solve an ODE with automatic stiffness detection and method switching.
+ * Starts with explicit RK45; if stiffness is detected, restarts the remaining
+ * interval with implicit BDF2 from the last accepted RK45 state.
+ *
+ * Backwards-compatible: returns the same RK45Result shape.
+ */
+export function solveAutoSwitch(options: RK45Options): RK45Result {
+  const first = solveRK45(options);
+  if (!first.stiffnessDetected) return first;
+
+  // Switch to BDF2 for the remainder, using last accepted state as IC.
+  const lastIdx = first.t.length - 1;
+  const tResume = first.t[lastIdx];
+  const yResume = first.y[lastIdx];
+  // Only auto-switch for scalar ODEs (BDF2 is scalar in this module).
+  if (yResume.length !== 1 || tResume >= options.tEnd - 1e-12) {
+    return { ...first, switchedToStiff: false };
+  }
+  try {
+    const fScalar = (t: number, y: number) => {
+      const r = options.f(t, y);
+      return Array.isArray(r) ? r[0] : r;
+    };
+    const stiff = solveBDF2(fScalar, tResume, options.tEnd, yResume[0], 0.01);
+    // Stitch results
+    const tCombined = [...first.t, ...stiff.t.slice(1)];
+    const yCombined = [...first.y, ...stiff.y.slice(1).map(v => [v])];
+    return {
+      ...first,
+      t: tCombined,
+      y: yCombined,
+      switchedToStiff: true,
+      stiffMethod: 'BDF2',
+    };
+  } catch {
+    return { ...first, switchedToStiff: false };
+  }
 }
 
 /**

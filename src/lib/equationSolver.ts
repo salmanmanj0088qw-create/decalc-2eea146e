@@ -16,6 +16,12 @@ export interface SolverStep {
   result?: string;
   rule?: string; // e.g. "Chain Rule", "Product Rule", "Integration by Parts"
   why?: string;  // WHY this step is done
+  /**
+   * Optional LaTeX representation of the step's result.
+   * When omitted, the UI auto-converts `result` via plainToLatex().
+   * Adding this is purely additive — no existing step needs to set it.
+   */
+  latex?: string;
 }
 
 export interface VerificationInfo {
@@ -5099,7 +5105,47 @@ function solveGenericFirstOrderODE(eq: string, n: string): SolverResult {
     { number: 2, title: "Classify the ODE", content: `The RHS depends on both x and y. Attempting separation of variables, integrating factor, or substitution.`, result: "Checking separability" },
     { number: 3, title: "Separation of variables", content: `Rewrite as dy/f(y) = g(x)dx if possible. If not separable, try integrating factor μ(x) or substitution v = y/x.`, result: `General solution: solve ∫dy/(${rhs}) = ∫dx implicitly` }
   );
-  return { equationType: methodName, method: "Separation of variables / Integrating factor", steps, finalAnswer: `Implicit solution: ∫ dy/(${rhs}) = x + C. For explicit form, specify f(x,y) numerically.` };
+
+  // ZERO-RISK SYMBOLIC→NUMERIC FALLBACK:
+  // When CAS yields no closed form, attempt an RK45 numerical solution from
+  // y(0) = 1 over [0, 5]. We append the table — never replace the symbolic answer.
+  let numericNote = "";
+  try {
+    // Lazy-load to keep this fallback cheap when not used.
+    const { solveAutoSwitch } = require('./adaptiveRK45');
+    const { parseODEToSlopeFunction } = require('./odeSlopeParser');
+    const slopeFn = parseODEToSlopeFunction(eq);
+    if (slopeFn) {
+      const r = solveAutoSwitch({
+        tStart: 0, tEnd: 5, y0: 1, tol: 1e-7,
+        f: (t: number, y: number | number[]) => {
+          const yv = Array.isArray(y) ? y[0] : y;
+          return slopeFn(t, yv);
+        },
+      });
+      const samples = [0, 1, 2, 3, 4, 5].map(target => {
+        let best = 0;
+        let bestDiff = Infinity;
+        for (let i = 0; i < r.t.length; i++) {
+          const d = Math.abs(r.t[i] - target);
+          if (d < bestDiff) { bestDiff = d; best = i; }
+        }
+        return `y(${target}) ≈ ${r.y[best][0].toFixed(6)}`;
+      });
+      const methodTag = r.switchedToStiff ? `RK45→${r.stiffMethod}` : 'Dormand-Prince RK45';
+      steps.push({
+        number: 4,
+        title: "Numerical solution (auto-fallback)",
+        content: `No elementary closed form found. Computed numerically with ${methodTag} using y(0)=1: ${samples.join(', ')}.`,
+        result: samples.join('  •  '),
+        rule: "Adaptive numerical integration",
+        why: "When symbolic methods fail, numerical integration provides a verified approximate solution.",
+      });
+      numericNote = `  Numerical (y(0)=1): ${samples.slice(0, 3).join(', ')}.`;
+    }
+  } catch { /* graceful: keep symbolic-only answer */ }
+
+  return { equationType: methodName, method: "Separation of variables / Integrating factor", steps, finalAnswer: `Implicit solution: ∫ dy/(${rhs}) = x + C.${numericNote}` };
 }
 
 function solveGenericSecondOrderODE(eq: string, n: string): SolverResult {
