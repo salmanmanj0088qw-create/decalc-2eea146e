@@ -314,7 +314,9 @@ const PageTemplate = ({
         <meta property="article:section" content="Mathematics" />
 
         {/* Structured Data */}
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+        {faqSchema && (
+          <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+        )}
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
