@@ -138,7 +138,7 @@ const PageTemplate = ({
     return {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      "@id": `${fullCanonical}#faq`,
+      "@id": `https://www.diffcalculator.com${canonicalPath}#faq`,
       mainEntity: validFaqs.map((it) => ({
         "@type": "Question",
         name: it.question,
@@ -148,7 +148,7 @@ const PageTemplate = ({
         },
       })),
     };
-  }, [mergedFaqItems, fullCanonical]);
+  }, [mergedFaqItems, canonicalPath]);
 
   const breadcrumbSchema = useMemo(() => {
     const parts = canonicalPath.split("/").filter(Boolean);
