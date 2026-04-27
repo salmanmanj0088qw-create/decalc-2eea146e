@@ -121,15 +121,34 @@ const PageTemplate = ({
     [faqItems, currentSlug, h1]
   );
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: mergedFaqItems.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-    })),
-  };
+  // FAQPage JSON-LD — only emit when at least one valid Q/A pair is present.
+  // Google rich-result rules: each Question MUST have a non-empty Answer; answers
+  // are allowed limited HTML but we strip tags to keep them clean and indexable.
+  const faqSchema = useMemo(() => {
+    const stripHtml = (s: string) =>
+      s.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    const validFaqs = mergedFaqItems
+      .filter((it) => it && it.question && it.answer)
+      .map((it) => ({
+        question: stripHtml(it.question),
+        answer: stripHtml(it.answer),
+      }))
+      .filter((it) => it.question.length > 0 && it.answer.length > 0);
+    if (validFaqs.length === 0) return null;
+    return {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "@id": `${fullCanonical}#faq`,
+      mainEntity: validFaqs.map((it) => ({
+        "@type": "Question",
+        name: it.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: it.answer,
+        },
+      })),
+    };
+  }, [mergedFaqItems, fullCanonical]);
 
   const breadcrumbSchema = useMemo(() => {
     const parts = canonicalPath.split("/").filter(Boolean);
