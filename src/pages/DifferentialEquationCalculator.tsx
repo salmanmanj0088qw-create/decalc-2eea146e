@@ -39,7 +39,7 @@ const DifferentialEquationCalculator = () => {
     <>
       <Helmet>
         <title>Differential Equation Calculator — Free Step-by-Step ODE & PDE Solver</title>
-        <meta name="description" content="Free online differential equation calculator with step-by-step solutions. Solve first-order, second-order, linear, nonlinear ODEs and PDEs instantly. No signup required." />
+        <meta name="description" content="Free differential equation calculator with step-by-step solutions. Solve first-order, second-order, linear & nonlinear ODEs and PDEs instantly." />
         <link rel="canonical" href="https://www.diffcalculator.com/" />
         <meta name="robots" content="index, follow" />
         <script type="application/ld+json">{JSON.stringify({
