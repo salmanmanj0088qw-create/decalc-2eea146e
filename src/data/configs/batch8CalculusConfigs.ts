@@ -49,7 +49,7 @@ export const batch8CalculusPages: PageConfig[] = [
     type: "solve",
     keywords: ["variation of parameters", "y''+y=sec(x)"],
     seoTitle: "Solve y'' + y = sec(x) — Variation of Parameters",
-    seoDescription: "Solve y'' + y = sec(x) using variation of parameters method step by step.",
+    seoDescription: "Solve y'' + y = sec(x) using variation of parameters method step by step. Free, step-by-step, and verified. Instant answer with full working.",
     h1: "Solve y'' + y = sec(x)",
     subtitle: "Use variation of parameters for non-standard forcing.",
     exampleEquation: "y'' + y = sec(x)",

@@ -506,7 +506,7 @@ export const batch7AlgebraPages: PageConfig[] = [
     type: "tutorial",
     keywords: ["Newton's method", "Newton-Raphson"],
     seoTitle: "Newton's Method Tutorial",
-    seoDescription: "Iterative root finding: x_{n+1} = xₙ − f(xₙ)/f'(xₙ).",
+    seoDescription: "Iterative root finding: x_{n+1} = xₙ − f(xₙ)/f'(xₙ). In-depth guide covering theory, methods, worked examples, and real-world applications. Free for students.",
     h1: "Newton's Method",
     subtitle: "Quadratic convergence for root finding.",
     exampleEquation: "Find √2 via f(x)=x²−2",
