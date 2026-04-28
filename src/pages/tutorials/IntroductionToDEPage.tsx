@@ -55,6 +55,7 @@ const IntroductionToDEPage = () => (
       { question: "What are the main methods for solving DEs?", answer: "Separation of variables, integrating factors, exact equations, undetermined coefficients, variation of parameters, Laplace transforms, power series, and numerical methods." },
     ]}
     relatedLinks={[
+      { label: "Master Guide: Differential Equations", href: "/guides/differential-equation" },
       { label: "First Order ODE Solver", href: "/solvers/first-order-ode-solver" },
       { label: "Second Order ODE Solver", href: "/solvers/second-order-ode-solver" },
       { label: "Separation of Variables", href: "/methods/separation-of-variables" },

@@ -37,9 +37,20 @@ const LearnHubPage = () => {
               </div>
               <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">Learn Differential Equations</h1>
             </div>
-            <p className="text-lg text-muted-foreground max-w-2xl mb-10">
+            <p className="text-lg text-muted-foreground max-w-2xl mb-6">
               Build a solid foundation — from "What is a DE?" to solving strategies and existence theorems.
             </p>
+            <Link
+              to="/guides/differential-equation"
+              className="card-elevated-hover p-6 mb-10 flex items-center gap-4 bg-gradient-to-br from-primary/5 to-accent/5 border-primary/20 group"
+            >
+              <div className="flex-1">
+                <div className="text-xs font-semibold uppercase tracking-wide text-primary mb-1">★ Featured master guide</div>
+                <div className="font-display text-xl font-bold text-foreground group-hover:text-primary transition-colors">Differential Equation — The Complete Master Guide</div>
+                <div className="text-sm text-muted-foreground mt-1">A 5,000-word in-depth pillar covering classification, solving methods, applications, and tools.</div>
+              </div>
+              <ArrowRight className="h-5 w-5 text-primary" />
+            </Link>
             <div className="grid sm:grid-cols-2 gap-4">
               {items.map((e) => (
                 <Link key={e.href} to={e.href} className="card-elevated-hover p-5 flex flex-col group">

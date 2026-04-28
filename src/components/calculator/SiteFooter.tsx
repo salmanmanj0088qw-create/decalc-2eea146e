@@ -30,6 +30,7 @@ const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
           <div>
             <h4 className="font-display font-semibold text-foreground mb-3 text-sm">Resources</h4>
             <nav className="space-y-2 text-sm" aria-label="Resource links">
+              <Link to="/guides/differential-equation" className="block text-muted-foreground hover:text-foreground transition-colors">Master Guide: Differential Equations</Link>
               <Link to="/tutorials" className="block text-muted-foreground hover:text-foreground transition-colors">Tutorials</Link>
               <Link to="/examples" className="block text-muted-foreground hover:text-foreground transition-colors">Solved Examples</Link>
               <Link to="/solvers" className="block text-muted-foreground hover:text-foreground transition-colors">Equation Solvers</Link>
