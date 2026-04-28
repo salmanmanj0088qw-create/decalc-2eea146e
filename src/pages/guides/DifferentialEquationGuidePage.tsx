@@ -422,6 +422,36 @@ const DifferentialEquationGuidePage = () => {
               <InlineMath>{`y' = q_0 + q_1 y + q_2 y^2`}</InlineMath> can be linearized to a second-order linear ODE
               once one particular solution is known.
             </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">5.5 Worked Example: Newton's Law of Cooling</h3>
+            <p className="mb-4">
+              Newton's law of cooling states that the rate at which an object's temperature changes is proportional to
+              the difference between its temperature and the surrounding ambient temperature. Mathematically:
+            </p>
+            <BlockMath>{`\\frac{dT}{dt} = -k\\bigl(T - T_a\\bigr)`}</BlockMath>
+            <p className="mb-4">
+              This is a first-order linear ODE — and also separable. Separating variables and integrating:
+            </p>
+            <BlockMath>{`\\int \\frac{dT}{T - T_a} = -\\int k\\,dt \\;\\Longrightarrow\\; \\ln|T - T_a| = -kt + C`}</BlockMath>
+            <p className="mb-4">
+              Exponentiating gives the general solution{" "}
+              <InlineMath>{`T(t) = T_a + (T_0 - T_a) e^{-kt}`}</InlineMath>, where{" "}
+              <InlineMath>{`T_0 = T(0)`}</InlineMath> is the initial temperature. The temperature decays exponentially
+              toward the ambient value <InlineMath>{`T_a`}</InlineMath>. This same template — exponential approach to
+              equilibrium — describes RC-circuit charging, drug elimination, mortgage payoff, and dozens of other real
+              systems. Mastering one first-order ODE unlocks all of them.
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">5.6 Initial Value vs Boundary Value Problems</h3>
+            <p className="mb-4">
+              When you supply the value of <InlineMath>{`y`}</InlineMath> (and possibly its derivatives) at a single
+              point, you have an <strong>initial value problem (IVP)</strong>. Under mild continuity assumptions the
+              Picard–Lindelöf theorem guarantees a unique solution exists in some neighborhood. When values are given
+              at two different points instead — say <InlineMath>{`y(0) = 0`}</InlineMath> and{" "}
+              <InlineMath>{`y(L) = 0`}</InlineMath> — you have a <strong>boundary value problem (BVP)</strong>, which
+              behaves very differently: solutions may be unique, may not exist at all, or may exist only for special
+              "eigenvalues" of a parameter. BVPs are the gateway to Sturm–Liouville theory and quantum mechanics.
+            </p>
           </Section>
 
           {/* 6. Second-order */}
