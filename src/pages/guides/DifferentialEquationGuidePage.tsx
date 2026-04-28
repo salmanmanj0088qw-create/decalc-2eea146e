@@ -498,6 +498,32 @@ const DifferentialEquationGuidePage = () => {
               </Link>{" "}
               handles all three discriminant cases automatically and shows the full derivation.
             </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">6.3 Worked Example: The Damped Harmonic Oscillator</h3>
+            <p className="mb-4">
+              A mass on a spring with damping satisfies{" "}
+              <InlineMath>{`m\\ddot x + c\\dot x + kx = 0`}</InlineMath>. The characteristic equation is{" "}
+              <InlineMath>{`mr^2 + cr + k = 0`}</InlineMath>, and the discriminant{" "}
+              <InlineMath>{`\\Delta = c^2 - 4mk`}</InlineMath> determines the regime: <strong>overdamped</strong>{" "}
+              (Δ &gt; 0, two real roots, slow return to equilibrium without oscillation), <strong>critically
+              damped</strong> (Δ = 0, fastest non-oscillatory return), or <strong>underdamped</strong> (Δ &lt; 0,
+              decaying oscillations). Engineers tune car suspensions and door closers right at the critical-damping
+              boundary — fast and smooth, no bounce. The <em>same</em> mathematics governs RLC circuits with{" "}
+              <InlineMath>{`L \\leftrightarrow m`}</InlineMath>, <InlineMath>{`R \\leftrightarrow c`}</InlineMath>,{" "}
+              <InlineMath>{`1/C \\leftrightarrow k`}</InlineMath>. This kind of cross-domain analogy is exactly why
+              learning differential equations pays off across every quantitative field.
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">6.4 Reduction of Order &amp; Cauchy–Euler Equations</h3>
+            <p className="mb-4">
+              When one solution <InlineMath>{`y_1`}</InlineMath> of a linear second-order homogeneous ODE is known,{" "}
+              <Link to="/solvers/reduction-of-order-solver" className="text-primary hover:underline">reduction of order</Link>{" "}
+              produces the second linearly independent solution. The <strong>Cauchy–Euler equation</strong>{" "}
+              <InlineMath>{`x^2 y'' + bx y' + cy = 0`}</InlineMath> looks intimidating but yields immediately to the
+              substitution <InlineMath>{`y = x^r`}</InlineMath>, reducing it to an algebraic equation for{" "}
+              <InlineMath>{`r`}</InlineMath>. Many textbook "tricky" ODEs are actually just disguised members of one of
+              these families.
+            </p>
           </Section>
 
           {/* 7. Higher Order & Systems */}
