@@ -1,7 +1,8 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ClipboardList, RotateCcw, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { trackQuizEvent } from "@/lib/quizAnalytics";
 
 type AnswerKey =
   | "order_1" | "order_2" | "order_higher" | "order_pde"
