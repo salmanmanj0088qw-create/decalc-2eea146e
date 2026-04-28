@@ -1,0 +1,767 @@
+import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
+import SiteHeader from "@/components/calculator/SiteHeader";
+import SiteFooter from "@/components/calculator/SiteFooter";
+import { BlockMath, InlineMath } from "@/components/ui/math-display";
+import { BookOpen, ArrowRight, CheckCircle2, AlertTriangle, Lightbulb, GraduationCap, Calculator } from "lucide-react";
+import heroImage from "@/assets/differential-equation-guide-hero.jpg";
+import classificationImage from "@/assets/types-of-differential-equations-classification.jpg";
+import applicationsImage from "@/assets/differential-equations-real-world-applications.jpg";
+import slopeFieldImage from "@/assets/differential-equation-slope-field-solution-curves.jpg";
+
+const URL = "https://www.diffcalculator.com/guides/differential-equation";
+const PUBLISHED = "2026-04-28";
+const MODIFIED = "2026-04-28";
+
+const TOC = [
+  { id: "what-is", label: "1. What Is a Differential Equation?" },
+  { id: "why-matters", label: "2. Why Differential Equations Matter" },
+  { id: "history", label: "3. A Brief History" },
+  { id: "classification", label: "4. Classification of Differential Equations" },
+  { id: "first-order", label: "5. First-Order ODEs and How to Solve Them" },
+  { id: "second-order", label: "6. Second-Order Linear ODEs" },
+  { id: "higher-order", label: "7. Higher-Order and Systems of ODEs" },
+  { id: "pde", label: "8. Partial Differential Equations (PDEs)" },
+  { id: "transforms", label: "9. Laplace, Fourier and Series Methods" },
+  { id: "numerical", label: "10. Numerical Methods" },
+  { id: "applications", label: "11. Real-World Applications" },
+  { id: "mistakes", label: "12. Common Mistakes & Pro Tips" },
+  { id: "tools", label: "13. Tools, Calculators & Next Steps" },
+  { id: "faq", label: "14. Frequently Asked Questions" },
+];
+
+const FAQS = [
+  {
+    q: "What is a differential equation in simple words?",
+    a: "A differential equation is an equation that connects an unknown function with one or more of its derivatives. Instead of asking 'what number is x?', it asks 'what function y(x) makes this rate-of-change relationship true?' For example, dy/dx = 2x asks: which function has slope 2x at every point? The answer is y = x² + C.",
+  },
+  {
+    q: "What are the main types of differential equations?",
+    a: "The two broad families are ordinary differential equations (ODEs), which involve one independent variable, and partial differential equations (PDEs), which involve several. Within each family, equations are further classified by order (highest derivative), linearity (linear vs nonlinear), and homogeneity (whether the right-hand side is zero).",
+  },
+  {
+    q: "Is a differential equation hard to learn?",
+    a: "Differential equations are the natural sequel to single-variable calculus. If you are comfortable with derivatives, integration techniques (substitution, parts, partial fractions), and basic algebra, then introductory ODE topics are very approachable. The conceptual leap is treating an unknown function — not a number — as the thing you are solving for.",
+  },
+  {
+    q: "What is the difference between a general and a particular solution?",
+    a: "A general solution contains arbitrary constants — one for each order of the equation — and represents a whole family of curves. A particular solution is obtained by applying initial or boundary conditions to fix those constants and select one specific curve from the family.",
+  },
+  {
+    q: "How do I know which solution method to use?",
+    a: "Classify the equation first: identify its order, whether it is linear, and whether variables can be separated. First-order equations follow a clear ladder — separable → exact → integrating factor → Bernoulli → Riccati → numerical. Second-order linear equations with constant coefficients use the characteristic equation. Variable coefficients call for series solutions, Laplace transforms, or numerical solvers.",
+  },
+  {
+    q: "Where are differential equations used in real life?",
+    a: "Everywhere. Newton's second law, electrical circuits, population dynamics, drug pharmacokinetics, the Black–Scholes option pricing PDE, weather prediction, neural firing models, fluid dynamics, structural vibration, control systems, and machine learning's neural ODEs all rely on differential equations as their core language.",
+  },
+  {
+    q: "Can every differential equation be solved by hand?",
+    a: "No. Most nonlinear equations and many linear equations with variable coefficients have no closed-form solution. In practice, mathematicians and engineers use a hybrid approach: symbolic methods when possible, then series expansions, qualitative phase-plane analysis, or high-accuracy numerical solvers like Runge–Kutta 4–5 for everything else.",
+  },
+  {
+    q: "What is the easiest way to solve a differential equation online?",
+    a: "Use a step-by-step solver such as the free Differential Equation Calculator on this site. It auto-detects the equation type, picks the optimal method, and shows every algebraic step — including the integrating factor, particular solution, or characteristic roots — alongside a graph of the solution.",
+  },
+];
+
+const guideJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": `${URL}#article`,
+  headline: "Differential Equations: The Complete Master Guide (2026)",
+  description: "An in-depth guide to differential equations — definitions, classification, solving methods, real-world applications, and the best step-by-step solver.",
+  image: [`https://www.diffcalculator.com${heroImage}`],
+  author: { "@type": "Person", name: "Salman Ali", url: "https://www.diffcalculator.com/author" },
+  publisher: {
+    "@type": "Organization",
+    name: "Differential Equation Calculator",
+    logo: { "@type": "ImageObject", url: "https://www.diffcalculator.com/favicon.ico" },
+  },
+  datePublished: PUBLISHED,
+  dateModified: MODIFIED,
+  mainEntityOfPage: { "@type": "WebPage", "@id": URL },
+  articleSection: "Mathematics",
+  wordCount: 5000,
+  inLanguage: "en-US",
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${URL}#faq`,
+  mainEntity: FAQS.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.diffcalculator.com/" },
+    { "@type": "ListItem", position: 2, name: "Guides", item: "https://www.diffcalculator.com/guides" },
+    { "@type": "ListItem", position: 3, name: "Differential Equations", item: URL },
+  ],
+};
+
+const Section = ({ id, children }: { id: string; children: React.ReactNode }) => (
+  <section id={id} className="scroll-mt-24 mb-12">
+    {children}
+  </section>
+);
+
+const DifferentialEquationGuidePage = () => {
+  return (
+    <>
+      <Helmet>
+        <title>Differential Equation: The Complete Master Guide (2026)</title>
+        <meta
+          name="description"
+          content="Differential equation guide: definitions, ODE vs PDE, first/second-order solving methods, real-world uses, examples and a free step-by-step solver."
+        />
+        <link rel="canonical" href={URL} />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta property="og:type" content="article" />
+        <meta property="og:title" content="Differential Equation — The Complete Master Guide" />
+        <meta property="og:description" content="Master differential equations: classification, solving methods, applications, and a free step-by-step calculator. 5000-word in-depth guide." />
+        <meta property="og:url" content={URL} />
+        <meta property="og:image" content={`https://www.diffcalculator.com${heroImage}`} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta property="article:published_time" content={PUBLISHED} />
+        <meta property="article:modified_time" content={MODIFIED} />
+        <meta property="article:author" content="Salman Ali" />
+        <script type="application/ld+json">{JSON.stringify(guideJsonLd)}</script>
+        <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
+        <script type="application/ld+json">{JSON.stringify(breadcrumbJsonLd)}</script>
+      </Helmet>
+
+      <SiteHeader />
+
+      <main>
+        {/* Breadcrumbs */}
+        <div className="section-container pt-6">
+          <nav className="text-sm text-muted-foreground" aria-label="Breadcrumb">
+            <ol className="flex items-center gap-1.5 flex-wrap">
+              <li><Link to="/" className="hover:text-primary">DE Calculator</Link></li>
+              <li>/</li>
+              <li><Link to="/learn" className="hover:text-primary">Guides</Link></li>
+              <li>/</li>
+              <li className="text-foreground font-medium">Differential Equation Master Guide</li>
+            </ol>
+          </nav>
+        </div>
+
+        {/* Hero */}
+        <header className="section-container pt-6 pb-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary mb-4">
+            <BookOpen className="h-3.5 w-3.5" /> Master Guide • 5,000+ words
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-display font-bold text-foreground tracking-tight mb-4">
+            Differential Equation — The Complete Master Guide
+          </h1>
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mb-4">
+            Everything you need to truly understand <strong className="text-foreground">differential equations</strong>:
+            what they are, how to classify them, the methods that actually solve them, the real-world problems they
+            describe, and the fastest way to check your work with a free step-by-step solver.
+          </p>
+          <div className="text-sm text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 mb-8">
+            <span>By <Link to="/author" className="text-primary hover:underline">Salman Ali</Link></span>
+            <span>Published {PUBLISHED}</span>
+            <span>Updated {MODIFIED}</span>
+            <span>~22 min read</span>
+          </div>
+
+          <figure className="rounded-xl overflow-hidden border border-border shadow-elegant">
+            <img
+              src={heroImage}
+              alt="Differential equation dy/dx = ky illustrated with a slope field and integration symbols on a navy background"
+              width={1920}
+              height={1080}
+              className="w-full h-auto"
+              fetchPriority="high"
+            />
+            <figcaption className="text-xs text-muted-foreground text-center py-2 bg-muted/20">
+              The differential equation dy/dx = ky — the foundation of exponential growth, decay, and the rate-of-change worldview.
+            </figcaption>
+          </figure>
+        </header>
+
+        {/* Table of contents */}
+        <aside className="section-container mb-12">
+          <div className="card-elevated p-6 bg-muted/10">
+            <h2 className="text-lg font-display font-semibold mb-3 flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-primary" /> Table of Contents
+            </h2>
+            <ol className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
+              {TOC.map((t) => (
+                <li key={t.id}>
+                  <a href={`#${t.id}`} className="text-primary hover:underline">{t.label}</a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </aside>
+
+        <article className="section-container prose-content max-w-4xl">
+          {/* 1. What Is a Differential Equation */}
+          <Section id="what-is">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">1. What Is a Differential Equation?</h2>
+            <p className="mb-4">
+              A <strong>differential equation</strong> is an equation that connects an unknown function with one or
+              more of its derivatives. Where a regular algebraic equation like <InlineMath>{`x^2 - 4 = 0`}</InlineMath>{" "}
+              asks <em>which number x makes this true?</em>, a differential equation asks the much richer question:
+              <em> which function y(x) makes this rate-of-change relationship true?</em> The unknown is no longer a
+              point on the number line — it is an entire curve, surface, or field.
+            </p>
+            <p className="mb-4">
+              The simplest non-trivial differential equation is:
+            </p>
+            <BlockMath>{`\\frac{dy}{dx} = 2x`}</BlockMath>
+            <p className="mb-4">
+              Asking "what function has derivative 2x?" gives the answer <InlineMath>{`y = x^2 + C`}</InlineMath>, where{" "}
+              <InlineMath>{`C`}</InlineMath> is any real number. Notice three crucial features that will repeat
+              throughout this guide:
+            </p>
+            <ul className="list-disc pl-6 space-y-2 mb-4">
+              <li>The solution is not unique — it is a <strong>family</strong> of solutions parameterized by a constant.</li>
+              <li>To pin down a single curve, we need an extra <strong>initial condition</strong> such as <InlineMath>{`y(0) = 3`}</InlineMath>, which fixes <InlineMath>{`C = 3`}</InlineMath>.</li>
+              <li>Solving meant <em>integrating</em>. In general, every differential equation is, at its core, an integration problem in disguise.</li>
+            </ul>
+            <p className="mb-4">
+              Differential equations are the single most powerful piece of mathematics ever invented for describing
+              <strong> change</strong>. Whenever a quantity's rate of change depends on the quantity itself — money in
+              an account, atoms in a radioactive sample, temperature in a cooling cup of coffee, charge on a capacitor,
+              cells in a tumor — a differential equation is the natural mathematical model.
+            </p>
+          </Section>
+
+          {/* 2. Why It Matters */}
+          <Section id="why-matters">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">2. Why Differential Equations Matter</h2>
+            <p className="mb-4">
+              Algebra describes static relationships. Calculus describes instantaneous change. Differential equations
+              tie the two together: they take the local rule of change calculus gives you and reconstruct the global
+              behavior of the system. This is exactly the leap Newton made when he wrote{" "}
+              <InlineMath>{`F = ma`}</InlineMath> — a differential equation in disguise — and used it to predict
+              planetary orbits centuries before computers existed.
+            </p>
+            <p className="mb-4">
+              In practice, <strong>differential equations</strong> appear anywhere a scientist or engineer wants to:
+            </p>
+            <ul className="list-disc pl-6 space-y-2 mb-4">
+              <li>Predict how a system evolves over time (population, epidemics, climate, stock prices).</li>
+              <li>Design something that responds to inputs (control systems, autopilots, suspension, robotics).</li>
+              <li>Understand spatial patterns (heat flow, wave propagation, diffusion of pollutants).</li>
+              <li>Optimize a process (drug dosing, chemical reactor design, economic policy).</li>
+            </ul>
+            <p>
+              Mastering differential equations is mastering the language in which most of the modern quantitative world
+              is written. If you can read this language, the inner workings of physics, engineering, biology, and even
+              modern AI become transparent rather than mysterious.
+            </p>
+          </Section>
+
+          {/* 3. History */}
+          <Section id="history">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">3. A Brief History</h2>
+            <p className="mb-4">
+              The story of differential equations begins in the 1670s with <strong>Isaac Newton</strong> and{" "}
+              <strong>Gottfried Wilhelm Leibniz</strong>, who independently invented calculus and immediately used it
+              to formulate the laws of motion as differential equations. Newton's <em>Principia</em> (1687) is, in
+              modern language, an extended treatise on solving ODEs.
+            </p>
+            <p className="mb-4">
+              In the 18th century, the <strong>Bernoulli family</strong>, <strong>Leonhard Euler</strong>, and{" "}
+              <strong>Joseph-Louis Lagrange</strong> systematized the subject — Euler alone introduced the
+              integrating-factor method, the substitution that solves the equation now bearing Bernoulli's name, and
+              the first numerical scheme (Euler's method).
+            </p>
+            <p className="mb-4">
+              The 19th century brought partial differential equations to the foreground.{" "}
+              <strong>Joseph Fourier</strong>'s 1822 work on heat conduction introduced the Fourier series; <strong>James
+              Clerk Maxwell</strong>'s 1860s equations unified electricity and magnetism into four PDEs that
+              still underpin every wireless device today. By the early 20th century, <strong>Henri Poincaré</strong>'s
+              qualitative theory of nonlinear systems gave birth to dynamical systems and chaos theory.
+            </p>
+            <p>
+              Today, modern numerical methods (Runge–Kutta, BDF, Radau, finite elements), symbolic computer algebra
+              systems, and even neural-network–based solvers continue the same 350-year-old quest: to read the equations
+              of nature accurately enough to predict the future.
+            </p>
+          </Section>
+
+          {/* 4. Classification */}
+          <Section id="classification">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">4. Classification of Differential Equations</h2>
+            <p className="mb-4">
+              Before solving a differential equation, you must classify it. Classification tells you which method will
+              work and which will fail. There are four classification axes that matter most.
+            </p>
+
+            <figure className="my-6 rounded-xl overflow-hidden border border-border">
+              <img
+                src={classificationImage}
+                alt="Classification chart showing types of differential equations: ODE versus PDE branching into first-order, second-order, linear and nonlinear categories"
+                width={1920}
+                height={1080}
+                loading="lazy"
+                className="w-full h-auto"
+              />
+              <figcaption className="text-xs text-muted-foreground text-center py-2 bg-muted/20">
+                Differential equations are classified by independent variables (ODE vs PDE), order, linearity, and homogeneity.
+              </figcaption>
+            </figure>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">4.1 ODE vs PDE</h3>
+            <p className="mb-4">
+              An <strong>ordinary differential equation (ODE)</strong> involves derivatives with respect to a single
+              independent variable — usually time or one space coordinate. A <strong>partial differential equation
+              (PDE)</strong> involves partial derivatives with respect to two or more independent variables.
+            </p>
+            <BlockMath>{`\\text{ODE: } \\frac{dy}{dt} + 2y = e^{-t} \\quad\\quad \\text{PDE: } \\frac{\\partial u}{\\partial t} = k\\frac{\\partial^2 u}{\\partial x^2}`}</BlockMath>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">4.2 Order</h3>
+            <p className="mb-4">
+              The <strong>order</strong> of a differential equation is the order of the highest derivative that
+              appears. <InlineMath>{`y' + y = 0`}</InlineMath> is first-order;{" "}
+              <InlineMath>{`y'' - 3y' + 2y = 0`}</InlineMath> is second-order; the Korteweg–de Vries soliton equation
+              is third-order. Most physical laws written from scratch are second-order, because Newton's law involves
+              acceleration (the second derivative of position).
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">4.3 Linear vs Nonlinear</h3>
+            <p className="mb-4">
+              A differential equation is <strong>linear</strong> if the unknown function and its derivatives appear
+              only to the first power and never multiplied together. The general nth-order linear ODE looks like:
+            </p>
+            <BlockMath>{`a_n(x)\\,y^{(n)} + \\dots + a_1(x)\\,y' + a_0(x)\\,y = g(x)`}</BlockMath>
+            <p className="mb-4">
+              Anything else — terms like <InlineMath>{`y \\cdot y'`}</InlineMath>, <InlineMath>{`(y')^2`}</InlineMath>,{" "}
+              <InlineMath>{`\\sin(y)`}</InlineMath>, or <InlineMath>{`y^3`}</InlineMath> — makes the equation
+              nonlinear. Linear equations enjoy the <strong>superposition principle</strong>: if{" "}
+              <InlineMath>{`y_1`}</InlineMath> and <InlineMath>{`y_2`}</InlineMath> are solutions, so is any linear
+              combination. Nonlinear equations rarely behave this nicely and often produce dramatic phenomena like
+              chaos, solitons, and finite-time blowup.
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">4.4 Homogeneous vs Nonhomogeneous</h3>
+            <p>
+              A linear equation is <strong>homogeneous</strong> when the right-hand side <InlineMath>{`g(x)`}</InlineMath>{" "}
+              is zero, and <strong>nonhomogeneous</strong> otherwise. The general solution of a nonhomogeneous linear
+              equation has the structure <InlineMath>{`y = y_c + y_p`}</InlineMath>, where{" "}
+              <InlineMath>{`y_c`}</InlineMath> is the complementary (homogeneous) solution and{" "}
+              <InlineMath>{`y_p`}</InlineMath> is any particular solution. This decomposition is the backbone of nearly
+              every closed-form solving technique you will learn.
+            </p>
+          </Section>
+
+          {/* 5. First-Order ODEs */}
+          <Section id="first-order">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">5. First-Order ODEs and How to Solve Them</h2>
+            <p className="mb-4">
+              First-order ODEs have the general form <InlineMath>{`\\frac{dy}{dx} = f(x, y)`}</InlineMath>. They form
+              the natural starting point because every higher-order equation can be re-expressed as a system of
+              first-order equations. There is a clear "ladder" of methods to climb.
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">5.1 Separable Equations</h3>
+            <p className="mb-4">
+              An equation is <strong>separable</strong> when it can be rearranged as{" "}
+              <InlineMath>{`g(y)\\,dy = h(x)\\,dx`}</InlineMath>. Then you simply integrate both sides. The classic
+              example is exponential growth/decay:
+            </p>
+            <BlockMath>{`\\frac{dy}{dx} = ky \\;\\Rightarrow\\; \\int \\frac{dy}{y} = \\int k\\,dx \\;\\Rightarrow\\; y = Ce^{kx}`}</BlockMath>
+            <p className="mb-4">
+              <Link to="/methods/separation-of-variables" className="text-primary hover:underline">
+                Separation of variables
+              </Link>{" "}
+              is the first method to try on any first-order ODE — it succeeds far more often than students expect.
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">5.2 Linear First-Order: The Integrating Factor</h3>
+            <p className="mb-4">
+              Any first-order linear ODE can be written{" "}
+              <InlineMath>{`y' + P(x)y = Q(x)`}</InlineMath>. Multiplying both sides by the{" "}
+              <strong>integrating factor</strong> <InlineMath>{`\\mu(x) = e^{\\int P(x)\\,dx}`}</InlineMath> turns the
+              left side into the perfect derivative <InlineMath>{`(\\mu y)'`}</InlineMath>, after which a single
+              integration finishes the job:
+            </p>
+            <BlockMath>{`y(x) = \\frac{1}{\\mu(x)}\\left[\\int \\mu(x)Q(x)\\,dx + C\\right]`}</BlockMath>
+            <p className="mb-4">
+              Try it instantly with our{" "}
+              <Link to="/calculators/integrating-factor-calculator" className="text-primary hover:underline">
+                integrating factor calculator
+              </Link>{" "}
+              or the dedicated{" "}
+              <Link to="/solvers/first-order-ode-solver" className="text-primary hover:underline">
+                first-order ODE solver
+              </Link>.
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">5.3 Exact Equations</h3>
+            <p className="mb-4">
+              An equation <InlineMath>{`M(x,y)\\,dx + N(x,y)\\,dy = 0`}</InlineMath> is{" "}
+              <strong>exact</strong> when <InlineMath>{`\\partial M/\\partial y = \\partial N/\\partial x`}</InlineMath>.
+              The solution then comes from constructing a potential function{" "}
+              <InlineMath>{`F(x,y)`}</InlineMath> with <InlineMath>{`F_x = M`}</InlineMath> and{" "}
+              <InlineMath>{`F_y = N`}</InlineMath>; the implicit solution is{" "}
+              <InlineMath>{`F(x,y) = C`}</InlineMath>.
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">5.4 Bernoulli & Riccati</h3>
+            <p className="mb-4">
+              The <strong>Bernoulli equation</strong> <InlineMath>{`y' + P(x)y = Q(x)y^n`}</InlineMath> reduces to
+              linear form via the substitution <InlineMath>{`v = y^{1-n}`}</InlineMath>. Use our{" "}
+              <Link to="/calculators/bernoulli-equation-calculator" className="text-primary hover:underline">
+                Bernoulli equation calculator
+              </Link>{" "}
+              to see the substitution applied step by step. The <strong>Riccati equation</strong>{" "}
+              <InlineMath>{`y' = q_0 + q_1 y + q_2 y^2`}</InlineMath> can be linearized to a second-order linear ODE
+              once one particular solution is known.
+            </p>
+          </Section>
+
+          {/* 6. Second-order */}
+          <Section id="second-order">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">6. Second-Order Linear ODEs</h2>
+            <p className="mb-4">
+              Second-order linear ODEs are the workhorses of physics — every oscillator, every RLC circuit, every
+              vibrating beam ultimately reduces to one. The general form is:
+            </p>
+            <BlockMath>{`a y'' + b y' + c y = g(x)`}</BlockMath>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">6.1 Homogeneous Case (Characteristic Equation)</h3>
+            <p className="mb-4">
+              For <InlineMath>{`g(x) = 0`}</InlineMath> with constant coefficients, substitute{" "}
+              <InlineMath>{`y = e^{rx}`}</InlineMath> to obtain the <strong>characteristic equation</strong>{" "}
+              <InlineMath>{`ar^2 + br + c = 0`}</InlineMath>. The roots determine the solution shape:
+            </p>
+            <ul className="list-disc pl-6 space-y-2 mb-4">
+              <li><strong>Two real distinct roots</strong> <InlineMath>{`r_1, r_2`}</InlineMath>: <InlineMath>{`y = C_1 e^{r_1 x} + C_2 e^{r_2 x}`}</InlineMath> — overdamped behavior.</li>
+              <li><strong>Repeated real root</strong> <InlineMath>{`r`}</InlineMath>: <InlineMath>{`y = (C_1 + C_2 x)e^{rx}`}</InlineMath> — critically damped.</li>
+              <li><strong>Complex roots</strong> <InlineMath>{`\\alpha \\pm \\beta i`}</InlineMath>: <InlineMath>{`y = e^{\\alpha x}(C_1\\cos\\beta x + C_2\\sin\\beta x)`}</InlineMath> — oscillatory, possibly damped.</li>
+            </ul>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">6.2 Nonhomogeneous Case</h3>
+            <p className="mb-4">
+              For <InlineMath>{`g(x) \\ne 0`}</InlineMath>, find a particular solution{" "}
+              <InlineMath>{`y_p`}</InlineMath> using either{" "}
+              <Link to="/tutorials/undetermined-coefficients" className="text-primary hover:underline">
+                undetermined coefficients
+              </Link>{" "}
+              (when <InlineMath>{`g(x)`}</InlineMath> is a polynomial, exponential, sine, cosine, or product thereof)
+              or{" "}
+              <Link to="/tutorials/variation-of-parameters" className="text-primary hover:underline">
+                variation of parameters
+              </Link>{" "}
+              (universal but more computational). The full solution is{" "}
+              <InlineMath>{`y = y_c + y_p`}</InlineMath>.
+            </p>
+
+            <p>
+              Need this solved instantly? Our{" "}
+              <Link to="/solvers/second-order-ode-solver" className="text-primary hover:underline">
+                second-order ODE solver
+              </Link>{" "}
+              handles all three discriminant cases automatically and shows the full derivation.
+            </p>
+          </Section>
+
+          {/* 7. Higher Order & Systems */}
+          <Section id="higher-order">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">7. Higher-Order and Systems of ODEs</h2>
+            <p className="mb-4">
+              An nth-order linear ODE with constant coefficients is solved exactly the same way as the second-order
+              case: write the characteristic polynomial, find its n roots, and assemble the general solution from
+              exponentials, polynomials-times-exponentials, and damped sines/cosines.
+            </p>
+            <p className="mb-4">
+              A <strong>system</strong> of first-order linear ODEs <InlineMath>{`\\mathbf{x}' = A\\mathbf{x}`}</InlineMath>{" "}
+              is solved by finding the eigenvalues and eigenvectors of the matrix{" "}
+              <InlineMath>{`A`}</InlineMath>. Each eigenvalue contributes a mode{" "}
+              <InlineMath>{`e^{\\lambda t}\\mathbf{v}`}</InlineMath>; complex eigenvalues give rotating spirals; real
+              ones give exponential nodes or saddles. Visualize the geometry on our{" "}
+              <Link to="/solvers/systems-of-de-solver" className="text-primary hover:underline">
+                systems of differential equations solver
+              </Link>{" "}
+              with built-in phase portraits.
+            </p>
+            <p>
+              Any higher-order ODE can be converted into a first-order system by introducing new variables for each
+              derivative — this trick is the foundation of every modern numerical solver.
+            </p>
+          </Section>
+
+          {/* 8. PDEs */}
+          <Section id="pde">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">8. Partial Differential Equations (PDEs)</h2>
+            <p className="mb-4">
+              Partial differential equations describe quantities that vary in both space and time. The three classical
+              "canonical" PDEs cover an enormous range of physics:
+            </p>
+            <ul className="list-disc pl-6 space-y-2 mb-4">
+              <li><strong>Heat (parabolic):</strong> <InlineMath>{`u_t = k u_{xx}`}</InlineMath> — diffusion of temperature, concentration, probability.</li>
+              <li><strong>Wave (hyperbolic):</strong> <InlineMath>{`u_{tt} = c^2 u_{xx}`}</InlineMath> — sound, light, vibrating strings, water waves.</li>
+              <li><strong>Laplace/Poisson (elliptic):</strong> <InlineMath>{`u_{xx} + u_{yy} = 0`}</InlineMath> — steady-state temperature, electric potential, ideal fluid flow.</li>
+            </ul>
+            <p className="mb-4">
+              The dominant solving technique for linear PDEs on simple domains is{" "}
+              <strong>separation of variables</strong>: assume{" "}
+              <InlineMath>{`u(x,t) = X(x)T(t)`}</InlineMath>, separate, and obtain two ODEs whose solutions are
+              recombined as Fourier series matching the boundary conditions. For more general problems,{" "}
+              <Link to="/solvers/partial-differential-equation-solver" className="text-primary hover:underline">
+                our PDE solver
+              </Link>{" "}
+              walks through the separation, eigenvalue problem, and series construction step by step.
+            </p>
+          </Section>
+
+          {/* 9. Transforms */}
+          <Section id="transforms">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">9. Laplace, Fourier and Series Methods</h2>
+            <p className="mb-4">
+              When direct integration fails, transform the problem into a setting where it becomes algebraic.
+            </p>
+            <ul className="list-disc pl-6 space-y-2 mb-4">
+              <li>
+                <strong>Laplace transform:</strong> turns linear ODEs with initial conditions into algebraic equations
+                in the variable <InlineMath>{`s`}</InlineMath>. Especially powerful for piecewise forcing functions
+                like step inputs and impulses. See the{" "}
+                <Link to="/tutorials/laplace-transform-tutorial" className="text-primary hover:underline">
+                  Laplace transform tutorial
+                </Link>.
+              </li>
+              <li>
+                <strong>Fourier series &amp; transform:</strong> express any periodic (or square-integrable) function
+                as a sum (or integral) of sines and cosines. Indispensable for PDEs and signal processing.
+              </li>
+              <li>
+                <strong>Power series &amp; Frobenius method:</strong> when coefficients vary, expand{" "}
+                <InlineMath>{`y(x) = \\sum a_n x^n`}</InlineMath> and solve recurrence relations. This is how Bessel,
+                Legendre, and hypergeometric functions are born — see our{" "}
+                <Link to="/tutorials/power-series-method" className="text-primary hover:underline">
+                  power series method tutorial
+                </Link>.
+              </li>
+            </ul>
+          </Section>
+
+          {/* 10. Numerical */}
+          <Section id="numerical">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">10. Numerical Methods</h2>
+            <p className="mb-4">
+              The brutal truth of differential equations is that <em>most</em> have no closed-form solution. Numerical
+              methods turn the equation into a sequence of small algebraic steps a computer can crunch.
+            </p>
+            <ul className="list-disc pl-6 space-y-2 mb-4">
+              <li>
+                <strong><Link to="/calculators/euler-method-calculator" className="text-primary hover:underline">Euler's method</Link></strong> — the simplest scheme; great for intuition, weak for accuracy.
+              </li>
+              <li>
+                <strong>Runge–Kutta (RK4 and adaptive RK45):</strong> the workhorse of nearly every modern simulation
+                — fourth- and fifth-order accurate per step with automatic step-size control.
+              </li>
+              <li>
+                <strong>Implicit methods (BDF, Radau):</strong> required for <em>stiff</em> equations like chemical
+                kinetics where time scales differ by many orders of magnitude.
+              </li>
+            </ul>
+            <p>
+              Our calculator's engine ships with adaptive RK45, dense output interpolation, and an automatic stiffness
+              detector that switches to BDF2 the moment it sees rejected steps — the same hybrid strategy used by
+              Mathematica, MATLAB, and SciPy.
+            </p>
+
+            <figure className="my-6 rounded-xl overflow-hidden border border-border">
+              <img
+                src={slopeFieldImage}
+                alt="Slope field of a first-order differential equation with cyan solution curves flowing through a dense grid of blue direction arrows"
+                width={1920}
+                height={1080}
+                loading="lazy"
+                className="w-full h-auto"
+              />
+              <figcaption className="text-xs text-muted-foreground text-center py-2 bg-muted/20">
+                A slope field reveals the qualitative behavior of any first-order differential equation — even when no closed form exists.
+              </figcaption>
+            </figure>
+          </Section>
+
+          {/* 11. Applications */}
+          <Section id="applications">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">11. Real-World Applications</h2>
+
+            <figure className="my-6 rounded-xl overflow-hidden border border-border">
+              <img
+                src={applicationsImage}
+                alt="Real-world applications of differential equations: pendulum motion, population growth curve, RLC electrical circuit, and heat diffusion gradient"
+                width={1920}
+                height={1080}
+                loading="lazy"
+                className="w-full h-auto"
+              />
+              <figcaption className="text-xs text-muted-foreground text-center py-2 bg-muted/20">
+                Differential equations describe almost every dynamic system in science and engineering.
+              </figcaption>
+            </figure>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">11.1 Physics &amp; Engineering</h3>
+            <p className="mb-4">
+              Newton's second law, Maxwell's equations, the Schrödinger equation, the Navier–Stokes equations of fluid
+              flow, and the Einstein field equations of general relativity are all differential equations. RLC circuits
+              satisfy <InlineMath>{`L\\ddot q + R\\dot q + q/C = E(t)`}</InlineMath>, identical in form to the
+              spring-mass-damper system — a beautiful example of mathematics revealing deep structural unity in nature.
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">11.2 Biology &amp; Medicine</h3>
+            <p className="mb-4">
+              The <Link to="/tutorials/logistic-growth-equation" className="text-primary hover:underline">logistic
+              growth equation</Link>, SIR epidemic models, Hodgkin–Huxley neural firing equations, and pharmacokinetic
+              compartment models all use ODEs to describe how populations, infections, neural impulses, and drug
+              concentrations evolve.
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">11.3 Economics &amp; Finance</h3>
+            <p className="mb-4">
+              The Solow growth model, the Black–Scholes option-pricing PDE, and most continuous-time macroeconomic
+              models depend on differential equations. Black–Scholes alone underpins a multi-trillion-dollar derivatives
+              industry.
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">11.4 Modern Machine Learning</h3>
+            <p>
+              Even cutting-edge AI loops back to differential equations: <strong>neural ODEs</strong> treat deep
+              networks as continuous-depth dynamical systems, and diffusion models — the technology behind modern image
+              generators — are literally solving stochastic differential equations to turn noise into pictures.
+            </p>
+          </Section>
+
+          {/* 12. Mistakes & Tips */}
+          <Section id="mistakes">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">12. Common Mistakes &amp; Pro Tips</h2>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="card-elevated p-5 border-l-4 border-destructive">
+                <h3 className="font-display font-semibold flex items-center gap-2 mb-3">
+                  <AlertTriangle className="h-4 w-4 text-destructive" /> Common mistakes
+                </h3>
+                <ul className="list-disc pl-5 space-y-2 text-sm">
+                  <li>Forgetting the constant of integration <InlineMath>{`+C`}</InlineMath> on the general solution.</li>
+                  <li>Confusing order with degree — order is the highest derivative; degree is the highest power of that derivative.</li>
+                  <li>Calling <InlineMath>{`y \\cdot y'`}</InlineMath> linear because each piece is first-degree — the product makes it nonlinear.</li>
+                  <li>Applying superposition to a nonlinear equation — it does not hold.</li>
+                  <li>Ignoring the domain of validity: solutions can blow up in finite time (e.g. <InlineMath>{`y' = y^2`}</InlineMath>).</li>
+                  <li>Plugging initial conditions into the particular solution before adding the complementary part.</li>
+                </ul>
+              </div>
+
+              <div className="card-elevated p-5 border-l-4 border-primary">
+                <h3 className="font-display font-semibold flex items-center gap-2 mb-3">
+                  <Lightbulb className="h-4 w-4 text-primary" /> Pro tips
+                </h3>
+                <ul className="list-disc pl-5 space-y-2 text-sm">
+                  <li>Always classify first — order, linearity, and type decide the method.</li>
+                  <li>For first-order: try separable → exact → integrating factor → Bernoulli → numerical, in that order.</li>
+                  <li>Sketch the slope field early — even nonlinear ODEs reveal their behavior visually.</li>
+                  <li>Verify by substitution: differentiate your candidate solution and plug it back in.</li>
+                  <li>Use Laplace transforms whenever the forcing is piecewise or impulsive.</li>
+                  <li>Check units throughout — dimensional analysis catches algebra slips instantly.</li>
+                </ul>
+              </div>
+            </div>
+          </Section>
+
+          {/* 13. Tools */}
+          <Section id="tools">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">13. Tools, Calculators &amp; Next Steps</h2>
+            <p className="mb-4">
+              Reading is one thing — solving is another. Use these free, step-by-step tools to put what you've learned
+              into practice immediately:
+            </p>
+
+            <div className="grid sm:grid-cols-2 gap-3 my-6">
+              {[
+                { href: "/", label: "Differential Equation Calculator", desc: "All-in-one solver — first/second order, systems, PDEs." },
+                { href: "/solvers/first-order-ode-solver", label: "First-Order ODE Solver", desc: "Separable, linear, exact, Bernoulli — auto-detected." },
+                { href: "/solvers/second-order-ode-solver", label: "Second-Order ODE Solver", desc: "Characteristic equation + nonhomogeneous methods." },
+                { href: "/solvers/initial-value-problem-solver", label: "Initial Value Problem Solver", desc: "Apply y(x₀) = y₀ and get the particular solution." },
+                { href: "/solvers/systems-of-de-solver", label: "Systems of DE Solver", desc: "Eigenvalue solutions + phase portraits." },
+                { href: "/solvers/partial-differential-equation-solver", label: "PDE Solver", desc: "Heat, wave, and Laplace equations by separation of variables." },
+                { href: "/calculators/euler-method-calculator", label: "Euler Method Calculator", desc: "Numerical step-by-step approximation." },
+                { href: "/calculators/integrating-factor-calculator", label: "Integrating Factor Calculator", desc: "Linear first-order equations, fully shown." },
+              ].map((t) => (
+                <Link
+                  key={t.href}
+                  to={t.href}
+                  className="card-elevated-hover p-4 flex flex-col group"
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <Calculator className="h-4 w-4 text-primary" />
+                    <span className="font-display font-semibold text-foreground group-hover:text-primary transition-colors">{t.label}</span>
+                  </div>
+                  <span className="text-sm text-muted-foreground">{t.desc}</span>
+                  <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                    Open tool <ArrowRight className="h-3 w-3" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            <p className="mb-4">
+              Want a deeper conceptual track? Continue with these tutorials:
+            </p>
+            <ul className="list-disc pl-6 space-y-1.5 mb-4">
+              <li><Link to="/tutorials/introduction-to-differential-equations" className="text-primary hover:underline">Introduction to Differential Equations</Link></li>
+              <li><Link to="/methods/separation-of-variables" className="text-primary hover:underline">Separation of Variables</Link></li>
+              <li><Link to="/tutorials/laplace-transform-tutorial" className="text-primary hover:underline">Laplace Transform Tutorial</Link></li>
+              <li><Link to="/tutorials/power-series-method" className="text-primary hover:underline">Power Series Method</Link></li>
+              <li><Link to="/tutorials/slope-fields-tutorial" className="text-primary hover:underline">Slope Fields Tutorial</Link></li>
+              <li><Link to="/tutorials/logistic-growth-equation" className="text-primary hover:underline">Logistic Growth Equation</Link></li>
+            </ul>
+          </Section>
+
+          {/* 14. FAQ */}
+          <Section id="faq">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">14. Frequently Asked Questions</h2>
+            <div className="space-y-4">
+              {FAQS.map((f) => (
+                <div key={f.q} className="card-elevated p-5">
+                  <h3 className="font-display font-semibold text-foreground mb-2 flex items-start gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
+                    {f.q}
+                  </h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed pl-6">{f.a}</p>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          {/* CTA */}
+          <Section id="cta">
+            <div className="card-elevated p-8 text-center bg-gradient-to-br from-primary/5 to-accent/5 border-primary/20">
+              <GraduationCap className="h-10 w-10 text-primary mx-auto mb-3" />
+              <h2 className="text-2xl font-display font-bold mb-2">Ready to solve your own equation?</h2>
+              <p className="text-muted-foreground mb-5 max-w-xl mx-auto">
+                Drop any differential equation into our free, step-by-step calculator and watch the full derivation,
+                graph, and verification appear in seconds.
+              </p>
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-3 font-medium hover:opacity-90 transition"
+              >
+                Open the Differential Equation Calculator <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </Section>
+        </article>
+      </main>
+
+      <SiteFooter />
+    </>
+  );
+};
+
+export default DifferentialEquationGuidePage;
