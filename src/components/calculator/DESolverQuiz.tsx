@@ -1,7 +1,8 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ClipboardList, RotateCcw, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { trackQuizEvent } from "@/lib/quizAnalytics";
 
 type AnswerKey =
   | "order_1" | "order_2" | "order_higher" | "order_pde"
@@ -226,12 +227,53 @@ const DESolverQuiz = () => {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, AnswerKey>>({});
   const [done, setDone] = useState(false);
+  const startedRef = useRef(false);
+  const lastViewedRef = useRef<string | null>(null);
+  const recShownRef = useRef<string | null>(null);
 
   const recommendation = useMemo(() => (done ? recommend(answers) : null), [done, answers]);
   const current = QUESTIONS[step];
   const progress = ((step + (done ? 1 : 0)) / QUESTIONS.length) * 100;
 
+  // Fire quiz_started once and quiz_question_viewed on every step change
+  useEffect(() => {
+    if (done || !current) return;
+    if (!startedRef.current) {
+      startedRef.current = true;
+      trackQuizEvent("quiz_started", { total_questions: QUESTIONS.length });
+    }
+    const viewedKey = `${current.id}@${step}`;
+    if (lastViewedRef.current !== viewedKey) {
+      lastViewedRef.current = viewedKey;
+      trackQuizEvent("quiz_question_viewed", {
+        question_id: current.id,
+        question_index: step,
+        total_questions: QUESTIONS.length,
+      });
+    }
+  }, [step, done, current]);
+
+  // Fire quiz_completed + quiz_recommendation_shown when result appears
+  useEffect(() => {
+    if (!done || !recommendation) return;
+    if (recShownRef.current === recommendation.title) return;
+    recShownRef.current = recommendation.title;
+    trackQuizEvent("quiz_completed", { total_questions: QUESTIONS.length });
+    trackQuizEvent("quiz_recommendation_shown", {
+      recommendation_title: recommendation.title,
+      recommendation_method: recommendation.method,
+      tool_path: recommendation.toolPath,
+      tool_label: recommendation.toolLabel,
+    });
+  }, [done, recommendation]);
+
   const choose = (key: AnswerKey) => {
+    trackQuizEvent("quiz_answer_selected", {
+      question_id: current.id,
+      question_index: step,
+      total_questions: QUESTIONS.length,
+      answer_key: key,
+    });
     const next = { ...answers, [current.id]: key };
     setAnswers(next);
     if (step + 1 >= QUESTIONS.length) {
@@ -241,10 +283,36 @@ const DESolverQuiz = () => {
     }
   };
 
+  const goBack = () => {
+    trackQuizEvent("quiz_back_clicked", { question_id: current?.id, question_index: step });
+    setStep(Math.max(0, step - 1));
+  };
+
   const reset = () => {
+    trackQuizEvent("quiz_reset", {});
+    recShownRef.current = null;
+    lastViewedRef.current = null;
     setStep(0);
     setAnswers({});
     setDone(false);
+  };
+
+  const handleRecommendationClick = () => {
+    if (!recommendation) return;
+    trackQuizEvent("quiz_recommendation_clicked", {
+      recommendation_title: recommendation.title,
+      recommendation_method: recommendation.method,
+      tool_path: recommendation.toolPath,
+      tool_label: recommendation.toolLabel,
+    });
+  };
+
+  const handleSecondaryClick = (label: string, path: string) => {
+    trackQuizEvent("quiz_secondary_link_clicked", {
+      recommendation_title: recommendation?.title,
+      link_label: label,
+      link_path: path,
+    });
   };
 
   return (
@@ -302,7 +370,7 @@ const DESolverQuiz = () => {
           </div>
           {step > 0 && (
             <button
-              onClick={() => setStep(step - 1)}
+              onClick={goBack}
               className="text-xs text-muted-foreground hover:text-foreground mt-4 underline"
             >
               ← Back to previous question
@@ -337,7 +405,7 @@ const DESolverQuiz = () => {
               {recommendation.reason}
             </p>
 
-            <Link to={recommendation.toolPath}>
+            <Link to={recommendation.toolPath} onClick={handleRecommendationClick}>
               <Button size="lg" className="w-full sm:w-auto">
                 {recommendation.toolLabel}
                 <ArrowRight className="h-4 w-4 ml-2" />
@@ -354,6 +422,7 @@ const DESolverQuiz = () => {
                     <Link
                       key={s.path}
                       to={s.path}
+                      onClick={() => handleSecondaryClick(s.label, s.path)}
                       className="text-xs font-semibold px-3 py-1.5 rounded-full border border-border bg-background hover:border-primary hover:text-primary transition-colors"
                     >
                       {s.label} →
