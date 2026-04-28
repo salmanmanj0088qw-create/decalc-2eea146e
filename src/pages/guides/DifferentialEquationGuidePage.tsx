@@ -4,6 +4,7 @@ import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import { BlockMath, InlineMath } from "@/components/ui/math-display";
 import { BookOpen, ArrowRight, CheckCircle2, AlertTriangle, Lightbulb, GraduationCap, Calculator } from "lucide-react";
+import DESolverQuiz from "@/components/calculator/DESolverQuiz";
 import heroImage from "@/assets/differential-equation-guide-hero.jpg";
 import classificationImage from "@/assets/types-of-differential-equations-classification.jpg";
 import applicationsImage from "@/assets/differential-equations-real-world-applications.jpg";
@@ -27,7 +28,8 @@ const TOC = [
   { id: "applications", label: "11. Real-World Applications" },
   { id: "mistakes", label: "12. Common Mistakes & Pro Tips" },
   { id: "tools", label: "13. Tools, Calculators & Next Steps" },
-  { id: "faq", label: "14. Frequently Asked Questions" },
+  { id: "quiz", label: "14. Interactive Quiz: Which Solver Do I Need?" },
+  { id: "faq", label: "15. Frequently Asked Questions" },
 ];
 
 const FAQS = [
@@ -779,9 +781,22 @@ const DifferentialEquationGuidePage = () => {
             </ul>
           </Section>
 
-          {/* 14. FAQ */}
+          {/* 14. Interactive Self-Check Quiz */}
+          <Section id="quiz">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-2">
+              14. Interactive Quiz — Which Solver Do You Need?
+            </h2>
+            <p className="text-muted-foreground mb-5 max-w-2xl">
+              Not sure whether your equation is separable, linear, exact, or needs the Laplace transform?
+              Take this 60-second self-check and we'll route you to the right method and the exact calculator
+              that solves it step-by-step.
+            </p>
+            <DESolverQuiz />
+          </Section>
+
+          {/* 15. FAQ */}
           <Section id="faq">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">14. Frequently Asked Questions</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">15. Frequently Asked Questions</h2>
             <div className="space-y-4">
               {FAQS.map((f) => (
                 <div key={f.q} className="card-elevated p-5">
