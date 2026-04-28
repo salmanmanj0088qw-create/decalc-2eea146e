@@ -227,12 +227,53 @@ const DESolverQuiz = () => {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, AnswerKey>>({});
   const [done, setDone] = useState(false);
+  const startedRef = useRef(false);
+  const lastViewedRef = useRef<string | null>(null);
+  const recShownRef = useRef<string | null>(null);
 
   const recommendation = useMemo(() => (done ? recommend(answers) : null), [done, answers]);
   const current = QUESTIONS[step];
   const progress = ((step + (done ? 1 : 0)) / QUESTIONS.length) * 100;
 
+  // Fire quiz_started once and quiz_question_viewed on every step change
+  useEffect(() => {
+    if (done || !current) return;
+    if (!startedRef.current) {
+      startedRef.current = true;
+      trackQuizEvent("quiz_started", { total_questions: QUESTIONS.length });
+    }
+    const viewedKey = `${current.id}@${step}`;
+    if (lastViewedRef.current !== viewedKey) {
+      lastViewedRef.current = viewedKey;
+      trackQuizEvent("quiz_question_viewed", {
+        question_id: current.id,
+        question_index: step,
+        total_questions: QUESTIONS.length,
+      });
+    }
+  }, [step, done, current]);
+
+  // Fire quiz_completed + quiz_recommendation_shown when result appears
+  useEffect(() => {
+    if (!done || !recommendation) return;
+    if (recShownRef.current === recommendation.title) return;
+    recShownRef.current = recommendation.title;
+    trackQuizEvent("quiz_completed", { total_questions: QUESTIONS.length });
+    trackQuizEvent("quiz_recommendation_shown", {
+      recommendation_title: recommendation.title,
+      recommendation_method: recommendation.method,
+      tool_path: recommendation.toolPath,
+      tool_label: recommendation.toolLabel,
+    });
+  }, [done, recommendation]);
+
   const choose = (key: AnswerKey) => {
+    trackQuizEvent("quiz_answer_selected", {
+      question_id: current.id,
+      question_index: step,
+      total_questions: QUESTIONS.length,
+      answer_key: key,
+    });
     const next = { ...answers, [current.id]: key };
     setAnswers(next);
     if (step + 1 >= QUESTIONS.length) {
@@ -242,10 +283,36 @@ const DESolverQuiz = () => {
     }
   };
 
+  const goBack = () => {
+    trackQuizEvent("quiz_back_clicked", { question_id: current?.id, question_index: step });
+    setStep(Math.max(0, step - 1));
+  };
+
   const reset = () => {
+    trackQuizEvent("quiz_reset", {});
+    recShownRef.current = null;
+    lastViewedRef.current = null;
     setStep(0);
     setAnswers({});
     setDone(false);
+  };
+
+  const handleRecommendationClick = () => {
+    if (!recommendation) return;
+    trackQuizEvent("quiz_recommendation_clicked", {
+      recommendation_title: recommendation.title,
+      recommendation_method: recommendation.method,
+      tool_path: recommendation.toolPath,
+      tool_label: recommendation.toolLabel,
+    });
+  };
+
+  const handleSecondaryClick = (label: string, path: string) => {
+    trackQuizEvent("quiz_secondary_link_clicked", {
+      recommendation_title: recommendation?.title,
+      link_label: label,
+      link_path: path,
+    });
   };
 
   return (
