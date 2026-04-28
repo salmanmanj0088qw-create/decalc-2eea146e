@@ -35,6 +35,7 @@ const AboutPage = lazy(() => import("./pages/legal/AboutPage"));
 const AuthorPage = lazy(() => import("./pages/AuthorPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const EmbedGeneratorPage = lazy(() => import("./pages/EmbedGeneratorPage"));
+const DifferentialEquationGuidePage = lazy(() => import("./pages/guides/DifferentialEquationGuidePage"));
 
 // ===== Standalone calculator pages — lazy =====
 const AntiDerivativeCalculatorPage = lazy(() => import("./pages/calculators/AntiDerivativeCalculatorPage"));
@@ -176,6 +177,8 @@ const App = () => (
               <Route path={`/author`} element={<AuthorPage />} />
               <Route path={`/glossary`} element={<GlossaryPage />} />
               <Route path={`/embed`} element={<EmbedGeneratorPage />} />
+              <Route path={`/guides/differential-equation`} element={<DifferentialEquationGuidePage />} />
+              <Route path={`/guides/differential-equation/`} element={<Navigate to="/guides/differential-equation" replace />} />
 
               {/* Standalone calculator pages */}
               <Route path={`/calculators/anti-derivative-calculator`} element={<AntiDerivativeCalculatorPage />} />
