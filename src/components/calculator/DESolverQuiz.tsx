@@ -370,7 +370,7 @@ const DESolverQuiz = () => {
           </div>
           {step > 0 && (
             <button
-              onClick={() => setStep(step - 1)}
+              onClick={goBack}
               className="text-xs text-muted-foreground hover:text-foreground mt-4 underline"
             >
               ← Back to previous question
@@ -405,7 +405,7 @@ const DESolverQuiz = () => {
               {recommendation.reason}
             </p>
 
-            <Link to={recommendation.toolPath}>
+            <Link to={recommendation.toolPath} onClick={handleRecommendationClick}>
               <Button size="lg" className="w-full sm:w-auto">
                 {recommendation.toolLabel}
                 <ArrowRight className="h-4 w-4 ml-2" />
@@ -422,6 +422,7 @@ const DESolverQuiz = () => {
                     <Link
                       key={s.path}
                       to={s.path}
+                      onClick={() => handleSecondaryClick(s.label, s.path)}
                       className="text-xs font-semibold px-3 py-1.5 rounded-full border border-border bg-background hover:border-primary hover:text-primary transition-colors"
                     >
                       {s.label} →
