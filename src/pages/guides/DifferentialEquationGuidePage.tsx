@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import { BlockMath, InlineMath } from "@/components/ui/math-display";
-import { BookOpen, ArrowRight, CheckCircle2, AlertTriangle, Lightbulb, GraduationCap, Calculator } from "lucide-react";
+import { BookOpen, ArrowRight, CheckCircle2, AlertTriangle, Lightbulb, GraduationCap, Calculator, Download, Trash2 } from "lucide-react";
 import DESolverQuiz from "@/components/calculator/DESolverQuiz";
+import { summarizeQuizFunnel, getStoredQuizEvents, clearStoredQuizEvents } from "@/lib/quizAnalytics";
+import { toast } from "@/hooks/use-toast";
 import heroImage from "@/assets/differential-equation-guide-hero.jpg";
 import classificationImage from "@/assets/types-of-differential-equations-classification.jpg";
 import applicationsImage from "@/assets/differential-equations-real-world-applications.jpg";
@@ -114,6 +116,88 @@ const Section = ({ id, children }: { id: string; children: React.ReactNode }) =>
     {children}
   </section>
 );
+
+function escapeCsv(v: unknown): string {
+  const s = v === null || v === undefined ? "" : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function buildFunnelCsv(): string {
+  const s = summarizeQuizFunnel();
+  const lines: string[] = [];
+  lines.push("# Quiz Funnel Report");
+  lines.push(`# Generated,${new Date().toISOString()}`);
+  lines.push(`# Total sessions,${s.totalSessions}`);
+  lines.push(`# Started sessions,${s.startedSessions}`);
+  lines.push(`# Completed sessions,${s.completedSessions}`);
+  lines.push(`# Completion rate,${(s.completionRate * 100).toFixed(2)}%`);
+  lines.push("");
+  lines.push("Section,Per-Question Drop-Off");
+  lines.push(["question_id", "viewed", "answered", "drop_off", "drop_off_rate", "top_answer", "top_answer_count"].join(","));
+  for (const q of s.perQuestion) {
+    const top = q.topAnswers[0];
+    lines.push([
+      escapeCsv(q.questionId),
+      q.viewed,
+      q.answered,
+      q.dropOff,
+      (q.dropOffRate * 100).toFixed(2) + "%",
+      escapeCsv(top?.answer ?? ""),
+      top?.count ?? 0,
+    ].join(","));
+  }
+  lines.push("");
+  lines.push("Section,Per-Recommendation Conversion");
+  lines.push(["recommendation_title", "tool_path", "shown", "clicked", "conversion_rate"].join(","));
+  for (const r of s.perRecommendation) {
+    lines.push([
+      escapeCsv(r.title),
+      escapeCsv(r.toolPath),
+      r.shown,
+      r.clicked,
+      (r.conversionRate * 100).toFixed(2) + "%",
+    ].join(","));
+  }
+  return lines.join("\n");
+}
+
+function buildFunnelJson(): string {
+  const summary = summarizeQuizFunnel();
+  const events = getStoredQuizEvents();
+  return JSON.stringify(
+    { generated_at: new Date().toISOString(), summary, events },
+    null,
+    2,
+  );
+}
+
+function downloadFunnelReport(format: "csv" | "json"): void {
+  const summary = summarizeQuizFunnel();
+  if (summary.totalSessions === 0) {
+    toast({
+      title: "No quiz data yet",
+      description: "Take the quiz at least once (or wait for visitor data) before exporting.",
+      variant: "destructive",
+    });
+    return;
+  }
+  const content = format === "csv" ? buildFunnelCsv() : buildFunnelJson();
+  const mime = format === "csv" ? "text/csv;charset=utf-8" : "application/json";
+  const blob = new Blob([content], { type: mime });
+  const objectUrl = window.URL.createObjectURL(blob);
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+  const a = document.createElement("a");
+  a.href = objectUrl;
+  a.download = `quiz-funnel-report-${stamp}.${format}`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000);
+  toast({
+    title: `Exported ${format.toUpperCase()}`,
+    description: `${summary.totalSessions} sessions • ${summary.perQuestion.length} questions • ${summary.perRecommendation.length} recommendations.`,
+  });
+}
 
 const DifferentialEquationGuidePage = () => {
   return (
@@ -871,6 +955,39 @@ const DifferentialEquationGuidePage = () => {
                   <p className="mt-2">
                     This prints two tables: per-question drop-off rates and per-recommendation click-through rates,
                     sourced from the local <code>de_quiz_events</code> mirror in <code>localStorage</code>.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => downloadFunnelReport("csv")}
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Export CSV
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadFunnelReport("json")}
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-secondary text-secondary-foreground text-xs font-semibold hover:bg-secondary/80 transition-colors border border-border"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Export JSON
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearStoredQuizEvents();
+                        toast({ title: "Quiz events cleared", description: "Local funnel data has been reset." });
+                      }}
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-muted text-muted-foreground text-xs font-semibold hover:text-foreground transition-colors border border-border"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Clear local data
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs">
+                    CSV contains two stacked sections: <em>per-question</em> drop-off and <em>per-recommendation</em> conversion.
+                    JSON includes the full summary plus the raw event log.
                   </p>
                 </div>
               </div>
