@@ -1011,6 +1011,103 @@ const DifferentialEquationGuidePage = () => {
             </div>
           </Section>
 
+          {/* 16. Explore the Full Library — hub & key page outbound links */}
+          <Section id="explore">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-3">16. Explore the Full Library</h2>
+            <p className="text-muted-foreground mb-6 max-w-3xl">
+              This master guide is the hub of a much larger learning network. Below are the main category
+              pages, the homepage calculator, and the most-used solvers, calculators, and tutorials on the
+              site — every link opens a fully worked, step-by-step resource.
+            </p>
+
+            {/* Hubs + Home */}
+            <h3 className="font-display font-semibold text-foreground mb-3 flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-primary" /> Main Sections
+            </h3>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
+              {[
+                { href: "/", label: "Differential Equation Calculator (Home)", desc: "The flagship all-in-one solver." },
+                { href: "/calculators", label: "All Calculators", desc: "Every calculator on the site, by topic." },
+                { href: "/solvers", label: "All Solvers", desc: "ODE, PDE, IVP, systems and more." },
+                { href: "/tutorials", label: "All Tutorials", desc: "Concept-first lessons with worked examples." },
+                { href: "/learn", label: "Learn Hub", desc: "Structured learning paths and guides." },
+                { href: "/examples", label: "Worked Examples", desc: "Hundreds of solved problems." },
+                { href: "/solve", label: "Solve Library", desc: "Direct-answer pages for common queries." },
+                { href: "/applications", label: "Applications Hub", desc: "Physics, biology, engineering use cases." },
+                { href: "/glossary", label: "Math Glossary", desc: "Definitions for every term used here." },
+              ].map((t) => (
+                <Link key={t.href} to={t.href} className="card-elevated-hover p-4 flex flex-col group">
+                  <span className="font-display font-semibold text-foreground group-hover:text-primary transition-colors mb-1">{t.label}</span>
+                  <span className="text-sm text-muted-foreground">{t.desc}</span>
+                  <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                    Open <ArrowRight className="h-3 w-3" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            {/* Top Solvers */}
+            <h3 className="font-display font-semibold text-foreground mb-3 flex items-center gap-2">
+              <Calculator className="h-4 w-4 text-primary" /> Most-Used Solvers
+            </h3>
+            <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 mb-8 list-disc pl-6">
+              <li><Link to="/solvers/first-order-ode-solver" className="text-primary hover:underline">First-Order ODE Solver</Link></li>
+              <li><Link to="/solvers/second-order-ode-solver" className="text-primary hover:underline">Second-Order ODE Solver</Link></li>
+              <li><Link to="/solvers/initial-value-problem-solver" className="text-primary hover:underline">Initial Value Problem Solver</Link></li>
+              <li><Link to="/solvers/systems-of-de-solver" className="text-primary hover:underline">Systems of Differential Equations Solver</Link></li>
+              <li><Link to="/solvers/partial-differential-equation-solver" className="text-primary hover:underline">Partial Differential Equation Solver</Link></li>
+              <li><Link to="/solvers/exact-equation-solver" className="text-primary hover:underline">Exact Equation Solver</Link></li>
+              <li><Link to="/solvers/nonhomogeneous-equation-solver" className="text-primary hover:underline">Nonhomogeneous Equation Solver</Link></li>
+              <li><Link to="/solvers/reduction-of-order-solver" className="text-primary hover:underline">Reduction of Order Solver</Link></li>
+              <li><Link to="/solvers/general-solution-calculator" className="text-primary hover:underline">General Solution Calculator</Link></li>
+            </ul>
+
+            {/* Top Calculators */}
+            <h3 className="font-display font-semibold text-foreground mb-3 flex items-center gap-2">
+              <Calculator className="h-4 w-4 text-primary" /> Top Calculators
+            </h3>
+            <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 mb-8 list-disc pl-6">
+              <li><Link to="/calculators/integrating-factor-calculator" className="text-primary hover:underline">Integrating Factor Calculator</Link></li>
+              <li><Link to="/calculators/bernoulli-equation-calculator" className="text-primary hover:underline">Bernoulli Equation Calculator</Link></li>
+              <li><Link to="/calculators/euler-method-calculator" className="text-primary hover:underline">Euler Method Calculator</Link></li>
+              <li><Link to="/calculators/slope-field-calculator" className="text-primary hover:underline">Slope Field Calculator</Link></li>
+              <li><Link to="/calculators/partial-derivative-calculator" className="text-primary hover:underline">Partial Derivative Calculator</Link></li>
+              <li><Link to="/calculators/implicit-differentiation-calculator" className="text-primary hover:underline">Implicit Differentiation Calculator</Link></li>
+              <li><Link to="/calculators/anti-derivative-calculator" className="text-primary hover:underline">Antiderivative Calculator</Link></li>
+              <li><Link to="/calculators/power-series-calculator" className="text-primary hover:underline">Power Series Calculator</Link></li>
+            </ul>
+
+            {/* Tutorials */}
+            <h3 className="font-display font-semibold text-foreground mb-3 flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-primary" /> Foundational Tutorials
+            </h3>
+            <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 mb-8 list-disc pl-6">
+              <li><Link to="/tutorials/introduction-to-differential-equations" className="text-primary hover:underline">Introduction to Differential Equations</Link></li>
+              <li><Link to="/methods/separation-of-variables" className="text-primary hover:underline">Separation of Variables</Link></li>
+              <li><Link to="/tutorials/laplace-transform-tutorial" className="text-primary hover:underline">Laplace Transform Tutorial</Link></li>
+              <li><Link to="/tutorials/power-series-method" className="text-primary hover:underline">Power Series Method</Link></li>
+              <li><Link to="/tutorials/slope-fields-tutorial" className="text-primary hover:underline">Slope Fields Tutorial</Link></li>
+              <li><Link to="/tutorials/variation-of-parameters" className="text-primary hover:underline">Variation of Parameters</Link></li>
+              <li><Link to="/tutorials/undetermined-coefficients-tutorial" className="text-primary hover:underline">Undetermined Coefficients</Link></li>
+              <li><Link to="/tutorials/exactness-tutorial" className="text-primary hover:underline">Exactness Tutorial</Link></li>
+              <li><Link to="/tutorials/orthogonal-trajectories" className="text-primary hover:underline">Orthogonal Trajectories</Link></li>
+              <li><Link to="/tutorials/logistic-growth-equation" className="text-primary hover:underline">Logistic Growth Equation</Link></li>
+              <li><Link to="/tutorials/population-growth-de" className="text-primary hover:underline">Population Growth Differential Equation</Link></li>
+              <li><Link to="/tutorials/partial-derivatives-tutorial" className="text-primary hover:underline">Partial Derivatives Tutorial</Link></li>
+            </ul>
+
+            {/* Site essentials */}
+            <h3 className="font-display font-semibold text-foreground mb-3 flex items-center gap-2">
+              <Lightbulb className="h-4 w-4 text-primary" /> About This Project
+            </h3>
+            <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 list-disc pl-6">
+              <li><Link to="/author" className="text-primary hover:underline">About the Author — Salman Ali</Link></li>
+              <li><Link to="/about" className="text-primary hover:underline">About DiffCalculator</Link></li>
+              <li><Link to="/contact" className="text-primary hover:underline">Contact &amp; Feedback</Link></li>
+              <li><Link to="/embed" className="text-primary hover:underline">Embed Our Calculator</Link></li>
+            </ul>
+          </Section>
+
           {/* CTA */}
           <Section id="cta">
             <div className="card-elevated p-8 text-center bg-gradient-to-br from-primary/5 to-accent/5 border-primary/20">
