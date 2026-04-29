@@ -117,6 +117,88 @@ const Section = ({ id, children }: { id: string; children: React.ReactNode }) =>
   </section>
 );
 
+function escapeCsv(v: unknown): string {
+  const s = v === null || v === undefined ? "" : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function buildFunnelCsv(): string {
+  const s = summarizeQuizFunnel();
+  const lines: string[] = [];
+  lines.push("# Quiz Funnel Report");
+  lines.push(`# Generated,${new Date().toISOString()}`);
+  lines.push(`# Total sessions,${s.totalSessions}`);
+  lines.push(`# Started sessions,${s.startedSessions}`);
+  lines.push(`# Completed sessions,${s.completedSessions}`);
+  lines.push(`# Completion rate,${(s.completionRate * 100).toFixed(2)}%`);
+  lines.push("");
+  lines.push("Section,Per-Question Drop-Off");
+  lines.push(["question_id", "viewed", "answered", "drop_off", "drop_off_rate", "top_answer", "top_answer_count"].join(","));
+  for (const q of s.perQuestion) {
+    const top = q.topAnswers[0];
+    lines.push([
+      escapeCsv(q.questionId),
+      q.viewed,
+      q.answered,
+      q.dropOff,
+      (q.dropOffRate * 100).toFixed(2) + "%",
+      escapeCsv(top?.answer ?? ""),
+      top?.count ?? 0,
+    ].join(","));
+  }
+  lines.push("");
+  lines.push("Section,Per-Recommendation Conversion");
+  lines.push(["recommendation_title", "tool_path", "shown", "clicked", "conversion_rate"].join(","));
+  for (const r of s.perRecommendation) {
+    lines.push([
+      escapeCsv(r.title),
+      escapeCsv(r.toolPath),
+      r.shown,
+      r.clicked,
+      (r.conversionRate * 100).toFixed(2) + "%",
+    ].join(","));
+  }
+  return lines.join("\n");
+}
+
+function buildFunnelJson(): string {
+  const summary = summarizeQuizFunnel();
+  const events = getStoredQuizEvents();
+  return JSON.stringify(
+    { generated_at: new Date().toISOString(), summary, events },
+    null,
+    2,
+  );
+}
+
+function downloadFunnelReport(format: "csv" | "json"): void {
+  const summary = summarizeQuizFunnel();
+  if (summary.totalSessions === 0) {
+    toast({
+      title: "No quiz data yet",
+      description: "Take the quiz at least once (or wait for visitor data) before exporting.",
+      variant: "destructive",
+    });
+    return;
+  }
+  const content = format === "csv" ? buildFunnelCsv() : buildFunnelJson();
+  const mime = format === "csv" ? "text/csv;charset=utf-8" : "application/json";
+  const blob = new Blob([content], { type: mime });
+  const objectUrl = window.URL.createObjectURL(blob);
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+  const a = document.createElement("a");
+  a.href = objectUrl;
+  a.download = `quiz-funnel-report-${stamp}.${format}`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000);
+  toast({
+    title: `Exported ${format.toUpperCase()}`,
+    description: `${summary.totalSessions} sessions • ${summary.perQuestion.length} questions • ${summary.perRecommendation.length} recommendations.`,
+  });
+}
+
 const DifferentialEquationGuidePage = () => {
   return (
     <>
