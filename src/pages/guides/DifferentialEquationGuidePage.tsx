@@ -32,6 +32,7 @@ const TOC = [
   { id: "tools", label: "13. Tools, Calculators & Next Steps" },
   { id: "quiz", label: "14. Interactive Quiz: Which Solver Do I Need?" },
   { id: "faq", label: "15. Frequently Asked Questions" },
+  { id: "explore", label: "16. Explore the Full Library" },
 ];
 
 const FAQS = [
