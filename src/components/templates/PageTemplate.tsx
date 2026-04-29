@@ -977,6 +977,9 @@ const PageTemplate = ({
             {/* Related Problems Cross-Links */}
             <RelatedProblems currentSlug={currentSlug} currentType={currentType} h1={h1} />
 
+            {/* Sitewide pillar inbound link → /guides/differential-equation */}
+            <MasterGuideCallout />
+
             {/* Try Similar Problems */}
             {relatedLinks.length > 0 && (
               <>
