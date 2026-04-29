@@ -874,6 +874,39 @@ const DifferentialEquationGuidePage = () => {
                     This prints two tables: per-question drop-off rates and per-recommendation click-through rates,
                     sourced from the local <code>de_quiz_events</code> mirror in <code>localStorage</code>.
                   </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => downloadFunnelReport("csv")}
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Export CSV
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadFunnelReport("json")}
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-secondary text-secondary-foreground text-xs font-semibold hover:bg-secondary/80 transition-colors border border-border"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Export JSON
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearStoredQuizEvents();
+                        toast({ title: "Quiz events cleared", description: "Local funnel data has been reset." });
+                      }}
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-muted text-muted-foreground text-xs font-semibold hover:text-foreground transition-colors border border-border"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Clear local data
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs">
+                    CSV contains two stacked sections: <em>per-question</em> drop-off and <em>per-recommendation</em> conversion.
+                    JSON includes the full summary plus the raw event log.
+                  </p>
                 </div>
               </div>
             </details>
