@@ -5,6 +5,7 @@ import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import AuthorBio from "@/components/calculator/AuthorBio";
 import RelatedProblems from "@/components/calculator/RelatedProblems";
+import MasterGuideCallout from "@/components/calculator/MasterGuideCallout";
 import ReviewedByBadge from "@/components/calculator/ReviewedByBadge";
 import PrefetchLink from "@/components/ui/PrefetchLink";
 import { generateUniqueIntro } from "@/lib/uniqueIntros";
