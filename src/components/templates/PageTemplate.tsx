@@ -5,6 +5,7 @@ import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import AuthorBio from "@/components/calculator/AuthorBio";
 import RelatedProblems from "@/components/calculator/RelatedProblems";
+import MasterGuideCallout from "@/components/calculator/MasterGuideCallout";
 import ReviewedByBadge from "@/components/calculator/ReviewedByBadge";
 import PrefetchLink from "@/components/ui/PrefetchLink";
 import { generateUniqueIntro } from "@/lib/uniqueIntros";
@@ -975,6 +976,9 @@ const PageTemplate = ({
 
             {/* Related Problems Cross-Links */}
             <RelatedProblems currentSlug={currentSlug} currentType={currentType} h1={h1} />
+
+            {/* Sitewide pillar inbound link → /guides/differential-equation */}
+            <MasterGuideCallout />
 
             {/* Try Similar Problems */}
             {relatedLinks.length > 0 && (
