@@ -792,6 +792,89 @@ const DifferentialEquationGuidePage = () => {
               that solves it step-by-step.
             </p>
             <DESolverQuiz />
+
+            {/* GA4 / GTM tracking reference (for site owners / analysts) */}
+            <details className="mt-6 card-elevated p-5 group">
+              <summary className="cursor-pointer font-display font-semibold text-foreground flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-primary" />
+                GA4 / GTM tracking reference for this quiz
+                <span className="ml-2 text-xs text-muted-foreground font-normal group-open:hidden">(click to expand)</span>
+              </summary>
+              <div className="mt-4 space-y-4 text-sm text-muted-foreground leading-relaxed">
+                <p>
+                  Every interaction in the quiz pushes a structured event to <code className="px-1.5 py-0.5 rounded bg-muted text-foreground">window.dataLayer</code>,
+                  so it works out-of-the-box with Google Tag Manager and GA4. Each event also carries a stable
+                  <code className="px-1.5 py-0.5 mx-1 rounded bg-muted text-foreground">quiz_session_id</code> so you can group a
+                  user&apos;s full funnel across questions.
+                </p>
+
+                <div>
+                  <h4 className="font-semibold text-foreground mb-2">Event names (register these in GA4 as custom events)</h4>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li><code className="px-1.5 py-0.5 rounded bg-muted text-foreground">quiz_started</code> — fires once when the user opens the quiz.</li>
+                    <li><code className="px-1.5 py-0.5 rounded bg-muted text-foreground">quiz_question_viewed</code> — fires each time a question is shown.</li>
+                    <li><code className="px-1.5 py-0.5 rounded bg-muted text-foreground">quiz_answer_selected</code> — fires when an answer is chosen.</li>
+                    <li><code className="px-1.5 py-0.5 rounded bg-muted text-foreground">quiz_back_clicked</code> — fires when the user goes back a step.</li>
+                    <li><code className="px-1.5 py-0.5 rounded bg-muted text-foreground">quiz_completed</code> — fires when all questions are answered.</li>
+                    <li><code className="px-1.5 py-0.5 rounded bg-muted text-foreground">quiz_recommendation_shown</code> — fires when the result screen renders.</li>
+                    <li><code className="px-1.5 py-0.5 rounded bg-muted text-foreground">quiz_recommendation_clicked</code> — primary CTA click (the recommended calculator).</li>
+                    <li><code className="px-1.5 py-0.5 rounded bg-muted text-foreground">quiz_secondary_link_clicked</code> — secondary related link click.</li>
+                    <li><code className="px-1.5 py-0.5 rounded bg-muted text-foreground">quiz_reset</code> — user restarts the quiz.</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="font-semibold text-foreground mb-2">Custom event parameters (register as custom dimensions in GA4)</h4>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs border border-border">
+                      <thead className="bg-muted">
+                        <tr>
+                          <th className="text-left p-2 border-b border-border">Parameter</th>
+                          <th className="text-left p-2 border-b border-border">Type</th>
+                          <th className="text-left p-2 border-b border-border">Sent on</th>
+                          <th className="text-left p-2 border-b border-border">Example</th>
+                        </tr>
+                      </thead>
+                      <tbody className="text-muted-foreground">
+                        <tr><td className="p-2 border-b border-border"><code>quiz_session_id</code></td><td className="p-2 border-b border-border">string</td><td className="p-2 border-b border-border">all events</td><td className="p-2 border-b border-border"><code>q_lz4k2_a9f3p1</code></td></tr>
+                        <tr><td className="p-2 border-b border-border"><code>question_id</code></td><td className="p-2 border-b border-border">string</td><td className="p-2 border-b border-border">viewed / answered</td><td className="p-2 border-b border-border"><code>order</code>, <code>linear</code>, <code>separable</code></td></tr>
+                        <tr><td className="p-2 border-b border-border"><code>question_index</code></td><td className="p-2 border-b border-border">number (0-based)</td><td className="p-2 border-b border-border">viewed / answered</td><td className="p-2 border-b border-border"><code>0</code> – <code>5</code></td></tr>
+                        <tr><td className="p-2 border-b border-border"><code>total_questions</code></td><td className="p-2 border-b border-border">number</td><td className="p-2 border-b border-border">viewed / answered</td><td className="p-2 border-b border-border"><code>6</code></td></tr>
+                        <tr><td className="p-2 border-b border-border"><code>answer_key</code></td><td className="p-2 border-b border-border">string</td><td className="p-2 border-b border-border">answer_selected</td><td className="p-2 border-b border-border"><code>order_1</code>, <code>linear_yes</code></td></tr>
+                        <tr><td className="p-2 border-b border-border"><code>recommendation_title</code></td><td className="p-2 border-b border-border">string</td><td className="p-2 border-b border-border">rec shown / clicked</td><td className="p-2 border-b border-border"><code>Linear ODE</code></td></tr>
+                        <tr><td className="p-2 border-b border-border"><code>recommendation_method</code></td><td className="p-2 border-b border-border">string</td><td className="p-2 border-b border-border">rec shown / clicked</td><td className="p-2 border-b border-border"><code>Integrating Factor</code></td></tr>
+                        <tr><td className="p-2 border-b border-border"><code>tool_path</code></td><td className="p-2 border-b border-border">string (URL)</td><td className="p-2 border-b border-border">rec shown / clicked</td><td className="p-2 border-b border-border"><code>/calculators/integrating-factor-calculator</code></td></tr>
+                        <tr><td className="p-2 border-b border-border"><code>tool_label</code></td><td className="p-2 border-b border-border">string</td><td className="p-2 border-b border-border">rec clicked</td><td className="p-2 border-b border-border"><code>Open Integrating Factor Calculator</code></td></tr>
+                        <tr><td className="p-2 border-b border-border"><code>link_path</code></td><td className="p-2 border-b border-border">string (URL)</td><td className="p-2 border-b border-border">secondary_link_clicked</td><td className="p-2 border-b border-border"><code>/tutorials/separation-of-variables</code></td></tr>
+                        <tr><td className="p-2 border-b border-border"><code>link_label</code></td><td className="p-2 border-b border-border">string</td><td className="p-2 border-b border-border">secondary_link_clicked</td><td className="p-2 border-b border-border"><code>Separation of Variables</code></td></tr>
+                        <tr><td className="p-2"><code>duration_ms</code></td><td className="p-2">number</td><td className="p-2">all events</td><td className="p-2"><code>12480</code></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-semibold text-foreground mb-2">GTM setup (3 steps)</h4>
+                  <ol className="list-decimal pl-5 space-y-1">
+                    <li>In GTM, create a <strong>Custom Event</strong> trigger for each event name above (or one trigger using regex <code className="px-1.5 py-0.5 rounded bg-muted text-foreground">^quiz_</code>).</li>
+                    <li>Create <strong>Data Layer Variables</strong> for each parameter (e.g. variable name <code>dlv.question_id</code> reading <code>question_id</code>).</li>
+                    <li>Add a <strong>GA4 Event tag</strong>, set Event Name to <code>{`{{Event}}`}</code>, and map the data-layer variables as event parameters. Then in GA4 → Admin → Custom definitions, register the parameters as custom dimensions.</li>
+                  </ol>
+                </div>
+
+                <div>
+                  <h4 className="font-semibold text-foreground mb-2">Built-in funnel inspector (no GA needed)</h4>
+                  <p>
+                    Open the browser console on this page and run:
+                  </p>
+                  <pre className="mt-2 p-3 rounded bg-muted text-foreground text-xs overflow-x-auto"><code>summarizeQuizFunnel()</code></pre>
+                  <p className="mt-2">
+                    This prints two tables: per-question drop-off rates and per-recommendation click-through rates,
+                    sourced from the local <code>de_quiz_events</code> mirror in <code>localStorage</code>.
+                  </p>
+                </div>
+              </div>
+            </details>
           </Section>
 
           {/* 15. FAQ */}
