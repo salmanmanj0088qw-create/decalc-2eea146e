@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import { BlockMath, InlineMath } from "@/components/ui/math-display";
-import { BookOpen, ArrowRight, CheckCircle2, AlertTriangle, Lightbulb, GraduationCap, Calculator, Download, Trash2 } from "lucide-react";
+import { BookOpen, ArrowRight, CheckCircle2, AlertTriangle, Lightbulb, GraduationCap, Calculator, Download, Trash2, Sparkles, Rabbit, Coins, ScrollText, Code2, ListChecks } from "lucide-react";
 import DESolverQuiz from "@/components/calculator/DESolverQuiz";
 import { summarizeQuizFunnel, getStoredQuizEvents, clearStoredQuizEvents } from "@/lib/quizAnalytics";
 import { toast } from "@/hooks/use-toast";
