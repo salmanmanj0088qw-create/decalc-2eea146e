@@ -94,8 +94,15 @@ const guideJsonLd = {
   dateModified: MODIFIED,
   mainEntityOfPage: { "@type": "WebPage", "@id": URL },
   articleSection: "Mathematics",
-  wordCount: 5000,
+  wordCount: 7500,
   inLanguage: "en-US",
+  keywords: "differential equation, ODE, PDE, separable, linear ODE, integrating factor, Laplace transform, Runge-Kutta, characteristic equation, Bernoulli, Verhulst, logistic growth",
+  about: [
+    { "@type": "Thing", name: "Ordinary differential equation", sameAs: "https://en.wikipedia.org/wiki/Ordinary_differential_equation" },
+    { "@type": "Thing", name: "Partial differential equation", sameAs: "https://en.wikipedia.org/wiki/Partial_differential_equation" },
+    { "@type": "Thing", name: "Differential equation", sameAs: "https://en.wikipedia.org/wiki/Differential_equation" },
+  ],
+  speakable: { "@type": "SpeakableSpecification", cssSelector: ["#tldr", "#what-is"] },
 };
 
 const faqJsonLd = {
