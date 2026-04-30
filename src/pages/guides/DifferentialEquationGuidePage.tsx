@@ -164,8 +164,15 @@ const learningResourceJsonLd = {
   inLanguage: "en-US",
   audience: { "@type": "EducationalAudience", educationalRole: "student" },
 };
+
+const Section = ({ id, children }: { id: string; children: React.ReactNode }) => (
   <section id={id} className="scroll-mt-24 mb-12">
     {children}
+    <div className="mt-6 text-xs">
+      <a href="#toc" className="text-muted-foreground hover:text-primary inline-flex items-center gap-1">
+        ↑ Back to table of contents
+      </a>
+    </div>
   </section>
 );
 
