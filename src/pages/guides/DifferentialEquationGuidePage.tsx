@@ -338,7 +338,7 @@ const DifferentialEquationGuidePage = () => {
         </header>
 
         {/* Table of contents */}
-        <aside className="section-container mb-12">
+        <aside id="toc" className="section-container mb-12 scroll-mt-24">
           <div className="card-elevated p-6 bg-muted/10">
             <h2 className="text-lg font-display font-semibold mb-3 flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-primary" /> Table of Contents
