@@ -404,7 +404,72 @@ const DifferentialEquationGuidePage = () => {
             </p>
           </Section>
 
-          {/* 2. Why It Matters */}
+          {/* 2. Two everyday examples */}
+          <Section id="everyday">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">2. Two Everyday Examples (Rabbits &amp; Money)</h2>
+            <p className="mb-4">
+              Before we dive into theory, let's see why differential equations show up so often. The next two stories
+              look completely unrelated — until you write them down as equations.
+            </p>
+
+            <div className="grid md:grid-cols-2 gap-4 my-6">
+              <div className="card-elevated p-5 border-l-4 border-primary">
+                <h3 className="font-display font-semibold flex items-center gap-2 mb-2">
+                  <Rabbit className="h-4 w-4 text-primary" /> Rabbit population
+                </h3>
+                <p className="text-sm mb-3">
+                  More rabbits → more babies → even more rabbits. If the growth rate is{" "}
+                  <InlineMath>{`r`}</InlineMath> babies per rabbit per week, the population{" "}
+                  <InlineMath>{`N(t)`}</InlineMath> changes by:
+                </p>
+                <BlockMath>{`\\frac{dN}{dt} = rN`}</BlockMath>
+                <p className="text-sm text-muted-foreground">
+                  Translation: "the rate of change of the population equals the growth rate times the population".
+                </p>
+              </div>
+
+              <div className="card-elevated p-5 border-l-4 border-primary">
+                <h3 className="font-display font-semibold flex items-center gap-2 mb-2">
+                  <Coins className="h-4 w-4 text-primary" /> Continuously compounded interest
+                </h3>
+                <p className="text-sm mb-3">
+                  Money in a bank earning continuous interest grows in proportion to its current value{" "}
+                  <InlineMath>{`V`}</InlineMath> with rate <InlineMath>{`r`}</InlineMath>:
+                </p>
+                <BlockMath>{`\\frac{dV}{dt} = rV`}</BlockMath>
+                <p className="text-sm text-muted-foreground">
+                  Identical to the rabbit equation — only the letters changed. Mathematics reveals that two unrelated
+                  systems share the same DNA.
+                </p>
+              </div>
+            </div>
+
+            <p className="mb-4">
+              Both equations are <strong>separable</strong>. <Link to="/methods/separation-of-variables" className="text-primary hover:underline">Separating variables</Link> and integrating gives the famous exponential law:
+            </p>
+            <BlockMath>{`y(t) = y_0 \\, e^{rt}`}</BlockMath>
+            <p className="mb-4">
+              That single template — exponential growth or decay — also describes radioactive isotopes, drug
+              elimination, capacitor discharge, and bacteria in a petri dish. <strong>One equation. Dozens of
+              real-world systems.</strong> That economy of expression is exactly why differential equations are so
+              powerful.
+            </p>
+            <div className="card-elevated p-5 bg-primary/5 border border-primary/20">
+              <p className="text-sm">
+                <strong>Refinement — the Verhulst (logistic) equation.</strong> Real populations cannot grow forever
+                because food runs out. Adding a carrying capacity <InlineMath>{`K`}</InlineMath> gives:
+              </p>
+              <BlockMath>{`\\frac{dN}{dt} = rN\\!\\left(1 - \\frac{N}{K}\\right)`}</BlockMath>
+              <p className="text-sm text-muted-foreground">
+                See the full derivation and graph in our{" "}
+                <Link to="/tutorials/logistic-growth-equation" className="text-primary hover:underline">
+                  logistic growth equation tutorial
+                </Link>.
+              </p>
+            </div>
+          </Section>
+
+          {/* 3. Why It Matters */}
           <Section id="why-matters">
             <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">3. Why Differential Equations Matter</h2>
             <p className="mb-4">
