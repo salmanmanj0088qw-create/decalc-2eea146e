@@ -966,7 +966,79 @@ const DifferentialEquationGuidePage = () => {
             </figure>
           </Section>
 
-          {/* 11. Applications */}
+          {/* 14. Special types */}
+          <Section id="special-types">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">14. Special Types: Stochastic, Delay &amp; DAEs</h2>
+            <p className="mb-4">
+              Beyond the standard ODE/PDE division, several specialized families show up in modern modeling. They use
+              the same vocabulary but require their own toolkits.
+            </p>
+            <div className="grid md:grid-cols-3 gap-4 my-4">
+              <div className="card-elevated p-4">
+                <h3 className="font-display font-semibold mb-2">Stochastic DEs (SDEs)</h3>
+                <p className="text-sm text-muted-foreground">
+                  Add random noise: <InlineMath>{`dX_t = \\mu\\,dt + \\sigma\\,dW_t`}</InlineMath>. The Black–Scholes
+                  option-pricing PDE is derived from one. Solved with Itô calculus and Euler–Maruyama numerics.
+                </p>
+              </div>
+              <div className="card-elevated p-4">
+                <h3 className="font-display font-semibold mb-2">Delay DEs (DDEs)</h3>
+                <p className="text-sm text-muted-foreground">
+                  The derivative depends on the function's <em>past</em>:{" "}
+                  <InlineMath>{`y'(t) = f(t, y(t), y(t - \\tau))`}</InlineMath>. Common in epidemiology (incubation
+                  period) and control systems with feedback delay.
+                </p>
+              </div>
+              <div className="card-elevated p-4">
+                <h3 className="font-display font-semibold mb-2">Differential-Algebraic (DAEs)</h3>
+                <p className="text-sm text-muted-foreground">
+                  Mix ODEs with algebraic constraints (no derivative). They model circuits, multi-body mechanics, and
+                  chemical-process flowsheets. Solved with implicit BDF or Radau methods.
+                </p>
+              </div>
+            </div>
+            <p>
+              Other specialized cousins: <strong>integro-differential equations</strong> (mix derivatives with
+              integrals — used in viscoelasticity), <strong>fractional differential equations</strong> (derivatives of
+              non-integer order — anomalous diffusion), and <strong>functional differential equations</strong>{" "}
+              generalizing DDEs to arbitrary functionals.
+            </p>
+          </Section>
+
+          {/* 15. Software comparison */}
+          <Section id="software">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">15. CAS Software Compared (Mathematica, SymPy, Maple…)</h2>
+            <p className="mb-4">
+              When you need a symbolic answer fast, every major Computer Algebra System has a single command for
+              differential equations. Here is the cheat sheet:
+            </p>
+            <div className="overflow-x-auto card-elevated">
+              <table className="w-full text-sm">
+                <thead className="bg-muted">
+                  <tr>
+                    <th className="text-left p-3 border-b border-border font-semibold">System</th>
+                    <th className="text-left p-3 border-b border-border font-semibold">Command</th>
+                    <th className="text-left p-3 border-b border-border font-semibold">Strength</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td className="p-3 border-b border-border font-medium">Mathematica</td><td className="p-3 border-b border-border"><code>DSolve[]</code></td><td className="p-3 border-b border-border text-muted-foreground">Best symbolic coverage; handles many PDEs.</td></tr>
+                  <tr><td className="p-3 border-b border-border font-medium">Maple</td><td className="p-3 border-b border-border"><code>dsolve</code></td><td className="p-3 border-b border-border text-muted-foreground">Strong on ODE classification &amp; integral transforms.</td></tr>
+                  <tr><td className="p-3 border-b border-border font-medium">SymPy (Python)</td><td className="p-3 border-b border-border"><code>sympy.solvers.ode.dsolve()</code></td><td className="p-3 border-b border-border text-muted-foreground">Free, open source, scriptable.</td></tr>
+                  <tr><td className="p-3 border-b border-border font-medium">Maxima</td><td className="p-3 border-b border-border"><code>ode2(eq, y, x)</code></td><td className="p-3 border-b border-border text-muted-foreground">Free GPL CAS rooted in DOE Macsyma.</td></tr>
+                  <tr><td className="p-3 border-b border-border font-medium">SageMath</td><td className="p-3 border-b border-border"><code>desolve()</code></td><td className="p-3 border-b border-border text-muted-foreground">Wraps Maxima/SymPy under one Python API.</td></tr>
+                  <tr><td className="p-3 border-b border-border font-medium">MATLAB</td><td className="p-3 border-b border-border"><code>dsolve</code> / <code>ode45</code></td><td className="p-3 border-b border-border text-muted-foreground">Industry standard for engineering numerics.</td></tr>
+                  <tr><td className="p-3 font-medium text-primary">DiffCalculator.com</td><td className="p-3"><Link to="/" className="text-primary hover:underline">Web calculator</Link></td><td className="p-3 text-muted-foreground">Free, browser-based, step-by-step output, no install.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Our in-browser engine combines a CAS-first symbolic core (mathjs + Algebrite) with adaptive RK45 and
+              BDF2 numerical fallbacks — the same hybrid strategy these professional systems use under the hood.
+            </p>
+          </Section>
+
+          {/* 16. Applications */}
           <Section id="applications">
             <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">16. Real-World Applications</h2>
 
