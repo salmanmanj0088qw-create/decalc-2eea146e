@@ -948,7 +948,7 @@ const DifferentialEquationGuidePage = () => {
           {/* 14. Interactive Self-Check Quiz */}
           <Section id="quiz">
             <h2 className="text-2xl sm:text-3xl font-display font-bold mb-2">
-              14. Interactive Quiz — Which Solver Do You Need?
+              20. Interactive Quiz — Which Solver Do You Need?
             </h2>
             <p className="text-muted-foreground mb-5 max-w-2xl">
               Not sure whether your equation is separable, linear, exact, or needs the Laplace transform?
@@ -1092,7 +1092,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 16. Explore the Full Library — hub & key page outbound links */}
           <Section id="explore">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-3">16. Explore the Full Library</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-3">22. Explore the Full Library</h2>
             <p className="text-muted-foreground mb-6 max-w-3xl">
               This master guide is the hub of a much larger learning network. Below are the main category
               pages, the homepage calculator, and the most-used solvers, calculators, and tutorials on the
