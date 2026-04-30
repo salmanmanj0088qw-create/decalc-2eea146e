@@ -546,7 +546,7 @@ const DifferentialEquationGuidePage = () => {
               </figcaption>
             </figure>
 
-            <h3 className="text-xl font-display font-semibold mt-6 mb-2">4.1 ODE vs PDE</h3>
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">5.1 ODE vs PDE</h3>
             <p className="mb-4">
               An <strong>ordinary differential equation (ODE)</strong> involves derivatives with respect to a single
               independent variable — usually time or one space coordinate. A <strong>partial differential equation
@@ -554,7 +554,7 @@ const DifferentialEquationGuidePage = () => {
             </p>
             <BlockMath>{`\\text{ODE: } \\frac{dy}{dt} + 2y = e^{-t} \\quad\\quad \\text{PDE: } \\frac{\\partial u}{\\partial t} = k\\frac{\\partial^2 u}{\\partial x^2}`}</BlockMath>
 
-            <h3 className="text-xl font-display font-semibold mt-6 mb-2">4.2 Order</h3>
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">5.2 Order</h3>
             <p className="mb-4">
               The <strong>order</strong> of a differential equation is the order of the highest derivative that
               appears. <InlineMath>{`y' + y = 0`}</InlineMath> is first-order;{" "}
@@ -563,7 +563,23 @@ const DifferentialEquationGuidePage = () => {
               acceleration (the second derivative of position).
             </p>
 
-            <h3 className="text-xl font-display font-semibold mt-6 mb-2">4.3 Linear vs Nonlinear</h3>
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">5.3 Degree (don't confuse with order!)</h3>
+            <p className="mb-4">
+              The <strong>degree</strong> of a differential equation is the exponent of its highest-order derivative,
+              <em> after</em> the equation has been rationalized (cleared of radicals and fractions involving
+              derivatives). Order tells you <em>which</em> derivative is highest; degree tells you{" "}
+              <em>to what power</em> it is raised.
+            </p>
+            <BlockMath>{`\\left(\\frac{dy}{dx}\\right)^2 + y = 5x^2 \\quad\\Rightarrow\\quad \\text{First Order, Second Degree}`}</BlockMath>
+            <BlockMath>{`\\frac{d^3y}{dx^3} + \\left(\\frac{dy}{dx}\\right)^2 + y = 5x^2 \\quad\\Rightarrow\\quad \\text{Third Order, First Degree}`}</BlockMath>
+            <p className="mb-4">
+              In the second example the <InlineMath>{`(y')^2`}</InlineMath> does not affect the degree because it is
+              not the <em>highest</em> derivative. A textbook will normally describe an equation as{" "}
+              <em>"nth-order, mth-degree, ordinary/partial, linear/nonlinear"</em> — that one sentence usually picks
+              the solving method for you.
+            </p>
+
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">5.4 Linear vs Nonlinear</h3>
             <p className="mb-4">
               A differential equation is <strong>linear</strong> if the unknown function and its derivatives appear
               only to the first power and never multiplied together. The general nth-order linear ODE looks like:
@@ -578,14 +594,87 @@ const DifferentialEquationGuidePage = () => {
               chaos, solitons, and finite-time blowup.
             </p>
 
-            <h3 className="text-xl font-display font-semibold mt-6 mb-2">4.4 Homogeneous vs Nonhomogeneous</h3>
-            <p>
+            <h3 className="text-xl font-display font-semibold mt-6 mb-2">5.5 Homogeneous vs Nonhomogeneous</h3>
+            <p className="mb-4">
               A linear equation is <strong>homogeneous</strong> when the right-hand side <InlineMath>{`g(x)`}</InlineMath>{" "}
               is zero, and <strong>nonhomogeneous</strong> otherwise. The general solution of a nonhomogeneous linear
               equation has the structure <InlineMath>{`y = y_c + y_p`}</InlineMath>, where{" "}
               <InlineMath>{`y_c`}</InlineMath> is the complementary (homogeneous) solution and{" "}
               <InlineMath>{`y_p`}</InlineMath> is any particular solution. This decomposition is the backbone of nearly
               every closed-form solving technique you will learn.
+            </p>
+
+            <div className="card-elevated p-4 mt-6 bg-amber-500/5 border border-amber-500/20">
+              <p className="text-sm">
+                <AlertTriangle className="inline h-4 w-4 text-amber-500 mr-1" />
+                <strong>Don't confuse with a difference equation.</strong> A <em>differential</em> equation involves
+                derivatives (continuous change). A <em>difference</em> equation, like{" "}
+                <InlineMath>{`a_{n+1} = 2a_n + 1`}</InlineMath>, relates terms of a discrete sequence. They are
+                cousins, not the same animal.
+              </p>
+            </div>
+          </Section>
+
+          {/* 6. Solutions: types */}
+          <Section id="solutions">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">6. Solutions: General, Particular, Implicit, Singular</h2>
+            <p className="mb-4">
+              The word "solution" hides several distinct ideas. Knowing the difference saves a lot of confusion.
+            </p>
+            <ul className="list-disc pl-6 space-y-2 mb-4">
+              <li>
+                <strong>General solution</strong> — contains arbitrary constants (one per order). For{" "}
+                <InlineMath>{`y' = 2x`}</InlineMath> the general solution is{" "}
+                <InlineMath>{`y = x^2 + C`}</InlineMath>: an entire family of parabolas.
+              </li>
+              <li>
+                <strong>Particular solution</strong> — obtained by applying initial or boundary conditions to fix the
+                constants. With <InlineMath>{`y(0) = 3`}</InlineMath> we get the unique curve{" "}
+                <InlineMath>{`y = x^2 + 3`}</InlineMath>.
+              </li>
+              <li>
+                <strong>Explicit vs implicit</strong> — an explicit solution gives <InlineMath>{`y`}</InlineMath> as a
+                clean function of <InlineMath>{`x`}</InlineMath>. An implicit one ties them together via a relation
+                like <InlineMath>{`F(x,y) = C`}</InlineMath> — typical for exact equations.
+              </li>
+              <li>
+                <strong>Singular solution</strong> — an extra solution that cannot be obtained from the general one by
+                any choice of constant. Clairaut's equation famously produces these as envelopes of the family.
+              </li>
+              <li>
+                <strong>Trivial solution</strong> — usually <InlineMath>{`y \\equiv 0`}</InlineMath>. Every linear
+                homogeneous equation has it; the interesting question is whether non-trivial ones exist.
+              </li>
+            </ul>
+          </Section>
+
+          {/* 7. Existence & uniqueness */}
+          <Section id="existence">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">7. Existence, Uniqueness &amp; Well-Posedness</h2>
+            <p className="mb-4">
+              Before solving, it is worth asking: <em>does a solution even exist? is it unique?</em> The classical
+              answer is the <strong>Picard–Lindelöf theorem</strong>:
+            </p>
+            <div className="card-elevated p-5 my-4 bg-primary/5 border border-primary/20">
+              <p className="text-sm">
+                <strong>Theorem (Picard–Lindelöf, 1890).</strong> If{" "}
+                <InlineMath>{`f(x,y)`}</InlineMath> and its partial derivative{" "}
+                <InlineMath>{`\\partial f/\\partial y`}</InlineMath> are continuous in a rectangle around{" "}
+                <InlineMath>{`(x_0, y_0)`}</InlineMath>, then the initial value problem{" "}
+                <InlineMath>{`y' = f(x,y),\\ y(x_0) = y_0`}</InlineMath> has a <strong>unique</strong> solution on
+                some open interval containing <InlineMath>{`x_0`}</InlineMath>.
+              </p>
+            </div>
+            <p className="mb-4">
+              For boundary value problems and PDEs the relevant notion is <strong>well-posedness</strong> in the sense
+              of <em>Hadamard</em>: a problem is well-posed when (1) a solution exists, (2) it is unique, and (3) it
+              depends continuously on the data. The Laplace equation with Dirichlet boundary conditions is well-posed;
+              the same equation with Cauchy data is famously <em>ill-posed</em> — small changes in the data can blow
+              up the solution.
+            </p>
+            <p>
+              In practice, well-posedness is what lets us trust a numerical solver. If the underlying problem is
+              ill-posed, no algorithm — symbolic or numerical — can rescue it without regularization.
             </p>
           </Section>
 
