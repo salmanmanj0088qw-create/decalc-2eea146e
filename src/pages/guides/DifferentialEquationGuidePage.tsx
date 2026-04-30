@@ -281,6 +281,9 @@ const DifferentialEquationGuidePage = () => {
         <script type="application/ld+json">{JSON.stringify(guideJsonLd)}</script>
         <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
         <script type="application/ld+json">{JSON.stringify(breadcrumbJsonLd)}</script>
+        <script type="application/ld+json">{JSON.stringify(howToJsonLd)}</script>
+        <script type="application/ld+json">{JSON.stringify(mathSolverJsonLd)}</script>
+        <script type="application/ld+json">{JSON.stringify(learningResourceJsonLd)}</script>
       </Helmet>
 
       <SiteHeader />
