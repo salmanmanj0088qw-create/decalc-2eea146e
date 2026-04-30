@@ -1122,7 +1122,49 @@ const DifferentialEquationGuidePage = () => {
             </div>
           </Section>
 
-          {/* 13. Tools */}
+          {/* 18. Glossary */}
+          <Section id="glossary">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">18. Glossary of Key Terms</h2>
+            <p className="mb-4 text-muted-foreground">
+              Quick definitions for every term that appears in this guide. Bookmark this section as your cheat sheet.
+            </p>
+            <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+              {[
+                ["ODE", "Ordinary Differential Equation — one independent variable."],
+                ["PDE", "Partial Differential Equation — two or more independent variables."],
+                ["Order", "The order of the highest derivative in the equation."],
+                ["Degree", "Power of the highest-order derivative once rationalized."],
+                ["Linear", "Unknown function and its derivatives appear only to the first power, never multiplied."],
+                ["Homogeneous", "The right-hand side equals zero (linear case)."],
+                ["IVP", "Initial Value Problem — conditions given at one point."],
+                ["BVP", "Boundary Value Problem — conditions given at two or more points."],
+                ["General solution", "Family of solutions containing arbitrary constants."],
+                ["Particular solution", "A specific member selected by initial/boundary data."],
+                ["Integrating factor", "Function μ(x) that turns a linear ODE into an exact derivative."],
+                ["Characteristic equation", "Algebraic equation obtained by substituting y = e^{rx} into a constant-coefficient linear ODE."],
+                ["Wronskian", "Determinant used to test linear independence of solutions."],
+                ["Slope field", "Visualization of dy/dx = f(x,y) showing the direction the solution travels at each point."],
+                ["Phase portrait", "Plot of trajectories in the state plane for an autonomous system."],
+                ["Stiff equation", "Equation whose solution components evolve on widely different time scales."],
+                ["Laplace transform", "Integral transform converting linear ODEs into algebraic equations in s."],
+                ["Fourier series", "Representation of a periodic function as a sum of sines and cosines."],
+                ["Picard–Lindelöf", "Theorem guaranteeing existence and uniqueness of solutions to IVPs under mild smoothness."],
+                ["Well-posed problem", "Hadamard's three conditions: existence, uniqueness, and continuous dependence on data."],
+                ["Autonomous", "Equation whose right-hand side does not depend explicitly on the independent variable."],
+                ["Equilibrium", "A constant solution where dy/dt = 0."],
+              ].map(([term, def]) => (
+                <div key={term} className="border-l-2 border-primary/30 pl-3">
+                  <dt className="font-display font-semibold text-foreground">{term}</dt>
+                  <dd className="text-muted-foreground">{def}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Looking for more? See the full <Link to="/glossary" className="text-primary hover:underline">site glossary</Link> for hundreds of math terms.
+            </p>
+          </Section>
+
+          {/* 19. Tools */}
           <Section id="tools">
             <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">19. Tools, Calculators &amp; Next Steps</h2>
             <p className="mb-4">
