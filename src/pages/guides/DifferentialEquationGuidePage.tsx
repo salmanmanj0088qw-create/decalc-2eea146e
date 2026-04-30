@@ -14,25 +14,32 @@ import slopeFieldImage from "@/assets/differential-equation-slope-field-solution
 
 const URL = "https://www.diffcalculator.com/guides/differential-equation";
 const PUBLISHED = "2026-04-28";
-const MODIFIED = "2026-04-28";
+const MODIFIED = "2026-04-30";
 
 const TOC = [
+  { id: "tldr", label: "TL;DR — Key Takeaways" },
   { id: "what-is", label: "1. What Is a Differential Equation?" },
-  { id: "why-matters", label: "2. Why Differential Equations Matter" },
-  { id: "history", label: "3. A Brief History" },
-  { id: "classification", label: "4. Classification of Differential Equations" },
-  { id: "first-order", label: "5. First-Order ODEs and How to Solve Them" },
-  { id: "second-order", label: "6. Second-Order Linear ODEs" },
-  { id: "higher-order", label: "7. Higher-Order and Systems of ODEs" },
-  { id: "pde", label: "8. Partial Differential Equations (PDEs)" },
-  { id: "transforms", label: "9. Laplace, Fourier and Series Methods" },
-  { id: "numerical", label: "10. Numerical Methods" },
-  { id: "applications", label: "11. Real-World Applications" },
-  { id: "mistakes", label: "12. Common Mistakes & Pro Tips" },
-  { id: "tools", label: "13. Tools, Calculators & Next Steps" },
-  { id: "quiz", label: "14. Interactive Quiz: Which Solver Do I Need?" },
-  { id: "faq", label: "15. Frequently Asked Questions" },
-  { id: "explore", label: "16. Explore the Full Library" },
+  { id: "everyday", label: "2. Two Everyday Examples (Rabbits & Money)" },
+  { id: "why-matters", label: "3. Why Differential Equations Matter" },
+  { id: "history", label: "4. A Brief History" },
+  { id: "classification", label: "5. Classification (ODE/PDE, Order, Degree, Linearity)" },
+  { id: "solutions", label: "6. Solutions: General, Particular, Implicit, Singular" },
+  { id: "existence", label: "7. Existence, Uniqueness & Well-Posedness" },
+  { id: "first-order", label: "8. First-Order ODEs and How to Solve Them" },
+  { id: "second-order", label: "9. Second-Order Linear ODEs" },
+  { id: "higher-order", label: "10. Higher-Order and Systems of ODEs" },
+  { id: "pde", label: "11. Partial Differential Equations (PDEs)" },
+  { id: "transforms", label: "12. Laplace, Fourier and Series Methods" },
+  { id: "numerical", label: "13. Numerical Methods" },
+  { id: "special-types", label: "14. Special Types: Stochastic, Delay & DAEs" },
+  { id: "software", label: "15. CAS Software Compared (Mathematica, SymPy, Maple…)" },
+  { id: "applications", label: "16. Real-World Applications" },
+  { id: "mistakes", label: "17. Common Mistakes & Pro Tips" },
+  { id: "glossary", label: "18. Glossary of Key Terms" },
+  { id: "tools", label: "19. Tools, Calculators & Next Steps" },
+  { id: "quiz", label: "20. Interactive Quiz: Which Solver Do I Need?" },
+  { id: "faq", label: "21. Frequently Asked Questions" },
+  { id: "explore", label: "22. Explore the Full Library" },
 ];
 
 const FAQS = [
