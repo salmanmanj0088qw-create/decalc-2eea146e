@@ -406,7 +406,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 2. Why It Matters */}
           <Section id="why-matters">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">2. Why Differential Equations Matter</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">3. Why Differential Equations Matter</h2>
             <p className="mb-4">
               Algebra describes static relationships. Calculus describes instantaneous change. Differential equations
               tie the two together: they take the local rule of change calculus gives you and reconstruct the global
@@ -432,7 +432,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 3. History */}
           <Section id="history">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">3. A Brief History</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">4. A Brief History</h2>
             <p className="mb-4">
               The story of differential equations begins in the 1670s with <strong>Isaac Newton</strong> and{" "}
               <strong>Gottfried Wilhelm Leibniz</strong>, who independently invented calculus and immediately used it
@@ -461,7 +461,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 4. Classification */}
           <Section id="classification">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">4. Classification of Differential Equations</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">5. Classification of Differential Equations</h2>
             <p className="mb-4">
               Before solving a differential equation, you must classify it. Classification tells you which method will
               work and which will fail. There are four classification axes that matter most.
@@ -526,7 +526,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 5. First-Order ODEs */}
           <Section id="first-order">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">5. First-Order ODEs and How to Solve Them</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">8. First-Order ODEs and How to Solve Them</h2>
             <p className="mb-4">
               First-order ODEs have the general form <InlineMath>{`\\frac{dy}{dx} = f(x, y)`}</InlineMath>. They form
               the natural starting point because every higher-order equation can be re-expressed as a system of
@@ -622,7 +622,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 6. Second-order */}
           <Section id="second-order">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">6. Second-Order Linear ODEs</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">9. Second-Order Linear ODEs</h2>
             <p className="mb-4">
               Second-order linear ODEs are the workhorses of physics — every oscillator, every RLC circuit, every
               vibrating beam ultimately reduces to one. The general form is:
@@ -694,7 +694,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 7. Higher Order & Systems */}
           <Section id="higher-order">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">7. Higher-Order and Systems of ODEs</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">10. Higher-Order and Systems of ODEs</h2>
             <p className="mb-4">
               An nth-order linear ODE with constant coefficients is solved exactly the same way as the second-order
               case: write the characteristic polynomial, find its n roots, and assemble the general solution from
@@ -719,7 +719,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 8. PDEs */}
           <Section id="pde">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">8. Partial Differential Equations (PDEs)</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">11. Partial Differential Equations (PDEs)</h2>
             <p className="mb-4">
               Partial differential equations describe quantities that vary in both space and time. The three classical
               "canonical" PDEs cover an enormous range of physics:
@@ -743,7 +743,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 9. Transforms */}
           <Section id="transforms">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">9. Laplace, Fourier and Series Methods</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">12. Laplace, Fourier and Series Methods</h2>
             <p className="mb-4">
               When direct integration fails, transform the problem into a setting where it becomes algebraic.
             </p>
@@ -773,7 +773,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 10. Numerical */}
           <Section id="numerical">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">10. Numerical Methods</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">13. Numerical Methods</h2>
             <p className="mb-4">
               The brutal truth of differential equations is that <em>most</em> have no closed-form solution. Numerical
               methods turn the equation into a sequence of small algebraic steps a computer can crunch.
@@ -814,7 +814,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 11. Applications */}
           <Section id="applications">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">11. Real-World Applications</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">16. Real-World Applications</h2>
 
             <figure className="my-6 rounded-xl overflow-hidden border border-border">
               <img
@@ -863,7 +863,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 12. Mistakes & Tips */}
           <Section id="mistakes">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">12. Common Mistakes &amp; Pro Tips</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">17. Common Mistakes &amp; Pro Tips</h2>
 
             <div className="grid md:grid-cols-2 gap-6">
               <div className="card-elevated p-5 border-l-4 border-destructive">
@@ -898,7 +898,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 13. Tools */}
           <Section id="tools">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">13. Tools, Calculators &amp; Next Steps</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">19. Tools, Calculators &amp; Next Steps</h2>
             <p className="mb-4">
               Reading is one thing — solving is another. Use these free, step-by-step tools to put what you've learned
               into practice immediately:
@@ -1076,7 +1076,7 @@ const DifferentialEquationGuidePage = () => {
 
           {/* 15. FAQ */}
           <Section id="faq">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">15. Frequently Asked Questions</h2>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">21. Frequently Asked Questions</h2>
             <div className="space-y-4">
               {FAQS.map((f) => (
                 <div key={f.q} className="card-elevated p-5">
