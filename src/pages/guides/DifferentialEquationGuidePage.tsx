@@ -505,6 +505,15 @@ const DifferentialEquationGuidePage = () => {
               modern language, an extended treatise on solving ODEs.
             </p>
             <p className="mb-4">
+              In Chapter 2 of his 1671 <em>Method of Fluxions</em>, Newton classified the very first equations he
+              tackled into <strong>three families</strong> that we still recognize today:{" "}
+              <InlineMath>{`dy/dx = f(x)`}</InlineMath> (pure integration),{" "}
+              <InlineMath>{`dy/dx = f(x,y)`}</InlineMath> (general first-order ODE), and the partial form{" "}
+              <InlineMath>{`x_1\\,\\partial y/\\partial x_1 + x_2\\,\\partial y/\\partial x_2 = y`}</InlineMath>{" "}
+              (the seed of PDEs). <strong>Jacob Bernoulli</strong> introduced his namesake equation in 1695, which
+              Leibniz solved by linearization the following year.
+            </p>
+            <p className="mb-4">
               In the 18th century, the <strong>Bernoulli family</strong>, <strong>Leonhard Euler</strong>, and{" "}
               <strong>Joseph-Louis Lagrange</strong> systematized the subject — Euler alone introduced the
               integrating-factor method, the substitution that solves the equation now bearing Bernoulli's name, and
