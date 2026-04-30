@@ -126,7 +126,44 @@ const breadcrumbJsonLd = {
   ],
 };
 
-const Section = ({ id, children }: { id: string; children: React.ReactNode }) => (
+const howToJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "@id": `${URL}#howto`,
+  name: "How to Solve a Differential Equation Step by Step",
+  description: "A repeatable 5-step procedure to classify and solve any first- or second-order differential equation.",
+  totalTime: "PT15M",
+  step: [
+    { "@type": "HowToStep", position: 1, name: "Classify the equation", text: "Identify whether it is an ODE or PDE, determine the order (highest derivative), the degree, whether it is linear or nonlinear, and homogeneous or nonhomogeneous." },
+    { "@type": "HowToStep", position: 2, name: "Pick the matching method", text: "Use the ladder: separable → exact → integrating factor → Bernoulli → numerical for first-order; characteristic equation for second-order linear with constant coefficients; Laplace transform for piecewise forcing." },
+    { "@type": "HowToStep", position: 3, name: "Find the general solution", text: "Apply the chosen method to obtain a family of solutions containing arbitrary constants — one constant per order of the equation." },
+    { "@type": "HowToStep", position: 4, name: "Apply initial or boundary conditions", text: "Substitute the given conditions to solve for the constants and obtain the particular solution." },
+    { "@type": "HowToStep", position: 5, name: "Verify by substitution", text: "Differentiate the candidate solution and plug it back into the original equation to confirm both sides agree." },
+  ],
+};
+
+const mathSolverJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "MathSolver",
+  "@id": "https://www.diffcalculator.com/#mathsolver",
+  name: "Differential Equation Calculator",
+  url: "https://www.diffcalculator.com/",
+  usageInfo: "Free step-by-step solver for ODEs, PDEs, IVPs and systems of differential equations.",
+  mathExpression: ["dy/dx = ky", "y'' + 2y' + y = 0", "u_t = k u_xx"],
+};
+
+const learningResourceJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "@id": `${URL}#learningresource`,
+  name: "Differential Equations Master Guide",
+  url: URL,
+  educationalLevel: "Undergraduate",
+  learningResourceType: "Guide",
+  teaches: ["Classification of differential equations", "Separation of variables", "Integrating factor", "Characteristic equation", "Laplace transform", "Numerical methods for ODEs"],
+  inLanguage: "en-US",
+  audience: { "@type": "EducationalAudience", educationalRole: "student" },
+};
   <section id={id} className="scroll-mt-24 mb-12">
     {children}
   </section>
