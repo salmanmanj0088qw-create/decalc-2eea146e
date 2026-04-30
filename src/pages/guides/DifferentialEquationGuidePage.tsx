@@ -354,6 +354,24 @@ const DifferentialEquationGuidePage = () => {
         </aside>
 
         <article className="section-container prose-content max-w-4xl">
+          {/* TL;DR / Key takeaways */}
+          <Section id="tldr">
+            <div className="card-elevated p-6 border-l-4 border-primary bg-primary/5">
+              <h2 className="text-xl font-display font-bold mb-3 flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-primary" /> TL;DR — Key Takeaways
+              </h2>
+              <ul className="list-disc pl-5 space-y-2 text-sm">
+                <li>A <strong>differential equation</strong> relates an unknown function to its derivatives. Solving it means finding the function (or family of functions) — not a number.</li>
+                <li><strong>Classify first, solve second.</strong> Identify ODE vs PDE, the order, the degree, linear vs nonlinear, and homogeneous vs nonhomogeneous — that decides the method.</li>
+                <li><strong>First-order ladder:</strong> separable → exact → integrating factor → Bernoulli → numerical (Runge-Kutta).</li>
+                <li><strong>Second-order linear (constant coefficients):</strong> use the characteristic equation. Three discriminant cases give exponentials, polynomial-times-exponential, or damped oscillations.</li>
+                <li><strong>PDEs</strong> (heat, wave, Laplace) are usually attacked by <em>separation of variables</em> + Fourier series.</li>
+                <li>Most real-world DEs have <strong>no closed form</strong> — adaptive Runge-Kutta-45 is the universal numerical workhorse.</li>
+                <li>Skip ahead: jump straight to the <a href="#quiz" className="text-primary hover:underline font-semibold">interactive solver-picker quiz</a> or open the <Link to="/" className="text-primary hover:underline font-semibold">free step-by-step calculator</Link>.</li>
+              </ul>
+            </div>
+          </Section>
+
           {/* 1. What Is a Differential Equation */}
           <Section id="what-is">
             <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">1. What Is a Differential Equation?</h2>
