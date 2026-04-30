@@ -454,16 +454,118 @@ const DifferentialEquationGuidePage = () => {
               real-world systems.</strong> That economy of expression is exactly why differential equations are so
               powerful.
             </p>
-            <div className="card-elevated p-5 bg-primary/5 border border-primary/20">
-              <p className="text-sm">
-                <strong>Refinement — the Verhulst (logistic) equation.</strong> Real populations cannot grow forever
-                because food runs out. Adding a carrying capacity <InlineMath>{`K`}</InlineMath> gives:
+            <div className="card-elevated p-6 bg-primary/5 border border-primary/20 mt-6">
+              <h3 className="font-display font-semibold text-xl mb-2 flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-primary" />
+                Worked example — the Verhulst (logistic) equation
+              </h3>
+              <p className="text-sm mb-4">
+                Real populations cannot grow forever because food, space, and resources run out. In 1838 the Belgian
+                mathematician <strong>Pierre-François Verhulst</strong> refined the exponential model by multiplying it
+                by a "braking" factor that switches off growth as the population approaches a carrying capacity{" "}
+                <InlineMath>{`K`}</InlineMath>. The result is the <strong>logistic differential equation</strong>:
               </p>
               <BlockMath>{`\\frac{dN}{dt} = rN\\!\\left(1 - \\frac{N}{K}\\right)`}</BlockMath>
-              <p className="text-sm text-muted-foreground">
-                See the full derivation and graph in our{" "}
+
+              <h4 className="font-semibold mt-5 mb-2">What each parameter means</h4>
+              <ul className="text-sm space-y-2 mb-4">
+                <li>
+                  <InlineMath>{`N(t)`}</InlineMath> — the population (or quantity) at time{" "}
+                  <InlineMath>{`t`}</InlineMath>. The unknown function we want to find.
+                </li>
+                <li>
+                  <InlineMath>{`t`}</InlineMath> — time, the independent variable (seconds, days, years…).
+                </li>
+                <li>
+                  <InlineMath>{`r`}</InlineMath> — the <strong>intrinsic growth rate</strong> (units of 1/time). It
+                  controls how fast the population grows when it is far below the carrying capacity. Large{" "}
+                  <InlineMath>{`r`}</InlineMath> = explosive early growth.
+                </li>
+                <li>
+                  <InlineMath>{`K`}</InlineMath> — the <strong>carrying capacity</strong>, the maximum sustainable
+                  population the environment can support. As <InlineMath>{`N \\to K`}</InlineMath> the bracket{" "}
+                  <InlineMath>{`(1 - N/K) \\to 0`}</InlineMath> and growth stops.
+                </li>
+                <li>
+                  <InlineMath>{`N_0 = N(0)`}</InlineMath> — the <strong>initial population</strong>, the value we plug
+                  in to fix the integration constant.
+                </li>
+              </ul>
+
+              <h4 className="font-semibold mt-5 mb-2">Step-by-step solution</h4>
+              <ol className="text-sm space-y-3 list-decimal pl-5 mb-4">
+                <li>
+                  <strong>Recognise the type.</strong> First-order, nonlinear, autonomous, and{" "}
+                  <Link to="/methods/separation-of-variables" className="text-primary hover:underline">separable</Link>.
+                </li>
+                <li>
+                  <strong>Separate the variables</strong> — move all <InlineMath>{`N`}</InlineMath> terms to one side:
+                  <BlockMath>{`\\frac{dN}{N\\!\\left(1 - \\dfrac{N}{K}\\right)} = r\\, dt`}</BlockMath>
+                </li>
+                <li>
+                  <strong>Partial fractions</strong> on the left:
+                  <BlockMath>{`\\frac{1}{N(1 - N/K)} = \\frac{1}{N} + \\frac{1}{K - N}`}</BlockMath>
+                </li>
+                <li>
+                  <strong>Integrate both sides</strong>:
+                  <BlockMath>{`\\int\\!\\left(\\frac{1}{N} + \\frac{1}{K - N}\\right) dN = \\int r\\, dt`}</BlockMath>
+                  <BlockMath>{`\\ln|N| - \\ln|K - N| = rt + C`}</BlockMath>
+                </li>
+                <li>
+                  <strong>Combine the logarithms</strong> and exponentiate:
+                  <BlockMath>{`\\ln\\!\\left|\\frac{N}{K - N}\\right| = rt + C \\;\\;\\Longrightarrow\\;\\; \\frac{N}{K - N} = A e^{rt}`}</BlockMath>
+                  where <InlineMath>{`A = e^{C}`}</InlineMath> is a new constant.
+                </li>
+                <li>
+                  <strong>Apply the initial condition</strong> <InlineMath>{`N(0) = N_0`}</InlineMath>:
+                  <BlockMath>{`A = \\frac{N_0}{K - N_0}`}</BlockMath>
+                </li>
+                <li>
+                  <strong>Solve algebraically for</strong> <InlineMath>{`N(t)`}</InlineMath>:
+                </li>
+              </ol>
+
+              <p className="text-sm mb-2"><strong>Final solution (logistic / sigmoid curve):</strong></p>
+              <BlockMath>{`N(t) = \\frac{K}{1 + \\left(\\dfrac{K - N_0}{N_0}\\right) e^{-rt}}`}</BlockMath>
+
+              <h4 className="font-semibold mt-5 mb-2">How to read the answer</h4>
+              <ul className="text-sm space-y-2 mb-4">
+                <li>
+                  <strong>Early times</strong> (<InlineMath>{`N \\ll K`}</InlineMath>): the bracket{" "}
+                  <InlineMath>{`(1 - N/K) \\approx 1`}</InlineMath>, so the equation collapses to{" "}
+                  <InlineMath>{`dN/dt \\approx rN`}</InlineMath> — pure exponential growth from the rabbit example
+                  above.
+                </li>
+                <li>
+                  <strong>Long times</strong> (<InlineMath>{`t \\to \\infty`}</InlineMath>): the exponential dies and{" "}
+                  <InlineMath>{`N(t) \\to K`}</InlineMath>. The population saturates at the carrying capacity.
+                </li>
+                <li>
+                  <strong>Inflection point</strong>: growth is fastest when{" "}
+                  <InlineMath>{`N = K/2`}</InlineMath>, producing the characteristic S-shape (sigmoid).
+                </li>
+              </ul>
+
+              <div className="rounded-md bg-background/60 border border-border p-4 text-sm">
+                <strong>Numerical check.</strong> With <InlineMath>{`r = 0.5`}</InlineMath>,{" "}
+                <InlineMath>{`K = 1000`}</InlineMath>, <InlineMath>{`N_0 = 10`}</InlineMath>:
+                <ul className="list-disc pl-5 mt-2 space-y-1">
+                  <li><InlineMath>{`N(0) = 10`}</InlineMath></li>
+                  <li><InlineMath>{`N(10) \\approx 599`}</InlineMath> (steepest growth near here)</li>
+                  <li><InlineMath>{`N(20) \\approx 988`}</InlineMath> (approaching <InlineMath>{`K`}</InlineMath>)</li>
+                  <li><InlineMath>{`N(\\infty) = 1000 = K`}</InlineMath></li>
+                </ul>
+              </div>
+
+              <p className="text-sm text-muted-foreground mt-4">
+                The same equation models tumour growth, the spread of rumours, technology adoption (Bass diffusion),
+                and the early phase of an epidemic. For an interactive plot and more practice problems see our{" "}
                 <Link to="/tutorials/logistic-growth-equation" className="text-primary hover:underline">
                   logistic growth equation tutorial
+                </Link>{" "}
+                or jump straight to the{" "}
+                <Link to="/solvers/first-order-ode-solver" className="text-primary hover:underline">
+                  first-order ODE solver
                 </Link>.
               </p>
             </div>
