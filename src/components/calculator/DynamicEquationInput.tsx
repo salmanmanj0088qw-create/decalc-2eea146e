@@ -13,6 +13,7 @@ import { exportAsLaTeX, exportAsText, exportAsPDF } from "@/lib/solutionExport";
 import { parseODEToSlopeFunction, parseToPhasePortrait } from "@/lib/odeSlopeParser";
 import { getCachedResult, setCachedResult } from "@/lib/solverCache";
 import { parseLatexToMath, containsLatex } from "@/lib/latexParser";
+import { triggerSolveAd } from "@/lib/adLoader";
 
 const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
 const AlternativeMethodsDisplay = lazy(() => import("@/components/calculator/AlternativeMethodsDisplay"));
