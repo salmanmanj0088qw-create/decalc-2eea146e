@@ -1,51 +1,117 @@
 /**
- * Behavior-driven Adsterra Social Bar loader.
+ * Production-grade behavior-based Adsterra Social Bar loader.
  *
- * Goals:
- *  - Never block first interaction (no load on initial page render)
- *  - Trigger on engagement: time delay, scroll depth, Solve click, exit/idle
- *  - Cap impressions per session (3-4 desktop, 2-3 mobile)
- *  - Enforce minimum gap between triggers
- *  - Async/non-blocking; protect Core Web Vitals
+ * Triggers (in order of priority):
+ *  1. Delayed engagement      — random 5–10s after init
+ *  2. Scroll 50%              — with 15s fallback if user never scrolls
+ *  3. Solve interaction       — fires on solve #1 and solve #3 only
+ *  4. Exit / idle             — desktop: mouseleave top edge; mobile: 35–45s inactivity
+ *
+ * Caps:
+ *  - Desktop: max 4 impressions / session, min gap 9s
+ *  - Mobile : max 3 impressions / session, min gap 12s
+ *
+ * Persistence:
+ *  - sessionStorage["adCount"] survives reloads within the session.
+ *
+ * Safety:
+ *  - Never injected on initial render (caller defers via setTimeout).
+ *  - Per-trigger fire-once flags + DOM-level dedupe by data-trigger + data-index.
+ *  - All DOM/storage ops wrapped in try/catch — ad failures never break the app.
  */
 
-const AD_SRC = "https://pl29301606.profitablecpmratenetwork.com/e1/9a/ec/e19aeccbec7ce5e8848f80d584821767.js";
-const MIN_GAP_MS = 9_000; // 8-10s minimum gap
-const FIRED_FLAGS = {
+const AD_SRC =
+  "https://pl29301606.profitablecpmratenetwork.com/e1/9a/ec/e19aeccbec7ce5e8848f80d584821767.js";
+
+const STORAGE_KEY = "adCount";
+
+type TriggerName = "delay" | "scroll" | "solve" | "exit";
+
+const FIRED_FLAGS: Record<TriggerName, boolean> = {
   delay: false,
   scroll: false,
   solve: false,
   exit: false,
 };
 
-let injectionCount = 0;
 let lastInjectionAt = 0;
+let solveCount = 0;
 let initialized = false;
 
+// ───────────────────────── helpers ─────────────────────────
+
+function isBrowser(): boolean {
+  return typeof window !== "undefined" && typeof document !== "undefined";
+}
+
 function isMobile(): boolean {
-  return typeof window !== "undefined" && window.innerWidth < 768;
+  return isBrowser() && window.innerWidth < 768;
 }
 
 function maxImpressions(): number {
   return isMobile() ? 3 : 4;
 }
 
-/** Reusable ad script loader. Async, idempotent per "trigger". */
-export function loadAdScript(trigger: keyof typeof FIRED_FLAGS): void {
-  if (typeof window === "undefined" || typeof document === "undefined") return;
+function minGapMs(): number {
+  return isMobile() ? 12_000 : 9_000;
+}
 
-  // Per-trigger fire-once flag
-  if (FIRED_FLAGS[trigger]) return;
+function getCount(): number {
+  if (!isBrowser()) return 0;
+  try {
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    const n = raw ? parseInt(raw, 10) : 0;
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+  } catch {
+    return 0;
+  }
+}
 
-  // Session caps
-  if (injectionCount >= maxImpressions()) return;
+function setCount(n: number): void {
+  try {
+    window.sessionStorage.setItem(STORAGE_KEY, String(n));
+  } catch {
+    /* storage may be blocked — ignore */
+  }
+}
 
-  // Minimum gap enforcement
+// ─────────────────────── core loader ───────────────────────
+
+/**
+ * Core ad-script loader. Behavior-driven, idempotent per trigger.
+ * Returns true if the script was injected on this call.
+ */
+export function loadAdScript(trigger: TriggerName): boolean {
+  if (!isBrowser()) return false;
+
+  // 1. Per-trigger fire-once flag
+  if (FIRED_FLAGS[trigger]) return false;
+
+  // 2. Session cap (persisted across reloads)
+  const count = getCount();
+  if (count >= maxImpressions()) return false;
+
+  // 3. Minimum gap between ads
   const now = Date.now();
-  if (now - lastInjectionAt < MIN_GAP_MS) return;
+  if (lastInjectionAt && now - lastInjectionAt < minGapMs()) return false;
 
+  // 4. DOM-level dedupe — never inject the same script twice
+  try {
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[data-ad-trigger="${trigger}"]`
+    );
+    if (existing) {
+      FIRED_FLAGS[trigger] = true;
+      return false;
+    }
+  } catch {
+    /* querySelector failure is non-fatal */
+  }
+
+  // ── commit ──
   FIRED_FLAGS[trigger] = true;
-  injectionCount += 1;
+  const nextIndex = count + 1;
+  setCount(nextIndex);
   lastInjectionAt = now;
 
   try {
@@ -53,47 +119,73 @@ export function loadAdScript(trigger: keyof typeof FIRED_FLAGS): void {
     s.src = AD_SRC;
     s.async = true;
     s.defer = true;
-    // Mark for debugging / dedupe inspection
     s.dataset.adTrigger = trigger;
-    s.dataset.adIndex = String(injectionCount);
+    s.dataset.adIndex = String(nextIndex);
     document.body.appendChild(s);
+    return true;
   } catch {
-    // Swallow — never let ad failures impact the app
+    // Roll back the count if injection itself blew up
+    setCount(count);
+    return false;
   }
 }
 
-/** Public: trigger the Solve interaction impression (highest priority). */
+// ─────────────────── public trigger helpers ───────────────────
+
+/**
+ * Solve interaction trigger. Fires on solve #1 and solve #3 only,
+ * matching the "highest priority but not spammy" requirement.
+ */
 export function triggerSolveAd(): void {
+  solveCount += 1;
+  if (solveCount !== 1 && solveCount !== 3) return;
+
+  // Reset the per-trigger flag so a 2nd qualifying solve can re-fire,
+  // while loadAdScript() still enforces the session cap + min gap.
+  FIRED_FLAGS.solve = false;
   loadAdScript("solve");
 }
 
-/** Initialize behavior listeners once per session. Safe to call multiple times. */
+// ───────────────── initialization (call once) ─────────────────
+
+let cleanupFns: Array<() => void> = [];
+
+/**
+ * Initialize behavior listeners. Safe to call multiple times.
+ * Call this from a deferred useEffect (e.g. setTimeout 1500ms) so
+ * it never competes with first paint / LCP.
+ */
 export function initAdTriggers(): void {
-  if (initialized || typeof window === "undefined") return;
+  if (initialized || !isBrowser()) return;
   initialized = true;
 
   const mobile = isMobile();
 
-  // ── Impression 1: Engagement delay (6-8s) ──────────────────────────
-  const delayMs = 6_000 + Math.floor(Math.random() * 2_000);
-  window.setTimeout(() => loadAdScript("delay"), delayMs);
+  // ── #1: Delayed engagement (5–10s) ─────────────────────────
+  const delayMs = 5_000 + Math.floor(Math.random() * 5_000);
+  const delayTimer = window.setTimeout(() => loadAdScript("delay"), delayMs);
+  cleanupFns.push(() => window.clearTimeout(delayTimer));
 
-  // ── Impression 2: Scroll 50% ───────────────────────────────────────
+  // ── #2: Scroll 50% with 15s fallback ───────────────────────
   const onScroll = () => {
     const doc = document.documentElement;
     const scrollable = doc.scrollHeight - window.innerHeight;
     if (scrollable <= 0) return;
-    const pct = window.scrollY / scrollable;
-    if (pct >= 0.5) {
+    if (window.scrollY / scrollable >= 0.5) {
       loadAdScript("scroll");
       window.removeEventListener("scroll", onScroll);
     }
   };
   window.addEventListener("scroll", onScroll, { passive: true });
+  cleanupFns.push(() => window.removeEventListener("scroll", onScroll));
 
-  // ── Impression 4: Exit intent (desktop) / inactivity (mobile) ──────
-  const exitDelayMs = 35_000 + Math.floor(Math.random() * 10_000); // 35-45s
-  let idleTimer = window.setTimeout(() => loadAdScript("exit"), exitDelayMs);
+  const scrollFallbackTimer = window.setTimeout(() => {
+    if (!FIRED_FLAGS.scroll) loadAdScript("scroll");
+  }, 15_000);
+  cleanupFns.push(() => window.clearTimeout(scrollFallbackTimer));
+
+  // ── #4: Exit intent (desktop) / inactivity (mobile) ───────
+  const exitDelayMs = 35_000 + Math.floor(Math.random() * 10_000); // 35–45s
 
   if (!mobile) {
     const onMouseLeave = (e: MouseEvent) => {
@@ -103,13 +195,39 @@ export function initAdTriggers(): void {
       }
     };
     document.addEventListener("mouseleave", onMouseLeave);
+    cleanupFns.push(() =>
+      document.removeEventListener("mouseleave", onMouseLeave)
+    );
+
+    // Desktop fallback idle timer too
+    const idleTimer = window.setTimeout(() => loadAdScript("exit"), exitDelayMs);
+    cleanupFns.push(() => window.clearTimeout(idleTimer));
   } else {
-    // Mobile inactivity reset on touch/scroll
+    let idleTimer = window.setTimeout(() => loadAdScript("exit"), exitDelayMs);
     const resetIdle = () => {
       window.clearTimeout(idleTimer);
+      if (FIRED_FLAGS.exit) return;
       idleTimer = window.setTimeout(() => loadAdScript("exit"), exitDelayMs);
     };
     window.addEventListener("touchstart", resetIdle, { passive: true });
     window.addEventListener("scroll", resetIdle, { passive: true });
+    cleanupFns.push(() => {
+      window.clearTimeout(idleTimer);
+      window.removeEventListener("touchstart", resetIdle);
+      window.removeEventListener("scroll", resetIdle);
+    });
   }
+}
+
+/** Optional teardown — useful for HMR / tests. */
+export function destroyAdTriggers(): void {
+  cleanupFns.forEach((fn) => {
+    try {
+      fn();
+    } catch {
+      /* noop */
+    }
+  });
+  cleanupFns = [];
+  initialized = false;
 }
