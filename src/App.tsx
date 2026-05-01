@@ -2,7 +2,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { initAdTriggers } from "./lib/adLoader";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import ScrollToTop from "./components/ui/ScrollToTop";
@@ -123,7 +124,14 @@ const staticPageRoutes = allTypes.flatMap((type) =>
   }))
 );
 
-const App = () => (
+const App = () => {
+  useEffect(() => {
+    // Defer ad trigger setup so it never competes with first paint / LCP
+    const id = window.setTimeout(() => initAdTriggers(), 1500);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  return (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -282,6 +290,7 @@ const App = () => (
       </TooltipProvider>
     </QueryClientProvider>
   </HelmetProvider>
-);
+  );
+};
 
 export default App;
