@@ -126,8 +126,9 @@ const staticPageRoutes = allTypes.flatMap((type) =>
 
 const App = () => {
   useEffect(() => {
-    // Defer ad trigger setup so it never competes with first paint / LCP
-    const id = window.setTimeout(() => initAdTriggers(), 1500);
+    // Init early so the entry ad can fire ~1–2s after landing,
+    // while still yielding to first paint via a small defer.
+    const id = window.setTimeout(() => initAdTriggers(), 300);
     return () => window.clearTimeout(id);
   }, []);
 
