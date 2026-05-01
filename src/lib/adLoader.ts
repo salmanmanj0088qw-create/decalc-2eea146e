@@ -25,9 +25,10 @@ const AD_SRC =
 
 const STORAGE_KEY = "adCount";
 
-type TriggerName = "delay" | "scroll" | "solve" | "exit";
+type TriggerName = "entry" | "delay" | "scroll" | "solve" | "exit";
 
 const FIRED_FLAGS: Record<TriggerName, boolean> = {
+  entry: false,
   delay: false,
   scroll: false,
   solve: false,
