@@ -335,7 +335,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") { setShowSuggestions(false); executeSolve(); }
+    if (e.key === "Enter") { setShowSuggestions(false); triggerSolveAd(); executeSolve(); }
     if (e.key === "Escape") setShowSuggestions(false);
   };
 
@@ -458,7 +458,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
           <Button
             variant="solve"
             size="xl"
-            onClick={() => executeSolve()}
+            onClick={() => { triggerSolveAd(); executeSolve(); }}
             disabled={!equation.trim() || isLoading}
             className="min-w-[120px] sm:min-w-[140px] h-12 sm:h-14 text-base"
           >
