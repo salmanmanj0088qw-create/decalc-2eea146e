@@ -25,9 +25,10 @@ const AD_SRC =
 
 const STORAGE_KEY = "adCount";
 
-type TriggerName = "delay" | "scroll" | "solve" | "exit";
+type TriggerName = "entry" | "delay" | "scroll" | "solve" | "exit";
 
 const FIRED_FLAGS: Record<TriggerName, boolean> = {
+  entry: false,
   delay: false,
   scroll: false,
   solve: false,
@@ -160,6 +161,17 @@ export function initAdTriggers(): void {
   initialized = true;
 
   const mobile = isMobile();
+
+  // ── #0: Entry impression (1–2s after landing, once per session) ──
+  // Guaranteed single early impression so every visitor sees the bar.
+  // Subsequent triggers still respect the session cap + min gap.
+  if (getCount() === 0) {
+    const entryMs = 1_000 + Math.floor(Math.random() * 1_000);
+    const entryTimer = window.setTimeout(() => loadAdScript("entry"), entryMs);
+    cleanupFns.push(() => window.clearTimeout(entryTimer));
+  } else {
+    FIRED_FLAGS.entry = true;
+  }
 
   // ── #1: Delayed engagement (5–10s) ─────────────────────────
   const delayMs = 5_000 + Math.floor(Math.random() * 5_000);
