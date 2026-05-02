@@ -278,12 +278,12 @@ const DifferentialEquationGuidePage = () => {
         <meta property="article:published_time" content={PUBLISHED} />
         <meta property="article:modified_time" content={MODIFIED} />
         <meta property="article:author" content="Salman Ali" />
-        <script type="application/ld+json">{JSON.stringify(guideJsonLd)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
-        <script type="application/ld+json">{JSON.stringify(breadcrumbJsonLd)}</script>
-        <script type="application/ld+json">{JSON.stringify(howToJsonLd)}</script>
-        <script type="application/ld+json">{JSON.stringify(mathSolverJsonLd)}</script>
-        <script type="application/ld+json">{JSON.stringify(learningResourceJsonLd)}</script>
+        <script key="ld-article" type="application/ld+json">{JSON.stringify(guideJsonLd)}</script>
+        <script key="ld-faq" type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
+        <script key="ld-breadcrumb" type="application/ld+json">{JSON.stringify(breadcrumbJsonLd)}</script>
+        <script key="ld-howto" type="application/ld+json">{JSON.stringify(howToJsonLd)}</script>
+        <script key="ld-mathsolver" type="application/ld+json">{JSON.stringify(mathSolverJsonLd)}</script>
+        <script key="ld-learning" type="application/ld+json">{JSON.stringify(learningResourceJsonLd)}</script>
       </Helmet>
 
       <SiteHeader />
