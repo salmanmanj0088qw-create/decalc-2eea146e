@@ -8,16 +8,13 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-
 import { HelmetProvider } from "react-helmet-async";
 import ScrollToTop from "./components/ui/ScrollToTop";
 import RouteLoader from "./components/ui/RouteLoader";
-import { getPagesByType } from "./data/pageConfigs";
 import type { PageType } from "./data/pageTypes";
 
 // Eager: homepage (LCP-critical) + 404 (small)
 import DifferentialEquationCalculator from "./pages/DifferentialEquationCalculator";
 import NotFound from "./pages/NotFound";
-import DifferentialEquationGuidePage from "./pages/guides/DifferentialEquationGuidePage";
 
-// Dynamic page renderer — eager because used by 600+ routes (single shared chunk)
-import DynamicPageRenderer from "./components/DynamicPageRenderer";
+const DynamicPageRenderer = lazy(() => import("./components/DynamicPageRenderer"));
 
 // ===== Hub pages — lazy =====
 const CalculatorsHubPage = lazy(() => import("./pages/hubs/CalculatorsHubPage"));
