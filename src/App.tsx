@@ -242,30 +242,15 @@ const App = () => {
               <Route path={`/solve/quadratic-polynomial`} element={<QuadraticPolynomialPage />} />
               <Route path={`/solve/second-degree-polynomial`} element={<SecondDegreePolynomialPage />} />
 
-              {/* All content pages — statically generated from configs */}
-              {staticPageRoutes.map((route) => (
-                <Route
-                  key={route.path}
-                  path={route.path}
-                  element={<DynamicPageRenderer type={route.type} slug={route.slug} />}
-                />
-              ))}
-
-              {/* Learn & application slug aliases (rendered as tutorials) */}
-              {getPagesByType("tutorial").map((page) => (
-                <Route
-                  key={`learn-${page.slug}`}
-                  path={`/learn/${page.slug}`}
-                  element={<DynamicPageRenderer type="tutorial" slug={page.slug} />}
-                />
-              ))}
-              {getPagesByType("tutorial").map((page) => (
-                <Route
-                  key={`app-${page.slug}`}
-                  path={`/applications/${page.slug}`}
-                  element={<DynamicPageRenderer type="tutorial" slug={page.slug} />}
-                />
-              ))}
+              {/* Dynamic content pages */}
+              <Route path="/calculators/:slug" element={<DynamicRoute type="calculator" />} />
+              <Route path="/solvers/:slug" element={<DynamicRoute type="solver" />} />
+              <Route path="/examples/:slug" element={<DynamicRoute type="example" />} />
+              <Route path="/tutorials/:slug" element={<DynamicRoute type="tutorial" />} />
+              <Route path="/methods/:slug" element={<DynamicRoute type="method" />} />
+              <Route path="/solve/:slug" element={<DynamicRoute type="solve" />} />
+              <Route path="/learn/:slug" element={<DynamicRoute type="tutorial" />} />
+              <Route path="/applications/:slug" element={<DynamicRoute type="tutorial" />} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
