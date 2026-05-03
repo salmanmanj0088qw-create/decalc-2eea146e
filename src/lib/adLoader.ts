@@ -38,6 +38,7 @@ const FIRED_FLAGS: Record<TriggerName, boolean> = {
 let lastInjectionAt = 0;
 let solveCount = 0;
 let initialized = false;
+let adNetworkUnavailable = false;
 
 // ───────────────────────── helpers ─────────────────────────
 
@@ -47,6 +48,26 @@ function isBrowser(): boolean {
 
 function isMobile(): boolean {
   return isBrowser() && window.innerWidth < 768;
+}
+
+function adsAllowedOnCurrentHost(): boolean {
+  if (!isBrowser()) return false;
+
+  const host = window.location.hostname.toLowerCase();
+
+  // Keep Lovable preview/dev/Vercel preview stable. The Adsterra script can
+  // return 403 on unapproved preview hosts and may interfere with rendering.
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host.endsWith(".lovable.app") ||
+    host.endsWith(".lovableproject.com") ||
+    host.endsWith(".vercel.app")
+  ) {
+    return false;
+  }
+
+  return host === "diffcalculator.com" || host === "www.diffcalculator.com";
 }
 
 function maxImpressions(): number {
@@ -84,6 +105,7 @@ function setCount(n: number): void {
  */
 export function loadAdScript(trigger: TriggerName): boolean {
   if (!isBrowser()) return false;
+  if (!adsAllowedOnCurrentHost() || adNetworkUnavailable) return false;
 
   // 1. Per-trigger fire-once flag
   if (FIRED_FLAGS[trigger]) return false;
@@ -122,6 +144,16 @@ export function loadAdScript(trigger: TriggerName): boolean {
     s.defer = true;
     s.dataset.adTrigger = trigger;
     s.dataset.adIndex = String(nextIndex);
+    s.onerror = () => {
+      adNetworkUnavailable = true;
+      FIRED_FLAGS[trigger] = false;
+      setCount(count);
+      try {
+        s.remove();
+      } catch {
+        /* noop */
+      }
+    };
     document.body.appendChild(s);
     return true;
   } catch {
@@ -159,6 +191,7 @@ let cleanupFns: Array<() => void> = [];
 export function initAdTriggers(): void {
   if (initialized || !isBrowser()) return;
   initialized = true;
+  if (!adsAllowedOnCurrentHost()) return;
 
   const mobile = isMobile();
 

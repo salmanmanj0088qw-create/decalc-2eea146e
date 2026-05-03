@@ -8,15 +8,13 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-
 import { HelmetProvider } from "react-helmet-async";
 import ScrollToTop from "./components/ui/ScrollToTop";
 import RouteLoader from "./components/ui/RouteLoader";
-import { getPagesByType } from "./data/pageConfigs";
 import type { PageType } from "./data/pageTypes";
 
 // Eager: homepage (LCP-critical) + 404 (small)
 import DifferentialEquationCalculator from "./pages/DifferentialEquationCalculator";
 import NotFound from "./pages/NotFound";
 
-// Dynamic page renderer — eager because used by 600+ routes (single shared chunk)
-import DynamicPageRenderer from "./components/DynamicPageRenderer";
+const DynamicPageRenderer = lazy(() => import("./components/DynamicPageRenderer"));
 
 // ===== Hub pages — lazy =====
 const CalculatorsHubPage = lazy(() => import("./pages/hubs/CalculatorsHubPage"));
@@ -102,27 +100,12 @@ const OldRedirect = ({ prefix }: { prefix: string }) => {
   return <Navigate to={`${prefix}/${slug}`} replace />;
 };
 
-const queryClient = new QueryClient();
-
-// Generate all static routes from page configs
-const typeToPrefix: Record<PageType, string> = {
-  calculator: "/calculators",
-  solver: "/solvers",
-  example: "/examples",
-  tutorial: "/tutorials",
-  method: "/methods",
-  solve: "/solve",
+const DynamicRoute = ({ type }: { type: PageType }) => {
+  const { slug } = useParams<{ slug: string }>();
+  return <DynamicPageRenderer type={type} slug={slug ?? ""} />;
 };
 
-const allTypes: PageType[] = ["calculator", "solver", "example", "tutorial", "method", "solve"];
-
-const staticPageRoutes = allTypes.flatMap((type) =>
-  getPagesByType(type).map((page) => ({
-    path: `${typeToPrefix[type]}/${page.slug}`,
-    type,
-    slug: page.slug,
-  }))
-);
+const queryClient = new QueryClient();
 
 const App = () => {
   useEffect(() => {
@@ -259,30 +242,15 @@ const App = () => {
               <Route path={`/solve/quadratic-polynomial`} element={<QuadraticPolynomialPage />} />
               <Route path={`/solve/second-degree-polynomial`} element={<SecondDegreePolynomialPage />} />
 
-              {/* All content pages — statically generated from configs */}
-              {staticPageRoutes.map((route) => (
-                <Route
-                  key={route.path}
-                  path={route.path}
-                  element={<DynamicPageRenderer type={route.type} slug={route.slug} />}
-                />
-              ))}
-
-              {/* Learn & application slug aliases (rendered as tutorials) */}
-              {getPagesByType("tutorial").map((page) => (
-                <Route
-                  key={`learn-${page.slug}`}
-                  path={`/learn/${page.slug}`}
-                  element={<DynamicPageRenderer type="tutorial" slug={page.slug} />}
-                />
-              ))}
-              {getPagesByType("tutorial").map((page) => (
-                <Route
-                  key={`app-${page.slug}`}
-                  path={`/applications/${page.slug}`}
-                  element={<DynamicPageRenderer type="tutorial" slug={page.slug} />}
-                />
-              ))}
+              {/* Dynamic content pages */}
+              <Route path="/calculators/:slug" element={<DynamicRoute type="calculator" />} />
+              <Route path="/solvers/:slug" element={<DynamicRoute type="solver" />} />
+              <Route path="/examples/:slug" element={<DynamicRoute type="example" />} />
+              <Route path="/tutorials/:slug" element={<DynamicRoute type="tutorial" />} />
+              <Route path="/methods/:slug" element={<DynamicRoute type="method" />} />
+              <Route path="/solve/:slug" element={<DynamicRoute type="solve" />} />
+              <Route path="/learn/:slug" element={<DynamicRoute type="tutorial" />} />
+              <Route path="/applications/:slug" element={<DynamicRoute type="tutorial" />} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

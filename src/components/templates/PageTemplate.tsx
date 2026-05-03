@@ -316,10 +316,10 @@ const PageTemplate = ({
 
         {/* Structured Data */}
         {faqSchema && (
-          <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+          <script key="ld-faq" type="application/ld+json">{JSON.stringify(faqSchema)}</script>
         )}
-        <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify({
+        <script key="ld-breadcrumb" type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
+        <script key="ld-organization" type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "DiffCalc",
@@ -328,7 +328,7 @@ const PageTemplate = ({
           sameAs: ["https://www.diffcalculator.com/author"],
         })}</script>
         {jsonLd && (
-          <script type="application/ld+json">{JSON.stringify({
+          <script key="ld-main" type="application/ld+json">{JSON.stringify({
             ...jsonLd,
             author: { "@type": "Person", name: "Salman Ali", jobTitle: "M.Sc. Applied Mathematics", url: "https://www.diffcalculator.com/author", affiliation: { "@type": "Organization", name: "DiffCalc" } },
             reviewedBy: { "@type": "Person", name: "Salman Ali", jobTitle: "M.Sc. Applied Mathematics", url: "https://www.diffcalculator.com/author" },
