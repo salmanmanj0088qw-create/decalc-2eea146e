@@ -34,6 +34,7 @@ const AboutPage = lazy(() => import("./pages/legal/AboutPage"));
 const AuthorPage = lazy(() => import("./pages/AuthorPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const EmbedGeneratorPage = lazy(() => import("./pages/EmbedGeneratorPage"));
+const DifferentialEquationGuidePage = lazy(() => import("./pages/guides/DifferentialEquationGuidePage"));
 
 // ===== Standalone calculator pages — lazy =====
 const AntiDerivativeCalculatorPage = lazy(() => import("./pages/calculators/AntiDerivativeCalculatorPage"));
@@ -99,27 +100,12 @@ const OldRedirect = ({ prefix }: { prefix: string }) => {
   return <Navigate to={`${prefix}/${slug}`} replace />;
 };
 
-const queryClient = new QueryClient();
-
-// Generate all static routes from page configs
-const typeToPrefix: Record<PageType, string> = {
-  calculator: "/calculators",
-  solver: "/solvers",
-  example: "/examples",
-  tutorial: "/tutorials",
-  method: "/methods",
-  solve: "/solve",
+const DynamicRoute = ({ type }: { type: PageType }) => {
+  const { slug } = useParams<{ slug: string }>();
+  return <DynamicPageRenderer type={type} slug={slug ?? ""} />;
 };
 
-const allTypes: PageType[] = ["calculator", "solver", "example", "tutorial", "method", "solve"];
-
-const staticPageRoutes = allTypes.flatMap((type) =>
-  getPagesByType(type).map((page) => ({
-    path: `${typeToPrefix[type]}/${page.slug}`,
-    type,
-    slug: page.slug,
-  }))
-);
+const queryClient = new QueryClient();
 
 const App = () => {
   useEffect(() => {
