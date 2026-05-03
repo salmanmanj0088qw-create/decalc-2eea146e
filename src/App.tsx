@@ -14,6 +14,7 @@ import type { PageType } from "./data/pageTypes";
 // Eager: homepage (LCP-critical) + 404 (small)
 import DifferentialEquationCalculator from "./pages/DifferentialEquationCalculator";
 import NotFound from "./pages/NotFound";
+import DifferentialEquationGuidePage from "./pages/guides/DifferentialEquationGuidePage";
 
 // Dynamic page renderer — eager because used by 600+ routes (single shared chunk)
 import DynamicPageRenderer from "./components/DynamicPageRenderer";
@@ -36,7 +37,6 @@ const AboutPage = lazy(() => import("./pages/legal/AboutPage"));
 const AuthorPage = lazy(() => import("./pages/AuthorPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const EmbedGeneratorPage = lazy(() => import("./pages/EmbedGeneratorPage"));
-const DifferentialEquationGuidePage = lazy(() => import("./pages/guides/DifferentialEquationGuidePage"));
 
 // ===== Standalone calculator pages — lazy =====
 const AntiDerivativeCalculatorPage = lazy(() => import("./pages/calculators/AntiDerivativeCalculatorPage"));
