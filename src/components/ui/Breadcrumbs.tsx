@@ -38,7 +38,7 @@ const Breadcrumbs = ({ items, className }: BreadcrumbsProps) => {
   return (
     <>
       <Helmet>
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+        <script key={`ld-breadcrumb-${trail.map((item) => item.href ?? item.label).join("-")}`} type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
       <nav
         aria-label="Breadcrumb"
