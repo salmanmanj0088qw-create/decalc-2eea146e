@@ -2,7 +2,25 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy as reactLazy, Suspense, useEffect, type ComponentType } from "react";
+
+// Wrap React.lazy with retry + reload to recover from stale/failed chunk fetches
+const lazy = <T extends ComponentType<any>>(factory: () => Promise<{ default: T }>) =>
+  reactLazy(() => {
+    const attempt = (n: number): Promise<{ default: T }> =>
+      factory().catch((err) => {
+        if (n <= 0) {
+          // Stale deploy — force a hard reload once
+          if (typeof window !== "undefined" && !sessionStorage.getItem("__chunk_reload__")) {
+            sessionStorage.setItem("__chunk_reload__", "1");
+            window.location.reload();
+          }
+          throw err;
+        }
+        return new Promise((r) => setTimeout(r, 400)).then(() => attempt(n - 1));
+      });
+    return attempt(2);
+  });
 import { initAdTriggers } from "./lib/adLoader";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
