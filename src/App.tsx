@@ -157,8 +157,9 @@ const App = () => {
         <Sonner />
         <BrowserRouter>
           <ScrollToTop />
-          <Suspense fallback={<RouteLoader />}>
-            <Routes>
+          <ErrorBoundary>
+            <Suspense fallback={<RouteLoader />}>
+              <Routes>
               <Route path="/" element={<DifferentialEquationCalculator />} />
 
               {/* 301-style client redirects from old /differential-equation-calculator/* paths */}
