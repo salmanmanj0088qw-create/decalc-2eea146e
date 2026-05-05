@@ -28,6 +28,15 @@ export default defineConfig(({ mode }) => ({
             return "page-configs";
           }
           if (!id.includes("node_modules")) return undefined;
+          // CRITICAL: React core MUST be grouped first so every other vendor chunk
+          // can resolve `createContext`, `useState`, etc. at evaluation time.
+          if (
+            /[\\/]node_modules[\\/](react|react-dom|scheduler|use-sync-external-store|react-is|prop-types|object-assign)[\\/]/.test(
+              id
+            )
+          ) {
+            return "vendor-react";
+          }
           // 3D / WebGL — only loaded when Surface3DPlot mounts
           if (id.includes("three") || id.includes("@react-three")) return "vendor-three";
           // Symbolic math engines — heavy
