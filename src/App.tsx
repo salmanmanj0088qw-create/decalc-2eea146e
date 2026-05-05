@@ -4,22 +4,37 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy as reactLazy, Suspense, useEffect, type ComponentType } from "react";
 
-// Wrap React.lazy with retry + reload to recover from stale/failed chunk fetches
+// Wrap React.lazy with retry + reload to recover from stale/failed chunk fetches.
+// Backoff: 300ms, 800ms, 1500ms. On terminal failure, force one cache-busting reload.
 const lazy = <T extends ComponentType<any>>(factory: () => Promise<{ default: T }>) =>
   reactLazy(() => {
-    const attempt = (n: number): Promise<{ default: T }> =>
-      factory().catch((err) => {
-        if (n <= 0) {
-          // Stale deploy — force a hard reload once
-          if (typeof window !== "undefined" && !sessionStorage.getItem("__chunk_reload__")) {
-            sessionStorage.setItem("__chunk_reload__", "1");
-            window.location.reload();
+    const delays = [300, 800, 1500];
+    const attempt = (i: number): Promise<{ default: T }> =>
+      factory()
+        .then((mod) => {
+          // Successful load — clear stale-reload flag so future deploys can recover.
+          try {
+            sessionStorage.removeItem("__chunk_reload__");
+          } catch {
+            /* noop */
           }
-          throw err;
-        }
-        return new Promise((r) => setTimeout(r, 400)).then(() => attempt(n - 1));
-      });
-    return attempt(2);
+          return mod;
+        })
+        .catch((err) => {
+          if (i >= delays.length) {
+            if (typeof window !== "undefined" && !sessionStorage.getItem("__chunk_reload__")) {
+              try {
+                sessionStorage.setItem("__chunk_reload__", "1");
+              } catch {
+                /* noop */
+              }
+              window.location.reload();
+            }
+            throw err;
+          }
+          return new Promise((r) => setTimeout(r, delays[i])).then(() => attempt(i + 1));
+        });
+    return attempt(0);
   });
 import { initAdTriggers } from "./lib/adLoader";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
