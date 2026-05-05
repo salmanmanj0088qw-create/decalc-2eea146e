@@ -288,8 +288,9 @@ const App = () => {
               <Route path="/applications/:slug" element={<DynamicRoute type="tutorial" />} />
 
               <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
