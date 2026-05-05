@@ -41,6 +41,7 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-
 import { HelmetProvider } from "react-helmet-async";
 import ScrollToTop from "./components/ui/ScrollToTop";
 import RouteLoader from "./components/ui/RouteLoader";
+import ErrorBoundary from "./components/ErrorBoundary";
 import type { PageType } from "./data/pageTypes";
 
 // Eager: homepage (LCP-critical) + 404 (small)
