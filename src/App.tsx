@@ -72,7 +72,7 @@ const AboutPage = lazy(() => import("./pages/legal/AboutPage"));
 const AuthorPage = lazy(() => import("./pages/AuthorPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const EmbedGeneratorPage = lazy(() => import("./pages/EmbedGeneratorPage"));
-const DifferentialEquationGuidePage = lazy(() => import("./pages/guides/DifferentialEquationGuidePage"));
+// (DifferentialEquationGuidePage is imported eagerly above)
 
 // ===== Standalone calculator pages — lazy =====
 const AntiDerivativeCalculatorPage = lazy(() => import("./pages/calculators/AntiDerivativeCalculatorPage"));
