@@ -44,9 +44,13 @@ import RouteLoader from "./components/ui/RouteLoader";
 import ErrorBoundary from "./components/ErrorBoundary";
 import type { PageType } from "./data/pageTypes";
 
-// Eager: homepage (LCP-critical) + 404 (small)
+// Eager: homepage (LCP-critical) + 404 (small) + critical SEO guide page
 import DifferentialEquationCalculator from "./pages/DifferentialEquationCalculator";
 import NotFound from "./pages/NotFound";
+// FIX: Guide page was a lazy chunk that intermittently failed to resolve under
+// Suspense (no error surfaced — page just stayed blank). Loading it eagerly
+// guarantees it always renders. It's also a primary SEO landing page.
+import DifferentialEquationGuidePage from "./pages/guides/DifferentialEquationGuidePage";
 
 const DynamicPageRenderer = lazy(() => import("./components/DynamicPageRenderer"));
 
@@ -68,7 +72,7 @@ const AboutPage = lazy(() => import("./pages/legal/AboutPage"));
 const AuthorPage = lazy(() => import("./pages/AuthorPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const EmbedGeneratorPage = lazy(() => import("./pages/EmbedGeneratorPage"));
-const DifferentialEquationGuidePage = lazy(() => import("./pages/guides/DifferentialEquationGuidePage"));
+// (DifferentialEquationGuidePage is imported eagerly above)
 
 // ===== Standalone calculator pages — lazy =====
 const AntiDerivativeCalculatorPage = lazy(() => import("./pages/calculators/AntiDerivativeCalculatorPage"));
