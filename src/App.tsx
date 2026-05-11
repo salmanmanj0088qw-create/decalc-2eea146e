@@ -47,10 +47,9 @@ import type { PageType } from "./data/pageTypes";
 // Eager: homepage (LCP-critical) + 404 (small) + critical SEO guide page
 import DifferentialEquationCalculator from "./pages/DifferentialEquationCalculator";
 import NotFound from "./pages/NotFound";
-// FIX: Guide page was a lazy chunk that intermittently failed to resolve under
-// Suspense (no error surfaced — page just stayed blank). Loading it eagerly
-// guarantees it always renders. It's also a primary SEO landing page.
-import DifferentialEquationGuidePage from "./pages/guides/DifferentialEquationGuidePage";
+// Guide page is lazy-loaded (heavy KaTeX content). Trailing-slash redirect
+// loop that previously kept it blank has been removed.
+const DifferentialEquationGuidePage = lazy(() => import("./pages/guides/DifferentialEquationGuidePage"));
 
 const DynamicPageRenderer = lazy(() => import("./components/DynamicPageRenderer"));
 
