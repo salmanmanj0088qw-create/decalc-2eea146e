@@ -208,8 +208,7 @@ const App = () => {
               <Route path={`/author`} element={<AuthorPage />} />
               <Route path={`/glossary`} element={<GlossaryPage />} />
               <Route path={`/embed`} element={<EmbedGeneratorPage />} />
-              <Route path={`/guides/differential-equation`} element={<DifferentialEquationGuidePage />} />
-              <Route path={`/guides/differential-equation/`} element={<Navigate to="/guides/differential-equation" replace />} />
+              <Route path="/guides/differential-equation" element={<DifferentialEquationGuidePage />} />
 
               {/* Standalone calculator pages */}
               <Route path={`/calculators/anti-derivative-calculator`} element={<AntiDerivativeCalculatorPage />} />
