@@ -12,6 +12,8 @@ import classificationImage from "@/assets/types-of-differential-equations-classi
 import applicationsImage from "@/assets/differential-equations-real-world-applications.jpg";
 import slopeFieldImage from "@/assets/differential-equation-slope-field-solution-curves.jpg";
 
+console.log("[GUIDE-MODULE] loaded");
+
 const URL = "https://www.diffcalculator.com/guides/differential-equation";
 const PUBLISHED = "2026-04-28";
 const MODIFIED = "2026-04-30";
