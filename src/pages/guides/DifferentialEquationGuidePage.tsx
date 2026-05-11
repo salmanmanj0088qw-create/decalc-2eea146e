@@ -259,6 +259,7 @@ function downloadFunnelReport(format: "csv" | "json"): void {
 }
 
 const DifferentialEquationGuidePage = () => {
+  console.log("[GUIDE] rendering");
   return (
     <>
       <Helmet>
