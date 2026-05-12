@@ -1,5 +1,11 @@
 import { useMemo } from "react";
 
+export interface EquilibriumMarker {
+  point: [number, number];
+  /** e.g. "Stable spiral", "Saddle (unstable)" */
+  type: string;
+}
+
 interface PhasePortraitProps {
   /** System: dx/dt = f(x,y), dy/dt = g(x,y) */
   f: (x: number, y: number) => number;
@@ -8,6 +14,8 @@ interface PhasePortraitProps {
   yRange?: [number, number];
   trajectories?: number;
   label?: string;
+  /** Optional equilibrium overlays — colored dots with classification labels. */
+  equilibria?: EquilibriumMarker[];
 }
 
 const PhasePortrait = ({
@@ -16,6 +24,7 @@ const PhasePortrait = ({
   yRange = [-3, 3],
   trajectories = 12,
   label,
+  equilibria,
 }: PhasePortraitProps) => {
   const size = 320;
   const padding = 30;
