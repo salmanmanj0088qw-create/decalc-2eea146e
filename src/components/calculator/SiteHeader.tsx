@@ -5,6 +5,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { getPagesByType } from "@/data/pageConfigs";
 import type { PageConfig } from "@/data/pageTypes";
 import { getCanonicalPath } from "@/data/pageTypes";
+import LanguagePicker from "@/components/calculator/LanguagePicker";
 
 const navLinks = [
   { label: "Home", href: "/", icon: Home },
@@ -199,6 +200,11 @@ const SiteHeader = () => {
                 )}
               </div>
             )}
+          </div>
+
+          {/* Language picker (Sprint C) — hidden on the smallest screens to keep room */}
+          <div className="hidden sm:block">
+            <LanguagePicker compact />
           </div>
 
           {/* Dark mode toggle */}

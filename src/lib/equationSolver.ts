@@ -10,6 +10,8 @@ import { solveBVP } from './bvpSolver';
 import { solveSeries } from './seriesSolver';
 import { solveHigherOrderConstantCoeff } from './higherOrderConstantCoeff';
 import { generateAlternateForms } from './alternateForms';
+import { solveSpecializedPDE } from './pdeSpecialized';
+import { solveNonlinearSystem } from './nonlinearSystem';
 
 const math = create(all);
 
@@ -577,6 +579,10 @@ function solveEquationCore(equation: string): SolverResult {
   try { const r = solveBVP(trimmed); if (r) return r; } catch { /* fall through */ }
   try { const r = solveSeries(trimmed); if (r) return r; } catch { /* fall through */ }
   try { const r = solveHigherOrderConstantCoeff(trimmed); if (r) return r; } catch { /* fall through */ }
+
+  // ======== Sprint C early dispatch (specialized PDEs / nonlinear systems) ========
+  try { const r = solveSpecializedPDE(trimmed); if (r) return r; } catch { /* fall through */ }
+  try { const r = solveNonlinearSystem(trimmed); if (r) return r; } catch { /* fall through */ }
 
   // ======== QUADRATIC: ax² + bx + c = 0 ========
   const quadMatch = tryParseQuadratic(trimmed, n);
