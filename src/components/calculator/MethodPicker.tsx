@@ -30,6 +30,7 @@ export type SolveMethod =
   | "autonomous"
   | "bvp"
   | "series"
+  | "frobenius"
   | "higher-order";
 
 interface MethodOption {
