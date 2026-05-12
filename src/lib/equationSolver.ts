@@ -34,6 +34,12 @@ export interface SolverStep {
    * Adding this is purely additive — no existing step needs to set it.
    */
   latex?: string;
+  /**
+   * Optional micro-steps — fine-grained algebraic transformations inside this
+   * macro step (e.g., "expand parentheses", "combine like terms"). Rendered
+   * collapsibly under the parent step in the UI ("Show every step").
+   */
+  subSteps?: { content: string; rule?: string }[];
 }
 
 export interface VerificationInfo {

@@ -89,9 +89,26 @@ interface MethodPickerProps {
   onChange: (m: SolveMethod) => void;
   /** Optional compact mode (smaller chip — used in sticky toolbars). */
   compact?: boolean;
+  /**
+   * Names of methods recommended by the equation classifier for the current
+   * input. Used to render a "Recommended" badge next to matching options so
+   * the user knows which manual choice is most likely to succeed.
+   */
+  recommendedMethods?: string[];
 }
 
-const MethodPicker = ({ value, onChange, compact = false }: MethodPickerProps) => {
+/** Loose label-matching so classifier names ("Integrating Factor",
+ *  "Cauchy-Euler Substitution") map to picker values. */
+function isRecommended(opt: MethodOption, recs: string[]): boolean {
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
+  const optKeys = [opt.value, opt.label].map(norm);
+  return recs.some((r) => {
+    const n = norm(r);
+    return optKeys.some((k) => n.includes(k) || k.includes(n));
+  });
+}
+
+const MethodPicker = ({ value, onChange, compact = false, recommendedMethods = [] }: MethodPickerProps) => {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -143,6 +160,7 @@ const MethodPicker = ({ value, onChange, compact = false }: MethodPickerProps) =
               </div>
               {grouped[g].map((opt) => {
                 const active = opt.value === value;
+                const recommended = isRecommended(opt, recommendedMethods);
                 return (
                   <button
                     key={opt.value}
@@ -160,7 +178,14 @@ const MethodPicker = ({ value, onChange, compact = false }: MethodPickerProps) =
                       className={`h-3.5 w-3.5 mt-0.5 flex-shrink-0 ${active ? "text-primary" : "opacity-0"}`}
                     />
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium text-foreground">{opt.label}</div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-sm font-medium text-foreground">{opt.label}</span>
+                        {recommended && (
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-primary/15 text-primary border border-primary/20">
+                            Recommended
+                          </span>
+                        )}
+                      </div>
                       <div className="text-xs text-muted-foreground truncate">{opt.hint}</div>
                     </div>
                   </button>
