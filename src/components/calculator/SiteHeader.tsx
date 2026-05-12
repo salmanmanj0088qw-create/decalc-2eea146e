@@ -202,8 +202,8 @@ const SiteHeader = () => {
             )}
           </div>
 
-          {/* Language picker (Sprint C) — hidden on the smallest screens to keep room */}
-          <div className="hidden sm:block">
+          {/* Language picker — visible on all screen sizes */}
+          <div className="block">
             <LanguagePicker compact />
           </div>
 
