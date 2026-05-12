@@ -39,8 +39,8 @@ const DifferentialEquationCalculator = () => {
   return (
     <>
       <Helmet>
-        <title>Differential Equation Calculator — Free Step-by-Step ODE & PDE Solver</title>
-        <meta name="description" content="Free differential equation calculator with step-by-step solutions. Solve first-order, second-order, linear & nonlinear ODEs and PDEs instantly." />
+        <title>Differential Equation Calculator — Free Step-by-Step ✓</title>
+        <meta name="description" content="Solve any ODE or PDE with full step-by-step working. Free differential equation calculator: separable, linear, exact, Bernoulli, 2nd-order, systems. No sign-up." />
         <link rel="canonical" href="https://www.diffcalculator.com/" />
         <meta name="robots" content="index, follow" />
         <script type="application/ld+json">{JSON.stringify({

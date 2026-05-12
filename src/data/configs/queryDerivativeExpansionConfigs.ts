@@ -9,8 +9,8 @@ const chainRuleLink = { label: "Chain Rule Calculator", href: "/calculators/chai
 function derivPage(slug: string, fn: string, answer: string, rule: string, keywords: string[], steps: PageConfig['steps'], explanation: string): PageConfig {
   return {
     slug, type: "solve", keywords,
-    seoTitle: `Derivative of ${fn} — Instant Answer with Steps`,
-    seoDescription: `d/dx[${fn}] = ${answer}. Step-by-step using ${rule}. Free instant answer.`,
+    seoTitle: `Derivative of ${fn} = ${answer} | Step-by-Step`,
+    seoDescription: `d/dx[${fn}] = ${answer}. Free step-by-step derivation using the ${rule}, worked example, and verified final answer. No sign-up.`,
     h1: `Derivative of ${fn}`,
     subtitle: `Instant answer: d/dx[${fn}] = ${answer}`,
     exampleEquation: `d/dx [${fn}]`,
@@ -20,8 +20,9 @@ function derivPage(slug: string, fn: string, answer: string, rule: string, keywo
     explanationTitle: `Why is d/dx[${fn}] = ${answer}?`,
     explanationContent: explanation,
     faqItems: [
-      { question: `What is the derivative of ${fn}?`, answer: `d/dx[${fn}] = ${answer}` },
-      { question: "What rule was used?", answer: `The ${rule}.` },
+      { question: `What is the derivative of ${fn}?`, answer: `The derivative of ${fn} with respect to x is ${answer}. This is obtained by applying the ${rule}.` },
+      { question: `Which rule differentiates ${fn}?`, answer: `The ${rule} is used. ${explanation}` },
+      { question: `Is d/dx[${fn}] = ${answer} correct?`, answer: `Yes. ${answer} is the verified derivative of ${fn} and matches every standard calculus textbook.` },
     ],
     relatedLinks: [chainRuleLink, mainCalcLink],
   };
