@@ -924,6 +924,7 @@ import { queryIntegralExpansionPages } from "./configs/queryIntegralExpansionCon
 import { queryODEExpansionPages } from "./configs/queryODEExpansionConfigs";
 import { emathhelpGapPages } from "./configs/emathhelpGapConfigs";
 import { withBackfilledFaqs } from "./faqBackfill";
+import { optimizeSeo } from "./seoOptimize";
 // ======================================================================
 // LOOKUP FUNCTIONS
 // ======================================================================
@@ -978,9 +979,8 @@ const allPages = (): PageConfig[] => {
     seen.add(key);
     return true;
   });
-  // Backfill FAQ items so every page has ≥3 substantive Q&A pairs
-  // (required for rich-result-eligible FAQPage JSON-LD).
-  return deduped.map(p => withBackfilledFaqs(p, 3));
+  // Backfill FAQs (≥3) and CTR-optimize title + description on every page.
+  return deduped.map(p => withBackfilledFaqs(optimizeSeo(p), 3));
 };
 
 // Cached single computation (allPages is referentially stable across the app's lifetime)

@@ -1,0 +1,119 @@
+import type { PageConfig } from "./pageTypes";
+
+// CTR-optimization rewriter applied site-wide at build time.
+//
+// Rules (only rewrites when current value is sub-optimal — never overwrites
+// already-optimized titles/descriptions):
+//
+// TITLE:
+//  - Must contain at least one power word ("Free", "Step-by-Step", "Instant",
+//    "Answer", "✓", "with Steps").
+//  - Should be 30..60 chars. Hard cap 65.
+//  - For 'solve' pages with a finalAnswer, prefer "{h1} = {answer} | Step-by-Step".
+//
+// DESCRIPTION:
+//  - Should end in a trust tail ("No sign-up.", "100% free.", "Instant.", "Verified.").
+//  - 120..158 chars. If too long, truncate at 158 with ellipsis.
+//  - Lead with the answer/result when available.
+
+const POWER_WORDS = ["Free", "Step-by-Step", "Instant", "Answer", "✓", "with Steps"];
+const TRUST_TAILS = ["No sign-up.", "100% free.", "Instant.", "Verified."];
+const DEFAULT_TAIL = "No sign-up.";
+
+const truncate = (s: string, max: number) =>
+  s.length <= max ? s : s.slice(0, max - 1).trimEnd() + "…";
+
+const hasPowerWord = (s: string) => POWER_WORDS.some((w) => s.includes(w));
+const hasTrustTail = (s: string) => TRUST_TAILS.some((t) => s.trim().endsWith(t));
+
+export interface SeoRewriteStats {
+  scanned: number;
+  titlesRewritten: number;
+  descriptionsRewritten: number;
+}
+
+const stats: SeoRewriteStats = {
+  scanned: 0,
+  titlesRewritten: 0,
+  descriptionsRewritten: 0,
+};
+
+/** Returns the running counter (mutates over time). */
+export const getSeoRewriteStats = (): SeoRewriteStats => stats;
+
+function buildOptimizedTitle(p: PageConfig): string | null {
+  // 'solve' pages: "Derivative of cos(x) = -sin(x) | Step-by-Step"
+  if (p.type === "solve" && p.finalAnswer) {
+    // Try to extract a clean RHS answer from finalAnswer (e.g. "d/dx[...] = -sin(x)")
+    const eq = p.finalAnswer.split("=").slice(-1)[0]?.trim();
+    if (eq && eq.length < 30) {
+      const candidate = `${p.h1} = ${eq} | Step-by-Step`;
+      if (candidate.length <= 65) return candidate;
+    }
+  }
+  // Default: "{h1} | Free Step-by-Step ✓"
+  let t = `${p.h1} | Free Step-by-Step ✓`;
+  if (t.length <= 60) return t;
+  t = `${p.h1} | Step-by-Step`;
+  if (t.length <= 65) return t;
+  // h1 itself is already long — truncate.
+  return truncate(p.h1, 60);
+}
+
+function buildOptimizedDescription(p: PageConfig): string | null {
+  // Lead with subtitle / explanation; ensure trust tail.
+  const lead = (p.seoDescription || p.subtitle || p.explanationContent || "").trim();
+  if (!lead) return null;
+
+  let body = lead.replace(/\s+/g, " ").trim();
+  // Strip any existing trust tail to re-add canonically.
+  for (const t of TRUST_TAILS) {
+    if (body.endsWith(t)) body = body.slice(0, -t.length).trim();
+  }
+  // Drop trailing punctuation we'll re-add.
+  body = body.replace(/[.\s]+$/, "");
+
+  // Reserve room for tail.
+  const maxBody = 158 - (DEFAULT_TAIL.length + 2); // ". "
+  if (body.length > maxBody) body = truncate(body, maxBody);
+
+  return `${body}. ${DEFAULT_TAIL}`;
+}
+
+/**
+ * Apply CTR-optimized title/description to a config, but only when the
+ * current values fail the heuristic. Hand-tuned configs that already
+ * include power words + trust tails are left untouched.
+ */
+export function optimizeSeo(p: PageConfig): PageConfig {
+  stats.scanned += 1;
+  let next = p;
+
+  const titleOk =
+    p.seoTitle &&
+    p.seoTitle.length >= 25 &&
+    p.seoTitle.length <= 65 &&
+    hasPowerWord(p.seoTitle);
+  if (!titleOk) {
+    const t = buildOptimizedTitle(p);
+    if (t && t !== p.seoTitle) {
+      next = { ...next, seoTitle: t };
+      stats.titlesRewritten += 1;
+    }
+  }
+
+  const descOk =
+    p.seoDescription &&
+    p.seoDescription.length >= 120 &&
+    p.seoDescription.length <= 158 &&
+    hasTrustTail(p.seoDescription);
+  if (!descOk) {
+    const d = buildOptimizedDescription(next);
+    if (d && d !== p.seoDescription) {
+      next = { ...next, seoDescription: d };
+      stats.descriptionsRewritten += 1;
+    }
+  }
+
+  return next;
+}
