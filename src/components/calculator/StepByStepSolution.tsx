@@ -1,4 +1,5 @@
 import { CheckCircle2, ChevronRight } from "lucide-react";
+import { useLang } from "@/lib/i18n";
 
 interface Step {
   number: number;
@@ -14,12 +15,13 @@ interface StepByStepSolutionProps {
 }
 
 const StepByStepSolution = ({ equation, steps, finalAnswer }: StepByStepSolutionProps) => {
+  const { t } = useLang();
   return (
     <div className="card-elevated p-6 sm:p-8 animate-fade-in">
       <div className="flex items-center gap-2 mb-6">
         <CheckCircle2 className="h-5 w-5 text-success" />
         <h2 className="text-xl font-display font-semibold text-foreground">
-          Step-by-Step Solution
+          {t("stepByStepSolution")}
         </h2>
       </div>
 

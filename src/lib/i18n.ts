@@ -41,6 +41,15 @@ const DICT: Record<Lang, Record<DictKey, string>> = {
 
 const KEY = "diffcalc.lang";
 
+const RTL_LANGS: Lang[] = ["ar"];
+
+/** Apply <html lang="..." dir="..."> so the whole page mirrors for RTL. */
+function applyHtmlAttrs(lang: Lang) {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = RTL_LANGS.includes(lang) ? "rtl" : "ltr";
+}
+
 export function getLang(): Lang {
   if (typeof window === "undefined") return "en";
   const stored = localStorage.getItem(KEY) as Lang | null;
@@ -53,6 +62,7 @@ export function getLang(): Lang {
 export function setLang(lang: Lang) {
   if (typeof window === "undefined") return;
   localStorage.setItem(KEY, lang);
+  applyHtmlAttrs(lang);
   // Notify listeners (LanguagePicker uses a custom event for cross-component updates).
   window.dispatchEvent(new CustomEvent("diffcalc:lang", { detail: lang }));
 }
@@ -67,13 +77,20 @@ import { useEffect, useState } from "react";
 export function useLang(): { lang: Lang; t: (k: DictKey) => string; setLang: (l: Lang) => void } {
   const [lang, setLangState] = useState<Lang>(() => getLang());
   useEffect(() => {
-    const onChange = (e: Event) => setLangState(((e as CustomEvent).detail as Lang) ?? getLang());
+    // Ensure <html lang/dir> reflect the active language on first mount.
+    applyHtmlAttrs(lang);
+    const onChange = (e: Event) => {
+      const next = ((e as CustomEvent).detail as Lang) ?? getLang();
+      setLangState(next);
+      applyHtmlAttrs(next);
+    };
     window.addEventListener("diffcalc:lang", onChange);
     return () => window.removeEventListener("diffcalc:lang", onChange);
-  }, []);
+  }, [lang]);
   return {
     lang,
     t: (k) => t(k, lang),
     setLang: (l) => { setLang(l); setLangState(l); },
   };
 }
+

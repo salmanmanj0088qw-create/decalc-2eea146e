@@ -16,6 +16,7 @@ import { parseLatexToMath, containsLatex } from "@/lib/latexParser";
 import { triggerSolveAd } from "@/lib/adLoader";
 import { parseCombinedInput, formatConditions } from "@/lib/combinedInputParser";
 import MethodPicker, { type SolveMethod, methodToPrefix } from "@/components/calculator/MethodPicker";
+import { useLang } from "@/lib/i18n";
 
 const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
 const AlternativeMethodsDisplay = lazy(() => import("@/components/calculator/AlternativeMethodsDisplay"));
@@ -176,7 +177,9 @@ const INPUT_GUIDE_TIPS = [
   { input: "L{e^(3t)}", desc: "Laplace transform" },
 ];
 
-const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
+const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel, onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
+  const { t } = useLang();
+  const resolvedButtonLabel = buttonLabel ?? t("solve");
   const [searchParams, setSearchParams] = useSearchParams();
   const [equation, setEquation] = useState(searchParams.get('eq') || "");
   const [isLoading, setIsLoading] = useState(false);
@@ -494,7 +497,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             className="min-w-[120px] sm:min-w-[140px] h-12 sm:h-14 text-base"
           >
             {isLoading ? <RotateCcw className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />}
-            {isLoading ? "..." : buttonLabel}
+            {isLoading ? "..." : resolvedButtonLabel}
           </Button>
         </div>
         </div>
@@ -520,7 +523,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
         {extractedConditions && (
           <div className="mt-1.5 flex items-center gap-2 text-xs text-primary animate-fade-in">
             <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0" />
-            <span>Detected initial conditions: <span className="font-mono font-semibold">{extractedConditions}</span></span>
+            <span>{t("detectedICs")}: <span className="font-mono font-semibold">{extractedConditions}</span></span>
           </div>
         )}
 
@@ -689,7 +692,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
           {simplifiedInput && (
             <div className="mb-4 p-3 rounded-lg bg-muted/50 border border-border">
               <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1">
-                <Sparkles className="h-3.5 w-3.5 text-primary" /> Interpreted as
+                <Sparkles className="h-3.5 w-3.5 text-primary" /> {t("interpretedAs")}
               </div>
               <span className="font-mono text-sm text-foreground"><MathDisplay math={simplifiedInput} /></span>
             </div>
@@ -725,13 +728,13 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             <>
               <div className="p-4 rounded-lg bg-success/10 border border-success/20">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-medium text-success">Answer</span>
+                  <span className="text-xs font-medium text-success">{t("answer")}</span>
                   <div className="flex items-center gap-2">
                     <button onClick={shareSolution} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                      {linkCopied ? <Check className="h-3 w-3" /> : <Link2 className="h-3 w-3" />} {linkCopied ? 'Copied!' : 'Share'}
+                      {linkCopied ? <Check className="h-3 w-3" /> : <Link2 className="h-3 w-3" />} {linkCopied ? t("copied") : t("share")}
                     </button>
                     <button onClick={copyAnswer} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {copied ? 'Copied' : 'Copy'}
+                      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {copied ? t("copied") : t("copy")}
                     </button>
                   </div>
                 </div>
@@ -743,24 +746,24 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                   <span className="font-mono text-foreground">{result.numericValue}</span>
                 </div>
               )}
-              <button onClick={() => setFocusMode('detailed')} className="mt-3 text-xs text-primary hover:underline">Show full steps →</button>
+              <button onClick={() => setFocusMode('detailed')} className="mt-3 text-xs text-primary hover:underline">{t("showFullSteps")}</button>
             </>
           ) : (
             <>
               {/* ═══════ DETAILED MODE: full steps ═══════ */}
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-display font-semibold text-foreground">Step-by-Step Solution</h3>
+                <h3 className="text-lg font-display font-semibold text-foreground">{t("stepByStepSolution")}</h3>
                 <div className="flex gap-1">
                   <button onClick={() => { setStepRevealMode(!stepRevealMode); if (!stepRevealMode) setRevealedSteps(0); }} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-muted/50 hover:bg-muted transition-colors">
                     {stepRevealMode ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                    {stepRevealMode ? 'Show All' : 'Step-by-Step'}
+                    {stepRevealMode ? t("showAll") : t("stepByStep")}
                   </button>
                 </div>
               </div>
 
               {stepRevealMode && revealedSteps < result.steps.length && (
                 <Button variant="outline" size="sm" onClick={() => setRevealedSteps(prev => prev + 1)} className="mb-3">
-                  Reveal Next Step ({revealedSteps}/{result.steps.length})
+                  {t("revealNext")} ({revealedSteps}/{result.steps.length})
                 </Button>
               )}
 
@@ -818,7 +821,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 <div className={`mt-2 text-xs px-3 py-2 rounded-lg border ${result.verification.verified ? 'bg-success/5 text-success border-success/10' : 'bg-warning/5 text-warning-foreground border-warning/10'}`}>
                   <div className="flex items-center gap-1.5">
                     <ShieldCheck className="h-3.5 w-3.5 flex-shrink-0" />
-                    <span className="font-medium">Verified by math engine</span>
+                    <span className="font-medium">{t("verifiedByEngine")}</span>
                   </div>
                   <p className="mt-0.5 opacity-80">{result.verification.details}</p>
                   {result.verification.method && <p className="mt-0.5 opacity-60">Method: {result.verification.method}</p>}
@@ -829,7 +832,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               {result.alternateForms && result.alternateForms.length > 0 && (
                 <div className="mt-3 p-3 rounded-lg border border-border bg-muted/30">
                   <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                    Alternate forms
+                    {t("alternateForms")}
                   </div>
                   <ul className="space-y-1">
                     {result.alternateForms.map((af, i) => {

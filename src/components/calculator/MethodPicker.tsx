@@ -12,6 +12,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Wand2, Check } from "lucide-react";
+import { useLang } from "@/lib/i18n";
 
 export type SolveMethod =
   | "auto"
@@ -91,6 +92,7 @@ interface MethodPickerProps {
 }
 
 const MethodPicker = ({ value, onChange, compact = false }: MethodPickerProps) => {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -123,7 +125,7 @@ const MethodPicker = ({ value, onChange, compact = false }: MethodPickerProps) =
         ].join(" ")}
       >
         <Wand2 className="h-3.5 w-3.5" />
-        <span className="font-medium">Solve as:&nbsp;</span>
+        <span className="font-medium">{t("solveAs")}:&nbsp;</span>
         <span className="font-semibold text-foreground">{methodLabel(value)}</span>
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
