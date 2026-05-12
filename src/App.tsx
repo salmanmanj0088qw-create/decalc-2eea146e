@@ -153,6 +153,14 @@ const App = () => {
     // Init early so the entry ad can fire ~1–2s after landing,
     // while still yielding to first paint via a small defer.
     const id = window.setTimeout(() => initAdTriggers(), 300);
+    // Warm the most-likely next routes during idle time.
+    idlePrefetch([
+      () => import("./pages/PracticePage"),
+      () => import("./pages/HistoryPage"),
+      () => import("./pages/VisualizationLabPage"),
+      () => import("./pages/hubs/CalculatorsHubPage"),
+      () => import("./pages/hubs/SolversHubPage"),
+    ]);
     return () => window.clearTimeout(id);
   }, []);
 
