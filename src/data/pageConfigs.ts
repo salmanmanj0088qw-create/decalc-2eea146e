@@ -924,6 +924,7 @@ import { queryIntegralExpansionPages } from "./configs/queryIntegralExpansionCon
 import { queryODEExpansionPages } from "./configs/queryODEExpansionConfigs";
 import { emathhelpGapPages } from "./configs/emathhelpGapConfigs";
 import { vectorCalcPages } from "./configs/vectorCalcPages";
+import { phase7CatalogPages } from "./configs/phase7CatalogPages";
 import { withBackfilledFaqs } from "./faqBackfill";
 import { optimizeSeo } from "./seoOptimize";
 // ======================================================================
@@ -972,6 +973,7 @@ const allPages = (): PageConfig[] => {
     ...queryODEExpansionPages,
     ...emathhelpGapPages,
     ...vectorCalcPages,
+    ...phase7CatalogPages,
   ];
   // Deduplicate by slug, keeping first occurrence
   const seen = new Set<string>();
