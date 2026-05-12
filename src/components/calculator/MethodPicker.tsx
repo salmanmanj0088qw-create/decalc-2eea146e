@@ -1,0 +1,163 @@
+/**
+ * MethodPicker — "Solve as ___" dropdown.
+ * 
+ * Lets the user explicitly choose which solution method the engine should
+ * follow, instead of relying on auto-classification. Mirrors the picker
+ * found on math24.pro and mathdf.com.
+ * 
+ * The selected method is forwarded to the solver via a [method:xxx] prefix
+ * which the engine strips and uses to bias / label the chosen path. When set
+ * to "auto" no prefix is added and behavior is identical to today.
+ */
+
+import { useState, useRef, useEffect } from "react";
+import { ChevronDown, Wand2, Check } from "lucide-react";
+
+export type SolveMethod =
+  | "auto"
+  | "linear"
+  | "separable"
+  | "exact"
+  | "bernoulli"
+  | "riccati"
+  | "homogeneous"
+  | "substitution"
+  | "cauchy-euler"
+  | "undetermined-coefficients"
+  | "variation-of-parameters"
+  | "reduction-of-order"
+  | "laplace"
+  | "autonomous";
+
+interface MethodOption {
+  value: SolveMethod;
+  label: string;
+  hint: string;
+  group: "auto" | "first-order" | "second-order" | "transform";
+}
+
+export const METHOD_OPTIONS: MethodOption[] = [
+  { value: "auto", label: "Auto-detect", hint: "Let the engine pick the best method", group: "auto" },
+
+  { value: "linear", label: "Linear (integrating factor)", hint: "y' + P(x)y = Q(x)", group: "first-order" },
+  { value: "separable", label: "Separable", hint: "dy/dx = f(x)g(y)", group: "first-order" },
+  { value: "exact", label: "Exact equation", hint: "M dx + N dy = 0,  ∂M/∂y = ∂N/∂x", group: "first-order" },
+  { value: "bernoulli", label: "Bernoulli", hint: "y' + P(x)y = Q(x)yⁿ", group: "first-order" },
+  { value: "riccati", label: "Riccati", hint: "y' = P(x) + Q(x)y + R(x)y²", group: "first-order" },
+  { value: "homogeneous", label: "Homogeneous (y/x)", hint: "dy/dx = F(y/x)", group: "first-order" },
+  { value: "substitution", label: "Substitution", hint: "Use v = ax+by or similar", group: "first-order" },
+  { value: "autonomous", label: "Autonomous", hint: "dy/dx = f(y), no x", group: "first-order" },
+
+  { value: "cauchy-euler", label: "Cauchy–Euler", hint: "ax²y'' + bxy' + cy = 0", group: "second-order" },
+  { value: "undetermined-coefficients", label: "Undetermined coefficients", hint: "Guess form for y_p", group: "second-order" },
+  { value: "variation-of-parameters", label: "Variation of parameters", hint: "y_p = u₁y₁ + u₂y₂", group: "second-order" },
+  { value: "reduction-of-order", label: "Reduction of order", hint: "Use known y₁ to find y₂", group: "second-order" },
+
+  { value: "laplace", label: "Laplace transform", hint: "Best for IVPs with discontinuous forcing", group: "transform" },
+];
+
+const GROUP_LABELS: Record<MethodOption["group"], string> = {
+  auto: "Default",
+  "first-order": "First-order ODE",
+  "second-order": "Second-order ODE",
+  transform: "Transform method",
+};
+
+export function methodToPrefix(method: SolveMethod): string {
+  return method === "auto" ? "" : `[method:${method}] `;
+}
+
+export function methodLabel(method: SolveMethod): string {
+  return METHOD_OPTIONS.find((m) => m.value === method)?.label ?? "Auto-detect";
+}
+
+interface MethodPickerProps {
+  value: SolveMethod;
+  onChange: (m: SolveMethod) => void;
+  /** Optional compact mode (smaller chip — used in sticky toolbars). */
+  compact?: boolean;
+}
+
+const MethodPicker = ({ value, onChange, compact = false }: MethodPickerProps) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  const grouped = METHOD_OPTIONS.reduce<Record<string, MethodOption[]>>((acc, opt) => {
+    (acc[opt.group] ||= []).push(opt);
+    return acc;
+  }, {});
+
+  return (
+    <div ref={ref} className="relative inline-block text-left">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Choose solution method"
+        className={[
+          "inline-flex items-center gap-1.5 rounded-lg border border-border bg-background hover:bg-muted transition-colors",
+          compact ? "px-2 py-1 text-xs" : "px-2.5 py-1.5 text-xs sm:text-sm",
+          value !== "auto" ? "border-primary/40 text-primary" : "text-muted-foreground",
+        ].join(" ")}
+      >
+        <Wand2 className="h-3.5 w-3.5" />
+        <span className="font-medium">Solve as:&nbsp;</span>
+        <span className="font-semibold text-foreground">{methodLabel(value)}</span>
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label="Solution methods"
+          className="absolute right-0 mt-2 w-[280px] sm:w-[320px] max-h-[60vh] overflow-y-auto rounded-lg border border-border bg-popover shadow-lg z-50 py-1"
+        >
+          {(Object.keys(grouped) as MethodOption["group"][]).map((g) => (
+            <div key={g} className="py-1">
+              <div className="px-3 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {GROUP_LABELS[g]}
+              </div>
+              {grouped[g].map((opt) => {
+                const active = opt.value === value;
+                return (
+                  <button
+                    key={opt.value}
+                    role="option"
+                    aria-selected={active}
+                    onClick={() => {
+                      onChange(opt.value);
+                      setOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 hover:bg-muted transition-colors flex items-start gap-2 ${
+                      active ? "bg-primary/5" : ""
+                    }`}
+                  >
+                    <Check
+                      className={`h-3.5 w-3.5 mt-0.5 flex-shrink-0 ${active ? "text-primary" : "opacity-0"}`}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium text-foreground">{opt.label}</div>
+                      <div className="text-xs text-muted-foreground truncate">{opt.hint}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default MethodPicker;
