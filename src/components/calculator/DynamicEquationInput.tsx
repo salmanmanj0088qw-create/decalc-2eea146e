@@ -474,11 +474,14 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
       <div className="card-elevated p-4 sm:p-6 relative z-30">
         {/* Sticky input row */}
         <div className="sticky top-16 z-30 backdrop-blur-sm bg-background/95 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-3 pb-2 border-b border-border shadow-sm rounded-t-xl">
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
           <label htmlFor="dynamic-equation-input" className="block text-sm font-medium text-muted-foreground">
             Enter your equation
           </label>
-          <div className="flex items-center gap-3">
+          {/* Toolbar — wraps onto two rows on mobile so camera/voice/picker
+              don't overflow. Row 1: Quick/Detailed + Auto. Row 2: Method picker
+              + InputIntelligence. On ≥sm everything sits inline. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:justify-end">
             {/* Focus mode toggle */}
             <div className="flex items-center gap-1.5">
               <button
@@ -496,9 +499,11 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             </div>
             {/* Auto-solve toggle */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-medium text-muted-foreground hidden sm:inline">Auto</span>
+              <span className="text-[10px] font-medium text-muted-foreground">Auto</span>
               <Switch checked={autoSolve} onCheckedChange={setAutoSolve} className="scale-75" />
             </div>
+            {/* Force a wrap on mobile so picker + camera/voice land on row 2 */}
+            <div className="basis-full h-0 sm:hidden" aria-hidden="true" />
             {/* Sprint A — Method picker (only relevant for ODE-flavored solvers) */}
             {(isODE || solverContext === 'general') && (
               <MethodPicker
