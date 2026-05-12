@@ -109,14 +109,50 @@ const PhasePortrait = ({
             <path key={`t${i}`} d={d} fill="none" stroke="hsl(var(--primary))" strokeWidth="1.2" opacity="0.7" />
           ))}
           
-          {/* Origin marker */}
-          <circle cx={toX(0)} cy={toY(0)} r="3" fill="hsl(var(--destructive))" />
-          
+          {/* Origin marker (only when no explicit equilibria provided) */}
+          {(!equilibria || equilibria.length === 0) && (
+            <circle cx={toX(0)} cy={toY(0)} r="3" fill="hsl(var(--destructive))" />
+          )}
+
+          {/* Equilibrium overlays — dot color encodes stability. */}
+          {equilibria?.map((e, i) => {
+            const cx = toX(e.point[0]);
+            const cy = toY(e.point[1]);
+            const lower = e.type.toLowerCase();
+            const color = lower.includes("saddle")
+              ? "hsl(var(--destructive))"
+              : lower.includes("unstable")
+                ? "hsl(var(--warning, 38 92% 50%))"
+                : lower.includes("stable")
+                  ? "hsl(var(--success, 142 71% 45%))"
+                  : "hsl(var(--primary))";
+            return (
+              <g key={`eq${i}`}>
+                <circle cx={cx} cy={cy} r="5" fill={color} stroke="hsl(var(--background))" strokeWidth="1.5">
+                  <title>{`(${e.point[0].toFixed(3)}, ${e.point[1].toFixed(3)}) — ${e.type}`}</title>
+                </circle>
+                <text x={cx + 7} y={cy - 6} fontSize="9" fill="hsl(var(--foreground))" className="pointer-events-none">
+                  {e.type.split(" ")[0]}
+                </text>
+              </g>
+            );
+          })}
+
           {/* Axis labels */}
           <text x={size - padding + 5} y={toY(0) + 4} fontSize="10" fill="hsl(var(--muted-foreground))">x</text>
           <text x={toX(0) - 10} y={padding - 5} fontSize="10" fill="hsl(var(--muted-foreground))">y</text>
         </svg>
       </div>
+      {equilibria && equilibria.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
+          {equilibria.map((e, i) => (
+            <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted/60 text-foreground border border-border">
+              <span className="font-mono">({e.point[0].toFixed(2)}, {e.point[1].toFixed(2)})</span>
+              <span className="text-muted-foreground">— {e.type}</span>
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
