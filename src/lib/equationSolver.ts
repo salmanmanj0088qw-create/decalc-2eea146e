@@ -9,6 +9,10 @@ import { solveSeparableCAS, solveAutonomousODE, solveNonhomCauchyEuler, solveNon
 import { solveBVP } from './bvpSolver';
 import { solveSeries } from './seriesSolver';
 import { solveSpecialFunctionODE } from './specialFunctionsSolver';
+import { solveArbitraryPrecision } from './arbitraryPrecisionSolver';
+import { solveAsymptotic } from './asymptoticSeriesSolver';
+import { solveGroebner } from './groebnerBasisSolver';
+import { solveOperatorSpectrum } from './operatorSpectrumSolver';
 import { solveHigherOrderConstantCoeff } from './higherOrderConstantCoeff';
 import { generateAlternateForms } from './alternateForms';
 import { solveSpecializedPDE } from './pdeSpecialized';
@@ -578,6 +582,15 @@ function solveEquationCore(equation: string): SolverResult {
   const cleaned = cleanInput(normalized);
   const n = norm(cleaned || normalized);
   const trimmed = (cleaned || normalized).trim();
+
+  // ======== Tier-1 Wolfram-parity early dispatch ========
+  // Arbitrary precision (e.g. "pi to 100 digits"), asymptotic / Puiseux series,
+  // Gröbner bases, and operator eigenvalue spectra. All four bail out unless an
+  // explicit trigger keyword is present, so the standard pipeline is unaffected.
+  try { const r = solveArbitraryPrecision(trimmed); if (r) return r; } catch { /* fall through */ }
+  try { const r = solveAsymptotic(trimmed); if (r) return r; } catch { /* fall through */ }
+  try { const r = solveGroebner(trimmed); if (r) return r; } catch { /* fall through */ }
+  try { const r = solveOperatorSpectrum(trimmed); if (r) return r; } catch { /* fall through */ }
 
   // ======== Sprint B early dispatch (BVP / Series / Higher-order) ========
   try { const r = solveBVP(trimmed); if (r) return r; } catch { /* fall through */ }
