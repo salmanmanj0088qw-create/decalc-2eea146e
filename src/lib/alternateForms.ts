@@ -21,9 +21,10 @@ function getAlgebrite(): any | null {
 const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 
 function tryAlgebrite(expr: string, op: "factor" | "expand" | "simplify" | "rationalize"): string | null {
-  if (!Algebrite) return null;
+  const A = getAlgebrite();
+  if (!A) return null;
   try {
-    const r = Algebrite.run(`${op}(${expr})`);
+    const r = A.run(`${op}(${expr})`);
     if (!r || r === "Stop" || r.startsWith("Error")) return null;
     return String(r).trim();
   } catch { return null; }
