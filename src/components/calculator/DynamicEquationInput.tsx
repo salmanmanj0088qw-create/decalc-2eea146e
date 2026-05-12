@@ -503,6 +503,8 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             {(isODE || solverContext === 'general') && (
               <MethodPicker value={chosenMethod} onChange={setChosenMethod} compact />
             )}
+            {/* Phase 2 — Input Intelligence (photo, voice, plain-English) */}
+            <InputIntelligence onEquationDetected={handleAIEquation} currentInput={equation} />
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 relative">
