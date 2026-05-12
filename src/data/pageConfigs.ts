@@ -973,6 +973,7 @@ const allPages = (): PageConfig[] => {
     ...queryODEExpansionPages,
     ...emathhelpGapPages,
     ...vectorCalcPages,
+    ...phase7CatalogPages,
   ];
   // Deduplicate by slug, keeping first occurrence
   const seen = new Set<string>();
