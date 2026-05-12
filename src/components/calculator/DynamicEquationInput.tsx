@@ -337,7 +337,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
         equationType: solved.equationType,
       });
     }, 200);
-  }, [equation, onSolved, solverContext, partialVar, isODE, showInitialConditions, x0, y0, setSearchParams]);
+  }, [equation, onSolved, solverContext, partialVar, isODE, showInitialConditions, x0, y0, setSearchParams, chosenMethod]);
 
   // Debounced auto-solve
   const handleInputChange = useCallback((value: string) => {
