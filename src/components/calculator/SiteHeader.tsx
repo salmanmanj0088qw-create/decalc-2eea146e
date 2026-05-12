@@ -13,6 +13,8 @@ const navLinks = [
   { label: "Solvers", href: "/solvers" },
   { label: "Examples", href: "/examples" },
   { label: "Tutorials", href: "/tutorials" },
+  { label: "Practice", href: "/practice" },
+  { label: "History", href: "/history" },
 ];
 
 function useTheme() {
