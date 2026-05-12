@@ -4,6 +4,7 @@ import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import StepByStepSolution from "@/components/calculator/StepByStepSolution";
 import ExampleEquations from "@/components/calculator/ExampleEquations";
+import FrobeniusExamples from "@/components/calculator/FrobeniusExamples";
 import ExplanationSection from "@/components/calculator/ExplanationSection";
 import FAQSection from "@/components/calculator/FAQSection";
 import InternalLinks from "@/components/calculator/InternalLinks";
@@ -311,6 +312,7 @@ const DifferentialEquationCalculator = () => {
         </section>
 
         <ExampleEquations />
+        <FrobeniusExamples />
         <TopicClusters />
         <ExplanationSection />
         <FAQSection />
