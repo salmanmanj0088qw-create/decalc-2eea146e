@@ -501,7 +501,12 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             </div>
             {/* Sprint A — Method picker (only relevant for ODE-flavored solvers) */}
             {(isODE || solverContext === 'general') && (
-              <MethodPicker value={chosenMethod} onChange={setChosenMethod} compact />
+              <MethodPicker
+                value={chosenMethod}
+                onChange={setChosenMethod}
+                compact
+                recommendedMethods={classification?.recommendedMethods?.map((m) => m.name) ?? []}
+              />
             )}
             {/* Phase 2 — Input Intelligence (photo, voice, plain-English) */}
             <InputIntelligence onEquationDetected={handleAIEquation} currentInput={equation} />
@@ -784,6 +789,32 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               </span>
             )}
           </div>
+
+          {/* Phase 8 — Forced-method conflict notice. Shown when the user
+              picked a specific method but the solver's actual method label
+              doesn't match (lossy substring check, intentionally lenient). */}
+          {chosenMethod !== 'auto' && result.method && (() => {
+            const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
+            const want = norm(chosenMethod);
+            const got = norm(result.method);
+            const matched = got.includes(want) || want.includes(got);
+            if (matched) return null;
+            return (
+              <div className="mb-4 p-3 rounded-lg border border-warning/30 bg-warning/5 text-xs flex items-start gap-2">
+                <AlertCircle className="h-4 w-4 text-warning mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="font-semibold text-warning-foreground">
+                    Couldn&apos;t apply your chosen method.
+                  </p>
+                  <p className="text-muted-foreground mt-0.5">
+                    The solver fell back to <span className="font-mono">{result.method}</span> because the
+                    forced method didn&apos;t fit this equation&apos;s structure. Try
+                    a different method or use Auto-detect.
+                  </p>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* ═══════ QUICK MODE: answer + graph only ═══════ */}
           {focusMode === 'quick' ? (
