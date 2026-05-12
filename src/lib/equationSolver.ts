@@ -585,6 +585,9 @@ function solveEquationCore(equation: string): SolverResult {
   try { const r = solveSpecializedPDE(trimmed); if (r) return r; } catch { /* fall through */ }
   try { const r = solveNonlinearSystem(trimmed); if (r) return r; } catch { /* fall through */ }
 
+  // ======== Frobenius (regular singular points) — runs before legacy series fallback ========
+  try { const r = solveFrobenius(trimmed); if (r) return r; } catch { /* fall through */ }
+
   // ======== QUADRATIC: ax² + bx + c = 0 ========
   const quadMatch = tryParseQuadratic(trimmed, n);
   if (quadMatch) return solveQuadratic(quadMatch.a, quadMatch.b, quadMatch.c);
