@@ -212,6 +212,7 @@ const App = () => {
               <Route path={`/embed`} element={<EmbedGeneratorPage />} />
               <Route path={`/practice`} element={<PracticePage />} />
               <Route path={`/history`} element={<HistoryPage />} />
+              <Route path={`/visualization-lab`} element={<VisualizationLabPage />} />
               <Route path="/guides/differential-equation" element={<DifferentialEquationGuidePage />} />
 
               {/* Standalone calculator pages */}
