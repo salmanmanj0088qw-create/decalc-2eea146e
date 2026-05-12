@@ -822,6 +822,28 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 </div>
               )}
 
+              {/* ═══════ Sprint B: Alternate forms (Wolfram|Alpha-style) ═══════ */}
+              {result.alternateForms && result.alternateForms.length > 0 && (
+                <div className="mt-3 p-3 rounded-lg border border-border bg-muted/30">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                    Alternate forms
+                  </div>
+                  <ul className="space-y-1">
+                    {result.alternateForms.map((af, i) => {
+                      const idx = af.indexOf(":");
+                      const label = idx >= 0 ? af.slice(0, idx) : "Form";
+                      const value = idx >= 0 ? af.slice(idx + 1).trim() : af;
+                      return (
+                        <li key={i} className="flex flex-col sm:flex-row sm:items-baseline gap-1 text-xs">
+                          <span className="font-medium text-primary shrink-0 sm:w-32">{label}:</span>
+                          <span className="font-mono text-foreground break-all">{value}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+
               {/* ═══════ EXACT vs NUMERICAL TOGGLE ═══════ */}
               <Suspense fallback={null}>
                 <NumericalToggle equation={equation} symbolicAnswer={result.finalAnswer} equationType={result.equationType} />
