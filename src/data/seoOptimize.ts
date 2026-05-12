@@ -66,15 +66,27 @@ function buildOptimizedDescription(p: PageConfig): string | null {
   if (!lead) return null;
 
   let body = lead.replace(/\s+/g, " ").trim();
-  // Strip any existing trust tail to re-add canonically.
   for (const t of TRUST_TAILS) {
     if (body.endsWith(t)) body = body.slice(0, -t.length).trim();
   }
-  // Drop trailing punctuation we'll re-add.
   body = body.replace(/[.\s]+$/, "");
 
-  // Reserve room for tail.
-  const maxBody = 158 - (DEFAULT_TAIL.length + 2); // ". "
+  // Pad short bodies with a relevant filler so we land in the 120-158 sweet spot.
+  const subject = p.h1.replace(/\s+(Calculator|Solver|Tutorial|Example)s?$/i, "").trim();
+  const padOptions = [
+    `Free ${p.h1.toLowerCase()} with full step-by-step working`,
+    `Solve ${subject} instantly with verified, textbook-style steps`,
+    `Get the worked example, every step explained, and the verified final answer`,
+  ];
+  let padIdx = 0;
+  while (body.length < 110 && padIdx < padOptions.length) {
+    const extra = padOptions[padIdx++];
+    if (!body.toLowerCase().includes(extra.slice(0, 20).toLowerCase())) {
+      body = body ? `${body}. ${extra}` : extra;
+    }
+  }
+
+  const maxBody = 158 - (DEFAULT_TAIL.length + 2);
   if (body.length > maxBody) body = truncate(body, maxBody);
 
   return `${body}. ${DEFAULT_TAIL}`;
