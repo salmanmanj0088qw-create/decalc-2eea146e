@@ -36,7 +36,7 @@ interface MethodOption {
   value: SolveMethod;
   label: string;
   hint: string;
-  group: "auto" | "first-order" | "second-order" | "transform";
+  group: "auto" | "first-order" | "second-order" | "higher-order" | "transform" | "advanced";
 }
 
 export const METHOD_OPTIONS: MethodOption[] = [
@@ -56,14 +56,21 @@ export const METHOD_OPTIONS: MethodOption[] = [
   { value: "variation-of-parameters", label: "Variation of parameters", hint: "y_p = u₁y₁ + u₂y₂", group: "second-order" },
   { value: "reduction-of-order", label: "Reduction of order", hint: "Use known y₁ to find y₂", group: "second-order" },
 
+  { value: "higher-order", label: "Higher-order (n ≥ 3)", hint: "Char. polynomial, complex/repeated roots", group: "higher-order" },
+
   { value: "laplace", label: "Laplace transform", hint: "Best for IVPs with discontinuous forcing", group: "transform" },
+
+  { value: "bvp", label: "Boundary Value Problem", hint: "y(a)=A, y(b)=B — finite differences", group: "advanced" },
+  { value: "series", label: "Power-series solution", hint: "Taylor expansion + recurrence relation", group: "advanced" },
 ];
 
 const GROUP_LABELS: Record<MethodOption["group"], string> = {
   auto: "Default",
   "first-order": "First-order ODE",
   "second-order": "Second-order ODE",
+  "higher-order": "Higher-order ODE",
   transform: "Transform method",
+  advanced: "Advanced (BVP / Series)",
 };
 
 export function methodToPrefix(method: SolveMethod): string {
