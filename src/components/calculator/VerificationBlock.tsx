@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { ShieldCheck, CheckCircle2, XCircle, FlaskConical } from "lucide-react";
 import { verifyDerivative, verifyDefiniteIntegral, verifyQuadraticRoots, verifyAtPoints, type VerificationResult } from "@/lib/verificationEngine";
+import MultiMethodVerificationBadge from "@/components/calculator/MultiMethodVerificationBadge";
 
 interface VerificationBlockProps {
   equation: string;
