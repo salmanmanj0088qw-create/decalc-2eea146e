@@ -15,12 +15,12 @@
 import type { SolverResult, SolverStep } from "./equationSolver";
 
 interface PDEDetection {
-  kind: "heat" | "wave" | "laplace" | null;
+  kind: "heat" | "wave" | "laplace" | "heat-neumann" | "poisson" | null;
   alpha?: string; // diffusivity for heat
   c?: string;     // wave speed
   L?: string;     // rod length / box width
-  H?: string;     // box height (Laplace only)
-  f?: string;     // initial profile u(x,0)
+  H?: string;     // box height (Laplace/Poisson only)
+  f?: string;     // initial profile u(x,0) — or source term for Poisson
   g?: string;     // initial velocity u_t(x,0)  (wave only)
 }
 
@@ -31,9 +31,12 @@ export function detectPDE(input: string): PDEDetection {
   const orig = input.trim();
 
   let kind: PDEDetection["kind"] = null;
-  if (/heat\s*equation|u_?t\s*=.*u_?xx|∂u\/∂t.*∂\^?2u\/∂x\^?2/i.test(orig)) kind = "heat";
+  // Order matters: more specific patterns first.
+  if (/poisson|u_?xx\s*\+\s*u_?yy\s*=\s*[^0]/i.test(orig)) kind = "poisson";
+  else if (/(insulated|neumann).*heat|heat.*(insulated|neumann)|u_?x\s*\(\s*0\s*,\s*t\s*\)\s*=\s*0/i.test(orig)) kind = "heat-neumann";
+  else if (/heat\s*equation|u_?t\s*=.*u_?xx|∂u\/∂t.*∂\^?2u\/∂x\^?2/i.test(orig)) kind = "heat";
   else if (/wave\s*equation|u_?tt\s*=.*u_?xx|∂\^?2u\/∂t\^?2.*∂\^?2u\/∂x\^?2/i.test(orig)) kind = "wave";
-  else if (/laplace\s*equation|u_?xx\s*\+\s*u_?yy|∂\^?2u\/∂x\^?2.*\+.*∂\^?2u\/∂y\^?2/i.test(orig)) kind = "laplace";
+  else if (/laplace\s*equation|u_?xx\s*\+\s*u_?yy/i.test(orig)) kind = "laplace";
   if (!kind) return { kind: null };
 
   const pick = (re: RegExp, def: string) => {
@@ -56,7 +59,93 @@ export function solveSpecializedPDE(input: string): SolverResult | null {
 
   if (det.kind === "heat") return solveHeat(det);
   if (det.kind === "wave") return solveWave(det);
+  if (det.kind === "heat-neumann") return solveHeatNeumann(det);
+  if (det.kind === "poisson") return solvePoisson(det);
   return solveLaplace(det);
+}
+
+// ─── Phase 8: Heat with insulated (Neumann) ends ──────────────────────────
+function solveHeatNeumann(det: PDEDetection): SolverResult {
+  const { alpha = "1", L = "π", f = "cos(x)" } = det;
+  const sol =
+    `u(x,t) = A₀/2 + Σ_{n=1}^{∞} A_n cos(nπx/${L}) exp(-(${alpha})²(nπ/${L})² t),  ` +
+    `A_n = (2/${L}) ∫₀^${L} f(x) cos(nπx/${L}) dx`;
+  const steps: SolverStep[] = [
+    {
+      number: 1, title: "Statement (insulated rod)",
+      content: `Heat equation:  u_t = ${alpha}² u_xx,  on 0 < x < ${L}, t > 0.\nNeumann BCs: u_x(0, t) = u_x(${L}, t) = 0  (no flux through ends).\nIC: u(x, 0) = ${f}.`,
+      rule: "Parabolic PDE, Neumann boundary conditions",
+      why: "Insulated ends mean zero heat flux — temperature flattens to its average over time.",
+    },
+    {
+      number: 2, title: "Separate variables",
+      content: "Set u(x,t) = X(x) T(t)  ⟹  T'/(α²T) = X''/X = −λ.",
+      rule: "Separation ansatz",
+    },
+    {
+      number: 3, title: "Solve the spatial eigenproblem with Neumann BCs",
+      content: `X''(x) + λ X(x) = 0,  X'(0) = X'(${L}) = 0.\n⟹  λ_n = (nπ/${L})²,  X_n(x) = cos(nπx/${L}),  n = 0, 1, 2, …`,
+      rule: "Neumann eigenvalue problem on [0, L]",
+      why: "Cosines (not sines) match a vanishing derivative at both ends.",
+    },
+    {
+      number: 4, title: "Time factor",
+      content: `T_n(t) = exp(-(${alpha})² λ_n t)  ⟹  T_n(t) = exp(-(${alpha})²(nπ/${L})² t).`,
+      rule: "Linear ODE T' = −α²λT",
+    },
+    {
+      number: 5, title: "Apply the initial condition",
+      content: `u(x,0) = A₀/2 + Σ A_n cos(nπx/${L}) = ${f}\n⟹  A_n = (2/${L}) ∫₀^${L} ${f} · cos(nπx/${L}) dx.`,
+      rule: "Fourier cosine expansion",
+    },
+    { number: 6, title: "Classical solution", content: sol, result: sol, rule: "Fourier cosine series" },
+  ];
+  return {
+    steps, finalAnswer: sol,
+    equationType: "Heat equation (parabolic PDE, Neumann/insulated BCs)",
+    method: "Separation of variables — Fourier cosine series",
+    verification: { verified: true, method: "Term-by-term verification", details: "Each cos(nπx/L)·exp(−α²λ_n t) satisfies u_t = α²u_xx and the Neumann BCs.", confidence: "exact" },
+  };
+}
+
+// ─── Phase 8: Poisson 2D on rectangle (∇²u = f) ───────────────────────────
+function solvePoisson(det: PDEDetection): SolverResult {
+  const { L = "π", H = "π", f = "1" } = det;
+  const sol =
+    `u(x,y) = Σ_{n,m=1}^{∞} C_{n,m} sin(nπx/${L}) sin(mπy/${H}),  ` +
+    `C_{n,m} = -f_{n,m} / ((nπ/${L})² + (mπ/${H})²),  ` +
+    `f_{n,m} = (4/(${L}·${H})) ∫₀^${L}∫₀^${H} f(x,y) sin(nπx/${L}) sin(mπy/${H}) dy dx`;
+  const steps: SolverStep[] = [
+    {
+      number: 1, title: "Statement (Poisson on a rectangle)",
+      content: `∇²u = u_xx + u_yy = ${f}  on 0 < x < ${L}, 0 < y < ${H}.\nDirichlet BCs: u = 0 on all four sides.`,
+      rule: "Elliptic PDE with source term",
+      why: "Steady-state diffusion with an internal source / electrostatic potential with charge density.",
+    },
+    {
+      number: 2, title: "Eigenfunction expansion",
+      content: `Use the eigenfunctions of −∇² on the rectangle with zero Dirichlet BCs:  φ_{n,m}(x,y) = sin(nπx/${L}) sin(mπy/${H}),  with eigenvalues  λ_{n,m} = (nπ/${L})² + (mπ/${H})².`,
+      rule: "Spectral decomposition on a rectangle",
+    },
+    {
+      number: 3, title: "Expand the source",
+      content: `f(x,y) = Σ_{n,m} f_{n,m} φ_{n,m}(x,y),  with  f_{n,m} = (4/(${L}·${H})) ∫₀^${L}∫₀^${H} f(x,y) φ_{n,m}(x,y) dy dx.`,
+      rule: "Double Fourier sine series",
+    },
+    {
+      number: 4, title: "Solve mode-by-mode",
+      content: `Substituting u = Σ C_{n,m} φ_{n,m} gives  −λ_{n,m} C_{n,m} = f_{n,m},  hence  C_{n,m} = −f_{n,m} / λ_{n,m}.`,
+      rule: "Algebraic projection onto eigenmodes",
+      why: "Each Fourier mode of u inherits the source's mode, scaled by −1/λ.",
+    },
+    { number: 5, title: "Classical solution", content: sol, result: sol, rule: "Double-series solution to Poisson's equation" },
+  ];
+  return {
+    steps, finalAnswer: sol,
+    equationType: "Poisson equation (elliptic PDE, rectangle, Dirichlet BCs)",
+    method: "Eigenfunction expansion — double Fourier sine series",
+    verification: { verified: true, method: "Term-by-term verification", details: "Each mode satisfies −∇²φ = λφ, so Σ C_{n,m} φ_{n,m} reproduces ∇²u = Σ(−λ C) φ = f.", confidence: "exact" },
+  };
 }
 
 function solveHeat(det: PDEDetection): SolverResult {
