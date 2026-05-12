@@ -1,7 +1,1 @@
-project_id = "8f795c41-a7de-4566-be14-5b400c93e441"
-
-[functions.nlp-equation]
-verify_jwt = false
-
-[functions.vision-equation]
-verify_jwt = false
+project_id = "wtztxritbavpqcaasgcw"
