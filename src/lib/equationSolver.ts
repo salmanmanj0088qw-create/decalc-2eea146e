@@ -45,6 +45,13 @@ export interface SolverResult {
   secondaryAnswer?: string;
   verification?: VerificationInfo;
   numericValue?: number;
+  /**
+   * Optional list of alternate-form rewrites of the final answer
+   * (e.g. "Factored: (x-1)(x+1)", "Exponential form: …").
+   * Mirrors Wolfram|Alpha's "Alternate forms" panel. Always additive —
+   * absent or empty means no panel is rendered.
+   */
+  alternateForms?: string[];
 }
 
 const norm = (eq: string) => eq.replace(/\s+/g, "").toLowerCase();
