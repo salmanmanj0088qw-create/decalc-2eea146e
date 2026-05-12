@@ -14,6 +14,7 @@ const navLinks = [
   { label: "Examples", href: "/examples" },
   { label: "Tutorials", href: "/tutorials" },
   { label: "Practice", href: "/practice" },
+  { label: "Visualize", href: "/visualization-lab" },
   { label: "History", href: "/history" },
 ];
 
