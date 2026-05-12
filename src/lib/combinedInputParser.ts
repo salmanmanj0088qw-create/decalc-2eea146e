@@ -42,14 +42,22 @@ export interface ParsedCombinedInput {
  */
 const CONDITION_RE = /\by(['′]*)\s*\(\s*([^)]+?)\s*\)\s*=\s*([^,;]+?)(?=\s*[,;]|\s*$)/gi;
 
+import { nlpPreParse } from "./nlpPreParser";
+
 export function parseCombinedInput(raw: string): ParsedCombinedInput {
   if (!raw || typeof raw !== "string") {
     return { equation: raw ?? "", conditions: [], hasConditions: false };
   }
 
+  // Sprint Gap-1 — NLP pre-parser: convert spoken-form input to math syntax
+  // before extracting initial conditions. Pure-additive: no-op when input is
+  // already mathematical.
+  const nlp = nlpPreParse(raw);
+  const source = nlp.detected ? nlp.output : raw;
+
   const conditions: InitialCondition[] = [];
   // Use replace to both extract and strip in one pass.
-  let stripped = raw.replace(CONDITION_RE, (_match, primes: string, xRaw: string, yRaw: string) => {
+  let stripped = source.replace(CONDITION_RE, (_match, primes: string, xRaw: string, yRaw: string) => {
     const order = (primes || "").length;
     conditions.push({
       order,
