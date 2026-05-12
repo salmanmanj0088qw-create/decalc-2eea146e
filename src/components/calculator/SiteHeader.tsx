@@ -202,6 +202,11 @@ const SiteHeader = () => {
             )}
           </div>
 
+          {/* Language picker (Sprint C) — hidden on the smallest screens to keep room */}
+          <div className="hidden sm:block">
+            <LanguagePicker compact />
+          </div>
+
           {/* Dark mode toggle */}
           <button
             onClick={toggle}
