@@ -37,6 +37,7 @@ const lazy = <T extends ComponentType<any>>(factory: () => Promise<{ default: T 
     return attempt(0);
   });
 import { initAdTriggers } from "./lib/adLoader";
+import { idlePrefetch } from "./lib/prefetch";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import ScrollToTop from "./components/ui/ScrollToTop";
