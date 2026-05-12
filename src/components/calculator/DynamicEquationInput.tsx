@@ -159,6 +159,9 @@ function shouldShowPlot(result: SolverResult): { show: boolean; expression?: str
 
 function shouldShowPhasePortrait(result: SolverResult): boolean {
   const type = result.equationType?.toLowerCase() || '';
+  // Auto-show whenever the result is a system, autonomous, or carries
+  // explicit equilibria/trajectories computed by the nonlinear-system solver.
+  if ((result as any).equilibria || (result as any).phaseTrajectories) return true;
   return type.includes('system') || type.includes('phase') || type.includes('autonomous');
 }
 
@@ -944,9 +947,16 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             const parsed = parseToPhasePortrait(equation.trim());
             const fFn = parsed?.f || ((_x: number, y: number) => -y);
             const gFn = parsed?.g || ((x: number, _y: number) => x);
+            const eqs = (result as any)?.equilibria as
+              | { point: [number, number]; classification: { type: string } }[]
+              | undefined;
+            const markers = eqs?.map((e) => ({ point: e.point, type: e.classification.type }));
+            const labelText = markers && markers.length > 0
+              ? `Phase Portrait — ${markers.length} equilibrium ${markers.length === 1 ? 'point' : 'points'} classified`
+              : `Phase Portrait${parsed ? '' : ' (default system)'}`;
             return (
               <Suspense fallback={<Skeleton className="h-[320px] w-full mt-4 rounded-xl" />}>
-                <PhasePortrait f={fFn} g={gFn} label={`Phase Portrait${parsed ? '' : ' (default system)'}`} />
+                <PhasePortrait f={fFn} g={gFn} equilibria={markers} label={labelText} />
               </Suspense>
             );
           })()}
