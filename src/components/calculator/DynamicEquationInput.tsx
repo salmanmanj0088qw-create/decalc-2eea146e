@@ -833,6 +833,14 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 </div>
               )}
 
+              {/* Phase-1 Pedagogy Polish — contextual "try similar" chips. */}
+              {(!stepRevealMode || revealedSteps >= result.steps.length) && (
+                <SimilarProblems
+                  equationType={result.equationType}
+                  onPick={handleSimilarPick}
+                />
+              )}
+
               {result.numericValue !== undefined && (
                 <div className="mt-2 px-3 py-1.5 rounded-lg bg-muted/50 border border-border text-xs">
                   <span className="font-medium text-muted-foreground">Numeric value: </span>
