@@ -237,7 +237,18 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     const input = (inputOverride || equation).trim();
     if (!input) return;
 
-    const { corrected, corrections } = autocorrectInput(input);
+    // Sprint A — A2: extract any inline initial conditions like
+    //   "y'' + 25y = 0, y(0)=1, y'(0)=2"
+    // and feed them through the solver while keeping the input field clean.
+    const combined = parseCombinedInput(input);
+    const equationOnly = combined.hasConditions ? combined.equation : input;
+    if (combined.hasConditions) {
+      setExtractedConditions(formatConditions(combined.conditions));
+    } else {
+      setExtractedConditions("");
+    }
+
+    const { corrected, corrections } = autocorrectInput(equationOnly);
     
     // LaTeX detection and parsing
     let processedInput = corrections.length > 0 ? corrected : input;
