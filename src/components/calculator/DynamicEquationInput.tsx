@@ -303,15 +303,22 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
       if (isODE && showInitialConditions && x0 && y0) {
         solveInput += `, y(${x0}) = ${y0}`;
       }
+      // Sprint A — A2: append any inline conditions extracted from the input.
+      if (combined.hasConditions) {
+        solveInput += `, ${formatConditions(combined.conditions)}`;
+      }
+      // Sprint A — A1: prepend method-picker hint so the engine labels the
+      // solution with the user's chosen method.
+      const finalSolveInput = methodToPrefix(chosenMethod) + solveInput;
 
       // Check cache first
-      const cached = getCachedResult(solveInput);
+      const cached = getCachedResult(finalSolveInput);
       let solved: SolverResult;
       if (cached) {
         solved = cached;
       } else {
-        solved = solveEquation(solveInput);
-        setCachedResult(solveInput, solved);
+        solved = solveEquation(finalSolveInput);
+        setCachedResult(finalSolveInput, solved);
       }
 
       const simplified = solveInput !== solveInput0 ? solveInput : null;
