@@ -92,6 +92,7 @@ interface MethodPickerProps {
 }
 
 const MethodPicker = ({ value, onChange, compact = false }: MethodPickerProps) => {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
