@@ -887,6 +887,26 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                         </p>
                       )}
                       {step.result && <div className="code-block text-xs mt-1.5"><MathDisplay math={step.result} /></div>}
+                      {step.subSteps && step.subSteps.length > 0 && (
+                        <details className="mt-2 group">
+                          <summary className="cursor-pointer select-none text-[10px] font-semibold uppercase tracking-wider text-primary/70 hover:text-primary inline-flex items-center gap-1">
+                            <ChevronDown className="h-3 w-3 transition-transform group-open:rotate-180" />
+                            Show every algebraic step ({step.subSteps.length})
+                          </summary>
+                          <ol className="mt-1.5 ml-2 pl-3 border-l-2 border-primary/20 space-y-1">
+                            {step.subSteps.map((sub, sIdx) => (
+                              <li key={sIdx} className="text-[11px] text-muted-foreground leading-relaxed">
+                                <span className="font-mono text-foreground">{sub.content}</span>
+                                {sub.rule && (
+                                  <span className="ml-1.5 text-[9px] font-semibold text-primary/70">
+                                    [{sub.rule}]
+                                  </span>
+                                )}
+                              </li>
+                            ))}
+                          </ol>
+                        </details>
+                      )}
                     </div>
                   </div>
                 ))}
