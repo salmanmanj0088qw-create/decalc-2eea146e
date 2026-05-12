@@ -7,15 +7,22 @@ import type { PageConfig } from "@/data/pageTypes";
 import { getCanonicalPath } from "@/data/pageTypes";
 import LanguagePicker from "@/components/calculator/LanguagePicker";
 
-const navLinks = [
+import { prefetchRoute } from "@/lib/prefetch";
+
+const navLinks: Array<{
+  label: string;
+  href: string;
+  icon?: typeof Home;
+  prefetch?: () => Promise<unknown>;
+}> = [
   { label: "Home", href: "/", icon: Home },
-  { label: "Calculators", href: "/calculators" },
-  { label: "Solvers", href: "/solvers" },
-  { label: "Examples", href: "/examples" },
-  { label: "Tutorials", href: "/tutorials" },
-  { label: "Practice", href: "/practice" },
-  { label: "Visualize", href: "/visualization-lab" },
-  { label: "History", href: "/history" },
+  { label: "Calculators", href: "/calculators", prefetch: () => import("@/pages/hubs/CalculatorsHubPage") },
+  { label: "Solvers", href: "/solvers", prefetch: () => import("@/pages/hubs/SolversHubPage") },
+  { label: "Examples", href: "/examples", prefetch: () => import("@/pages/hubs/ExamplesHubPage") },
+  { label: "Tutorials", href: "/tutorials", prefetch: () => import("@/pages/hubs/TutorialsHubPage") },
+  { label: "Practice", href: "/practice", prefetch: () => import("@/pages/PracticePage") },
+  { label: "Visualize", href: "/visualization-lab", prefetch: () => import("@/pages/VisualizationLabPage") },
+  { label: "History", href: "/history", prefetch: () => import("@/pages/HistoryPage") },
 ];
 
 function useTheme() {
@@ -130,7 +137,13 @@ const SiteHeader = () => {
         {/* Desktop nav */}
         <nav className="hidden lg:flex items-center gap-5 text-sm" aria-label="Main navigation">
           {navLinks.map((l) => (
-            <Link key={l.href} to={l.href} className="text-muted-foreground hover:text-foreground transition-colors">
+            <Link
+              key={l.href}
+              to={l.href}
+              onMouseEnter={l.prefetch ? () => prefetchRoute(l.prefetch!) : undefined}
+              onFocus={l.prefetch ? () => prefetchRoute(l.prefetch!) : undefined}
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
               {l.label}
             </Link>
           ))}
@@ -239,6 +252,7 @@ const SiteHeader = () => {
                 key={l.href}
                 to={l.href}
                 className="block px-3 py-2.5 rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                onTouchStart={l.prefetch ? () => prefetchRoute(l.prefetch!) : undefined}
                 onClick={() => setMobileOpen(false)}
               >
                 {l.label}
