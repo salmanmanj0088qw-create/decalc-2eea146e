@@ -573,6 +573,11 @@ function solveEquationCore(equation: string): SolverResult {
   const n = norm(cleaned || normalized);
   const trimmed = (cleaned || normalized).trim();
 
+  // ======== Sprint B early dispatch (BVP / Series / Higher-order) ========
+  try { const r = solveBVP(trimmed); if (r) return r; } catch { /* fall through */ }
+  try { const r = solveSeries(trimmed); if (r) return r; } catch { /* fall through */ }
+  try { const r = solveHigherOrderConstantCoeff(trimmed); if (r) return r; } catch { /* fall through */ }
+
   // ======== QUADRATIC: ax² + bx + c = 0 ========
   const quadMatch = tryParseQuadratic(trimmed, n);
   if (quadMatch) return solveQuadratic(quadMatch.a, quadMatch.b, quadMatch.c);
