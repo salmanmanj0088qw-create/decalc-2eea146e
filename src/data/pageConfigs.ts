@@ -923,6 +923,7 @@ import { queryDerivativeExpansionPages } from "./configs/queryDerivativeExpansio
 import { queryIntegralExpansionPages } from "./configs/queryIntegralExpansionConfigs";
 import { queryODEExpansionPages } from "./configs/queryODEExpansionConfigs";
 import { emathhelpGapPages } from "./configs/emathhelpGapConfigs";
+import { withBackfilledFaqs } from "./faqBackfill";
 // ======================================================================
 // LOOKUP FUNCTIONS
 // ======================================================================
@@ -971,12 +972,15 @@ const allPages = (): PageConfig[] => {
   ];
   // Deduplicate by slug, keeping first occurrence
   const seen = new Set<string>();
-  return raw.filter(p => {
+  const deduped = raw.filter(p => {
     const key = `${p.type}:${p.slug}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
+  // Backfill FAQ items so every page has ≥3 substantive Q&A pairs
+  // (required for rich-result-eligible FAQPage JSON-LD).
+  return deduped.map(p => withBackfilledFaqs(p, 3));
 };
 
 // Cached single computation (allPages is referentially stable across the app's lifetime)
