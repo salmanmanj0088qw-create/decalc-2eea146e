@@ -923,6 +923,7 @@ import { queryDerivativeExpansionPages } from "./configs/queryDerivativeExpansio
 import { queryIntegralExpansionPages } from "./configs/queryIntegralExpansionConfigs";
 import { queryODEExpansionPages } from "./configs/queryODEExpansionConfigs";
 import { emathhelpGapPages } from "./configs/emathhelpGapConfigs";
+import { vectorCalcPages } from "./configs/vectorCalcPages";
 import { withBackfilledFaqs } from "./faqBackfill";
 import { optimizeSeo } from "./seoOptimize";
 // ======================================================================
