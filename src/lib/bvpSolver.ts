@@ -17,47 +17,66 @@
 import { evaluate } from "mathjs";
 import type { SolverResult, SolverStep } from "./equationSolver";
 
+export type BCKind = "dirichlet" | "neumann";
+
 export interface BVPDetection {
   isBVP: boolean;
   /** Cleaned ODE without boundary conditions, e.g. "y'' + y = 0" */
   ode?: string;
   /** Left boundary x=a */
   a?: number;
-  /** Left value y(a) */
+  /** Left value y(a) or y'(a) */
   A?: number;
   /** Right boundary x=b */
   b?: number;
-  /** Right value y(b) */
+  /** Right value y(b) or y'(b) */
   B?: number;
+  /** BC kind at left endpoint */
+  kindA?: BCKind;
+  /** BC kind at right endpoint */
+  kindB?: BCKind;
+  /** Detected as Sturm–Liouville eigenvalue problem (y'' + λy = 0 form) */
+  eigen?: boolean;
 }
 
 const NUM = String.raw`-?\d+(?:\.\d+)?`;
-const BC_RE = new RegExp(
-  String.raw`y\s*\(\s*(${NUM})\s*\)\s*=\s*(${NUM})`,
-  "g"
-);
+// Dirichlet:  y(a)=A
+const BC_DIR = new RegExp(String.raw`y\s*\(\s*(${NUM})\s*\)\s*=\s*(${NUM})`, "g");
+// Neumann:    y'(a)=A    (also accepts y′)
+const BC_NEU = new RegExp(String.raw`y\s*['′]\s*\(\s*(${NUM})\s*\)\s*=\s*(${NUM})`, "g");
 
 export function detectBVP(input: string): BVPDetection {
   const s = input.replace(/\s+/g, " ").trim();
-  const matches = [...s.matchAll(BC_RE)];
-  if (matches.length < 2) return { isBVP: /\bbvp\b/i.test(s) ? true : false };
+  const isEigen = /\b(eigenvalue|eigen-value|sturm[\s-]?liouville|lambda|λ)\b/i.test(s);
 
-  // Collect unique (x, y(x)) pairs; need two distinct x values.
-  const pairs = matches.map((m) => ({ x: parseFloat(m[1]), y: parseFloat(m[2]) }));
-  const distinct = Array.from(new Map(pairs.map((p) => [p.x, p])).values()).sort(
-    (p, q) => p.x - q.x
-  );
+  const dir = [...s.matchAll(BC_DIR)].map((m) => ({ x: parseFloat(m[1]), y: parseFloat(m[2]), kind: "dirichlet" as BCKind, raw: m[0] }));
+  const neu = [...s.matchAll(BC_NEU)].map((m) => ({ x: parseFloat(m[1]), y: parseFloat(m[2]), kind: "neumann" as BCKind, raw: m[0] }));
+  // Neumann pattern also matches the Dirichlet substring; subtract dupes.
+  const all = [...neu, ...dir.filter((d) => !neu.some((n) => n.x === d.x && n.raw.includes(d.raw)))];
+
+  if (all.length < 2) return { isBVP: /\bbvp\b/i.test(s) || isEigen ? true : false, eigen: isEigen };
+
+  // Pick distinct x-values; first/last become the two boundaries.
+  const byX = new Map<number, typeof all[number]>();
+  for (const c of all) if (!byX.has(c.x)) byX.set(c.x, c);
+  const distinct = [...byX.values()].sort((p, q) => p.x - q.x);
   if (distinct.length < 2) return { isBVP: false };
+  const left = distinct[0];
+  const right = distinct[distinct.length - 1];
 
-  const [left, right] = [distinct[0], distinct[distinct.length - 1]];
-  // Strip BCs from the ODE source.
-  const ode = s.replace(BC_RE, "").replace(/[,;]+\s*$/g, "").trim();
+  // Strip every BC clause from the ODE source.
+  let ode = s.replace(BC_NEU, "").replace(BC_DIR, "").replace(/[,;]+\s*$/g, "").replace(/,\s*,/g, ",").trim();
+  ode = ode.replace(/^[,;\s]+|[,;\s]+$/g, "");
 
-  // Heuristic: must look like a 2nd-order ODE (contains y'' / y" / d^2y).
   const looksSecond = /y\s*''|y\s*"|d\^?2y|y_\{xx\}/.test(ode);
-  if (!looksSecond) return { isBVP: false };
+  if (!looksSecond) return { isBVP: false, eigen: isEigen };
 
-  return { isBVP: true, ode, a: left.x, A: left.y, b: right.x, B: right.y };
+  return {
+    isBVP: true, ode,
+    a: left.x, A: left.y, kindA: left.kind,
+    b: right.x, B: right.y, kindB: right.kind,
+    eigen: isEigen,
+  };
 }
 
 /**
