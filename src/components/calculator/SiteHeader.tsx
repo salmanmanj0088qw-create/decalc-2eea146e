@@ -252,6 +252,7 @@ const SiteHeader = () => {
                 key={l.href}
                 to={l.href}
                 className="block px-3 py-2.5 rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                onTouchStart={l.prefetch ? () => prefetchRoute(l.prefetch!) : undefined}
                 onClick={() => setMobileOpen(false)}
               >
                 {l.label}
