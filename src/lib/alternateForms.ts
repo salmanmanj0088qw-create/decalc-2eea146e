@@ -7,11 +7,15 @@
  * and keep only those that are syntactically distinct from the original.
  */
 import { simplify } from "mathjs";
-// Algebrite is available in this project (see package.json / casEngine.ts)
-// Use a defensive dynamic import-style require so this module is safe to
-// load even in environments without it.
-let Algebrite: any = null;
-try { Algebrite = require("algebrite"); } catch { /* Algebrite optional */ }
+
+/**
+ * Algebrite is loaded asynchronously by casEngine.ts and stashed on
+ * globalThis. We read it from there so this module stays synchronous
+ * and safe to call from the main solver entry point.
+ */
+function getAlgebrite(): any | null {
+  return (globalThis as any).__algebrite_module ?? null;
+}
 
 /** Normalise whitespace and trivial typographic differences for comparison. */
 const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
