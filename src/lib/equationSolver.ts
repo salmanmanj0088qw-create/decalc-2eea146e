@@ -581,6 +581,8 @@ function solveEquationCore(equation: string): SolverResult {
 
   // ======== Sprint B early dispatch (BVP / Series / Higher-order) ========
   try { const r = solveBVP(trimmed); if (r) return r; } catch { /* fall through */ }
+  // Sprint Gap-2 — named special-function ODEs (hypergeometric, Whittaker, Mathieu, …)
+  try { const r = solveSpecialFunctionODE(trimmed); if (r) return r; } catch { /* fall through */ }
   try { const r = solveSeries(trimmed); if (r) return r; } catch { /* fall through */ }
   try { const r = solveHigherOrderConstantCoeff(trimmed); if (r) return r; } catch { /* fall through */ }
 
