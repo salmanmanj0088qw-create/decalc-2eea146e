@@ -159,6 +159,9 @@ function shouldShowPlot(result: SolverResult): { show: boolean; expression?: str
 
 function shouldShowPhasePortrait(result: SolverResult): boolean {
   const type = result.equationType?.toLowerCase() || '';
+  // Auto-show whenever the result is a system, autonomous, or carries
+  // explicit equilibria/trajectories computed by the nonlinear-system solver.
+  if ((result as any).equilibria || (result as any).phaseTrajectories) return true;
   return type.includes('system') || type.includes('phase') || type.includes('autonomous');
 }
 
