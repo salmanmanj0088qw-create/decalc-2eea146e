@@ -9,7 +9,14 @@ import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/math
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { classifyEquation, type ClassificationResult } from "@/lib/equationClassifier";
-import { exportAsLaTeX, exportAsText, exportAsPDF } from "@/lib/solutionExport";
+// Export helpers (LaTeX/Text/PDF) are lazy-imported on click — jspdf alone
+// is ~600 KB and is not needed for the initial paint of the solver.
+const exportAsLaTeX = (eq: string, result: SolverResult) =>
+  import("@/lib/solutionExport").then((m) => m.exportAsLaTeX(eq, result));
+const exportAsText = (eq: string, result: SolverResult) =>
+  import("@/lib/solutionExport").then((m) => m.exportAsText(eq, result));
+const exportAsPDF = (eq: string, result: SolverResult) =>
+  import("@/lib/solutionExport").then((m) => m.exportAsPDF(eq, result));
 import { parseODEToSlopeFunction, parseToPhasePortrait } from "@/lib/odeSlopeParser";
 import { getCachedResult, setCachedResult } from "@/lib/solverCache";
 import { parseLatexToMath, containsLatex } from "@/lib/latexParser";
@@ -18,7 +25,11 @@ import { parseCombinedInput, formatConditions } from "@/lib/combinedInputParser"
 import MethodPicker, { type SolveMethod, methodToPrefix } from "@/components/calculator/MethodPicker";
 import { buildSubstitutionPalette, HighlightedText, SubstitutionLegend } from "@/components/calculator/SubstitutionHighlighter";
 import SimilarProblems from "@/components/calculator/SimilarProblems";
-import { InputIntelligence } from "@/components/calculator/InputIntelligence";
+// InputIntelligence (camera/voice/NLP) is below-the-fold-of-attention and
+// pulls in the Supabase client; defer it.
+const InputIntelligence = lazy(() =>
+  import("@/components/calculator/InputIntelligence").then((m) => ({ default: m.InputIntelligence }))
+);
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLang } from "@/lib/i18n";
@@ -514,7 +525,9 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               />
             )}
             {/* Phase 2 — Input Intelligence (photo, voice, plain-English) */}
-            <InputIntelligence onEquationDetected={handleAIEquation} currentInput={equation} />
+            <Suspense fallback={<div className="h-7 w-16 rounded-md bg-muted animate-pulse" aria-hidden="true" />}>
+              <InputIntelligence onEquationDetected={handleAIEquation} currentInput={equation} />
+            </Suspense>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 relative">
