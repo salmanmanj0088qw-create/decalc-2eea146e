@@ -6,6 +6,10 @@
 import { create, all } from 'mathjs';
 import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, casDefiniteIntegral, casTrigEquation, casLogExpEquation, casSummation, casSystemOfEquations, casHyperbolicDerivative, casInverseLaplace, casFourierTransform, casZTransform, casNewtonRaphson, casRungeKutta, casFiniteDifference, casPDE, casLagrangeMultiplier, casGradientDescent, casLinearProgramming, casIntegralEquation, casRecurrence, casSpecialFunction, casStatistics, casProduct, casCubicEquation, casQuarticEquation, casRationalEquation, casRadicalEquation, casAbsoluteValueEquation, casBisectionMethod, casSecantMethod, casFixedPointIteration, casModifiedEuler, casBesselFunction, casAiryFunction, casPhasePlane, casPDEClassification, casSignFunction, casPiecewiseFunction, casNonlinearRecurrence, casPartialDerivative, casAbsDerivative, casAdamsBashforth, casAdamsMoulton, casShootingMethod, casGreensFunction, casPerturbationMethod, casResidueTheorem, casMonteCarloMethod, casFiniteElementMethod } from './casEngine';
 import { solveSeparableCAS, solveAutonomousODE, solveNonhomCauchyEuler, solveNonlinearODE, solveStiffODE, solveExactWithIntFactor, solveNonhomPolynomial, solveHypergeometricODE, solveModifiedBesselODE, solveSphericalBesselODE, solveTransportPDE, solveBurgersTypePDE, solveImplicitFirstOrder } from './advancedODESolvers';
+import { solveBVP } from './bvpSolver';
+import { solveSeries } from './seriesSolver';
+import { solveHigherOrderConstantCoeff } from './higherOrderConstantCoeff';
+import { generateAlternateForms } from './alternateForms';
 
 const math = create(all);
 
@@ -41,6 +45,13 @@ export interface SolverResult {
   secondaryAnswer?: string;
   verification?: VerificationInfo;
   numericValue?: number;
+  /**
+   * Optional list of alternate-form rewrites of the final answer
+   * (e.g. "Factored: (x-1)(x+1)", "Exponential form: …").
+   * Mirrors Wolfram|Alpha's "Alternate forms" panel. Always additive —
+   * absent or empty means no panel is rendered.
+   */
+  alternateForms?: string[];
 }
 
 const norm = (eq: string) => eq.replace(/\s+/g, "").toLowerCase();
@@ -508,14 +519,31 @@ const METHOD_PRETTY: Record<string, string> = {
   "reduction-of-order": "Reduction of order",
   laplace: "Laplace transform",
   autonomous: "Autonomous equation",
+  bvp: "Boundary Value Problem (finite differences)",
+  series: "Power-series solution",
+  "higher-order": "Higher-order constant-coefficient ODE",
 };
 
 export function solveEquation(equation: string): SolverResult {
   // Extract optional method hint from the picker, then solve normally.
   const hintMatch = equation.match(METHOD_PREFIX_RE);
-  const cleanEq = hintMatch ? equation.replace(METHOD_PREFIX_RE, "") : equation;
+  let cleanEq = hintMatch ? equation.replace(METHOD_PREFIX_RE, "") : equation;
+  // For new Sprint-B methods, ensure detection keywords survive prefix stripping.
+  if (hintMatch) {
+    const h = hintMatch[1].toLowerCase();
+    if (h === "series" && !/series|taylor/i.test(cleanEq)) cleanEq = `series solution ${cleanEq}`;
+    if (h === "bvp" && !/\bbvp\b/i.test(cleanEq)) cleanEq = `bvp ${cleanEq}`;
+  }
   const raw = solveEquationCore(cleanEq);
   const verified = postVerify(raw, cleanEq);
+
+  // Sprint B: attach alternate forms (additive — never overrides).
+  if (!verified.alternateForms) {
+    try {
+      const alts = generateAlternateForms(verified.finalAnswer);
+      if (alts.length) verified.alternateForms = alts;
+    } catch { /* ignore — alt forms are best-effort */ }
+  }
 
   if (hintMatch) {
     const requested = hintMatch[1].toLowerCase();
@@ -544,6 +572,11 @@ function solveEquationCore(equation: string): SolverResult {
   const cleaned = cleanInput(normalized);
   const n = norm(cleaned || normalized);
   const trimmed = (cleaned || normalized).trim();
+
+  // ======== Sprint B early dispatch (BVP / Series / Higher-order) ========
+  try { const r = solveBVP(trimmed); if (r) return r; } catch { /* fall through */ }
+  try { const r = solveSeries(trimmed); if (r) return r; } catch { /* fall through */ }
+  try { const r = solveHigherOrderConstantCoeff(trimmed); if (r) return r; } catch { /* fall through */ }
 
   // ======== QUADRATIC: ax² + bx + c = 0 ========
   const quadMatch = tryParseQuadratic(trimmed, n);
