@@ -18,6 +18,9 @@ import { parseCombinedInput, formatConditions } from "@/lib/combinedInputParser"
 import MethodPicker, { type SolveMethod, methodToPrefix } from "@/components/calculator/MethodPicker";
 import { buildSubstitutionPalette, HighlightedText, SubstitutionLegend } from "@/components/calculator/SubstitutionHighlighter";
 import SimilarProblems from "@/components/calculator/SimilarProblems";
+import { InputIntelligence } from "@/components/calculator/InputIntelligence";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { useLang } from "@/lib/i18n";
 
 const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
@@ -379,6 +382,45 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     }
   };
 
+  // Phase 2: when AI returns a parsed equation, use it directly.
+  const handleAIEquation = useCallback((eq: string) => {
+    setEquation(eq);
+    setValidationError(null);
+    setShowSuggestions(false);
+    if (autoSolve) {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => executeSolve(eq), 300);
+    }
+  }, [autoSolve, executeSolve]);
+
+  // Phase 2: smart paste — if pasted text looks like prose (3+ words, no =/operators),
+  // route it through the NLP edge function instead of dumping raw English in the box.
+  const handleSmartPaste = useCallback(async (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData("text").trim();
+    if (!pasted) return;
+    const wordCount = pasted.split(/\s+/).filter(w => /^[a-zA-Z]{2,}$/.test(w)).length;
+    const hasMathOps = /[=+\-*/^√∫∑]|y'|dy\/dx|d\/d/.test(pasted);
+    if (wordCount >= 3 && !hasMathOps && pasted.length < 400) {
+      e.preventDefault();
+      toast.info("Detected plain English — converting…");
+      try {
+        const { data, error } = await supabase.functions.invoke("nlp-equation", { body: { text: pasted } });
+        if (error) throw error;
+        if (data?.equation) {
+          handleAIEquation(data.equation);
+          toast.success("Equation extracted from pasted text");
+        } else {
+          setEquation(pasted);
+          toast.warning("No math detected in paste — kept as-is");
+        }
+      } catch (err: any) {
+        setEquation(pasted);
+        toast.error("Smart paste failed", { description: err?.message?.slice(0, 100) });
+      }
+    }
+  }, [handleAIEquation]);
+
+
   const copyAnswer = () => {
     if (result?.finalAnswer) {
       navigator.clipboard.writeText(result.finalAnswer).then(() => {
@@ -461,6 +503,8 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             {(isODE || solverContext === 'general') && (
               <MethodPicker value={chosenMethod} onChange={setChosenMethod} compact />
             )}
+            {/* Phase 2 — Input Intelligence (photo, voice, plain-English) */}
+            <InputIntelligence onEquationDetected={handleAIEquation} currentInput={equation} />
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 relative">
@@ -471,6 +515,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             value={equation}
             onChange={(e) => handleInputChange(e.target.value)}
             onKeyDown={handleKeyDown}
+            onPaste={handleSmartPaste}
             onFocus={() => { if (equation.trim().length >= 2) setShowSuggestions(true); }}
             onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
             placeholder={placeholder}
