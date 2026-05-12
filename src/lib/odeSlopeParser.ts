@@ -90,8 +90,10 @@ export function parseToPhasePortrait(input: string): { f: (x: number, y: number)
     expr = expr.replace(/[²]/g, '^2').replace(/[³]/g, '^3');
     expr = expr.replace(/·|×/g, '*');
 
-    // System form: dx/dt = ..., dy/dt = ...
-    const sysMatch = expr.match(/dx\/dt\s*=\s*(.+?)\s*[,;]\s*dy\/dt\s*=\s*(.+)/i);
+    // System form: dx/dt = ..., dy/dt = ...    OR    x' = ..., y' = ...
+    const sysMatch =
+      expr.match(/dx\/dt\s*=\s*(.+?)\s*[,;]\s*dy\/dt\s*=\s*(.+)/i) ||
+      expr.match(/x\s*'\s*=\s*(.+?)\s*[,;]\s*y\s*'\s*=\s*(.+)/i);
     if (sysMatch) {
       const fExpr = normalizeMathExpr(sysMatch[1].trim());
       const gExpr = normalizeMathExpr(sysMatch[2].trim());
