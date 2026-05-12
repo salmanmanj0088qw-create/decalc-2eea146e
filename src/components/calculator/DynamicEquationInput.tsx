@@ -204,6 +204,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [classification, setClassification] = useState<ClassificationResult | null>(null);
   const [latexDetected, setLatexDetected] = useState(false);
   const [latexTransformations, setLatexTransformations] = useState<string[]>([]);
+  // Sprint A: chosen "Solve as ___" method (auto = no override).
+  const [chosenMethod, setChosenMethod] = useState<SolveMethod>("auto");
+  // Sprint A: conditions extracted from "y' = xy, y(0)=1" inline syntax.
+  const [extractedConditions, setExtractedConditions] = useState<string>("");
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
