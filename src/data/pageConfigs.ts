@@ -971,6 +971,7 @@ const allPages = (): PageConfig[] => {
     ...queryIntegralExpansionPages,
     ...queryODEExpansionPages,
     ...emathhelpGapPages,
+    ...vectorCalcPages,
   ];
   // Deduplicate by slug, keeping first occurrence
   const seen = new Set<string>();
