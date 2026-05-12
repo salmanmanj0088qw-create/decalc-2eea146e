@@ -8,6 +8,7 @@ import { tryCAS, casDerivative, casIntegral, casPartialFractions, casMatrix, cas
 import { solveSeparableCAS, solveAutonomousODE, solveNonhomCauchyEuler, solveNonlinearODE, solveStiffODE, solveExactWithIntFactor, solveNonhomPolynomial, solveHypergeometricODE, solveModifiedBesselODE, solveSphericalBesselODE, solveTransportPDE, solveBurgersTypePDE, solveImplicitFirstOrder } from './advancedODESolvers';
 import { solveBVP } from './bvpSolver';
 import { solveSeries } from './seriesSolver';
+import { solveSpecialFunctionODE } from './specialFunctionsSolver';
 import { solveHigherOrderConstantCoeff } from './higherOrderConstantCoeff';
 import { generateAlternateForms } from './alternateForms';
 import { solveSpecializedPDE } from './pdeSpecialized';
