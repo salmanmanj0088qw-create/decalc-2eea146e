@@ -63,6 +63,57 @@ const DifferentialEquationCalculator = () => {
             { "@type": "Question", name: "Is this calculator free to use?", acceptedAnswer: { "@type": "Answer", text: "Yes, our differential equation calculator is completely free with unlimited equations and full step-by-step solutions. No account required." } },
           ],
         })}</script>
+        {/* Phase 6 — E-E-A-T: explicit Person + Organization graph */}
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "DiffCalc",
+          alternateName: "Differential Equation Calculator",
+          url: "https://www.diffcalculator.com/",
+          logo: "https://www.diffcalculator.com/logo.png",
+          founder: {
+            "@type": "Person",
+            name: "Salman Ali",
+            jobTitle: "M.Sc. Applied Mathematics",
+            url: "https://www.diffcalculator.com/author",
+          },
+          sameAs: [
+            "https://www.diffcalculator.com/about",
+            "https://www.diffcalculator.com/author",
+          ],
+        })}</script>
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: "Salman Ali",
+          jobTitle: "M.Sc. Applied Mathematics",
+          url: "https://www.diffcalculator.com/author",
+          image: "https://www.diffcalculator.com/author.jpg",
+          worksFor: {
+            "@type": "Organization",
+            name: "DiffCalc",
+            url: "https://www.diffcalculator.com/",
+          },
+          knowsAbout: [
+            "Differential Equations",
+            "Calculus",
+            "Linear Algebra",
+            "Numerical Analysis",
+            "Computer Algebra Systems",
+          ],
+        })}</script>
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          url: "https://www.diffcalculator.com/",
+          name: "DiffCalc — Differential Equation Calculator",
+          publisher: { "@type": "Organization", name: "DiffCalc" },
+          potentialAction: {
+            "@type": "SearchAction",
+            target: "https://www.diffcalculator.com/?eq={search_term_string}",
+            "query-input": "required name=search_term_string",
+          },
+        })}</script>
       </Helmet>
 
       <SiteHeader />
