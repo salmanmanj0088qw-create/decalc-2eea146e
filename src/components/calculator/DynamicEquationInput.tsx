@@ -18,6 +18,9 @@ import { parseCombinedInput, formatConditions } from "@/lib/combinedInputParser"
 import MethodPicker, { type SolveMethod, methodToPrefix } from "@/components/calculator/MethodPicker";
 import { buildSubstitutionPalette, HighlightedText, SubstitutionLegend } from "@/components/calculator/SubstitutionHighlighter";
 import SimilarProblems from "@/components/calculator/SimilarProblems";
+import { InputIntelligence } from "@/components/calculator/InputIntelligence";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { useLang } from "@/lib/i18n";
 
 const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
