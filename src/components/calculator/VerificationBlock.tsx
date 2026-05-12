@@ -67,10 +67,11 @@ const VerificationBlock = ({ equation, finalAnswer, className = "" }: Verificati
   );
 
   const allVerified = verifications.every(v => v.verified);
+  const passedMethods = verifications.filter(v => v.verified).map(v => v.method);
 
   return (
     <div className={`card-elevated p-5 sm:p-6 border-l-4 ${allVerified ? "border-l-emerald-500" : "border-l-amber-500"} ${className}`}>
-      <div className="flex items-center gap-2 mb-4">
+      <div className="flex flex-wrap items-center gap-2 mb-4">
         <FlaskConical className="h-5 w-5 text-primary flex-shrink-0" />
         <h3 className="text-lg font-display font-semibold text-foreground">Verification</h3>
         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
@@ -81,6 +82,13 @@ const VerificationBlock = ({ equation, finalAnswer, className = "" }: Verificati
           {allVerified ? <ShieldCheck className="h-3 w-3" /> : null}
           {allVerified ? "Passed" : "Partial"}
         </span>
+        {allVerified && (
+          <MultiMethodVerificationBadge
+            methodCount={passedMethods.length}
+            methods={passedMethods}
+            className="ml-auto"
+          />
+        )}
       </div>
 
       <div className="space-y-3">
