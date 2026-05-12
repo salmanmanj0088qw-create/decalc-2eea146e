@@ -16,6 +16,7 @@ import { parseLatexToMath, containsLatex } from "@/lib/latexParser";
 import { triggerSolveAd } from "@/lib/adLoader";
 import { parseCombinedInput, formatConditions } from "@/lib/combinedInputParser";
 import MethodPicker, { type SolveMethod, methodToPrefix } from "@/components/calculator/MethodPicker";
+import { useLang } from "@/lib/i18n";
 
 const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
 const AlternativeMethodsDisplay = lazy(() => import("@/components/calculator/AlternativeMethodsDisplay"));
@@ -176,7 +177,9 @@ const INPUT_GUIDE_TIPS = [
   { input: "L{e^(3t)}", desc: "Laplace transform" },
 ];
 
-const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel = "Solve", onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
+const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonLabel, onSolved, solverContext = 'general', expectedAnswer }: DynamicEquationInputProps) => {
+  const { t } = useLang();
+  const resolvedButtonLabel = buttonLabel ?? t("solve");
   const [searchParams, setSearchParams] = useSearchParams();
   const [equation, setEquation] = useState(searchParams.get('eq') || "");
   const [isLoading, setIsLoading] = useState(false);
