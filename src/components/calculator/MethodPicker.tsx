@@ -27,7 +27,10 @@ export type SolveMethod =
   | "variation-of-parameters"
   | "reduction-of-order"
   | "laplace"
-  | "autonomous";
+  | "autonomous"
+  | "bvp"
+  | "series"
+  | "higher-order";
 
 interface MethodOption {
   value: SolveMethod;
