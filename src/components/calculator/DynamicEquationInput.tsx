@@ -410,6 +410,21 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const plotInfo = result ? shouldShowPlot(result) : { show: false };
   const showPhase = result ? shouldShowPhasePortrait(result) : false;
   const visibleSteps = stepRevealMode ? revealedSteps : (result?.steps.length || 0);
+  // Phase-1 Pedagogy Polish — color palette for substitutions across steps.
+  const subPalette = useMemo(
+    () => (result ? buildSubstitutionPalette(result.steps) : []),
+    [result]
+  );
+
+  // Pre-fill input from a similar-problem chip, then auto-solve.
+  const handleSimilarPick = useCallback((eq: string) => {
+    setEquation(eq);
+    setSearchParams({ eq }, { replace: true });
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => executeSolve(eq), 150);
+    // Scroll input into view so the user sees the new problem queue up.
+    setTimeout(() => inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+  }, [executeSolve, setSearchParams]);
 
   return (
     <div className="space-y-4">
