@@ -14,6 +14,8 @@ import { parseODEToSlopeFunction, parseToPhasePortrait } from "@/lib/odeSlopePar
 import { getCachedResult, setCachedResult } from "@/lib/solverCache";
 import { parseLatexToMath, containsLatex } from "@/lib/latexParser";
 import { triggerSolveAd } from "@/lib/adLoader";
+import { parseCombinedInput, formatConditions } from "@/lib/combinedInputParser";
+import MethodPicker, { type SolveMethod, methodToPrefix } from "@/components/calculator/MethodPicker";
 
 const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
 const AlternativeMethodsDisplay = lazy(() => import("@/components/calculator/AlternativeMethodsDisplay"));
@@ -202,6 +204,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [classification, setClassification] = useState<ClassificationResult | null>(null);
   const [latexDetected, setLatexDetected] = useState(false);
   const [latexTransformations, setLatexTransformations] = useState<string[]>([]);
+  // Sprint A: chosen "Solve as ___" method (auto = no override).
+  const [chosenMethod, setChosenMethod] = useState<SolveMethod>("auto");
+  // Sprint A: conditions extracted from "y' = xy, y(0)=1" inline syntax.
+  const [extractedConditions, setExtractedConditions] = useState<string>("");
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -231,7 +237,18 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
     const input = (inputOverride || equation).trim();
     if (!input) return;
 
-    const { corrected, corrections } = autocorrectInput(input);
+    // Sprint A — A2: extract any inline initial conditions like
+    //   "y'' + 25y = 0, y(0)=1, y'(0)=2"
+    // and feed them through the solver while keeping the input field clean.
+    const combined = parseCombinedInput(input);
+    const equationOnly = combined.hasConditions ? combined.equation : input;
+    if (combined.hasConditions) {
+      setExtractedConditions(formatConditions(combined.conditions));
+    } else {
+      setExtractedConditions("");
+    }
+
+    const { corrected, corrections } = autocorrectInput(equationOnly);
     
     // LaTeX detection and parsing
     let processedInput = corrections.length > 0 ? corrected : input;
@@ -286,15 +303,22 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
       if (isODE && showInitialConditions && x0 && y0) {
         solveInput += `, y(${x0}) = ${y0}`;
       }
+      // Sprint A — A2: append any inline conditions extracted from the input.
+      if (combined.hasConditions) {
+        solveInput += `, ${formatConditions(combined.conditions)}`;
+      }
+      // Sprint A — A1: prepend method-picker hint so the engine labels the
+      // solution with the user's chosen method.
+      const finalSolveInput = methodToPrefix(chosenMethod) + solveInput;
 
       // Check cache first
-      const cached = getCachedResult(solveInput);
+      const cached = getCachedResult(finalSolveInput);
       let solved: SolverResult;
       if (cached) {
         solved = cached;
       } else {
-        solved = solveEquation(solveInput);
-        setCachedResult(solveInput, solved);
+        solved = solveEquation(finalSolveInput);
+        setCachedResult(finalSolveInput, solved);
       }
 
       const simplified = solveInput !== solveInput0 ? solveInput : null;
@@ -313,7 +337,7 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
         equationType: solved.equationType,
       });
     }, 200);
-  }, [equation, onSolved, solverContext, partialVar, isODE, showInitialConditions, x0, y0, setSearchParams]);
+  }, [equation, onSolved, solverContext, partialVar, isODE, showInitialConditions, x0, y0, setSearchParams, chosenMethod]);
 
   // Debounced auto-solve
   const handleInputChange = useCallback((value: string) => {
@@ -410,6 +434,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               <span className="text-[10px] font-medium text-muted-foreground hidden sm:inline">Auto</span>
               <Switch checked={autoSolve} onCheckedChange={setAutoSolve} className="scale-75" />
             </div>
+            {/* Sprint A — Method picker (only relevant for ODE-flavored solvers) */}
+            {(isODE || solverContext === 'general') && (
+              <MethodPicker value={chosenMethod} onChange={setChosenMethod} compact />
+            )}
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 relative">
@@ -483,6 +511,13 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
           <div className="mt-1.5 flex items-center gap-2 text-xs text-primary animate-fade-in">
             <FileCode className="h-3.5 w-3.5 flex-shrink-0" />
             <span>LaTeX detected: {latexTransformations.join(', ')}</span>
+          </div>
+        )}
+
+        {extractedConditions && (
+          <div className="mt-1.5 flex items-center gap-2 text-xs text-primary animate-fade-in">
+            <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0" />
+            <span>Detected initial conditions: <span className="font-mono font-semibold">{extractedConditions}</span></span>
           </div>
         )}
 

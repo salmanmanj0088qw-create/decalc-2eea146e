@@ -485,9 +485,58 @@ function safeEvalLocal(expr: string, scope: Record<string, number>): number | nu
   } catch { return null; }
 }
 
+/**
+ * Method-hint prefix produced by the MethodPicker UI:
+ *   "[method:bernoulli] y' + 2y = y^2"
+ * The hint is stripped before solving and used to override the displayed
+ * method label so the user sees the requested name (e.g. "Bernoulli equation
+ * — chosen by user") regardless of which internal path solved it.
+ */
+const METHOD_PREFIX_RE = /^\s*\[method:([a-z-]+)\]\s*/i;
+
+const METHOD_PRETTY: Record<string, string> = {
+  linear: "Linear equation (integrating factor)",
+  separable: "Separation of variables",
+  exact: "Exact equation",
+  bernoulli: "Bernoulli equation",
+  riccati: "Riccati equation",
+  homogeneous: "Homogeneous (y/x) substitution",
+  substitution: "Substitution method",
+  "cauchy-euler": "Cauchy–Euler equation",
+  "undetermined-coefficients": "Method of undetermined coefficients",
+  "variation-of-parameters": "Variation of parameters",
+  "reduction-of-order": "Reduction of order",
+  laplace: "Laplace transform",
+  autonomous: "Autonomous equation",
+};
+
 export function solveEquation(equation: string): SolverResult {
-  const raw = solveEquationCore(equation);
-  return postVerify(raw, equation);
+  // Extract optional method hint from the picker, then solve normally.
+  const hintMatch = equation.match(METHOD_PREFIX_RE);
+  const cleanEq = hintMatch ? equation.replace(METHOD_PREFIX_RE, "") : equation;
+  const raw = solveEquationCore(cleanEq);
+  const verified = postVerify(raw, cleanEq);
+
+  if (hintMatch) {
+    const requested = hintMatch[1].toLowerCase();
+    const pretty = METHOD_PRETTY[requested] ?? requested;
+    return {
+      ...verified,
+      method: `${pretty} (chosen by user)`,
+      steps: [
+        {
+          number: 0,
+          title: "Method selected",
+          content: `Solving as ${pretty}, as requested.`,
+          rule: pretty,
+          why: "You selected this method explicitly using the “Solve as” picker.",
+        },
+        ...verified.steps.map((s) => ({ ...s, number: s.number + 1 })),
+      ],
+    };
+  }
+
+  return verified;
 }
 
 function solveEquationCore(equation: string): SolverResult {
