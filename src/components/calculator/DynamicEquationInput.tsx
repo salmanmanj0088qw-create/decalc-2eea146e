@@ -434,6 +434,10 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
               <span className="text-[10px] font-medium text-muted-foreground hidden sm:inline">Auto</span>
               <Switch checked={autoSolve} onCheckedChange={setAutoSolve} className="scale-75" />
             </div>
+            {/* Sprint A — Method picker (only relevant for ODE-flavored solvers) */}
+            {(isODE || solverContext === 'general') && (
+              <MethodPicker value={chosenMethod} onChange={setChosenMethod} compact />
+            )}
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 relative">
