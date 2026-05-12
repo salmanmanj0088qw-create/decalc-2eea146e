@@ -16,6 +16,8 @@ import { parseLatexToMath, containsLatex } from "@/lib/latexParser";
 import { triggerSolveAd } from "@/lib/adLoader";
 import { parseCombinedInput, formatConditions } from "@/lib/combinedInputParser";
 import MethodPicker, { type SolveMethod, methodToPrefix } from "@/components/calculator/MethodPicker";
+import { buildSubstitutionPalette, HighlightedText, SubstitutionLegend } from "@/components/calculator/SubstitutionHighlighter";
+import SimilarProblems from "@/components/calculator/SimilarProblems";
 import { useLang } from "@/lib/i18n";
 
 const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
@@ -408,6 +410,21 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const plotInfo = result ? shouldShowPlot(result) : { show: false };
   const showPhase = result ? shouldShowPhasePortrait(result) : false;
   const visibleSteps = stepRevealMode ? revealedSteps : (result?.steps.length || 0);
+  // Phase-1 Pedagogy Polish — color palette for substitutions across steps.
+  const subPalette = useMemo(
+    () => (result ? buildSubstitutionPalette(result.steps) : []),
+    [result]
+  );
+
+  // Pre-fill input from a similar-problem chip, then auto-solve.
+  const handleSimilarPick = useCallback((eq: string) => {
+    setEquation(eq);
+    setSearchParams({ eq }, { replace: true });
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => executeSolve(eq), 150);
+    // Scroll input into view so the user sees the new problem queue up.
+    setTimeout(() => inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+  }, [executeSolve, setSearchParams]);
 
   return (
     <div className="space-y-4">
@@ -767,6 +784,8 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                 </Button>
               )}
 
+              <SubstitutionLegend palette={subPalette} />
+
               <div className="space-y-3">
                 {result.steps.slice(0, visibleSteps).map((step, idx) => (
                   <div key={step.number} className="flex gap-3 animate-fade-in" style={{ animationDelay: `${idx * 60}ms` }}>
@@ -775,8 +794,12 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                       {idx < visibleSteps - 1 && <div className="w-px flex-1 bg-border mt-1" />}
                     </div>
                     <div className="flex-1 pb-3">
-                      <p className="font-display font-semibold text-foreground text-sm">{step.title}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{step.content}</p>
+                      <p className="font-display font-semibold text-foreground text-sm">
+                        <HighlightedText text={step.title} palette={subPalette} />
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        <HighlightedText text={step.content} palette={subPalette} />
+                      </p>
                       {step.rule && (
                         <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-primary/10 text-primary border border-primary/15">
                           📐 {step.rule}
@@ -808,6 +831,14 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
                   </div>
                   <span className="font-mono text-base font-semibold text-foreground"><MathDisplay math={result.finalAnswer} /></span>
                 </div>
+              )}
+
+              {/* Phase-1 Pedagogy Polish — contextual "try similar" chips. */}
+              {(!stepRevealMode || revealedSteps >= result.steps.length) && (
+                <SimilarProblems
+                  equationType={result.equationType}
+                  onPick={handleSimilarPick}
+                />
               )}
 
               {result.numericValue !== undefined && (
