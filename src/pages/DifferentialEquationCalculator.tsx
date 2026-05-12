@@ -11,6 +11,7 @@ import InternalLinks from "@/components/calculator/InternalLinks";
 import { Sparkles, TrendingUp, Shield, BookOpen, GraduationCap, Wrench, Calculator } from "lucide-react";
 import AuthorBio from "@/components/calculator/AuthorBio";
 import TopicClusters from "@/components/calculator/TopicClusters";
+import DailyProblemCard from "@/components/calculator/DailyProblemCard";
 
 // Lazy-load the heavy solver UI (pulls in mathjs + algebrite ~900KB).
 // The page shell, hero, SEO content, and footer render immediately for fast LCP.
@@ -94,6 +95,8 @@ const DifferentialEquationCalculator = () => {
                 }}
               />
             </Suspense>
+
+            <DailyProblemCard />
 
 
             {solution && (
