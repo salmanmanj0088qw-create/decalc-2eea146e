@@ -30,6 +30,7 @@ export type SolveMethod =
   | "autonomous"
   | "bvp"
   | "series"
+  | "frobenius"
   | "higher-order";
 
 interface MethodOption {
@@ -62,6 +63,7 @@ export const METHOD_OPTIONS: MethodOption[] = [
 
   { value: "bvp", label: "Boundary Value Problem", hint: "y(a)=A, y(b)=B — finite differences", group: "advanced" },
   { value: "series", label: "Power-series solution", hint: "Taylor expansion + recurrence relation", group: "advanced" },
+  { value: "frobenius", label: "Frobenius series", hint: "Regular singular point: y = xʳ Σ aₙ xⁿ", group: "advanced" },
 ];
 
 const GROUP_LABELS: Record<MethodOption["group"], string> = {
