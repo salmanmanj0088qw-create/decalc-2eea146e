@@ -10,6 +10,8 @@ import { solveBVP } from './bvpSolver';
 import { solveSeries } from './seriesSolver';
 import { solveHigherOrderConstantCoeff } from './higherOrderConstantCoeff';
 import { generateAlternateForms } from './alternateForms';
+import { solveSpecializedPDE } from './pdeSpecialized';
+import { solveNonlinearSystem } from './nonlinearSystem';
 
 const math = create(all);
 
