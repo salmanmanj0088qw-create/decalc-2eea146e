@@ -525,17 +525,19 @@ const METHOD_PRETTY: Record<string, string> = {
   bvp: "Boundary Value Problem (finite differences)",
   series: "Power-series solution",
   "higher-order": "Higher-order constant-coefficient ODE",
+  frobenius: "Frobenius series (regular singular point)",
 };
 
 export function solveEquation(equation: string): SolverResult {
   // Extract optional method hint from the picker, then solve normally.
   const hintMatch = equation.match(METHOD_PREFIX_RE);
   let cleanEq = hintMatch ? equation.replace(METHOD_PREFIX_RE, "") : equation;
-  // For new Sprint-B methods, ensure detection keywords survive prefix stripping.
+  // For new Sprint-B/C methods, ensure detection keywords survive prefix stripping.
   if (hintMatch) {
     const h = hintMatch[1].toLowerCase();
     if (h === "series" && !/series|taylor/i.test(cleanEq)) cleanEq = `series solution ${cleanEq}`;
     if (h === "bvp" && !/\bbvp\b/i.test(cleanEq)) cleanEq = `bvp ${cleanEq}`;
+    if (h === "frobenius" && !/frobenius/i.test(cleanEq)) cleanEq = `frobenius ${cleanEq}`;
   }
   const raw = solveEquationCore(cleanEq);
   const verified = postVerify(raw, cleanEq);
