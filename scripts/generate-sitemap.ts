@@ -41,6 +41,16 @@ const staticRoutes: Entry[] = [
   { loc: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
   { loc: "/terms", priority: "0.3", changefreq: "yearly" },
   { loc: "/disclaimer", priority: "0.3", changefreq: "yearly" },
+  // Sprint 2–10 cluster calculator pages (standalone React routes)
+  { loc: "/calculators/statistics-calculator", priority: "0.85", changefreq: "monthly" },
+  { loc: "/calculators/combinatorics-calculator", priority: "0.85", changefreq: "monthly" },
+  { loc: "/calculators/vector-calculus-calculator", priority: "0.85", changefreq: "monthly" },
+  { loc: "/calculators/linear-algebra-calculator", priority: "0.85", changefreq: "monthly" },
+  { loc: "/calculators/complex-analysis-calculator", priority: "0.85", changefreq: "monthly" },
+  { loc: "/calculators/numerical-methods-calculator", priority: "0.85", changefreq: "monthly" },
+  { loc: "/calculators/fourier-calculator", priority: "0.85", changefreq: "monthly" },
+  { loc: "/calculators/probability-calculator", priority: "0.85", changefreq: "monthly" },
+  { loc: "/calculators/geometry-calculator", priority: "0.85", changefreq: "monthly" },
 ];
 
 const typeToPrefix: Record<string, string> = {
