@@ -14,6 +14,8 @@ import {
   jacobian,
   isConservative,
 } from "@/lib/vectorCalculusEngine";
+import ClusterSEOContent from "@/components/calculator/ClusterSEOContent";
+import { CLUSTER_SEO } from "@/data/clusterSEOContent";
 
 export default function VectorCalculusCalculatorPage() {
   const [scalar, setScalar] = useState("x^2 + y^2 + z^2");
@@ -127,20 +129,11 @@ export default function VectorCalculusCalculatorPage() {
           </div>
         </Card>
 
-        <Card className="p-6 mb-6 prose prose-sm max-w-none dark:prose-invert">
-          <h2>About this calculator</h2>
-          <p>
-            All operations are performed symbolically using a deterministic CAS — no AI, no
-            approximation. Inputs accept standard math notation (<code>x^2</code>, <code>sin(x)</code>,
-            <code>exp(y*z)</code>). Results are simplified algebraically.
-          </p>
-          <ul>
-            <li><strong>Gradient</strong> ∇f = (∂f/∂x, ∂f/∂y, ∂f/∂z)</li>
-            <li><strong>Divergence</strong> ∇·F = ∂P/∂x + ∂Q/∂y + ∂R/∂z</li>
-            <li><strong>Curl</strong> ∇×F = (∂R/∂y − ∂Q/∂z, ∂P/∂z − ∂R/∂x, ∂Q/∂x − ∂P/∂y)</li>
-            <li><strong>Laplacian</strong> ∇²f = ∂²f/∂x² + ∂²f/∂y² + ∂²f/∂z²</li>
-          </ul>
-        </Card>
+        <ClusterSEOContent
+          {...CLUSTER_SEO.vectorCalculus}
+          h1="Vector Calculus Calculator"
+          canonicalPath="/calculators/vector-calculus-calculator"
+        />
       </main>
       <SiteFooter />
     </>

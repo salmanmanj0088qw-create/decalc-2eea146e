@@ -13,6 +13,8 @@ import {
   normalPDF, normalCDF, normalIntervalProbability,
   expPDF, expCDF, uniformPDF, uniformCDF,
 } from "@/lib/probabilityEngine";
+import ClusterSEOContent from "@/components/calculator/ClusterSEOContent";
+import { CLUSTER_SEO } from "@/data/clusterSEOContent";
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer,
 } from "recharts";
@@ -197,15 +199,11 @@ export default function ProbabilityCalculatorPage() {
           </TabsContent>
         </Tabs>
 
-        <Card className="p-6 prose prose-sm max-w-none">
-          <h2>About</h2>
-          <p>
-            Discrete PMFs are computed in log-space using a Lanczos log-Γ function so factorials
-            for large <em>n</em> remain numerically stable. The normal CDF uses the
-            Abramowitz-Stegun erf approximation (accuracy ≈ 1.5×10⁻⁷). All distributions are
-            deterministic — there is no random sampling or AI involved.
-          </p>
-        </Card>
+        <ClusterSEOContent
+          {...CLUSTER_SEO.probability}
+          h1="Probability Distribution Calculator"
+          canonicalPath="/calculators/probability-calculator"
+        />
       </main>
       <SiteFooter />
     </>
