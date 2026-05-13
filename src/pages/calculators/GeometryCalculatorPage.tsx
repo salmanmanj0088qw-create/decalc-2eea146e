@@ -97,7 +97,7 @@ export default function GeometryCalculatorPage() {
                   <div>A = {f(triRes.v.A)}°, B = {f(triRes.v.B)}°, C = {f(triRes.v.C)}°</div>
                   <div>Area = {f(triRes.v.area)}, Perimeter = {f(triRes.v.perimeter)}</div>
                 </div>
-              ) : <div className="text-destructive text-sm">{triRes.e}</div>}
+              ) : <div className="text-destructive text-sm">{(triRes as { e: string }).e}</div>}
             </Card>
           </TabsContent>
 
@@ -107,7 +107,7 @@ export default function GeometryCalculatorPage() {
                 <div><Label>P1 (comma-separated 2D or 3D)</Label><Input value={p1} onChange={(e)=>setP1(e.target.value)} className="font-mono" /></div>
                 <div><Label>P2</Label><Input value={p2} onChange={(e)=>setP2(e.target.value)} className="font-mono" /></div>
               </div>
-              {dist.ok ? <div className="font-mono p-3 bg-muted rounded">Distance = {f(dist.v)}</div> : <div className="text-destructive text-sm">{dist.e}</div>}
+              {dist.ok ? <div className="font-mono p-3 bg-muted rounded">Distance = {f(dist.v)}</div> : <div className="text-destructive text-sm">{(dist as { e: string }).e}</div>}
             </Card>
           </TabsContent>
 
@@ -117,7 +117,7 @@ export default function GeometryCalculatorPage() {
                 <div><Label>Vector u</Label><Input value={vu} onChange={(e)=>setVu(e.target.value)} className="font-mono" /></div>
                 <div><Label>Vector v</Label><Input value={vv} onChange={(e)=>setVv(e.target.value)} className="font-mono" /></div>
               </div>
-              {ang.ok ? <div className="font-mono p-3 bg-muted rounded">Angle = {f(ang.v)}°</div> : <div className="text-destructive text-sm">{ang.e}</div>}
+              {ang.ok ? <div className="font-mono p-3 bg-muted rounded">Angle = {f(ang.v)}°</div> : <div className="text-destructive text-sm">{(ang as { e: string }).e}</div>}
             </Card>
           </TabsContent>
 
@@ -125,7 +125,7 @@ export default function GeometryCalculatorPage() {
             <Card className="p-6 space-y-4">
               <Label>Vertices (semicolon-separated, comma-separated coords)</Label>
               <Input value={poly} onChange={(e)=>setPoly(e.target.value)} className="font-mono" />
-              {polyRes.ok ? <div className="font-mono p-3 bg-muted rounded">Area = {f(polyRes.v)}</div> : <div className="text-destructive text-sm">{polyRes.e}</div>}
+              {polyRes.ok ? <div className="font-mono p-3 bg-muted rounded">Area = {f(polyRes.v)}</div> : <div className="text-destructive text-sm">{(polyRes as { e: string }).e}</div>}
             </Card>
           </TabsContent>
 

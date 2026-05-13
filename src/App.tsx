@@ -268,6 +268,7 @@ const App = () => {
               <Route path={`/calculators/numerical-methods-calculator`} element={<NumericalMethodsCalculatorPage />} />
               <Route path={`/calculators/fourier-calculator`} element={<FourierCalculatorPage />} />
               <Route path={`/calculators/probability-calculator`} element={<ProbabilityCalculatorPage />} />
+              <Route path={`/calculators/geometry-calculator`} element={<GeometryCalculatorPage />} />
 
               {/* Standalone solver pages */}
               <Route path={`/solvers/exact-equation-solver`} element={<ExactEquationSolverPage />} />
