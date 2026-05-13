@@ -65,6 +65,7 @@ const SiteHeader = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const { dark, toggle } = useTheme();
+  const { t } = useLang();
 
   // Close search on outside click
   useEffect(() => {
