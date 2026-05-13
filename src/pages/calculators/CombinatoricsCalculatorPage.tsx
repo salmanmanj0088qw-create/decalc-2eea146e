@@ -8,6 +8,8 @@ import {
   factorial, permutations, combinations,
   gcd, lcm, isPrime, primeFactorize, divisorCount,
 } from "@/lib/combinatoricsEngine";
+import ClusterSEOContent from "@/components/calculator/ClusterSEOContent";
+import { CLUSTER_SEO } from "@/data/clusterSEOContent";
 
 const safe = <T,>(fn: () => T): T | string => { try { return fn(); } catch (e) { return (e as Error).message; } };
 
@@ -124,25 +126,11 @@ const CombinatoricsCalculatorPage = () => {
           </div>
         </section>
 
-        <section className="card-elevated p-5 sm:p-6 mb-8">
-          <h2 className="text-lg font-display font-semibold mb-2">How these are computed</h2>
-          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
-            <li><strong>Factorial / nPr / nCr</strong> use <code>BigInt</code> so 25! and beyond stay exact.</li>
-            <li><strong>nCr</strong> uses the multiplicative formula to avoid building enormous intermediate factorials.</li>
-            <li><strong>GCD</strong> is Euclidean; <strong>LCM</strong> = |ab| / gcd(a,b).</li>
-            <li><strong>Primality</strong> is trial division up to √n — sufficient and exact for any 32-bit input.</li>
-            <li><strong>Divisor count</strong> uses τ(n) = ∏(eᵢ + 1) over the prime factorization.</li>
-          </ul>
-        </section>
-
-        <section className="text-sm text-muted-foreground">
-          <h2 className="text-lg font-display font-semibold text-foreground mb-2">Related</h2>
-          <ul className="space-y-1">
-            <li>· <Link to="/calculators/statistics-calculator" className="text-primary hover:underline">Statistics Calculator</Link></li>
-            <li>· <Link to="/calculators" className="text-primary hover:underline">All calculators</Link></li>
-            <li>· <Link to="/" className="text-primary hover:underline">Differential Equation Calculator</Link></li>
-          </ul>
-        </section>
+        <ClusterSEOContent
+          {...CLUSTER_SEO.combinatorics}
+          h1="Combinatorics & Number Theory Calculator"
+          canonicalPath="/calculators/combinatorics-calculator"
+        />
       </main>
 
       <SiteFooter />

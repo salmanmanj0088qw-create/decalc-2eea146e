@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { dft, idft, convolve, amplitudeSpectrum, phaseSpectrum } from "@/lib/fourierSignalEngine";
+import ClusterSEOContent from "@/components/calculator/ClusterSEOContent";
+import { CLUSTER_SEO } from "@/data/clusterSEOContent";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer,
 } from "recharts";
@@ -171,15 +173,11 @@ export default function FourierCalculatorPage() {
           </p>
         </Card>
 
-        <Card className="p-6 prose prose-sm max-w-none">
-          <h2>About</h2>
-          <p>
-            The DFT uses the Cooley-Tukey radix-2 FFT for power-of-2 sample counts, falling back to
-            the direct O(N²) definition otherwise. Inverse DFT scales by 1/N. Convolution is
-            performed via frequency-domain multiplication (DFT, multiply, IDFT) and is circular
-            for equal-length inputs.
-          </p>
-        </Card>
+        <ClusterSEOContent
+          {...CLUSTER_SEO.fourier}
+          h1="Fourier & Signal Calculator"
+          canonicalPath="/calculators/fourier-calculator"
+        />
       </main>
       <SiteFooter />
     </>

@@ -10,6 +10,8 @@ import {
   solveTriangle, distance2D, distance3D, angleBetweenVectors,
   polygonArea, circle, sphere, cone, cylinder, rectPrism,
 } from "@/lib/geometryEngine";
+import ClusterSEOContent from "@/components/calculator/ClusterSEOContent";
+import { CLUSTER_SEO } from "@/data/clusterSEOContent";
 
 const f = (x: number) => Number(x.toFixed(6)).toString();
 const safe = <T,>(fn: () => T): { ok: true; v: T } | { ok: false; e: string } => {
@@ -148,14 +150,11 @@ export default function GeometryCalculatorPage() {
           </TabsContent>
         </Tabs>
 
-        <Card className="p-6 prose prose-sm max-w-none">
-          <h2>About</h2>
-          <p>
-            The triangle solver supports SSS (law of cosines), SAS (law of cosines + law of sines),
-            ASA/AAS (law of sines), and SSA (with single-solution detection). Polygon areas use
-            the shoelace formula. All shape formulas are exact in terms of π.
-          </p>
-        </Card>
+        <ClusterSEOContent
+          {...CLUSTER_SEO.geometry}
+          h1="Geometry & Trigonometry Calculator"
+          canonicalPath="/calculators/geometry-calculator"
+        />
       </main>
       <SiteFooter />
     </>

@@ -18,6 +18,8 @@ import {
   solveLinearSystem,
   type Matrix,
 } from "@/lib/linearAlgebraEngine";
+import ClusterSEOContent from "@/components/calculator/ClusterSEOContent";
+import { CLUSTER_SEO } from "@/data/clusterSEOContent";
 
 const fmt = (x: number) => (Math.abs(x) < 1e-10 ? "0" : Number(x.toFixed(6)).toString());
 
@@ -175,17 +177,11 @@ export default function LinearAlgebraCalculatorPage() {
           )}
         </Card>
 
-        <Card className="p-6 prose prose-sm max-w-none">
-          <h2>About This Calculator</h2>
-          <p>
-            This linear algebra calculator computes the standard suite of matrix invariants
-            (determinant, trace, rank), structural transformations (transpose, inverse), and
-            spectral data (eigenvalues, characteristic polynomial) using deterministic numeric
-            routines — no AI approximation. Eigenvalues are computed via the QR algorithm
-            (mathjs <code>eigs</code>), the determinant via LU decomposition, and the linear
-            system via LU solve.
-          </p>
-        </Card>
+        <ClusterSEOContent
+          {...CLUSTER_SEO.linearAlgebra}
+          h1="Linear Algebra Calculator"
+          canonicalPath="/calculators/linear-algebra-calculator"
+        />
       </main>
       <SiteFooter />
     </>

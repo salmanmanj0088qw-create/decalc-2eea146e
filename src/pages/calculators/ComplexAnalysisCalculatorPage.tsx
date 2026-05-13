@@ -10,6 +10,8 @@ import {
   parse, format, add, sub, mul, div, modulus, argument, toPolar,
   exp, log, pow, nthRoots, rootsOfUnity,
 } from "@/lib/complexAnalysisEngine";
+import ClusterSEOContent from "@/components/calculator/ClusterSEOContent";
+import { CLUSTER_SEO } from "@/data/clusterSEOContent";
 
 const safe = <T,>(fn: () => T, fallback: T): T => { try { return fn(); } catch { return fallback; } };
 
@@ -127,15 +129,11 @@ export default function ComplexAnalysisCalculatorPage() {
           </div>
         </Card>
 
-        <Card className="p-6 prose prose-sm max-w-none">
-          <h2>About</h2>
-          <p>
-            Complex numbers are computed via direct arithmetic on (re, im) pairs. Polar
-            conversion uses <code>r = √(re² + im²)</code> and <code>θ = atan2(im, re)</code>.
-            All n-th roots are generated via de Moivre's theorem, and Euler's formula
-            <code> e^(iθ) = cos θ + i sin θ </code> underlies the exponential and logarithm.
-          </p>
-        </Card>
+        <ClusterSEOContent
+          {...CLUSTER_SEO.complexAnalysis}
+          h1="Complex Analysis Calculator"
+          canonicalPath="/calculators/complex-analysis-calculator"
+        />
       </main>
       <SiteFooter />
     </>

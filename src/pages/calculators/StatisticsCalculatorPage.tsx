@@ -5,6 +5,8 @@ import { Calculator, Sigma, ChevronRight } from "lucide-react";
 import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import { parseDataset, summarize, zScore, normalCdf } from "@/lib/statisticsEngine";
+import ClusterSEOContent from "@/components/calculator/ClusterSEOContent";
+import { CLUSTER_SEO } from "@/data/clusterSEOContent";
 
 const SAMPLE_DEFAULT = "12, 15, 18, 22, 25, 28, 30, 35, 40, 45";
 
@@ -140,14 +142,11 @@ const StatisticsCalculatorPage = () => {
           </>
         )}
 
-        <section className="text-sm text-muted-foreground">
-          <h2 className="text-lg font-display font-semibold text-foreground mb-2">Related</h2>
-          <ul className="space-y-1">
-            <li>· <Link to="/calculators" className="text-primary hover:underline">All calculators</Link></li>
-            <li>· <Link to="/calculators/quadratic-formula-calculator" className="text-primary hover:underline">Quadratic Formula Calculator</Link></li>
-            <li>· <Link to="/" className="text-primary hover:underline">Differential Equation Calculator</Link></li>
-          </ul>
-        </section>
+        <ClusterSEOContent
+          {...CLUSTER_SEO.statistics}
+          h1="Statistics Calculator"
+          canonicalPath="/calculators/statistics-calculator"
+        />
       </main>
 
       <SiteFooter />

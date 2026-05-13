@@ -12,6 +12,8 @@ import {
   trapezoid, simpson13, simpson38,
   type RootResult,
 } from "@/lib/numericalMethodsEngine";
+import ClusterSEOContent from "@/components/calculator/ClusterSEOContent";
+import { CLUSTER_SEO } from "@/data/clusterSEOContent";
 
 type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 const safe = <T,>(fn: () => T): Result<T> => {
@@ -159,15 +161,11 @@ export default function NumericalMethodsCalculatorPage() {
           </TabsContent>
         </Tabs>
 
-        <Card className="p-6 prose prose-sm max-w-none">
-          <h2>About</h2>
-          <p>
-            All routines are deterministic implementations operating on user expressions
-            parsed by mathjs. Bisection requires opposite-sign endpoints. Newton's method
-            uses central-difference derivatives so it works with any expression. Simpson's
-            1/3 requires <code>n</code> even; Simpson's 3/8 requires <code>n</code> divisible by 3.
-          </p>
-        </Card>
+        <ClusterSEOContent
+          {...CLUSTER_SEO.numericalMethods}
+          h1="Numerical Methods Calculator"
+          canonicalPath="/calculators/numerical-methods-calculator"
+        />
       </main>
       <SiteFooter />
     </>
