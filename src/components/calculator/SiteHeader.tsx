@@ -158,7 +158,7 @@ const SiteHeader = () => {
             <button
               onClick={() => setSearchOpen(!searchOpen)}
               className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              aria-label="Search"
+              aria-label={t("search")}
             >
               <Search className="h-5 w-5" />
             </button>
@@ -174,7 +174,7 @@ const SiteHeader = () => {
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       onKeyDown={handleSearchKeyDown}
-                      placeholder="Search calculators, tutorials..."
+                      placeholder={t("searchPlaceholder")}
                       className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none"
                     />
                     {query && (
@@ -207,13 +207,13 @@ const SiteHeader = () => {
 
                 {query.length >= 2 && results.length === 0 && (
                   <div className="p-6 text-center text-sm text-muted-foreground">
-                    No results for "{query}"
+                    {t("searchNoResults")} — "{query}"
                   </div>
                 )}
 
                 {query.length < 2 && (
                   <div className="p-4 text-center text-xs text-muted-foreground">
-                    Type at least 2 characters to search
+                    {t("searchHint")}
                   </div>
                 )}
               </div>
@@ -229,7 +229,7 @@ const SiteHeader = () => {
           <button
             onClick={toggle}
             className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={dark ? t("switchToLight") : t("switchToDark")}
           >
             {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
@@ -238,7 +238,7 @@ const SiteHeader = () => {
           <button
             className="lg:hidden p-2 text-muted-foreground hover:text-foreground transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
+            aria-label={t("toggleMenu")}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -247,7 +247,7 @@ const SiteHeader = () => {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <nav className="lg:hidden border-t border-border bg-surface-elevated" aria-label="Mobile navigation">
+        <nav className="lg:hidden border-t border-border bg-surface-elevated" aria-label={t("mobileNavigation")}>
           <div className="section-container py-4 space-y-1">
             {navLinks.map((l) => (
               <Link
@@ -257,7 +257,7 @@ const SiteHeader = () => {
                 onTouchStart={l.prefetch ? () => prefetchRoute(l.prefetch!) : undefined}
                 onClick={() => setMobileOpen(false)}
               >
-                {l.label}
+                {t(l.labelKey)}
               </Link>
             ))}
           </div>
