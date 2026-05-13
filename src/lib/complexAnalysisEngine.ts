@@ -16,22 +16,21 @@ export function parse(input: string): Complex {
   if (s === "i") return { re: 0, im: 1 };
   if (s === "-i") return { re: 0, im: -1 };
   if (!s.includes("i")) return { re: Number(s), im: 0 };
+  // a±bi  — try compound form first
+  const m = s.match(/^([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)([+-](?:\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)?)i$/);
+  if (m) {
+    const re = Number(m[1]);
+    const imStr = m[2];
+    const im = imStr === "+" ? 1 : imStr === "-" ? -1 : Number(imStr);
+    if (Number.isFinite(re) && Number.isFinite(im)) return { re, im };
+  }
   // pure imaginary
-  if (/^[-+]?[\d.eE+-]*i$/.test(s)) {
+  if (/^[-+]?(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)?i$/.test(s)) {
     const coef = s.replace("i", "");
     const im = coef === "" || coef === "+" ? 1 : coef === "-" ? -1 : Number(coef);
     return { re: 0, im };
   }
-  // a±bi  — split on last + or - that isn't at index 0 and not part of exponent
-  const m = s.match(/^([+-]?[\d.]+(?:[eE][+-]?\d+)?)([+-][\d.]*(?:[eE][+-]?\d+)?)i$/);
-  if (!m) throw new Error(`Cannot parse complex number: ${input}`);
-  const re = Number(m[1]);
-  const imStr = m[2];
-  const im = imStr === "+" ? 1 : imStr === "-" ? -1 : Number(imStr);
-  if (!Number.isFinite(re) || !Number.isFinite(im)) {
-    throw new Error(`Cannot parse complex number: ${input}`);
-  }
-  return { re, im };
+  throw new Error(`Cannot parse complex number: ${input}`);
 }
 
 export function format(z: Complex, digits = 6): string {
