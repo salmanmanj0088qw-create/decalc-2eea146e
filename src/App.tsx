@@ -310,6 +310,9 @@ const App = () => {
               <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
+            <Suspense fallback={null}>
+              <CookieConsentBanner />
+            </Suspense>
           </ErrorBoundary>
         </BrowserRouter>
       </TooltipProvider>
