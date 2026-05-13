@@ -44,6 +44,11 @@ const DifferentialEquationCalculator = () => {
         <meta name="description" content="Solve any ODE or PDE with full step-by-step working. Free differential equation calculator: separable, linear, exact, Bernoulli, 2nd-order, systems. No sign-up." />
         <link rel="canonical" href="https://www.diffcalculator.com/" />
         <meta name="robots" content="index, follow" />
+        <meta property="og:title" content="Differential Equation Calculator — Free Step-by-Step" />
+        <meta property="og:description" content="Solve any ODE or PDE with full step-by-step working. Free, no sign-up — separable, linear, exact, Bernoulli, 2nd-order, systems." />
+        <meta property="og:url" content="https://www.diffcalculator.com/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="DiffCalc" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebApplication",

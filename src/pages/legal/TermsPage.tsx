@@ -9,7 +9,11 @@ const TermsPage = () => {
       <Helmet>
         <title>Terms & Conditions — DiffCalc</title>
         <meta name="description" content="Terms and conditions for using DiffCalc. Read the rules governing your use of our math calculators, solvers, and educational content." />
-        <link rel="canonical" href="https://diffcalc.com/terms" />
+        <link rel="canonical" href="https://www.diffcalculator.com/terms" />
+        <meta property="og:title" content="Terms of Service — DiffCalc" />
+        <meta property="og:description" content="Terms of service governing use of DiffCalc's free differential equation calculators." />
+        <meta property="og:url" content="https://www.diffcalculator.com/terms" />
+        <meta property="og:type" content="website" />
       </Helmet>
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader />

@@ -10,7 +10,11 @@ const AboutPage = () => {
       <Helmet>
         <title>About Us — DiffCalc</title>
         <meta name="description" content="Learn about DiffCalc — a free online platform offering 500+ math calculators, equation solvers, and step-by-step tutorials for students and educators." />
-        <link rel="canonical" href="https://diffcalc.com/about" />
+        <link rel="canonical" href="https://www.diffcalculator.com/about" />
+        <meta property="og:title" content="About DiffCalc — Free Differential Equation Calculator" />
+        <meta property="og:description" content="Learn about DiffCalc, a free educational platform with 600+ math calculators, solvers, and tutorials." />
+        <meta property="og:url" content="https://www.diffcalculator.com/about" />
+        <meta property="og:type" content="website" />
       </Helmet>
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader />

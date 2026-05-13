@@ -57,6 +57,19 @@ const TutorialsHubPage = () => {
         <title>Differential Equations Tutorials & Methods | Learn Step by Step</title>
         <meta name="description" content="Free tutorials on differential equations — separation of variables, Laplace transforms, slope fields, logistic growth, variation of parameters, and more." />
         <link rel="canonical" href="https://www.diffcalculator.com/tutorials" />
+        <meta property="og:title" content="Differential Equations Tutorials & Methods | DiffCalc" />
+        <meta property="og:description" content="Free tutorials on differential equations — separation of variables, Laplace transforms, slope fields, logistic growth, variation of parameters, and more." />
+        <meta property="og:url" content="https://www.diffcalculator.com/tutorials" />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Differential Equations Tutorials",
+          url: "https://www.diffcalculator.com/tutorials",
+          isPartOf: { "@type": "WebSite", name: "DiffCalc", url: "https://www.diffcalculator.com/" },
+          publisher: { "@type": "Organization", name: "DiffCalc", url: "https://www.diffcalculator.com/" },
+          description: "In-depth tutorials covering classical and modern methods for solving differential equations, written for students and practitioners.",
+        })}</script>
       </Helmet>
       <SiteHeader />
       <main>

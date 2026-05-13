@@ -9,7 +9,11 @@ const DisclaimerPage = () => {
       <Helmet>
         <title>Disclaimer — DiffCalc</title>
         <meta name="description" content="DiffCalc disclaimer. Understand the limitations and intended use of our free online math calculators and educational resources." />
-        <link rel="canonical" href="https://diffcalc.com/disclaimer" />
+        <link rel="canonical" href="https://www.diffcalculator.com/disclaimer" />
+        <meta property="og:title" content="Disclaimer — DiffCalc" />
+        <meta property="og:description" content="Educational disclaimer for DiffCalc's differential equation calculators and tutorials." />
+        <meta property="og:url" content="https://www.diffcalculator.com/disclaimer" />
+        <meta property="og:type" content="website" />
       </Helmet>
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader />

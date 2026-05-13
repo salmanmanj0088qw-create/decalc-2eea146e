@@ -69,6 +69,12 @@ const AuthorPage = () => {
         />
         <link rel="canonical" href="https://www.diffcalculator.com/author" />
         <meta name="keywords" content="differential equations expert, math calculator creator, ODE and PDE solutions, Salman Ali DiffCalc" />
+        <meta property="og:title" content="Salman Ali — Differential Equations Expert & Founder of DiffCalc" />
+        <meta property="og:description" content="Meet Salman Ali, founder of DiffCalc — M.Sc. Applied Mathematics, creator of 600+ free differential equation tools and tutorials." />
+        <meta property="og:url" content="https://www.diffcalculator.com/author" />
+        <meta property="og:type" content="profile" />
+        <meta property="profile:first_name" content="Salman" />
+        <meta property="profile:last_name" content="Ali" />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
