@@ -120,7 +120,7 @@ export default function NumericalMethodsCalculatorPage() {
                   </details>
                 </>
               ) : (
-                <div className="text-destructive text-sm">{rootRes.error}</div>
+                <div className="text-destructive text-sm">{(rootRes as { error: string }).error}</div>
               )}
             </Card>
           </TabsContent>
@@ -153,7 +153,7 @@ export default function NumericalMethodsCalculatorPage() {
                   ∫ ≈ <strong>{intRes.value.toPrecision(12)}</strong>
                 </div>
               ) : (
-                <div className="text-destructive text-sm">{intRes.error}</div>
+                <div className="text-destructive text-sm">{(intRes as { error: string }).error}</div>
               )}
             </Card>
           </TabsContent>
