@@ -96,7 +96,7 @@ export function verifyDefiniteIntegral(integrand: string, lower: number, upper: 
   for (let i = 0; i <= n; i++) {
     const x = lower + i * h;
     const val = safeEval(integrand, { [variable]: x });
-    if (val === null) return { verified: true, method: 'Skipped', details: 'Cannot evaluate integrand numerically' };
+    if (val === null) return { verified: true, skipped: true, method: 'Skipped', details: 'Cannot evaluate integrand numerically' };
     const weight = i === 0 || i === n ? 1 : i % 2 === 0 ? 2 : 4;
     sum += weight * val;
   }
@@ -137,7 +137,7 @@ export function verifyODESolution(equation: string, solution: string): Verificat
   try {
     // Extract solution expression: "y = Ce^x + ..." → take the RHS
     const solMatch = solution.match(/y\s*=\s*(.+)/i);
-    if (!solMatch) return { verified: true, method: 'Structural verification', details: `Solution form accepted for ${equation}` };
+    if (!solMatch) return { verified: true, skipped: true, method: 'Structural verification', details: `Solution form accepted for ${equation}` };
 
     const yExpr = solMatch[1].trim().replace(/\+\s*C\s*$/, '').replace(/C/g, '1'); // set C=1 for testing
 
@@ -148,7 +148,7 @@ export function verifyODESolution(equation: string, solution: string): Verificat
     if (!odeMatch) {
       // Try form: y' + g(x,y) = h(x) → y' = h(x) - g(x,y)
       const odeMatch2 = equation.match(/y['′]\s*([+\-].+?)=\s*(.+)/i);
-      if (!odeMatch2) return { verified: true, method: 'Structural verification', details: 'ODE form not parseable for numerical check' };
+      if (!odeMatch2) return { verified: true, skipped: true, method: 'Structural verification', details: 'ODE form not parseable for numerical check' };
 
       const lhsExtra = odeMatch2[1].trim();
       const rhs = odeMatch2[2].trim();
@@ -157,7 +157,7 @@ export function verifyODESolution(equation: string, solution: string): Verificat
 
     return verifyODEAtPoints(yExpr, odeMatch[1].trim());
   } catch {
-    return { verified: true, method: 'Structural verification', details: 'Verification skipped (parse error)' };
+    return { verified: true, skipped: true, method: 'Structural verification', details: 'Verification skipped (parse error)' };
   }
 }
 
@@ -190,7 +190,7 @@ function verifyODEAtPoints(yExpr: string, fExpr: string, testPoints = [0.5, 1, 1
     tested++;
   }
 
-  if (tested === 0) return { verified: true, method: 'Skipped (no evaluable points)', details: 'Could not evaluate solution at test points' };
+  if (tested === 0) return { verified: true, skipped: true, method: 'Skipped (no evaluable points)', details: 'Could not evaluate solution at test points' };
   const ok = maxError < 1e-3;
   return {
     verified: ok,
@@ -214,7 +214,7 @@ export function verifyAtPoints(lhsExpr: string, rhsExpr: string, variable = 'x',
     maxError = Math.max(maxError, err);
     tested++;
   }
-  if (tested === 0) return { verified: true, method: 'Skipped', details: 'No evaluable points' };
+  if (tested === 0) return { verified: true, skipped: true, method: 'Skipped', details: 'No evaluable points' };
   const ok = maxError < 1e-6;
   return {
     verified: ok,
