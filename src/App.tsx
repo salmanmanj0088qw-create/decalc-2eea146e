@@ -104,6 +104,7 @@ const ComplexAnalysisCalculatorPage = lazy(() => import("./pages/calculators/Com
 const NumericalMethodsCalculatorPage = lazy(() => import("./pages/calculators/NumericalMethodsCalculatorPage"));
 const FourierCalculatorPage = lazy(() => import("./pages/calculators/FourierCalculatorPage"));
 const ProbabilityCalculatorPage = lazy(() => import("./pages/calculators/ProbabilityCalculatorPage"));
+const GeometryCalculatorPage = lazy(() => import("./pages/calculators/GeometryCalculatorPage"));
 
 // ===== Standalone solver pages — lazy =====
 const ExactEquationSolverPage = lazy(() => import("./pages/solvers/ExactEquationSolverPage"));
