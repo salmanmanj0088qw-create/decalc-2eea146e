@@ -43,6 +43,7 @@ import { HelmetProvider } from "react-helmet-async";
 import ScrollToTop from "./components/ui/ScrollToTop";
 import RouteLoader from "./components/ui/RouteLoader";
 import ErrorBoundary from "./components/ErrorBoundary";
+const CookieConsentBanner = reactLazy(() => import("./components/CookieConsentBanner"));
 import type { PageType } from "./data/pageTypes";
 
 // Eager: homepage (LCP-critical) + 404 (small) + critical SEO guide page
