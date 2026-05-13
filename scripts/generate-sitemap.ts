@@ -8,8 +8,16 @@ import { resolve } from "path";
 // But config files may import from PageTemplate purely for types — TS-only, runtime-safe with bun.
 
 const { getPagesByType } = await import("../src/data/pageConfigs");
+const { isLowConfidence } = await import("../src/data/lowConfidenceSlugs");
 const allTypes = ["calculator", "solver", "example", "tutorial", "method", "solve"] as const;
-const allPages = allTypes.flatMap((t) => getPagesByType(t));
+const allPagesRaw = allTypes.flatMap((t) => getPagesByType(t));
+// Sprint 1 — confidence gating: skip pages flagged as unverified so we
+// don't tell Google about answers we can't yet stand behind.
+const skipped = allPagesRaw.filter((p) => isLowConfidence(p.type, p.slug));
+const allPages = allPagesRaw.filter((p) => !isLowConfidence(p.type, p.slug));
+if (skipped.length > 0) {
+  console.log(`⚠ Excluding ${skipped.length} low-confidence pages from sitemap`);
+}
 
 const DOMAIN = "https://www.diffcalculator.com";
 const today = new Date().toISOString().split("T")[0];
