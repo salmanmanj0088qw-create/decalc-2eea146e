@@ -153,7 +153,10 @@ const App = () => {
   useEffect(() => {
     // Init early so the entry ad can fire ~1–2s after landing,
     // while still yielding to first paint via a small defer.
-    const id = window.setTimeout(() => initAdTriggers(), 300);
+    // TEMPORARILY DISABLED during Google AdSense review — do not run
+    // competing ad networks while under review.
+    // const id = window.setTimeout(() => initAdTriggers(), 300);
+    const id = -1;
     // Warm only the two most-likely next routes, and only well after first
     // paint, so prefetch never competes with the current page's hydration
     // or the heavy solver chunk on the homepage.
