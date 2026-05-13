@@ -137,7 +137,7 @@ const SiteHeader = () => {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-5 text-sm" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-5 text-sm" aria-label={t("mainNavigation")}>
           {navLinks.map((l) => (
             <Link
               key={l.href}
@@ -146,7 +146,7 @@ const SiteHeader = () => {
               onFocus={l.prefetch ? () => prefetchRoute(l.prefetch!) : undefined}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
-              {l.label}
+              {t(l.labelKey)}
             </Link>
           ))}
         </nav>
