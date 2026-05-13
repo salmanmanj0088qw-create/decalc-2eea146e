@@ -76,6 +76,7 @@ const EmbedGeneratorPage = lazy(() => import("./pages/EmbedGeneratorPage"));
 const PracticePage = lazy(() => import("./pages/PracticePage"));
 const HistoryPage = lazy(() => import("./pages/HistoryPage"));
 const VisualizationLabPage = lazy(() => import("./pages/VisualizationLabPage"));
+const AdminReportsPage = lazy(() => import("./pages/AdminReportsPage"));
 // (DifferentialEquationGuidePage is imported eagerly above)
 
 // ===== Standalone calculator pages — lazy =====
@@ -228,6 +229,7 @@ const App = () => {
               <Route path={`/practice`} element={<PracticePage />} />
               <Route path={`/history`} element={<HistoryPage />} />
               <Route path={`/visualization-lab`} element={<VisualizationLabPage />} />
+              <Route path={`/admin/reports`} element={<AdminReportsPage />} />
               <Route path="/guides/differential-equation" element={<DifferentialEquationGuidePage />} />
 
               {/* Standalone calculator pages */}
