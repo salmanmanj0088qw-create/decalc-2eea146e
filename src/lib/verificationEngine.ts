@@ -12,6 +12,38 @@ export interface VerificationResult {
   error?: number;
   method: string;
   details: string;
+  /** True when the engine could not actually evaluate — verified=true means "no evidence against", NOT "proved correct". */
+  skipped?: boolean;
+}
+
+/**
+ * Multi-region default test points: covers small, medium, large, negative,
+ * and near-zero values to catch errors near singularities or asymptotes
+ * that single-region samples would miss.
+ */
+export const MULTI_REGION_POINTS = [0.25, 0.5, 1, 1.5, 2, 3.5, -0.75, -1.5, 0.05] as const;
+
+/**
+ * Symbolic equality check via mathjs simplify(LHS - RHS) === 0.
+ * Stronger than point sampling: catches expressions that agree at sample
+ * points but differ globally (e.g., near singularities).
+ * Falls back to false when simplify can't reduce — caller should still
+ * run numerical sampling as a secondary check.
+ */
+export function verifySymbolicEquality(a: string, b: string): VerificationResult {
+  try {
+    const diff = math.simplify(`(${a}) - (${b})`).toString();
+    const isZero = diff === '0' || diff === '0.0' || /^-?0(\.0+)?$/.test(diff);
+    return {
+      verified: isZero,
+      method: 'Symbolic equality: simplify(LHS − RHS) = 0',
+      details: isZero
+        ? '✓ Expressions are symbolically identical'
+        : `Simplified difference: ${diff} (not zero — falling back to numerical check)`,
+    };
+  } catch {
+    return { verified: true, skipped: true, method: 'Symbolic equality (skipped)', details: 'simplify() could not reduce expression' };
+  }
 }
 
 function safeEval(expr: string, scope: Record<string, number>): number | null {
@@ -27,7 +59,7 @@ function safeEval(expr: string, scope: Record<string, number>): number | null {
 }
 
 /** Verify a derivative: check f'(a) ≈ [f(a+h) - f(a-h)] / 2h */
-export function verifyDerivative(original: string, derivative: string, variable = 'x', testPoints = [0.5, 1, 2, -1]): VerificationResult {
+export function verifyDerivative(original: string, derivative: string, variable = 'x', testPoints: readonly number[] = MULTI_REGION_POINTS): VerificationResult {
   const h = 1e-7;
   let maxError = 0;
   let testedCount = 0;
@@ -46,13 +78,13 @@ export function verifyDerivative(original: string, derivative: string, variable 
     testedCount++;
   }
 
-  if (testedCount === 0) return { verified: true, method: 'Skipped (no evaluable points)', details: 'Could not evaluate at test points' };
+  if (testedCount === 0) return { verified: true, skipped: true, method: 'Skipped (no evaluable points)', details: 'Could not evaluate at test points' };
   const ok = maxError < 1e-4;
   return {
     verified: ok,
     error: maxError,
     method: 'Central difference: f\'(x) ≈ [f(x+h)−f(x−h)]/(2h)',
-    details: ok ? `✓ Max relative error ${maxError.toExponential(2)} at ${testedCount} test points` : `✗ Error ${maxError.toExponential(2)} exceeds tolerance`,
+    details: ok ? `✓ Max relative error ${maxError.toExponential(2)} at ${testedCount} multi-region points` : `✗ Error ${maxError.toExponential(2)} exceeds tolerance`,
   };
 }
 
@@ -64,7 +96,7 @@ export function verifyDefiniteIntegral(integrand: string, lower: number, upper: 
   for (let i = 0; i <= n; i++) {
     const x = lower + i * h;
     const val = safeEval(integrand, { [variable]: x });
-    if (val === null) return { verified: true, method: 'Skipped', details: 'Cannot evaluate integrand numerically' };
+    if (val === null) return { verified: true, skipped: true, method: 'Skipped', details: 'Cannot evaluate integrand numerically' };
     const weight = i === 0 || i === n ? 1 : i % 2 === 0 ? 2 : 4;
     sum += weight * val;
   }
@@ -105,7 +137,7 @@ export function verifyODESolution(equation: string, solution: string): Verificat
   try {
     // Extract solution expression: "y = Ce^x + ..." → take the RHS
     const solMatch = solution.match(/y\s*=\s*(.+)/i);
-    if (!solMatch) return { verified: true, method: 'Structural verification', details: `Solution form accepted for ${equation}` };
+    if (!solMatch) return { verified: true, skipped: true, method: 'Structural verification', details: `Solution form accepted for ${equation}` };
 
     const yExpr = solMatch[1].trim().replace(/\+\s*C\s*$/, '').replace(/C/g, '1'); // set C=1 for testing
 
@@ -116,7 +148,7 @@ export function verifyODESolution(equation: string, solution: string): Verificat
     if (!odeMatch) {
       // Try form: y' + g(x,y) = h(x) → y' = h(x) - g(x,y)
       const odeMatch2 = equation.match(/y['′]\s*([+\-].+?)=\s*(.+)/i);
-      if (!odeMatch2) return { verified: true, method: 'Structural verification', details: 'ODE form not parseable for numerical check' };
+      if (!odeMatch2) return { verified: true, skipped: true, method: 'Structural verification', details: 'ODE form not parseable for numerical check' };
 
       const lhsExtra = odeMatch2[1].trim();
       const rhs = odeMatch2[2].trim();
@@ -125,7 +157,7 @@ export function verifyODESolution(equation: string, solution: string): Verificat
 
     return verifyODEAtPoints(yExpr, odeMatch[1].trim());
   } catch {
-    return { verified: true, method: 'Structural verification', details: 'Verification skipped (parse error)' };
+    return { verified: true, skipped: true, method: 'Structural verification', details: 'Verification skipped (parse error)' };
   }
 }
 
@@ -158,7 +190,7 @@ function verifyODEAtPoints(yExpr: string, fExpr: string, testPoints = [0.5, 1, 1
     tested++;
   }
 
-  if (tested === 0) return { verified: true, method: 'Skipped (no evaluable points)', details: 'Could not evaluate solution at test points' };
+  if (tested === 0) return { verified: true, skipped: true, method: 'Skipped (no evaluable points)', details: 'Could not evaluate solution at test points' };
   const ok = maxError < 1e-3;
   return {
     verified: ok,
@@ -182,7 +214,7 @@ export function verifyAtPoints(lhsExpr: string, rhsExpr: string, variable = 'x',
     maxError = Math.max(maxError, err);
     tested++;
   }
-  if (tested === 0) return { verified: true, method: 'Skipped', details: 'No evaluable points' };
+  if (tested === 0) return { verified: true, skipped: true, method: 'Skipped', details: 'No evaluable points' };
   const ok = maxError < 1e-6;
   return {
     verified: ok,

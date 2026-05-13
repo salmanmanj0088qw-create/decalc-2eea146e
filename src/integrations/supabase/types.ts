@@ -14,7 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      incorrect_answer_reports: {
+        Row: {
+          created_at: string
+          equation: string
+          final_answer: string | null
+          id: string
+          note: string | null
+          page_path: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          equation: string
+          final_answer?: string | null
+          id?: string
+          note?: string | null
+          page_path?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          equation?: string
+          final_answer?: string | null
+          id?: string
+          note?: string | null
+          page_path?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
