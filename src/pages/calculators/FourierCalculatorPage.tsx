@@ -162,7 +162,7 @@ export default function FourierCalculatorPage() {
           <div className="grid md:grid-cols-2 gap-3">
             <div>
               <Label>Number of terms</Label>
-              <Input value={nTerms} onChange={(e)=>setNTerps(e.target.value)} className="font-mono" />
+              <Input value={nTerms} onChange={(e)=>setNTerms(e.target.value)} className="font-mono" />
             </div>
           </div>
           <p className="text-muted-foreground text-sm">
