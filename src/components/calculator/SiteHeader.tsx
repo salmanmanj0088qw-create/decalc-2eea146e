@@ -6,23 +6,24 @@ import { getPagesByType } from "@/data/pageConfigs";
 import type { PageConfig } from "@/data/pageTypes";
 import { getCanonicalPath } from "@/data/pageTypes";
 import LanguagePicker from "@/components/calculator/LanguagePicker";
+import { useLang, type DictKey } from "@/lib/i18n";
 
 import { prefetchRoute } from "@/lib/prefetch";
 
 const navLinks: Array<{
-  label: string;
+  labelKey: DictKey;
   href: string;
   icon?: typeof Home;
   prefetch?: () => Promise<unknown>;
 }> = [
-  { label: "Home", href: "/", icon: Home },
-  { label: "Calculators", href: "/calculators", prefetch: () => import("@/pages/hubs/CalculatorsHubPage") },
-  { label: "Solvers", href: "/solvers", prefetch: () => import("@/pages/hubs/SolversHubPage") },
-  { label: "Examples", href: "/examples", prefetch: () => import("@/pages/hubs/ExamplesHubPage") },
-  { label: "Tutorials", href: "/tutorials", prefetch: () => import("@/pages/hubs/TutorialsHubPage") },
-  { label: "Practice", href: "/practice", prefetch: () => import("@/pages/PracticePage") },
-  { label: "Visualize", href: "/visualization-lab", prefetch: () => import("@/pages/VisualizationLabPage") },
-  { label: "History", href: "/history", prefetch: () => import("@/pages/HistoryPage") },
+  { labelKey: "navHome", href: "/", icon: Home },
+  { labelKey: "navCalculators", href: "/calculators", prefetch: () => import("@/pages/hubs/CalculatorsHubPage") },
+  { labelKey: "navSolvers", href: "/solvers", prefetch: () => import("@/pages/hubs/SolversHubPage") },
+  { labelKey: "navExamples", href: "/examples", prefetch: () => import("@/pages/hubs/ExamplesHubPage") },
+  { labelKey: "navTutorials", href: "/tutorials", prefetch: () => import("@/pages/hubs/TutorialsHubPage") },
+  { labelKey: "navPractice", href: "/practice", prefetch: () => import("@/pages/PracticePage") },
+  { labelKey: "navVisualize", href: "/visualization-lab", prefetch: () => import("@/pages/VisualizationLabPage") },
+  { labelKey: "navHistory", href: "/history", prefetch: () => import("@/pages/HistoryPage") },
 ];
 
 function useTheme() {
