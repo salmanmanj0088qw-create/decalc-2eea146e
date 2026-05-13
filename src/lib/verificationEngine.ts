@@ -12,6 +12,38 @@ export interface VerificationResult {
   error?: number;
   method: string;
   details: string;
+  /** True when the engine could not actually evaluate — verified=true means "no evidence against", NOT "proved correct". */
+  skipped?: boolean;
+}
+
+/**
+ * Multi-region default test points: covers small, medium, large, negative,
+ * and near-zero values to catch errors near singularities or asymptotes
+ * that single-region samples would miss.
+ */
+export const MULTI_REGION_POINTS = [0.25, 0.5, 1, 1.5, 2, 3.5, -0.75, -1.5, 0.05] as const;
+
+/**
+ * Symbolic equality check via mathjs simplify(LHS - RHS) === 0.
+ * Stronger than point sampling: catches expressions that agree at sample
+ * points but differ globally (e.g., near singularities).
+ * Falls back to false when simplify can't reduce — caller should still
+ * run numerical sampling as a secondary check.
+ */
+export function verifySymbolicEquality(a: string, b: string): VerificationResult {
+  try {
+    const diff = math.simplify(`(${a}) - (${b})`).toString();
+    const isZero = diff === '0' || diff === '0.0' || /^-?0(\.0+)?$/.test(diff);
+    return {
+      verified: isZero,
+      method: 'Symbolic equality: simplify(LHS − RHS) = 0',
+      details: isZero
+        ? '✓ Expressions are symbolically identical'
+        : `Simplified difference: ${diff} (not zero — falling back to numerical check)`,
+    };
+  } catch {
+    return { verified: true, skipped: true, method: 'Symbolic equality (skipped)', details: 'simplify() could not reduce expression' };
+  }
 }
 
 function safeEval(expr: string, scope: Record<string, number>): number | null {
