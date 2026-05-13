@@ -49,6 +49,13 @@ const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
               <Link to="/privacy-policy" className="block text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
               <Link to="/terms" className="block text-muted-foreground hover:text-foreground transition-colors">Terms & Conditions</Link>
               <Link to="/disclaimer" className="block text-muted-foreground hover:text-foreground transition-colors">Disclaimer</Link>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event("open-cookie-settings"))}
+                className="block text-left text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Cookie Settings
+              </button>
             </nav>
           </div>
         </div>
