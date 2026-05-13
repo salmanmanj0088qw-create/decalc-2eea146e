@@ -13,7 +13,8 @@ import {
   type RootResult,
 } from "@/lib/numericalMethodsEngine";
 
-const safe = <T,>(fn: () => T): { ok: true; value: T } | { ok: false; error: string } => {
+type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+const safe = <T,>(fn: () => T): Result<T> => {
   try { return { ok: true, value: fn() }; } catch (e) { return { ok: false, error: (e as Error).message }; }
 };
 
