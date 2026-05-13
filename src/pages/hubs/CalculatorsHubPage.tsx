@@ -44,6 +44,19 @@ const CalculatorsHubPage = () => {
         <title>Free Math Calculators | Differential Equation Calculator</title>
         <meta name="description" content="Browse our complete collection of free math calculators — discriminant, partial derivative, integrating factor, chain rule, power series, and more." />
         <link rel="canonical" href="https://www.diffcalculator.com/calculators" />
+        <meta property="og:title" content="Free Math Calculators | DiffCalc" />
+        <meta property="og:description" content="Browse 200+ free math calculators — discriminant, partial derivative, integrating factor, chain rule, power series, and more." />
+        <meta property="og:url" content="https://www.diffcalculator.com/calculators" />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Free Math Calculators",
+          url: "https://www.diffcalculator.com/calculators",
+          isPartOf: { "@type": "WebSite", name: "DiffCalc", url: "https://www.diffcalculator.com/" },
+          publisher: { "@type": "Organization", name: "DiffCalc", url: "https://www.diffcalculator.com/" },
+          description: "Complete collection of free step-by-step math calculators covering algebra, calculus, linear algebra, and differential equations.",
+        })}</script>
       </Helmet>
       <SiteHeader />
       <main>

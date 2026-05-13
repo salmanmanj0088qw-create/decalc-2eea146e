@@ -37,6 +37,19 @@ const SolversHubPage = () => {
         <title>Differential Equation Solvers | Step-by-Step ODE & PDE Solvers</title>
         <meta name="description" content="Free online solvers for exact equations, second-order ODEs, nonhomogeneous equations, systems of DEs, PDEs, and initial value problems." />
         <link rel="canonical" href="https://www.diffcalculator.com/solvers" />
+        <meta property="og:title" content="Differential Equation Solvers | DiffCalc" />
+        <meta property="og:description" content="Free online solvers for exact equations, second-order ODEs, nonhomogeneous equations, systems of DEs, PDEs, and initial value problems." />
+        <meta property="og:url" content="https://www.diffcalculator.com/solvers" />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Differential Equation Solvers",
+          url: "https://www.diffcalculator.com/solvers",
+          isPartOf: { "@type": "WebSite", name: "DiffCalc", url: "https://www.diffcalculator.com/" },
+          publisher: { "@type": "Organization", name: "DiffCalc", url: "https://www.diffcalculator.com/" },
+          description: "Step-by-step solvers for first-order, second-order, exact, nonhomogeneous, systems, and partial differential equations.",
+        })}</script>
       </Helmet>
       <SiteHeader />
       <main>
