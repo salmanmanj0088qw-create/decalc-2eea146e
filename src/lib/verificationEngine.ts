@@ -59,7 +59,7 @@ function safeEval(expr: string, scope: Record<string, number>): number | null {
 }
 
 /** Verify a derivative: check f'(a) ≈ [f(a+h) - f(a-h)] / 2h */
-export function verifyDerivative(original: string, derivative: string, variable = 'x', testPoints = [0.5, 1, 2, -1]): VerificationResult {
+export function verifyDerivative(original: string, derivative: string, variable = 'x', testPoints: readonly number[] = MULTI_REGION_POINTS): VerificationResult {
   const h = 1e-7;
   let maxError = 0;
   let testedCount = 0;
@@ -78,13 +78,13 @@ export function verifyDerivative(original: string, derivative: string, variable 
     testedCount++;
   }
 
-  if (testedCount === 0) return { verified: true, method: 'Skipped (no evaluable points)', details: 'Could not evaluate at test points' };
+  if (testedCount === 0) return { verified: true, skipped: true, method: 'Skipped (no evaluable points)', details: 'Could not evaluate at test points' };
   const ok = maxError < 1e-4;
   return {
     verified: ok,
     error: maxError,
     method: 'Central difference: f\'(x) ≈ [f(x+h)−f(x−h)]/(2h)',
-    details: ok ? `✓ Max relative error ${maxError.toExponential(2)} at ${testedCount} test points` : `✗ Error ${maxError.toExponential(2)} exceeds tolerance`,
+    details: ok ? `✓ Max relative error ${maxError.toExponential(2)} at ${testedCount} multi-region points` : `✗ Error ${maxError.toExponential(2)} exceeds tolerance`,
   };
 }
 
