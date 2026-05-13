@@ -6,23 +6,24 @@ import { getPagesByType } from "@/data/pageConfigs";
 import type { PageConfig } from "@/data/pageTypes";
 import { getCanonicalPath } from "@/data/pageTypes";
 import LanguagePicker from "@/components/calculator/LanguagePicker";
+import { useLang, type DictKey } from "@/lib/i18n";
 
 import { prefetchRoute } from "@/lib/prefetch";
 
 const navLinks: Array<{
-  label: string;
+  labelKey: DictKey;
   href: string;
   icon?: typeof Home;
   prefetch?: () => Promise<unknown>;
 }> = [
-  { label: "Home", href: "/", icon: Home },
-  { label: "Calculators", href: "/calculators", prefetch: () => import("@/pages/hubs/CalculatorsHubPage") },
-  { label: "Solvers", href: "/solvers", prefetch: () => import("@/pages/hubs/SolversHubPage") },
-  { label: "Examples", href: "/examples", prefetch: () => import("@/pages/hubs/ExamplesHubPage") },
-  { label: "Tutorials", href: "/tutorials", prefetch: () => import("@/pages/hubs/TutorialsHubPage") },
-  { label: "Practice", href: "/practice", prefetch: () => import("@/pages/PracticePage") },
-  { label: "Visualize", href: "/visualization-lab", prefetch: () => import("@/pages/VisualizationLabPage") },
-  { label: "History", href: "/history", prefetch: () => import("@/pages/HistoryPage") },
+  { labelKey: "navHome", href: "/", icon: Home },
+  { labelKey: "navCalculators", href: "/calculators", prefetch: () => import("@/pages/hubs/CalculatorsHubPage") },
+  { labelKey: "navSolvers", href: "/solvers", prefetch: () => import("@/pages/hubs/SolversHubPage") },
+  { labelKey: "navExamples", href: "/examples", prefetch: () => import("@/pages/hubs/ExamplesHubPage") },
+  { labelKey: "navTutorials", href: "/tutorials", prefetch: () => import("@/pages/hubs/TutorialsHubPage") },
+  { labelKey: "navPractice", href: "/practice", prefetch: () => import("@/pages/PracticePage") },
+  { labelKey: "navVisualize", href: "/visualization-lab", prefetch: () => import("@/pages/VisualizationLabPage") },
+  { labelKey: "navHistory", href: "/history", prefetch: () => import("@/pages/HistoryPage") },
 ];
 
 function useTheme() {
@@ -64,6 +65,7 @@ const SiteHeader = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const { dark, toggle } = useTheme();
+  const { t } = useLang();
 
   // Close search on outside click
   useEffect(() => {
@@ -135,7 +137,7 @@ const SiteHeader = () => {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-5 text-sm" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-5 text-sm" aria-label={t("mainNavigation")}>
           {navLinks.map((l) => (
             <Link
               key={l.href}
@@ -144,7 +146,7 @@ const SiteHeader = () => {
               onFocus={l.prefetch ? () => prefetchRoute(l.prefetch!) : undefined}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
-              {l.label}
+              {t(l.labelKey)}
             </Link>
           ))}
         </nav>
@@ -156,7 +158,7 @@ const SiteHeader = () => {
             <button
               onClick={() => setSearchOpen(!searchOpen)}
               className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              aria-label="Search"
+              aria-label={t("search")}
             >
               <Search className="h-5 w-5" />
             </button>
@@ -172,7 +174,7 @@ const SiteHeader = () => {
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       onKeyDown={handleSearchKeyDown}
-                      placeholder="Search calculators, tutorials..."
+                      placeholder={t("searchPlaceholder")}
                       className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none"
                     />
                     {query && (
@@ -205,13 +207,13 @@ const SiteHeader = () => {
 
                 {query.length >= 2 && results.length === 0 && (
                   <div className="p-6 text-center text-sm text-muted-foreground">
-                    No results for "{query}"
+                    {t("searchNoResults")} — "{query}"
                   </div>
                 )}
 
                 {query.length < 2 && (
                   <div className="p-4 text-center text-xs text-muted-foreground">
-                    Type at least 2 characters to search
+                    {t("searchHint")}
                   </div>
                 )}
               </div>
@@ -227,7 +229,7 @@ const SiteHeader = () => {
           <button
             onClick={toggle}
             className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={dark ? t("switchToLight") : t("switchToDark")}
           >
             {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
@@ -236,7 +238,7 @@ const SiteHeader = () => {
           <button
             className="lg:hidden p-2 text-muted-foreground hover:text-foreground transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
+            aria-label={t("toggleMenu")}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -245,7 +247,7 @@ const SiteHeader = () => {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <nav className="lg:hidden border-t border-border bg-surface-elevated" aria-label="Mobile navigation">
+        <nav className="lg:hidden border-t border-border bg-surface-elevated" aria-label={t("mobileNavigation")}>
           <div className="section-container py-4 space-y-1">
             {navLinks.map((l) => (
               <Link
@@ -255,7 +257,7 @@ const SiteHeader = () => {
                 onTouchStart={l.prefetch ? () => prefetchRoute(l.prefetch!) : undefined}
                 onClick={() => setMobileOpen(false)}
               >
-                {l.label}
+                {t(l.labelKey)}
               </Link>
             ))}
           </div>
