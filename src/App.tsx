@@ -97,6 +97,7 @@ const QuotientRuleCalculatorPage = lazy(() => import("./pages/calculators/Quotie
 const SlopeFieldCalculatorPage = lazy(() => import("./pages/calculators/SlopeFieldCalculatorPage"));
 const USubstitutionCalculatorPage = lazy(() => import("./pages/calculators/USubstitutionCalculatorPage"));
 const StatisticsCalculatorPage = lazy(() => import("./pages/calculators/StatisticsCalculatorPage"));
+const CombinatoricsCalculatorPage = lazy(() => import("./pages/calculators/CombinatoricsCalculatorPage"));
 
 // ===== Standalone solver pages — lazy =====
 const ExactEquationSolverPage = lazy(() => import("./pages/solvers/ExactEquationSolverPage"));
@@ -253,6 +254,7 @@ const App = () => {
               <Route path={`/calculators/slope-field-calculator`} element={<SlopeFieldCalculatorPage />} />
               <Route path={`/calculators/u-substitution-calculator`} element={<USubstitutionCalculatorPage />} />
               <Route path={`/calculators/statistics-calculator`} element={<StatisticsCalculatorPage />} />
+              <Route path={`/calculators/combinatorics-calculator`} element={<CombinatoricsCalculatorPage />} />
 
               {/* Standalone solver pages */}
               <Route path={`/solvers/exact-equation-solver`} element={<ExactEquationSolverPage />} />
