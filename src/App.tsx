@@ -98,6 +98,7 @@ const SlopeFieldCalculatorPage = lazy(() => import("./pages/calculators/SlopeFie
 const USubstitutionCalculatorPage = lazy(() => import("./pages/calculators/USubstitutionCalculatorPage"));
 const StatisticsCalculatorPage = lazy(() => import("./pages/calculators/StatisticsCalculatorPage"));
 const CombinatoricsCalculatorPage = lazy(() => import("./pages/calculators/CombinatoricsCalculatorPage"));
+const VectorCalculusCalculatorPage = lazy(() => import("./pages/calculators/VectorCalculusCalculatorPage"));
 
 // ===== Standalone solver pages — lazy =====
 const ExactEquationSolverPage = lazy(() => import("./pages/solvers/ExactEquationSolverPage"));
@@ -255,6 +256,7 @@ const App = () => {
               <Route path={`/calculators/u-substitution-calculator`} element={<USubstitutionCalculatorPage />} />
               <Route path={`/calculators/statistics-calculator`} element={<StatisticsCalculatorPage />} />
               <Route path={`/calculators/combinatorics-calculator`} element={<CombinatoricsCalculatorPage />} />
+              <Route path={`/calculators/vector-calculus-calculator`} element={<VectorCalculusCalculatorPage />} />
 
               {/* Standalone solver pages */}
               <Route path={`/solvers/exact-equation-solver`} element={<ExactEquationSolverPage />} />
