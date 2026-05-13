@@ -104,6 +104,7 @@ const ComplexAnalysisCalculatorPage = lazy(() => import("./pages/calculators/Com
 const NumericalMethodsCalculatorPage = lazy(() => import("./pages/calculators/NumericalMethodsCalculatorPage"));
 const FourierCalculatorPage = lazy(() => import("./pages/calculators/FourierCalculatorPage"));
 const ProbabilityCalculatorPage = lazy(() => import("./pages/calculators/ProbabilityCalculatorPage"));
+const GeometryCalculatorPage = lazy(() => import("./pages/calculators/GeometryCalculatorPage"));
 
 // ===== Standalone solver pages — lazy =====
 const ExactEquationSolverPage = lazy(() => import("./pages/solvers/ExactEquationSolverPage"));
@@ -267,6 +268,7 @@ const App = () => {
               <Route path={`/calculators/numerical-methods-calculator`} element={<NumericalMethodsCalculatorPage />} />
               <Route path={`/calculators/fourier-calculator`} element={<FourierCalculatorPage />} />
               <Route path={`/calculators/probability-calculator`} element={<ProbabilityCalculatorPage />} />
+              <Route path={`/calculators/geometry-calculator`} element={<GeometryCalculatorPage />} />
 
               {/* Standalone solver pages */}
               <Route path={`/solvers/exact-equation-solver`} element={<ExactEquationSolverPage />} />
