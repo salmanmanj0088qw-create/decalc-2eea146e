@@ -36,7 +36,6 @@ const lazy = <T extends ComponentType<any>>(factory: () => Promise<{ default: T 
         });
     return attempt(0);
   });
-import { initAdTriggers } from "./lib/adLoader";
 import { idlePrefetch } from "./lib/prefetch";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
@@ -161,12 +160,6 @@ const queryClient = new QueryClient();
 
 const App = () => {
   useEffect(() => {
-    // Init early so the entry ad can fire ~1–2s after landing,
-    // while still yielding to first paint via a small defer.
-    // TEMPORARILY DISABLED during Google AdSense review — do not run
-    // competing ad networks while under review.
-    // const id = window.setTimeout(() => initAdTriggers(), 300);
-    const id = -1;
     // Warm only the two most-likely next routes, and only well after first
     // paint, so prefetch never competes with the current page's hydration
     // or the heavy solver chunk on the homepage.
@@ -177,7 +170,7 @@ const App = () => {
       ],
       3500
     );
-    return () => window.clearTimeout(id);
+    return () => {};
   }, []);
 
   return (
