@@ -170,7 +170,7 @@ const App = () => {
       ],
       3500
     );
-    return () => window.clearTimeout(id);
+    return () => {};
   }, []);
 
   return (
