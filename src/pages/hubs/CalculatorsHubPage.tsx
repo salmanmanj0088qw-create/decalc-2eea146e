@@ -57,6 +57,20 @@ const CalculatorsHubPage = () => {
           publisher: { "@type": "Organization", name: "DiffCalc", url: "https://www.diffcalculator.com/" },
           description: "Complete collection of free step-by-step math calculators covering algebra, calculus, linear algebra, and differential equations.",
         })}</script>
+        {/* ItemList — sitelinks bait. Lists top calculators so Google can surface them as inline sitelinks under our SERP entry. */}
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Free Math Calculators",
+          itemListOrder: "https://schema.org/ItemListOrderAscending",
+          numberOfItems: Math.min(all.length, 25),
+          itemListElement: all.slice(0, 25).map((c, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: c.label,
+            url: `https://www.diffcalculator.com${c.href}`,
+          })),
+        })}</script>
       </Helmet>
       <SiteHeader />
       <main>
