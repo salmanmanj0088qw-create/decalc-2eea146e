@@ -63,6 +63,7 @@ const SolversHubPage = () => {
             url: `https://www.diffcalculator.com${s.href}`,
           })),
         })}</script>
+      </Helmet>
       <SiteHeader />
       <main>
         <section className="py-12 sm:py-16">
