@@ -130,11 +130,24 @@ export function optimizeSeo(p: PageConfig): PageConfig {
     }
   }
 
+  // Description is "ok" only when it (a) hits length+tail rules AND
+  // (b) leads with the answer when one is available. Otherwise we
+  // rewrite to surface the verified result up front — biggest CTR
+  // win for striking-distance queries.
+  const ans = (p.finalAnswer || "").trim();
+  const inEq = (p.exampleEquation || "").trim();
+  const cleanAnswer = ans && ans.length <= 60 && !ans.includes("\n");
+  const dLower = (p.seoDescription || "").toLowerCase();
+  const leadsWithAnswer =
+    !cleanAnswer ||
+    dLower.startsWith(inEq.toLowerCase()) ||
+    dLower.includes(`= ${ans.toLowerCase()}`);
   const descOk =
     p.seoDescription &&
     p.seoDescription.length >= 120 &&
     p.seoDescription.length <= 158 &&
-    hasTrustTail(p.seoDescription);
+    hasTrustTail(p.seoDescription) &&
+    leadsWithAnswer;
   if (!descOk) {
     const d = buildOptimizedDescription(next);
     if (d && d !== p.seoDescription) {
