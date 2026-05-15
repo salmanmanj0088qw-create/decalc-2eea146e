@@ -40,12 +40,12 @@ const DifferentialEquationCalculator = () => {
   return (
     <>
       <Helmet>
-        <title>Differential Equation Calculator — Free Step-by-Step ✓</title>
-        <meta name="description" content="Solve any ODE or PDE with full step-by-step working. Free differential equation calculator: separable, linear, exact, Bernoulli, 2nd-order, systems. No sign-up." />
+        <title>Differential Equation Calculator — Solve Any ODE Free with Steps ✓</title>
+        <meta name="description" content="Solve any differential equation instantly: dy/dx = x·y → y = C·e^(x²/2). Free ODE & PDE calculator with full step-by-step working — separable, linear, exact, Bernoulli, 2nd-order, systems. No sign-up." />
         <link rel="canonical" href="https://www.diffcalculator.com/" />
-        <meta name="robots" content="index, follow" />
-        <meta property="og:title" content="Differential Equation Calculator — Free Step-by-Step" />
-        <meta property="og:description" content="Solve any ODE or PDE with full step-by-step working. Free, no sign-up — separable, linear, exact, Bernoulli, 2nd-order, systems." />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+        <meta property="og:title" content="Differential Equation Calculator — Solve Any ODE Free with Steps" />
+        <meta property="og:description" content="Solve any ODE or PDE instantly with full step-by-step working. Separable, linear, exact, Bernoulli, 2nd-order, systems. 100% free, verified, no sign-up." />
         <meta property="og:url" content="https://www.diffcalculator.com/" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="DiffCalc" />
