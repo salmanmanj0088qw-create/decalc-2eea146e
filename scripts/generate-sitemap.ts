@@ -86,10 +86,30 @@ const all: Entry[] = [...staticRoutes, ...dynamicRoutes].filter((e) => {
   return true;
 });
 
-const xml =
+// Group entries into per-type sitemaps so Google can crawl them in parallel
+// and report per-type indexation in Search Console. Static + non-cluster URLs
+// land in sitemap-core.xml.
+const groups: Record<string, Entry[]> = {
+  core: [],
+  calculators: [],
+  solvers: [],
+  examples: [],
+  tutorials: [],
+  solve: [],
+};
+for (const e of all) {
+  if (e.loc.startsWith("/calculators/")) groups.calculators.push(e);
+  else if (e.loc.startsWith("/solvers/")) groups.solvers.push(e);
+  else if (e.loc.startsWith("/examples/")) groups.examples.push(e);
+  else if (e.loc.startsWith("/tutorials/") || e.loc.startsWith("/methods/")) groups.tutorials.push(e);
+  else if (e.loc.startsWith("/solve/")) groups.solve.push(e);
+  else groups.core.push(e);
+}
+
+const renderUrlset = (entries: Entry[]) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  all
+  entries
     .map(
       (e) =>
         `  <url><loc>${DOMAIN}${e.loc}</loc><lastmod>${today}</lastmod><changefreq>${e.changefreq}</changefreq><priority>${e.priority}</priority></url>`
@@ -97,9 +117,33 @@ const xml =
     .join("\n") +
   `\n</urlset>\n`;
 
+// Write per-type sitemaps
+const writtenChildren: string[] = [];
+for (const [name, entries] of Object.entries(groups)) {
+  if (entries.length === 0) continue;
+  const file = `sitemap-${name}.xml`;
+  writeFileSync(resolve(`public/${file}`), renderUrlset(entries), "utf8");
+  writtenChildren.push(file);
+  console.log(`  ↳ ${file}: ${entries.length} URLs`);
+}
+
+// Write sitemap index
+const indexXml =
+  `<?xml version="1.0" encoding="UTF-8"?>\n` +
+  `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  writtenChildren
+    .map((f) => `  <sitemap><loc>${DOMAIN}/${f}</loc><lastmod>${today}</lastmod></sitemap>`)
+    .join("\n") +
+  `\n</sitemapindex>\n`;
+writeFileSync(resolve("public/sitemap-index.xml"), indexXml, "utf8");
+
+// Keep flat /sitemap.xml as a single backward-compatible sitemap for crawlers
+// that have already discovered it via robots.txt.
+const xml = renderUrlset(all);
 const out = resolve("public/sitemap.xml");
 writeFileSync(out, xml, "utf8");
 console.log(`✓ Sitemap written: ${all.length} URLs → ${out}`);
+console.log(`✓ Sitemap index written: ${writtenChildren.length} child sitemaps → public/sitemap-index.xml`);
 
 // IndexNow ping — submits up to 10,000 URLs to Bing + Yandex in one call.
 // Google deprecated sitemap pings in 2023, so we focus on IndexNow-supporting
