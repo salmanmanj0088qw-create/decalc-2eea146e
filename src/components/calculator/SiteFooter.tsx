@@ -48,6 +48,7 @@ const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
             <nav className="space-y-2 text-sm" aria-label={t("footerCompany")}>
               <Link to="/about" className="block text-muted-foreground hover:text-foreground transition-colors">{t("footerAbout")}</Link>
               <Link to="/author" className="block text-muted-foreground hover:text-foreground transition-colors">{t("footerAuthor")}</Link>
+              <Link to="/methodology" className="block text-muted-foreground hover:text-foreground transition-colors">Methodology</Link>
               <Link to="/contact" className="block text-muted-foreground hover:text-foreground transition-colors">{t("footerContact")}</Link>
               <Link to="/privacy-policy" className="block text-muted-foreground hover:text-foreground transition-colors">{t("footerPrivacy")}</Link>
               <Link to="/terms" className="block text-muted-foreground hover:text-foreground transition-colors">{t("footerTerms")}</Link>

@@ -70,6 +70,7 @@ const PrivacyPolicyPage = lazy(() => import("./pages/legal/PrivacyPolicyPage"));
 const TermsPage = lazy(() => import("./pages/legal/TermsPage"));
 const DisclaimerPage = lazy(() => import("./pages/legal/DisclaimerPage"));
 const AboutPage = lazy(() => import("./pages/legal/AboutPage"));
+const MethodologyPage = lazy(() => import("./pages/MethodologyPage"));
 const AuthorPage = lazy(() => import("./pages/AuthorPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const EmbedGeneratorPage = lazy(() => import("./pages/EmbedGeneratorPage"));
@@ -227,6 +228,7 @@ const App = () => {
               <Route path={`/terms`} element={<TermsPage />} />
               <Route path={`/disclaimer`} element={<DisclaimerPage />} />
               <Route path={`/about`} element={<AboutPage />} />
+              <Route path={`/methodology`} element={<MethodologyPage />} />
               <Route path={`/author`} element={<AuthorPage />} />
               <Route path={`/glossary`} element={<GlossaryPage />} />
               <Route path={`/embed`} element={<EmbedGeneratorPage />} />
