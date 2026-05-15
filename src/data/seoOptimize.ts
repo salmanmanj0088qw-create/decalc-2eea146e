@@ -71,6 +71,22 @@ function buildOptimizedDescription(p: PageConfig): string | null {
   }
   body = body.replace(/[.\s]+$/, "");
 
+  // Answer-led prefix: when we have a clean exampleEquation = finalAnswer
+  // pair, lead the description with it. This is the single biggest CTR
+  // lever for queries where the user just wants the result (e.g.
+  // "derivative of cos(x)" → "Derivative of cos(x) = -sin(x). ...").
+  const ans = (p.finalAnswer || "").trim();
+  const inEq = (p.exampleEquation || "").trim();
+  const isCleanAnswer = ans && ans.length <= 60 && !ans.includes("\n");
+  const startsWithAnswer =
+    body.toLowerCase().startsWith(`${inEq.toLowerCase()}`) ||
+    body.toLowerCase().includes(`= ${ans.toLowerCase()}`);
+  if (isCleanAnswer && inEq && !startsWithAnswer) {
+    // If finalAnswer already contains "=", emit verbatim, otherwise build "lhs = rhs".
+    const opener = ans.includes("=") ? ans : `${inEq} = ${ans}`;
+    body = `${opener}. ${body}`;
+  }
+
   // Pad short bodies with a relevant filler so we land in the 120-158 sweet spot.
   const subject = p.h1.replace(/\s+(Calculator|Solver|Tutorial|Example)s?$/i, "").trim();
   const padOptions = [
@@ -114,11 +130,24 @@ export function optimizeSeo(p: PageConfig): PageConfig {
     }
   }
 
+  // Description is "ok" only when it (a) hits length+tail rules AND
+  // (b) leads with the answer when one is available. Otherwise we
+  // rewrite to surface the verified result up front — biggest CTR
+  // win for striking-distance queries.
+  const ans = (p.finalAnswer || "").trim();
+  const inEq = (p.exampleEquation || "").trim();
+  const cleanAnswer = ans && ans.length <= 60 && !ans.includes("\n");
+  const dLower = (p.seoDescription || "").toLowerCase();
+  const leadsWithAnswer =
+    !cleanAnswer ||
+    dLower.startsWith(inEq.toLowerCase()) ||
+    dLower.includes(`= ${ans.toLowerCase()}`);
   const descOk =
     p.seoDescription &&
     p.seoDescription.length >= 120 &&
     p.seoDescription.length <= 158 &&
-    hasTrustTail(p.seoDescription);
+    hasTrustTail(p.seoDescription) &&
+    leadsWithAnswer;
   if (!descOk) {
     const d = buildOptimizedDescription(next);
     if (d && d !== p.seoDescription) {

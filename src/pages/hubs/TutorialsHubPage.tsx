@@ -70,6 +70,19 @@ const TutorialsHubPage = () => {
           publisher: { "@type": "Organization", name: "DiffCalc", url: "https://www.diffcalculator.com/" },
           description: "In-depth tutorials covering classical and modern methods for solving differential equations, written for students and practitioners.",
         })}</script>
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Differential Equations Tutorials",
+          itemListOrder: "https://schema.org/ItemListOrderAscending",
+          numberOfItems: Math.min(allTutorials.length + allMethods.length, 25),
+          itemListElement: [...allTutorials, ...allMethods].slice(0, 25).map((t, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: t.label,
+            url: `https://www.diffcalculator.com${t.href}`,
+          })),
+        })}</script>
       </Helmet>
       <SiteHeader />
       <main>

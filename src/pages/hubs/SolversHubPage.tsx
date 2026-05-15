@@ -50,6 +50,19 @@ const SolversHubPage = () => {
           publisher: { "@type": "Organization", name: "DiffCalc", url: "https://www.diffcalculator.com/" },
           description: "Step-by-step solvers for first-order, second-order, exact, nonhomogeneous, systems, and partial differential equations.",
         })}</script>
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Differential Equation Solvers",
+          itemListOrder: "https://schema.org/ItemListOrderAscending",
+          numberOfItems: Math.min(all.length, 25),
+          itemListElement: all.slice(0, 25).map((s, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: s.label,
+            url: `https://www.diffcalculator.com${s.href}`,
+          })),
+        })}</script>
       </Helmet>
       <SiteHeader />
       <main>

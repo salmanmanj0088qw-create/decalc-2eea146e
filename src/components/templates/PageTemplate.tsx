@@ -354,6 +354,21 @@ const PageTemplate = ({
         {howToSchema && (
           <script key="ld-howto" type="application/ld+json">{JSON.stringify(howToSchema)}</script>
         )}
+        {exampleEquation && finalAnswer && (
+          <script key="ld-mathsolver" type="application/ld+json">{JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "MathSolver",
+            "@id": `${fullCanonical}#mathsolver`,
+            name: h1,
+            url: fullCanonical,
+            description: seoDescription,
+            inLanguage: "en-US",
+            mathExpression: [
+              { "@type": "MathExpression", mathExpression: exampleEquation, name: "Input" },
+              { "@type": "MathExpression", mathExpression: finalAnswer, name: "Solution" },
+            ],
+          })}</script>
+        )}
         <script key="ld-organization" type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
