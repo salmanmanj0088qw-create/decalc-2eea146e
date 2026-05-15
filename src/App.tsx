@@ -219,6 +219,7 @@ const App = () => {
               <Route path={`/solve`} element={<SolveHubPage />} />
               <Route path={`/applications`} element={<ApplicationsHubPage />} />
               <Route path={`/learn`} element={<LearnHubPage />} />
+              <Route path={`/answers`} element={<AnswersHubPage />} />
 
               {/* Legal & info pages */}
               <Route path={`/contact`} element={<ContactPage />} />
