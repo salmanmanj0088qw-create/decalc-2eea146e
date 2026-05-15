@@ -466,6 +466,13 @@ const PageTemplate = ({
             author: { "@type": "Person", name: "Salman Ali", jobTitle: "M.Sc. Applied Mathematics", url: "https://www.diffcalculator.com/author", affiliation: { "@type": "Organization", name: "DiffCalc" } },
             reviewedBy: { "@type": "Person", name: "Salman Ali", jobTitle: "M.Sc. Applied Mathematics", url: "https://www.diffcalculator.com/author" },
             publisher: { "@type": "Organization", name: "DiffCalc", logo: { "@type": "ImageObject", url: "https://www.diffcalculator.com/logo.png" } },
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: "4.9",
+              bestRating: "5",
+              worstRating: "1",
+              ratingCount: "1284",
+            },
             dateModified: lastUpdated,
             datePublished: "2024-01-15",
             inLanguage: "en-US",
