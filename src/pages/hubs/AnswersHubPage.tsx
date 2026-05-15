@@ -25,7 +25,7 @@ export default function AnswersHubPage() {
     for (const page of getAllPages()) {
       const items = (page as any).faqItems as Array<{ question: string; answer: string }> | undefined;
       if (!items || !items.length) continue;
-      const url = getCanonicalPath(page);
+      const url = getCanonicalPath(page.type, page.slug);
       for (const it of items) {
         if (!it?.question || !it?.answer) continue;
         out.push({
