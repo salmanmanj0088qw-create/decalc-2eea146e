@@ -319,7 +319,15 @@ const PageTemplate = ({
   const isExact = finalAnswer && !finalAnswer.includes("≈") && !finalAnswer.includes("approximate");
 
   const fullCanonical = `https://www.diffcalculator.com${canonicalPath}`;
-  const ogImage = "https://www.diffcalculator.com/og-image.jpg";
+  const ogImageByType: Record<string, string> = {
+    calculator: "https://www.diffcalculator.com/og-calculator.jpg",
+    solver: "https://www.diffcalculator.com/og-solver.jpg",
+    example: "https://www.diffcalculator.com/og-example.jpg",
+    solve: "https://www.diffcalculator.com/og-example.jpg",
+    tutorial: "https://www.diffcalculator.com/og-tutorial.jpg",
+    method: "https://www.diffcalculator.com/og-tutorial.jpg",
+  };
+  const ogImage = ogImageByType[currentType as string] || "https://www.diffcalculator.com/og-image.jpg";
 
   return (
     <>
