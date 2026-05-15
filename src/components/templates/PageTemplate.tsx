@@ -984,7 +984,7 @@ const PageTemplate = ({
         </section>
 
         {/* FAQ */}
-        <section className="py-12 bg-surface-sunken" id="faq">
+        <section className="py-12 bg-surface-sunken" id="faq" data-speakable="faq">
           <div className="section-container">
             <div className="flex items-center gap-2 mb-2">
               <HelpCircle className="h-5 w-5 text-primary" />
