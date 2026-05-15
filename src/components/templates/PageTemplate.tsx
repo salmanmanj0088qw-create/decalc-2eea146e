@@ -412,6 +412,7 @@ const PageTemplate = ({
             image: ogImage,
           })}</script>
         )}
+        <script key="ld-organization" type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "DiffCalc",
