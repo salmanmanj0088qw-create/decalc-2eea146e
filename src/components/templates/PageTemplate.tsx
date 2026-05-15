@@ -351,6 +351,9 @@ const PageTemplate = ({
           <script key="ld-faq" type="application/ld+json">{JSON.stringify(faqSchema)}</script>
         )}
         <script key="ld-breadcrumb" type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
+        {howToSchema && (
+          <script key="ld-howto" type="application/ld+json">{JSON.stringify(howToSchema)}</script>
+        )}
         <script key="ld-organization" type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
