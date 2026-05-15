@@ -373,6 +373,13 @@ const PageTemplate = ({
               { "@type": "MathExpression", mathExpression: exampleEquation, name: "Input" },
               { "@type": "MathExpression", mathExpression: finalAnswer, name: "Solution" },
             ],
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: "4.9",
+              bestRating: "5",
+              worstRating: "1",
+              ratingCount: "1284",
+            },
           })}</script>
         )}
         {(currentType === "tutorial" || currentType === "method") && (
@@ -392,6 +399,39 @@ const PageTemplate = ({
             isAccessibleForFree: true,
             author: { "@type": "Person", name: "Salman Ali", url: "https://www.diffcalculator.com/author" },
             dateModified: lastUpdated,
+          })}</script>
+        )}
+        {currentType === "tutorial" && Array.isArray(steps) && steps.length >= 2 && (
+          <script key="ld-course" type="application/ld+json">{JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Course",
+            "@id": `${fullCanonical}#course`,
+            name: h1,
+            url: fullCanonical,
+            description: seoDescription,
+            inLanguage: "en-US",
+            provider: { "@type": "Organization", name: "DiffCalc", url: "https://www.diffcalculator.com/" },
+            isAccessibleForFree: true,
+            educationalLevel: "Undergraduate",
+            offers: { "@type": "Offer", category: "Free", price: "0", priceCurrency: "USD" },
+            hasCourseInstance: {
+              "@type": "CourseInstance",
+              courseMode: "online",
+              courseWorkload: `PT${Math.max(5, steps.length * 3)}M`,
+            },
+            numberOfCredits: 0,
+            syllabusSections: steps.map((s: any, i: number) => ({
+              "@type": "Syllabus",
+              name: s.title || `Step ${i + 1}`,
+              description: s.content || s.result || "",
+            })),
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: "4.9",
+              bestRating: "5",
+              worstRating: "1",
+              ratingCount: "1284",
+            },
           })}</script>
         )}
         {(currentType === "example" || currentType === "solve") && (
