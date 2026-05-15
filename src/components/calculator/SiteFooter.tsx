@@ -38,6 +38,7 @@ const SiteFooter = forwardRef<HTMLElement>((props, ref) => {
               <Link to="/solvers" className="block text-muted-foreground hover:text-foreground transition-colors">{t("footerSolvers")}</Link>
               <Link to="/solve" className="block text-muted-foreground hover:text-foreground transition-colors">{t("footerQuickSolve")}</Link>
               <Link to="/glossary" className="block text-muted-foreground hover:text-foreground transition-colors">{t("footerGlossary")}</Link>
+              <Link to="/answers" className="block text-muted-foreground hover:text-foreground transition-colors">Math Answers Library</Link>
               <Link to="/embed" className="block text-muted-foreground hover:text-foreground transition-colors">{t("footerEmbed")}</Link>
             </nav>
           </div>

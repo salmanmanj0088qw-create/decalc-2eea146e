@@ -62,6 +62,7 @@ const TutorialsHubPage = lazy(() => import("./pages/hubs/TutorialsHubPage"));
 const SolveHubPage = lazy(() => import("./pages/hubs/SolveHubPage"));
 const ApplicationsHubPage = lazy(() => import("./pages/hubs/ApplicationsHubPage"));
 const LearnHubPage = lazy(() => import("./pages/hubs/LearnHubPage"));
+const AnswersHubPage = lazy(() => import("./pages/hubs/AnswersHubPage"));
 
 // ===== Legal & info — lazy =====
 const ContactPage = lazy(() => import("./pages/legal/ContactPage"));
@@ -218,6 +219,7 @@ const App = () => {
               <Route path={`/solve`} element={<SolveHubPage />} />
               <Route path={`/applications`} element={<ApplicationsHubPage />} />
               <Route path={`/learn`} element={<LearnHubPage />} />
+              <Route path={`/answers`} element={<AnswersHubPage />} />
 
               {/* Legal & info pages */}
               <Route path={`/contact`} element={<ContactPage />} />
