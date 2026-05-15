@@ -180,6 +180,38 @@ const PageTemplate = ({
     };
   }, [canonicalPath, h1]);
 
+  // HowTo JSON-LD — emits when the page has step-by-step solution data
+  // (every calculator/solver/example/tutorial config carries `steps`).
+  // Big rich-result win: HowTo cards display in SERP with numbered steps.
+  const howToSchema = useMemo(() => {
+    if (!steps || steps.length === 0) return null;
+    const stripHtml = (s: string) =>
+      (s || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    return {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      "@id": `https://www.diffcalculator.com${canonicalPath}#howto`,
+      name: `How to solve: ${h1}`,
+      description:
+        stripHtml(typeof explanationContent === "string" ? explanationContent : (subtitle || "")) ||
+        `Step-by-step solution for ${h1}.`,
+      totalTime: "PT2M",
+      ...(exampleEquation
+        ? { supply: [{ "@type": "HowToSupply", name: exampleEquation }] }
+        : {}),
+      tool: [{ "@type": "HowToTool", name: "DiffCalc step-by-step solver" }],
+      step: steps.map((s, i) => ({
+        "@type": "HowToStep",
+        position: i + 1,
+        name: stripHtml(s.title) || `Step ${i + 1}`,
+        text: stripHtml(s.content),
+        ...(s.result
+          ? { itemListElement: [{ "@type": "HowToDirection", text: stripHtml(s.result) }] }
+          : {}),
+      })),
+    };
+  }, [steps, h1, canonicalPath, explanationContent, subtitle, exampleEquation]);
+
   const keyTakeaways = useMemo(() => {
     const takeaways: string[] = [];
     if (exampleEquation) takeaways.push(`Worked example: ${exampleEquation}`);
