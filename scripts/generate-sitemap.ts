@@ -99,3 +99,28 @@ const xml =
 const out = resolve("public/sitemap.xml");
 writeFileSync(out, xml, "utf8");
 console.log(`✓ Sitemap written: ${all.length} URLs → ${out}`);
+
+// IndexNow ping — submits up to 10,000 URLs to Bing + Yandex in one call.
+// Google deprecated sitemap pings in 2023, so we focus on IndexNow-supporting
+// engines. Only fires when SITEMAP_PING=1 (don't spam search engines on every
+// dev rebuild). The key file is served from public/{KEY}.txt.
+const KEY = "86df2f31e3864b76b78daf065212f0c0";
+if (process.env.SITEMAP_PING === "1") {
+  const urlList = all.map((e) => `${DOMAIN}${e.loc}`);
+  const body = {
+    host: "www.diffcalculator.com",
+    key: KEY,
+    keyLocation: `${DOMAIN}/${KEY}.txt`,
+    urlList,
+  };
+  try {
+    const res = await fetch("https://api.indexnow.org/IndexNow", {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify(body),
+    });
+    console.log(`✓ IndexNow ping: ${res.status} (${urlList.length} URLs)`);
+  } catch (err) {
+    console.log(`⚠ IndexNow ping failed: ${(err as Error).message}`);
+  }
+}
