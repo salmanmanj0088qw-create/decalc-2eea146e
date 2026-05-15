@@ -40,6 +40,7 @@ const MethodSelectionGuide = lazy(() => import("@/components/calculator/MethodSe
 const InteractiveSlopeField = lazy(() => import("@/components/visualization/InteractiveSlopeField"));
 const ParametricPhasePortrait = lazy(() => import("@/components/visualization/ParametricPhasePortrait"));
 const AcademicCitations = lazy(() => import("@/components/calculator/AcademicCitations"));
+const CiteThisCalculator = lazy(() => import("@/components/calculator/CiteThisCalculator"));
 
 export interface FAQItem {
   question: string;
@@ -1111,6 +1112,17 @@ const PageTemplate = ({
             <div className="mt-8">
               <Suspense fallback={<div className="h-40 animate-pulse bg-accent/30 rounded-xl" />}>
                 <AcademicCitations slug={currentSlug} topic={h1} />
+              </Suspense>
+            </div>
+
+            {/* Cite this calculator — academic citation widget (APA/MLA/Chicago/BibTeX) */}
+            <div className="mt-6">
+              <Suspense fallback={<div className="h-32 animate-pulse bg-accent/30 rounded-xl" />}>
+                <CiteThisCalculator
+                  pageTitle={h1}
+                  canonicalPath={canonicalPath}
+                  lastUpdated={lastUpdated}
+                />
               </Suspense>
             </div>
 

@@ -8,6 +8,7 @@ import { validateMathInput } from "@/lib/inputValidator";
 import { getHistory, addToHistory, clearHistory, HistoryEntry } from "@/lib/mathHistory";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import PrivacyAssurance from "@/components/calculator/PrivacyAssurance";
 import { classifyEquation, type ClassificationResult } from "@/lib/equationClassifier";
 // Export helpers (LaTeX/Text/PDF) are lazy-imported on click — jspdf alone
 // is ~600 KB and is not needed for the initial paint of the solver.
@@ -677,6 +678,9 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             <History className="h-3 w-3" /> History
           </button>
         </div>
+
+        {/* Privacy assurance — client-side CAS, no server processing */}
+        <PrivacyAssurance />
 
         {/* Guide panel */}
         {showGuide && (
