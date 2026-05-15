@@ -5,6 +5,7 @@ import SiteHeader from "@/components/calculator/SiteHeader";
 import SiteFooter from "@/components/calculator/SiteFooter";
 import AuthorBio from "@/components/calculator/AuthorBio";
 import RelatedProblems from "@/components/calculator/RelatedProblems";
+import RelatedAnswers from "@/components/calculator/RelatedAnswers";
 import MasterGuideCallout from "@/components/calculator/MasterGuideCallout";
 import ReviewedByBadge from "@/components/calculator/ReviewedByBadge";
 import PrefetchLink from "@/components/ui/PrefetchLink";
@@ -319,7 +320,15 @@ const PageTemplate = ({
   const isExact = finalAnswer && !finalAnswer.includes("≈") && !finalAnswer.includes("approximate");
 
   const fullCanonical = `https://www.diffcalculator.com${canonicalPath}`;
-  const ogImage = "https://www.diffcalculator.com/og-image.jpg";
+  const ogImageByType: Record<string, string> = {
+    calculator: "https://www.diffcalculator.com/og-calculator.jpg",
+    solver: "https://www.diffcalculator.com/og-solver.jpg",
+    example: "https://www.diffcalculator.com/og-example.jpg",
+    solve: "https://www.diffcalculator.com/og-example.jpg",
+    tutorial: "https://www.diffcalculator.com/og-tutorial.jpg",
+    method: "https://www.diffcalculator.com/og-tutorial.jpg",
+  };
+  const ogImage = ogImageByType[currentType as string] || "https://www.diffcalculator.com/og-image.jpg";
 
   return (
     <>
@@ -1103,6 +1112,13 @@ const PageTemplate = ({
             <div className="mt-6">
               <ReviewedByBadge lastReviewed={lastUpdated} variant="full" />
             </div>
+          </div>
+        </section>
+
+        {/* Related Answers — internal-link engine #2: drives crawl + session depth */}
+        <section className="py-4">
+          <div className="section-container">
+            <RelatedAnswers currentSlug={currentSlug} currentType={currentType as PageType} h1={h1} />
           </div>
         </section>
 
