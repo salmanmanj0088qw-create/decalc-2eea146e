@@ -140,6 +140,12 @@ const PageTemplate = ({
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "@id": `https://www.diffcalculator.com${canonicalPath}#faq`,
+      // Speakable: marks FAQ Q&A as voice-search eligible (Google Assistant).
+      // Cheap signal — drives "people also ask" + voice answer impressions.
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["[data-speakable=\"faq\"]"],
+      },
       mainEntity: validFaqs.map((it) => ({
         "@type": "Question",
         name: it.question,
