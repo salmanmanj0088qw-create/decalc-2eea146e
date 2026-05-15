@@ -6,6 +6,7 @@ import SiteFooter from "@/components/calculator/SiteFooter";
 import AuthorBio from "@/components/calculator/AuthorBio";
 import RelatedProblems from "@/components/calculator/RelatedProblems";
 import RelatedAnswers from "@/components/calculator/RelatedAnswers";
+import DeepDiveSection from "@/components/calculator/DeepDiveSection";
 import MasterGuideCallout from "@/components/calculator/MasterGuideCallout";
 import ReviewedByBadge from "@/components/calculator/ReviewedByBadge";
 import PrefetchLink from "@/components/ui/PrefetchLink";
