@@ -140,6 +140,12 @@ const PageTemplate = ({
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "@id": `https://www.diffcalculator.com${canonicalPath}#faq`,
+      // Speakable: marks FAQ Q&A as voice-search eligible (Google Assistant).
+      // Cheap signal — drives "people also ask" + voice answer impressions.
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["[data-speakable=\"faq\"]"],
+      },
       mainEntity: validFaqs.map((it) => ({
         "@type": "Question",
         name: it.question,
@@ -367,6 +373,43 @@ const PageTemplate = ({
               { "@type": "MathExpression", mathExpression: exampleEquation, name: "Input" },
               { "@type": "MathExpression", mathExpression: finalAnswer, name: "Solution" },
             ],
+          })}</script>
+        )}
+        {(currentType === "tutorial" || currentType === "method") && (
+          <script key="ld-learning" type="application/ld+json">{JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "LearningResource",
+            "@id": `${fullCanonical}#learning`,
+            name: h1,
+            url: fullCanonical,
+            description: seoDescription,
+            inLanguage: "en-US",
+            learningResourceType: currentType === "method" ? "Method walkthrough" : "Tutorial",
+            educationalLevel: "Undergraduate",
+            educationalUse: "instruction",
+            audience: { "@type": "EducationalAudience", educationalRole: "student" },
+            teaches: h1.replace(/\s+(Tutorial|Method|Guide)$/i, ""),
+            isAccessibleForFree: true,
+            author: { "@type": "Person", name: "Salman Ali", url: "https://www.diffcalculator.com/author" },
+            dateModified: lastUpdated,
+          })}</script>
+        )}
+        {(currentType === "example" || currentType === "solve") && (
+          <script key="ld-article" type="application/ld+json">{JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "@id": `${fullCanonical}#article`,
+            headline: h1,
+            url: fullCanonical,
+            description: seoDescription,
+            inLanguage: "en-US",
+            articleSection: "Mathematics",
+            mainEntityOfPage: { "@type": "WebPage", "@id": fullCanonical },
+            author: { "@type": "Person", name: "Salman Ali", jobTitle: "M.Sc. Applied Mathematics", url: "https://www.diffcalculator.com/author" },
+            publisher: { "@type": "Organization", name: "DiffCalc", logo: { "@type": "ImageObject", url: "https://www.diffcalculator.com/logo.png" } },
+            datePublished: "2024-01-15",
+            dateModified: lastUpdated,
+            image: ogImage,
           })}</script>
         )}
         <script key="ld-organization" type="application/ld+json">{JSON.stringify({
@@ -978,7 +1021,7 @@ const PageTemplate = ({
         </section>
 
         {/* FAQ */}
-        <section className="py-12 bg-surface-sunken" id="faq">
+        <section className="py-12 bg-surface-sunken" id="faq" data-speakable="faq">
           <div className="section-container">
             <div className="flex items-center gap-2 mb-2">
               <HelpCircle className="h-5 w-5 text-primary" />
