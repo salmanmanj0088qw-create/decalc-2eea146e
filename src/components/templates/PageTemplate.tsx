@@ -338,6 +338,8 @@ const PageTemplate = ({
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
         <meta name="author" content="Salman Ali" />
         <link rel="canonical" href={fullCanonical} />
+        <link rel="alternate" hrefLang="en" href={fullCanonical} />
+        <link rel="alternate" hrefLang="x-default" href={fullCanonical} />
 
         {/* Open Graph */}
         <meta property="og:title" content={seoTitle} />
