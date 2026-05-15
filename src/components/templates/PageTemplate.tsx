@@ -1115,6 +1115,13 @@ const PageTemplate = ({
           </div>
         </section>
 
+        {/* Related Answers — internal-link engine #2: drives crawl + session depth */}
+        <section className="py-4">
+          <div className="section-container">
+            <RelatedAnswers currentSlug={currentSlug} currentType={currentType} h1={h1} />
+          </div>
+        </section>
+
         {/* ═══════ INTERNAL LINK DOMINATION ═══════ */}
         <section className="py-12">
           <div className="section-container">
