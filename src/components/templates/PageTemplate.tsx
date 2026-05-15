@@ -1118,7 +1118,7 @@ const PageTemplate = ({
         {/* Related Answers — internal-link engine #2: drives crawl + session depth */}
         <section className="py-4">
           <div className="section-container">
-            <RelatedAnswers currentSlug={currentSlug} currentType={currentType} h1={h1} />
+            <RelatedAnswers currentSlug={currentSlug} currentType={currentType as PageType} h1={h1} />
           </div>
         </section>
 
