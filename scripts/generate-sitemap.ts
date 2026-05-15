@@ -33,6 +33,7 @@ const staticRoutes: Entry[] = [
   { loc: "/solve", priority: "0.8", changefreq: "weekly" },
   { loc: "/applications", priority: "0.7", changefreq: "monthly" },
   { loc: "/learn", priority: "0.7", changefreq: "monthly" },
+  { loc: "/answers", priority: "0.85", changefreq: "weekly" },
   { loc: "/about", priority: "0.5", changefreq: "monthly" },
   { loc: "/author", priority: "0.6", changefreq: "monthly" },
   { loc: "/glossary", priority: "0.85", changefreq: "monthly" },
