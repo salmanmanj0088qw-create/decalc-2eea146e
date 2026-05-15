@@ -1079,6 +1079,9 @@ const PageTemplate = ({
           </div>
         </section>
 
+        {/* Deep Dive — auto-generated 600–900 word topic-aware long-form content */}
+        <DeepDiveSection slug={currentSlug} h1={h1} />
+
         {/* FAQ */}
         <section className="py-12 bg-surface-sunken" id="faq" data-speakable="faq">
           <div className="section-container">
