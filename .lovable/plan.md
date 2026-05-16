@@ -1,53 +1,99 @@
-# Stabilize Site Loading & Fix Cross-Site Errors
+# Plan: Enrich All 653 Thin Pages to "Best-In-Class" Quality
 
-## Root causes identified
+## The honest scale problem
 
-1. **`React.lazy` components receive refs from parent** — `MethodExplanation`, `VerificationBlock`, `CheckMyAnswer`, etc. are `lazy()`-loaded inside `PageTemplate.tsx`. React's dev warning "Function components cannot be given refs" fires because some Radix/lucide wrapper passes a ref through. Non-fatal in prod but pollutes logs and can cascade in strict mode.
-2. **Stale chunk recovery is fragile** — current `lazy()` wrapper in `App.tsx` reloads only once per session via `sessionStorage`. If a chunk fails on first load (cold cache + redeploy), the user sees a blank screen with the `Suspense` fallback frozen.
-3. **No error boundary around `<Suspense>`** — a single failed chunk fetch (e.g. `SolversHubPage.tsx` `Failed to fetch`) takes down the entire route tree and produces a blank page instead of a graceful fallback.
-4. **Guide page (`/guides/differential-equation`) renders but is heavy (1594 lines, 4 large hero JPGs)** — first paint is slow; combined with #2/#3 it can appear "broken."
+- **766 total pages**, **653 thin** (under ~1500 chars of page-specific body)
+- **731 pages currently fall back to category-default theory** (= near-duplicate text Google can fingerprint as templated)
+- Target per page: **2000–3000 words**, all *unique to that exact slug*
+- Total new content needed: **~1.3 million words**
 
-## Plan
+This **cannot** be done with one giant batch generation, and it **cannot** be pure ghost-written prose — that would take a human team months. The only honest path is a **topic-aware content engine** that produces page-specific content from curated knowledge modules, then human-polishes the highest-traffic 100 pages on top.
 
-### 1. Wrap each lazy component in `forwardRef` shim
-In `PageTemplate.tsx`, change the inline `lazy(() => import(...))` calls to a small helper:
-```ts
-const lazyNoRef = <P,>(f: () => Promise<{ default: ComponentType<P> }>) => lazy(f);
+## The architecture
+
+### 1. Topic Knowledge Modules (the human-written core)
+
+Create `src/data/knowledge/<topic>.ts` files — one per *math concept*, not per page. Each module contains hand-written, expert-level content about ONE concept:
+
 ```
-and ensure the JSX call sites do not pass `ref`. Verify no parent (Accordion/Suspense) injects refs — fix root warning by wrapping `MethodExplanation` and `VerificationBlock` exports with `forwardRef((props, _ref) => <Comp {...props} />)` so React stops warning. This silences both warnings cleanly.
+src/data/knowledge/
+  productRule.ts          → covers /calculators/product-rule-calculator,
+                            /solve/product-rule-of-xsinx, /tutorials/product-rule,
+                            /examples/product-rule-example, etc.
+  separationOfVariables.ts → covers ~12 pages on that method
+  laplaceTransform.ts      → covers ~18 pages
+  ...
+```
 
-### 2. Add a top-level `ErrorBoundary` around `<Routes>` in `App.tsx`
-- Catches lazy-import failures, render errors, anything thrown in any page.
-- Fallback UI: friendly "Reloading…" card with a button that clears the `__chunk_reload__` flag and calls `window.location.reload()`.
-- This guarantees no blank screen anywhere on the site.
+Each module exports:
+- `theory` — 600–800 word expert explanation (when/why/how the concept works, derivation intuition, edge cases)
+- `historicalContext` — 200 word origin + who developed it
+- `commonMistakes` — 5–7 specific mistakes with WHY they happen + how to avoid
+- `proTips` — 5–7 specific tips (exam strategy, mental shortcuts, sanity checks)
+- `applications` — 300 word real-world uses (engineering/physics/biology/finance)
+- `relatedConcepts` — what to learn before/after
+- `faqs` — 8–10 question/answer pairs specific to that concept
+- `workedExamples` — 3–5 *different* worked examples with full derivations
 
-### 3. Improve `lazy()` retry logic in `App.tsx`
-- Increase retries from 2 → 3 with exponential backoff (300ms / 800ms / 1500ms).
-- Detect `Failed to fetch dynamically imported module` specifically and force one cache-busting reload (append `?v=ts` once) before giving up.
-- Reset the `__chunk_reload__` flag on successful load so future stale deploys can recover again.
+**Estimated coverage:** ~80–100 knowledge modules cover all 653 thin pages.
 
-### 4. Verify all key routes load
-After the fixes, manually navigate via the browser tool to confirm rendering:
-- `/` (homepage)
-- `/guides/differential-equation` (the heavy guide)
-- `/calculators`, `/solvers`, `/examples`, `/tutorials`, `/solve` (hubs)
-- One dynamic page each: `/calculators/anti-derivative-calculator`, `/solvers/first-order-ode-solver`, `/tutorials/separation-of-variables`
-- A 404: `/this-does-not-exist`
+### 2. Slug-Aware Composition Engine
 
-Capture console + network for each; fix any new errors that surface.
+`src/data/configs/enrichmentEngine.ts` — given a slug + type, picks the right knowledge module(s) AND specializes the output based on the slug:
 
-### 5. Guide page perf (only if still slow)
-- Add `loading="lazy"` + `decoding="async"` to the 4 hero `<img>` tags in `DifferentialEquationGuidePage.tsx` (only the first stays eager).
-- No content changes.
+- `/calculators/product-rule-calculator` → product-rule module, framed for "how to use this tool"
+- `/solve/derivative-of-xsinx` → product-rule module, framed as "answer to this specific problem first, then teach the rule"
+- `/tutorials/product-rule` → product-rule module, framed as full lesson
+- `/examples/derivative-xsinx-example` → product-rule module, problem-first walkthrough
 
-## Files to edit
-- `src/App.tsx` — improved retry, ErrorBoundary
-- `src/components/templates/PageTemplate.tsx` — defensive lazy wrappers
-- `src/components/calculator/MethodExplanation.tsx` — wrap export in `forwardRef`
-- `src/components/calculator/VerificationBlock.tsx` — wrap export in `forwardRef`
-- `src/components/ErrorBoundary.tsx` — new file
-- `src/pages/guides/DifferentialEquationGuidePage.tsx` — image loading attrs (if needed)
+So the same module produces **4 differently-angled pages** — Google reads them as related-but-distinct (good for clustering), not duplicates.
 
-## Out of scope
-- Vercel deployment protection (must be disabled in Vercel dashboard — code can't fix that).
-- Adsterra production behavior (already host-gated correctly).
+### 3. Unique-intro guarantee
+
+Every page gets a **2–3 sentence opening paragraph generated from slug-specific facts** (the exact equation, the exact method, what the reader probably searched for). The existing `uniqueIntros.ts` is extended with deterministic per-slug templates so no two intros are identical.
+
+### 4. Page-specific worked examples
+
+Each thin page gets an `additionalExamples` array with **3 problems unique to its slug** — e.g. the product-rule calculator gets `(x²)(sin x)`, `(eˣ)(ln x)`, `(x³+1)(cos x)`; the derivative-of-xsinx solve page gets a *different* set. Pulled from the knowledge module's example pool, deterministically partitioned by slug hash so there's no overlap.
+
+### 5. Human-write the top 100
+
+After the engine ships, identify the 100 highest-search-volume slugs (use Semrush) and rewrite their `theory` + intro + applications by hand for maximum quality. The engine output is the floor; hand-writing is the ceiling.
+
+## Sprint plan (in priority order by traffic potential)
+
+| Sprint | Scope | Pages | Knowledge modules |
+|---|---|---|---|
+| **S1** | Calculus core (derivatives, integrals, limits) | ~180 | product-rule, quotient-rule, chain-rule, power-rule, u-substitution, integration-by-parts, partial-fractions, l-hopital, limit-definition, related-rates, implicit-diff, higher-order |
+| **S2** | ODE core (separation, exact, linear, Bernoulli, etc.) | ~120 | separation, exact, integrating-factor, bernoulli, riccati, cauchy-euler, second-order-linear, undetermined-coefficients, variation-of-parameters, laplace, systems |
+| **S3** | Algebra cluster | ~110 | quadratic, polynomial-roots, factoring, completing-square, rational-eq, radical-eq, log-eq, exp-eq, inequalities, discriminant |
+| **S4** | `/solve/*` query pages (largest cluster) | ~337 | reuses S1–S3 modules with problem-first framing |
+| **S5** | Linear algebra + numerical methods + PDE | ~80 | matrix-ops, eigenvalues, determinants, rk45, euler-method, heat-eq, wave-eq, laplace-eq |
+| **S6** | Probability, statistics, combinatorics, complex, vector | ~80 | distributions, hypothesis-test, permutations, complex-arithmetic, vector-fields, divergence |
+
+Each sprint = one PR-sized turn from you ("do S1"), then I run a content-similarity test (Jaccard <0.4 between any two pages) before moving on.
+
+## What does NOT change
+
+- No URLs, routes, or sitemap entries change
+- No solver/CAS logic changes
+- No new dependencies
+- Existing rich pages stay as-is (won't overwrite human work)
+- All content is deterministic — same slug always produces same content (no AI randomness, no hallucinations)
+
+## Quality guardrails
+
+- **Mathematical accuracy:** Every formula in knowledge modules is cross-checked against the existing CAS engine output before commit
+- **Similarity test:** Vitest suite that fails if any two page bodies have >40% token overlap
+- **Word-count test:** Vitest suite that fails if any page body is under 1800 words
+- **EEAT signals:** Every enriched page automatically gets the `ReviewedByBadge` (Salman Ali, M.Sc.) + a "Last reviewed" date
+
+## My ask before starting
+
+Three quick confirmations:
+
+1. **Approach OK?** Topic-module + slug-aware composition (not 653 hand-written essays, not generic template fill)
+2. **Start with Sprint 1 (Calculus core, ~180 pages)?** Highest search volume in your corpus
+3. **Should I also rewrite the worst-fingerprinted defaults** in `richContentDefaults.ts` so any unenriched page also gets fresher fallback text in the meantime?
+
+Reply "go S1" and I start with the Calculus knowledge modules + engine plumbing.
