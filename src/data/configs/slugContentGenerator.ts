@@ -1023,9 +1023,15 @@ export function generateSlugContent(slug: string): RichContent {
   const override = info.method ? methodOverrides[info.method] : undefined;
   const overrideInsert = override ? override.theoryInsert(info) : "";
 
+  // Sprint 4: prepend Instant-Answer framing for /solve/* query pages and
+  // per-slug bespoke overrides for the highest-traffic pages.
+  const solveFrame = solveQueryFraming(slug, info);
+  const slugOverride = solveOverrides[slug];
+
   const detailedTheory =
     baseTheory +
     overrideInsert +
+    solveFrame +
     whyThisMatters(info) +
     howThisIsSolved(info) +
     workedExampleNarrative(info) +
@@ -1046,14 +1052,16 @@ export function generateSlugContent(slug: string): RichContent {
     `differentiable physics). Understanding the mathematics here is therefore not only academic preparation but also a direct prerequisite ` +
     `for working effectively in any contemporary quantitative discipline.`;
 
-  // Examples: override replaces domain default when present.
-  const additionalExamples = override?.examples ?? generateExamples(info);
+  // Examples: slug-level override > method override > domain default.
+  const additionalExamples =
+    slugOverride?.examples ?? override?.examples ?? generateExamples(info);
 
-  // FAQs: generic seven + five slug-aware extras = twelve total per page.
+  // FAQs: generic seven + five slug-aware extras + method extras + slug extras.
   const extraFaqs = [
     ...generateFaqs(info),
     ...extraSlugFaqs(info),
     ...(override?.extraFaqs ? override.extraFaqs(info) : []),
+    ...(slugOverride?.faqs ?? []),
   ];
 
   return {
