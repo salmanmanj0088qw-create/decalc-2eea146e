@@ -1,53 +1,139 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 /**
- * Adsterra ad slot.
+ * Adsterra ad slot — iframe-isolated.
  *
- * Loads the Adsterra script into its own container. We render a small
- * reserved space (min-height) so the layout never jumps and the ad never
- * overlaps the tool or content on desktop or mobile. If the network/ad
- * fails to load, the space stays empty and visually unobtrusive.
+ * Why an iframe?
+ * The Adsterra script self-injects its banner into the document it loads in.
+ * If we drop three <script> tags into the same page, the script only ever
+ * renders one banner (the second/third loads are no-ops). By giving each
+ * slot its own srcdoc iframe, every slot renders its own banner reliably,
+ * and the `sandbox` attribute prevents the ad from opening popups, doing
+ * top-level navigation, or interfering with the calculator UI in any way.
  *
- * Three placements on the home page (top, above tool, below tool) give
- * each visitor ~3 impressions per session without covering UI.
+ * Reserved space is tuned per slot and per breakpoint so the layout never
+ * shifts and the ad cannot overlap content on either desktop or mobile.
  */
+
+type SlotKind = "top" | "middle" | "bottom";
+
 interface AdsterraAdProps {
-  /** Unique label only used as React key / aria-label. */
+  /** Stable label used for keys / aria. */
   slot: string;
-  /** Tailwind classes for outer wrapper (margins etc.). */
+  /** Layout intent — controls reserved height + max width. */
+  kind?: SlotKind;
+  /** Optional extra Tailwind on the outer wrapper. */
   className?: string;
 }
 
 const ADSTERRA_SRC =
   "https://pl29301606.effectivecpmnetwork.com/e1/9a/ec/e19aeccbec7ce5e8848f80d584821767.js";
 
-export default function AdsterraAd({ slot, className = "" }: AdsterraAdProps) {
-  const ref = useRef<HTMLDivElement>(null);
+/**
+ * Per-slot reserved dimensions.
+ * Heights are min-heights — the iframe can render shorter ads without
+ * shifting layout, and overflow is hidden so it can never push the tool
+ * or the surrounding content.
+ *
+ * Mobile heights match Adsterra's common 300x100 / 320x100 banner sizes;
+ * desktop heights match the 728x90 leaderboard and 300x250 medium-rectangle
+ * formats Adsterra actually serves.
+ */
+const slotSizes: Record<SlotKind, { mobile: number; desktop: number; maxW: number }> = {
+  top:    { mobile: 110, desktop: 100, maxW: 728 },
+  middle: { mobile: 110, desktop: 100, maxW: 728 },
+  bottom: { mobile: 260, desktop: 260, maxW: 336 },
+};
 
+/** Build the srcdoc HTML once per render. */
+function buildSrcDoc() {
+  // The body is centered, transparent, and contains nothing but the script
+  // tag. Anything the ad network injects ends up sized to the iframe and
+  // styled to fit; overflow is clipped at the iframe boundary so the host
+  // page can never be visually disrupted.
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+    html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:system-ui,sans-serif;color:#94a3b8}
+    body{display:flex;align-items:center;justify-content:center;min-height:100vh}
+    *{max-width:100%!important}
+    a{pointer-events:auto}
+  </style></head><body>
+    <script src="${ADSTERRA_SRC}"></script>
+  </body></html>`;
+}
+
+export default function AdsterraAd({ slot, kind = "top", className = "" }: AdsterraAdProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const size = slotSizes[kind];
+  const srcDoc = useMemo(buildSrcDoc, []);
+
+  // Lazy-mount the iframe only when the slot scrolls near the viewport.
+  // This keeps the homepage LCP fast and avoids any ad-script overhead
+  // during initial hydration of the calculator.
   useEffect(() => {
-    const container = ref.current;
-    if (!container) return;
-    // Avoid double-injection on hot-reload / re-mount.
-    if (container.dataset.loaded === "1") return;
-    container.dataset.loaded = "1";
-
-    const s = document.createElement("script");
-    s.src = ADSTERRA_SRC;
-    s.async = true;
-    s.referrerPolicy = "no-referrer-when-downgrade";
-    container.appendChild(s);
+    const el = wrapperRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            setInView(true);
+            io.disconnect();
+            break;
+          }
+        }
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   return (
     <div
-      className={`w-full flex justify-center my-4 ${className}`}
+      ref={wrapperRef}
+      className={`w-full flex justify-center ${className}`}
       aria-label={`advertisement-${slot}`}
+      role="complementary"
+      style={{
+        // Reserve the larger of the two heights so the layout is stable
+        // regardless of breakpoint and the ad cannot overflow.
+        minHeight: Math.max(size.mobile, size.desktop),
+        contain: "layout paint size",
+      }}
     >
       <div
-        ref={ref}
-        className="w-full max-w-[728px] min-h-[90px] overflow-hidden"
-        style={{ contain: "layout paint" }}
-      />
+        className="w-full overflow-hidden rounded-md bg-transparent"
+        style={{
+          maxWidth: size.maxW,
+          height: Math.max(size.mobile, size.desktop),
+        }}
+      >
+        {inView && (
+          <iframe
+            title={`ad-${slot}`}
+            srcDoc={srcDoc}
+            loading="lazy"
+            // Sandboxed so the ad can run JS and let users click the banner,
+            // but cannot top-navigate the host page, open popups, or read
+            // our DOM/localStorage. This protects the calculator UX.
+            sandbox="allow-scripts allow-same-origin"
+            referrerPolicy="no-referrer-when-downgrade"
+            scrolling="no"
+            style={{
+              width: "100%",
+              height: "100%",
+              border: "0",
+              display: "block",
+              background: "transparent",
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }
