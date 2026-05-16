@@ -35,6 +35,7 @@ import { toast } from "sonner";
 import { useLang } from "@/lib/i18n";
 
 const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
+const MathLiveInput = lazy(() => import("@/components/calculator/MathLiveInput"));
 const AlternativeMethodsDisplay = lazy(() => import("@/components/calculator/AlternativeMethodsDisplay"));
 const StepByStepGrading = lazy(() => import("@/components/calculator/StepByStepGrading"));
 const EnhancedGraphInsights = lazy(() => import("@/components/visualization/EnhancedGraphInsights"));
