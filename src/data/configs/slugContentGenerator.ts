@@ -42,6 +42,11 @@ const domainKeywords: Record<string, string[]> = {
   trigonometry: ["sin", "cos", "tan", "sec", "csc", "cot", "arctan", "arcsin", "arccos", "trig", "unit-circle"],
   exponential: ["exponential", "e-to-the", "natural-log", "ln", "log"],
   linear_algebra: ["matrix", "determinant", "inverse-matrix", "eigenvalue", "vector"],
+  // Sprint 6 — probability, statistics, complex analysis, vector calculus
+  probability: ["probability", "binomial", "poisson", "normal-distribution", "bayes", "conditional-probability", "expected-value", "random-variable", "geometric-distribution", "hypergeometric", "permutation", "combination", "combinatorics"],
+  statistics: ["mean", "median", "mode", "variance", "standard-deviation", "z-score", "t-test", "chi-square", "correlation", "regression", "confidence-interval", "hypothesis-test", "percentile", "quartile", "interquartile"],
+  complex: ["complex-number", "complex-conjugate", "modulus", "argument", "polar-form", "euler-formula", "demoivre", "de-moivre", "roots-of-unity", "residue", "contour-integral", "cauchy", "laurent", "analytic"],
+  vector_calculus: ["gradient", "divergence", "curl", "dot-product", "cross-product", "scalar-product", "line-integral", "surface-integral", "flux", "greens-theorem", "stokes", "divergence-theorem", "vector-field", "directional-derivative", "jacobian"],
 };
 
 function extractTopicInfo(slug: string): TopicInfo {
