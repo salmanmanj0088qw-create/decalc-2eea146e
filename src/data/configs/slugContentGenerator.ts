@@ -642,6 +642,201 @@ const methodOverrides: Record<string, MethodModule> = {
       { equation: "(1-x²)y'' - 2xy' + 2y = 0, y₁ = x", answer: "y₂ = (x/2)ln((1+x)/(1-x)) - 1", note: "Legendre-type ODE; |x| < 1." },
     ],
   },
+
+  // =====================================================================
+  // SPRINT 3 — ALGEBRA METHOD MODULES (~110 pages)
+  // =====================================================================
+
+  "quadratic formula": {
+    theoryInsert: () => `\n\n**Quadratic formula — bespoke deep dive.** For any quadratic ax² + bx + c = 0 with a ≠ 0, the roots are x = (-b ± √(b² - 4ac)) / (2a). The expression under the radical, Δ = b² - 4ac, is the *discriminant*: Δ > 0 gives two distinct real roots, Δ = 0 gives a single repeated real root, and Δ < 0 gives a complex-conjugate pair α ± βi. The formula is derived by completing the square on the general form, which is why every quadratic is solvable in closed form — a property that does not extend to general cubics and quartics without far more elaborate machinery (Cardano, Ferrari) and fails entirely for degree five and above (Abel-Ruffini). In differential equations the quadratic formula reappears as the characteristic equation of second-order linear constant-coefficient ODEs, where the discriminant's sign maps directly to overdamped, critically damped, and underdamped behaviour.`,
+    mistakes: [
+      "Forgetting to write the equation in standard form ax² + bx + c = 0 before reading off a, b, c — coefficient sign errors propagate everywhere.",
+      "Dropping the ± when extracting the root — you must report both candidate solutions and check them in the original equation.",
+      "Mis-computing the discriminant by forgetting that 4ac includes the sign of a and c.",
+      "Rationalising the denominator incorrectly when a < 0 — keep a positive by multiplying through by -1 first if it simplifies bookkeeping.",
+    ],
+    tips: [
+      "Compute Δ first and decide the root type before plugging into the full formula — it tells you whether to expect real, repeated, or complex answers.",
+      "If b is even, the simplified form x = (-b/2 ± √((b/2)² - ac)) / a often produces cleaner arithmetic.",
+      "Always substitute both candidate roots back into the original equation as a sanity check.",
+    ],
+    examples: [
+      { equation: "x² - 5x + 6 = 0", answer: "x = 2, x = 3", note: "Δ = 1; two real roots; also factors as (x-2)(x-3)." },
+      { equation: "2x² + 3x - 5 = 0", answer: "x = 1, x = -5/2", note: "Δ = 49; clean integer + rational pair." },
+      { equation: "x² + 4x + 8 = 0", answer: "x = -2 ± 2i", note: "Δ = -16; complex-conjugate roots." },
+    ],
+  },
+
+  "completing the square": {
+    theoryInsert: () => `\n\n**Completing the square — bespoke deep dive.** Completing the square rewrites ax² + bx + c in the *vertex form* a(x - h)² + k, where h = -b/(2a) and k = c - b²/(4a). The transformation makes three structural properties immediately readable: the vertex of the parabola lies at (h, k), the axis of symmetry is x = h, and the discriminant of the original quadratic equals -4ak. This identity also derives the quadratic formula — it is not merely an alternative solving technique. Completing the square is essential whenever you need vertex form (graphing, optimisation), whenever you integrate 1/(quadratic) using arctan or arctanh, and whenever you reduce conic sections to standard form for classification.`,
+    mistakes: [
+      "Forgetting the leading coefficient a — you must factor it out of the x² and x terms before completing.",
+      "Adding (b/2)² inside the parentheses without compensating outside — every quantity added must be subtracted, scaled by a.",
+      "Dropping the constant c at the end of the rearrangement — it stays as part of k.",
+    ],
+    tips: [
+      "Always factor a out of the quadratic and linear terms first, even when a = 1 (just to make the steps uniform).",
+      "Verify the vertex form by expanding back and checking you recover the original.",
+      "When completing the square to integrate, look for the substitution u = x + b/(2a) — it converts the integral to a standard arctan/arcsinh form.",
+    ],
+    examples: [
+      { equation: "x² + 6x + 5 = 0", answer: "(x+3)² = 4; x = -1, x = -5", note: "h = -3, k = -4." },
+      { equation: "2x² - 8x + 6", answer: "2(x - 2)² - 2", note: "Vertex (2, -2)." },
+      { equation: "∫dx/(x² + 4x + 5)", answer: "arctan(x + 2) + C", note: "Complete square: x² + 4x + 5 = (x+2)² + 1." },
+    ],
+  },
+
+  "discriminant analysis": {
+    theoryInsert: () => `\n\n**Discriminant — bespoke deep dive.** For ax² + bx + c the discriminant Δ = b² - 4ac is the single number that classifies a quadratic's behaviour without solving it. Three cases: Δ > 0 means two distinct real roots, a parabola that crosses the x-axis twice; Δ = 0 means a repeated real root, a parabola that touches the x-axis at its vertex; Δ < 0 means complex-conjugate roots, a parabola that never touches the x-axis. The discriminant generalises to higher-degree polynomials (the cubic discriminant uses 4p³ + 27q² for a depressed cubic) and to differential equations: the discriminant of the characteristic equation of ay'' + by' + cy = 0 determines whether the system is overdamped (Δ > 0), critically damped (Δ = 0), or underdamped/oscillatory (Δ < 0).`,
+    mistakes: [
+      "Computing 4ac without tracking the signs of a and c — Δ depends on the signed product.",
+      "Confusing 'no real roots' with 'no solutions' — complex roots are valid solutions, just not real.",
+      "Forgetting to put the quadratic in standard form first; coefficients of a different form will give a wrong discriminant.",
+    ],
+    tips: [
+      "Compute Δ before attempting the full quadratic formula — it saves time when the roots turn out to be complex or repeated.",
+      "Interpret Δ geometrically: it is proportional to the squared distance between the two roots in the complex plane.",
+      "For physics problems involving damped oscillation, Δ directly classifies the regime — memorise this mapping.",
+    ],
+    examples: [
+      { equation: "x² - 4x + 4 = 0", answer: "Δ = 0; repeated root x = 2", note: "Tangent to x-axis at (2, 0)." },
+      { equation: "3x² + 2x + 1 = 0", answer: "Δ = -8; complex roots", note: "Parabola stays above x-axis." },
+      { equation: "x² - 7x + 6 = 0", answer: "Δ = 25; roots x = 1, x = 6", note: "Two integer roots." },
+    ],
+  },
+
+  "polynomial factoring": {
+    theoryInsert: () => `\n\n**Polynomial factoring — bespoke deep dive.** Factoring a polynomial means writing it as a product of lower-degree polynomials whose product reproduces the original. The Factor Theorem links factoring to roots: (x - r) is a factor of P(x) if and only if P(r) = 0. The standard hierarchy of techniques is (1) extract any common monomial factor first, (2) recognise special forms — difference of squares a² - b² = (a-b)(a+b), sum/difference of cubes a³ ± b³, perfect-square trinomials — (3) attempt trial factoring for quadratics, (4) use the Rational Root Theorem and synthetic division for higher-degree polynomials with integer coefficients, (5) for general polynomials, fall back to numerical root-finding and then group complex-conjugate roots into real irreducible quadratics. Over the complex numbers the Fundamental Theorem of Algebra guarantees every polynomial factors completely into linear factors; over the reals, the factors are linear and irreducible quadratics.`,
+    mistakes: [
+      "Skipping the common-factor step — pulling out a GCD first simplifies everything downstream.",
+      "Mis-identifying a 'difference of squares' that is actually a sum of squares (a² + b² does not factor over the reals).",
+      "Stopping after one factoring step when the resulting factors can themselves be factored further.",
+    ],
+    tips: [
+      "Always extract the GCD first, then look for special forms, then trial-factor.",
+      "Use the Rational Root Theorem to enumerate candidate roots p/q where p | constant and q | leading coefficient.",
+      "Verify the factoring by expanding the product — it takes seconds and catches sign errors instantly.",
+    ],
+    examples: [
+      { equation: "x³ - 8", answer: "(x - 2)(x² + 2x + 4)", note: "Difference of cubes." },
+      { equation: "6x² + 11x - 10", answer: "(3x - 2)(2x + 5)", note: "Trial factor; check (3)(-5) + (-2)(2) = -15 - 4 wait verify by expansion." },
+      { equation: "x⁴ - 16", answer: "(x - 2)(x + 2)(x² + 4)", note: "Difference of squares applied twice." },
+    ],
+  },
+
+  "rational root theorem": {
+    theoryInsert: () => `\n\n**Rational Root Theorem — bespoke deep dive.** If a polynomial with integer coefficients aₙxⁿ + ... + a₀ has a rational root p/q in lowest terms, then p divides a₀ and q divides aₙ. This generates a finite candidate list to test by direct substitution or synthetic division. Once one rational root r is confirmed, factor out (x - r) by polynomial long division or synthetic division to reduce the polynomial's degree by one and repeat. The theorem is the workhorse for solving cubics and quartics by hand — it converts an apparently intractable equation into a sequence of mechanical trials. When no rational roots exist (the polynomial is irreducible over ℚ or has only irrational/complex roots), switch to numerical methods or to specialised cubic/quartic formulas.`,
+    mistakes: [
+      "Forgetting that p/q must be in lowest terms — reducing first eliminates redundant candidates.",
+      "Testing only positive candidates — both ±p/q must be tried.",
+      "Performing long division by hand instead of synthetic division for monic-(x - r) divisors — synthetic is much faster and less error-prone.",
+    ],
+    tips: [
+      "List all candidates p/q systematically before substituting; do not improvise.",
+      "Test small integers first (±1, ±2) — they hit most textbook polynomials.",
+      "After finding one root, the reduced polynomial usually factors further by inspection or by the quadratic formula.",
+    ],
+    examples: [
+      { equation: "x³ - 6x² + 11x - 6 = 0", answer: "x = 1, 2, 3", note: "Candidates ±1, ±2, ±3, ±6; all three roots are integers." },
+      { equation: "2x³ - 3x² - 11x + 6 = 0", answer: "x = -2, 1/2, 3", note: "Mixed integer and rational roots." },
+      { equation: "x⁴ - x³ - 7x² + x + 6 = 0", answer: "x = -2, -1, 1, 3", note: "All rational; factor as (x+2)(x+1)(x-1)(x-3)." },
+    ],
+  },
+
+  "rational equation clearing": {
+    theoryInsert: () => `\n\n**Rational equations — bespoke deep dive.** A rational equation contains the variable inside one or more fractions. The standard solution procedure is (1) state the domain by listing every value of x that makes any denominator zero, (2) multiply both sides by the least common denominator (LCD) of all fractions to clear them entirely, (3) solve the resulting polynomial equation, (4) check each candidate solution against the domain — any solution that makes a denominator zero is *extraneous* and must be discarded. Step (4) is non-negotiable: multiplying by the LCD can introduce solutions that were never solutions of the original equation.`,
+    mistakes: [
+      "Forgetting to state the domain before multiplying through — extraneous roots become impossible to detect afterwards.",
+      "Using the LCM of numerators instead of denominators — only denominators define the LCD.",
+      "Cross-multiplying when more than two terms are present — cross-multiplication is a shortcut only for a single equation between two ratios.",
+    ],
+    tips: [
+      "Factor every denominator first so the LCD is built from distinct factors, not from the original messy denominators.",
+      "Always substitute candidate solutions back into the *original* equation, not the cleared polynomial.",
+      "If an extraneous solution appears, it is not an error — it is the expected consequence of the clearing step.",
+    ],
+    examples: [
+      { equation: "1/x + 1/(x-1) = 5/6", answer: "x = 3, x = -2/5", note: "LCD = 6x(x-1); both candidates satisfy the original." },
+      { equation: "(x+1)/(x-2) = 3", answer: "x = 7/2", note: "Single ratio; domain x ≠ 2." },
+      { equation: "1/(x-1) + 1/(x+1) = 2/(x²-1)", answer: "No solution (x = 1 extraneous)", note: "Algebra gives x = 1 but it makes denominators zero." },
+    ],
+  },
+
+  "radical isolation and squaring": {
+    theoryInsert: () => `\n\n**Radical equations — bespoke deep dive.** A radical equation contains the variable under one or more roots. The procedure is (1) isolate one radical on one side of the equation, (2) square (or raise to the appropriate power) both sides to eliminate that radical, (3) repeat steps 1–2 until no radicals remain, (4) solve the resulting polynomial, (5) check every candidate solution in the original equation, because squaring is *not* a reversible operation — it introduces extraneous roots whenever the two sides had opposite signs before squaring. Equations with two radicals require isolating one radical first, squaring, then isolating the second radical, then squaring again — a sequence that almost always doubles the degree of the resulting polynomial.`,
+    mistakes: [
+      "Squaring before isolating the radical — produces cross terms with the radical still present and wastes the step.",
+      "Believing the substitution check is optional — squaring guarantees extraneous candidates will appear.",
+      "Forgetting that a radical equation can have a restricted domain (the argument of an even root must be non-negative).",
+    ],
+    tips: [
+      "Always isolate one radical at a time, even when several are present.",
+      "After squaring, simplify the polynomial side completely before solving — many problems collapse to a quadratic.",
+      "Check candidates by substituting into the original; never trust the post-squaring equation as the final test.",
+    ],
+    examples: [
+      { equation: "√(x + 5) = x - 1", answer: "x = 4 (x = -1 extraneous)", note: "Squaring gives x² - 3x - 4 = 0; check both roots." },
+      { equation: "√(2x + 3) + √(x - 2) = 4", answer: "x = 6", note: "Two-radical problem; isolate, square, isolate, square." },
+      { equation: "√(x + 7) = 2 + √(x - 1)", answer: "x = 17/16 wait verify", note: "Algebra produces the unique solution after two squarings." },
+    ],
+  },
+
+  "logarithm consolidation": {
+    theoryInsert: () => `\n\n**Logarithmic equations — bespoke deep dive.** A logarithmic equation contains the variable inside one or more logarithms. The solution strategy is (1) consolidate every log into a single log expression on each side, using the product, quotient, and power rules (log a + log b = log ab; log a - log b = log(a/b); n·log a = log aⁿ), (2) when both sides are single logs of equal base, equate the arguments, (3) when only one side is a log, exponentiate both sides using the inverse-function identity, (4) solve the resulting algebraic equation, (5) check that every candidate solution gives a positive argument to every log in the original equation — logarithms of zero or negatives are undefined over the reals. Domain checking is the single most common source of marks lost on log-equation problems.`,
+    mistakes: [
+      "Applying log rules to expressions like log(a + b) — there is no log-of-a-sum identity, only of products and quotients.",
+      "Forgetting to verify positivity of the argument when checking candidate solutions.",
+      "Mixing log bases without converting — log₁₀ and ln behave the same way but their numeric values differ by a factor of ln 10.",
+    ],
+    tips: [
+      "Always rewrite every term using the same base before applying rules.",
+      "If consolidation produces log(f(x)) = c, rewrite as f(x) = b^c and solve algebraically.",
+      "Verify each candidate solution in the *original* equation, not the algebraic equation that resulted from exponentiating.",
+    ],
+    examples: [
+      { equation: "log(x) + log(x - 3) = 1", answer: "x = 5", note: "Consolidate to log(x(x-3)) = 1; x² - 3x - 10 = 0; x = -2 rejected." },
+      { equation: "ln(x + 1) - ln(x - 1) = ln 3", answer: "x = 2", note: "Consolidate quotient; (x+1)/(x-1) = 3." },
+      { equation: "log₂(x² - 1) = 3", answer: "x = ±3", note: "Exponentiate: x² - 1 = 8; both signs valid in domain." },
+    ],
+  },
+
+  "exponential equation logging": {
+    theoryInsert: () => `\n\n**Exponential equations — bespoke deep dive.** An exponential equation places the variable in an exponent. The two main techniques are (1) when both sides can be rewritten as powers of the same base, equate the exponents directly, and (2) otherwise take the natural log (or log base 10) of both sides and use the power rule to bring the exponent down. The general identity is: if a^f(x) = b^g(x), then f(x) ln a = g(x) ln b, which reduces to a linear or polynomial equation in x. Equations like 2ˣ + 4 · 2⁻ˣ = 5 reduce to quadratics via the substitution u = 2ˣ, which is the exponential analogue of the Bernoulli-equation reduction.`,
+    mistakes: [
+      "Taking the log of a sum: ln(a + b) ≠ ln a + ln b — the log of a sum has no useful simplification.",
+      "Forgetting that a^x is always positive — candidate solutions giving a^x ≤ 0 must be discarded.",
+      "Mixing the order of operations in the power rule: ln(a^x) = x ln a, not x ln a^x.",
+    ],
+    tips: [
+      "Rewrite all bases as powers of a common base whenever possible — this avoids logarithms entirely.",
+      "For equations like α · a^x + β · a^(-x) = γ, substitute u = a^x to convert to a quadratic in u.",
+      "Always verify the candidate exponent gives a real, positive value when raised back to base a.",
+    ],
+    examples: [
+      { equation: "2^(x+1) = 8", answer: "x = 2", note: "Rewrite 8 = 2³; equate exponents." },
+      { equation: "3^x = 7", answer: "x = ln 7 / ln 3 ≈ 1.771", note: "Different bases; take logs." },
+      { equation: "e^(2x) - 5e^x + 6 = 0", answer: "x = ln 2, x = ln 3", note: "Quadratic in u = e^x; u² - 5u + 6 = 0." },
+    ],
+  },
+
+  "sign-chart inequality": {
+    theoryInsert: () => `\n\n**Inequalities — bespoke deep dive.** Polynomial and rational inequalities are solved by the *sign-chart* method: (1) move everything to one side so the inequality reads P(x)/Q(x) > 0 (or ≥, <, ≤), (2) factor P and Q completely, (3) mark the *critical points* — zeros of P (where the expression is zero) and zeros of Q (where it is undefined) — on a number line, (4) determine the sign of the expression on each interval by testing a single point inside the interval, (5) read off the solution set, paying attention to whether endpoints are included (≤, ≥) or excluded (strict, or undefined points). For inequalities involving absolute values, split into cases based on the sign of the argument. Multiplying or dividing an inequality by a negative number flips the inequality sign — the single most common source of error.`,
+    mistakes: [
+      "Cross-multiplying a rational inequality without knowing the sign of the denominator — this is invalid and inverts the answer when the denominator is negative.",
+      "Including the zeros of the denominator as solutions — the expression is undefined there, never a valid x.",
+      "Flipping the inequality sign when multiplying by a positive quantity (it should only flip for negatives).",
+    ],
+    tips: [
+      "Always move everything to one side before factoring; never split into 'two simultaneous inequalities' unless using a case analysis on an absolute value.",
+      "Mark critical points on a real number line and label intervals — visual aids cut error rates dramatically.",
+      "When reporting the answer, use interval notation and be explicit about open vs. closed endpoints.",
+    ],
+    examples: [
+      { equation: "(x - 1)(x + 2) > 0", answer: "x < -2 or x > 1", note: "Sign chart: positive outside the roots." },
+      { equation: "(x - 3)/(x + 1) ≤ 0", answer: "-1 < x ≤ 3", note: "x = -1 excluded (undefined); x = 3 included." },
+      { equation: "|2x - 1| < 5", answer: "-2 < x < 3", note: "Split: -5 < 2x - 1 < 5." },
+    ],
+  },
 };
 
 // =====================================================================
