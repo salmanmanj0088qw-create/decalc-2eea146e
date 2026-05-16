@@ -542,21 +542,33 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 relative">
-          <input
-            ref={inputRef}
-            id="dynamic-equation-input"
-            type="text"
-            value={equation}
-            onChange={(e) => handleInputChange(e.target.value)}
-            onKeyDown={handleKeyDown}
-            onPaste={handleSmartPaste}
-            onFocus={() => { if (equation.trim().length >= 2) setShowSuggestions(true); }}
-            onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-            placeholder={placeholder}
-            className={`flex-1 h-12 sm:h-14 px-4 sm:px-5 rounded-lg border ${validationError ? 'border-destructive' : 'border-input'} bg-background font-mono text-base sm:text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-all`}
-            aria-label="Equation input"
-            autoComplete="off"
-          />
+          {visualMode ? (
+            <Suspense fallback={<div className="flex-1 h-12 sm:h-14 rounded-lg bg-muted animate-pulse" />}>
+              <MathLiveInput
+                value={equation}
+                onChange={(v) => handleInputChange(v)}
+                onEnter={() => executeSolve()}
+                placeholder={placeholder}
+                hasError={!!validationError}
+              />
+            </Suspense>
+          ) : (
+            <input
+              ref={inputRef}
+              id="dynamic-equation-input"
+              type="text"
+              value={equation}
+              onChange={(e) => handleInputChange(e.target.value)}
+              onKeyDown={handleKeyDown}
+              onPaste={handleSmartPaste}
+              onFocus={() => { if (equation.trim().length >= 2) setShowSuggestions(true); }}
+              onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+              placeholder={placeholder}
+              className={`flex-1 h-12 sm:h-14 px-4 sm:px-5 rounded-lg border ${validationError ? 'border-destructive' : 'border-input'} bg-background font-mono text-base sm:text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-all`}
+              aria-label="Equation input"
+              autoComplete="off"
+            />
+          )}
           {/* ═══════ SMART SUGGESTIONS DROPDOWN ═══════ */}
           {showSuggestions && suggestions.length > 0 && (
             <div className="absolute top-full left-0 right-0 sm:right-[152px] mt-1 z-40 bg-background border border-border rounded-lg shadow-lg overflow-hidden">
