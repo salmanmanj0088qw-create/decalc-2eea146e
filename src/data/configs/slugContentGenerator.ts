@@ -121,6 +121,35 @@ function extractTopicInfo(slug: string): TopicInfo {
   else if (normalizedSlug.includes("wave-equation")) method = "wave equation";
   else if (normalizedSlug.includes("laplace-equation") || normalizedSlug.includes("poisson-equation")) method = "Laplace/Poisson equation";
   else if (normalizedSlug.includes("fourier-series")) method = "Fourier series";
+  // Sprint 6 — Probability
+  else if (normalizedSlug.includes("binomial")) method = "binomial distribution";
+  else if (normalizedSlug.includes("poisson")) method = "Poisson distribution";
+  else if (normalizedSlug.includes("normal-distribution") || normalizedSlug.includes("z-score")) method = "normal distribution";
+  else if (normalizedSlug.includes("bayes") || normalizedSlug.includes("conditional-probability")) method = "Bayes theorem";
+  else if (normalizedSlug.includes("expected-value") || normalizedSlug.includes("expectation")) method = "expected value";
+  else if (normalizedSlug.includes("permutation") || normalizedSlug.includes("combination") || normalizedSlug.includes("combinatorics")) method = "permutations and combinations";
+  // Sprint 6 — Statistics
+  else if (normalizedSlug.includes("standard-deviation") || normalizedSlug.includes("variance")) method = "variance and standard deviation";
+  else if (normalizedSlug.includes("mean") || normalizedSlug.includes("median") || normalizedSlug.includes("mode")) method = "central tendency";
+  else if (normalizedSlug.includes("hypothesis-test") || normalizedSlug.includes("t-test") || normalizedSlug.includes("chi-square")) method = "hypothesis testing";
+  else if (normalizedSlug.includes("correlation") || normalizedSlug.includes("regression")) method = "regression and correlation";
+  else if (normalizedSlug.includes("confidence-interval")) method = "confidence intervals";
+  // Sprint 6 — Complex analysis
+  else if (normalizedSlug.includes("demoivre") || normalizedSlug.includes("de-moivre")) method = "De Moivre theorem";
+  else if (normalizedSlug.includes("polar-form") || normalizedSlug.includes("modulus") || normalizedSlug.includes("argument")) method = "complex polar form";
+  else if (normalizedSlug.includes("roots-of-unity")) method = "roots of unity";
+  else if (normalizedSlug.includes("residue") || normalizedSlug.includes("contour-integral") || normalizedSlug.includes("cauchy-integral")) method = "residue theorem";
+  else if (normalizedSlug.includes("complex-conjugate") || normalizedSlug.includes("complex-number")) method = "complex arithmetic";
+  // Sprint 6 — Vector calculus
+  else if (normalizedSlug.includes("cross-product")) method = "cross product";
+  else if (normalizedSlug.includes("dot-product") || normalizedSlug.includes("scalar-product")) method = "dot product";
+  else if (normalizedSlug.includes("gradient") || normalizedSlug.includes("directional-derivative")) method = "gradient and directional derivative";
+  else if (normalizedSlug.includes("divergence") && !normalizedSlug.includes("divergence-theorem")) method = "divergence";
+  else if (normalizedSlug.includes("curl")) method = "curl";
+  else if (normalizedSlug.includes("line-integral")) method = "line integral";
+  else if (normalizedSlug.includes("surface-integral") || normalizedSlug.includes("flux")) method = "surface integral";
+  else if (normalizedSlug.includes("greens-theorem") || normalizedSlug.includes("stokes") || normalizedSlug.includes("divergence-theorem")) method = "integral theorems";
+  else if (normalizedSlug.includes("jacobian")) method = "Jacobian";
 
   return { topic, domain, keywords: words, method, functionType };
 }
