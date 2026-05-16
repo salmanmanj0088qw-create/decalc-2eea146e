@@ -125,14 +125,14 @@ const DifferentialEquationCalculator = () => {
       <SiteHeader />
 
       <main>
-        {/* Top-of-page ad slot — reserved space above hero, never overlaps content */}
-        <div className="section-container pt-4">
+        {/* Single top-of-page ad slot — minimal reserved space, never overlaps. */}
+        <div className="section-container pt-2">
           <AdsterraAd slot="top" kind="top" />
         </div>
 
-        <section className="py-12 sm:py-16">
+        <section className="pt-6 pb-10 sm:pt-8 sm:pb-12">
           <div className="section-container">
-            <div className="text-center mb-10">
+            <div className="text-center mb-8">
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold mb-4">
                 <span className="gradient-text">Differential Equation</span>
                 <br />
@@ -143,9 +143,6 @@ const DifferentialEquationCalculator = () => {
                 Supports first-order, second-order, linear, nonlinear ODEs and PDEs.
               </p>
             </div>
-
-            {/* Above-tool ad slot */}
-            <AdsterraAd slot="above-tool" kind="middle" className="mb-6" />
 
             <Suspense fallback={<InputSkeleton />}>
               <DynamicEquationInput
@@ -161,8 +158,9 @@ const DifferentialEquationCalculator = () => {
               />
             </Suspense>
 
-            {/* Below-tool ad slot */}
-            <AdsterraAd slot="below-tool" kind="bottom" className="mt-6" />
+            {/* Two ad slots below the tool — medium rectangle then a leaderboard. */}
+            <AdsterraAd slot="below-tool-1" kind="bottom" className="mt-4" />
+            <AdsterraAd slot="below-tool-2" kind="middle" className="mt-3" />
 
             <DailyProblemCard />
 
