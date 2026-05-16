@@ -1,5 +1,6 @@
 import SolverPageTemplate from "@/components/templates/SolverPageTemplate";
 import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
+import PDETimeEvolution from "@/components/visualization/PDETimeEvolution";
 
 const PartialDiffEqSolverPage = () => {
   return (
