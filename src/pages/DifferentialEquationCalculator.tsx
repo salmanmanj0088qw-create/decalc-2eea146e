@@ -158,10 +158,6 @@ const DifferentialEquationCalculator = () => {
               />
             </Suspense>
 
-            {/* Two ad slots below the tool — medium rectangle then a leaderboard. */}
-            <AdsterraAd slot="below-tool-1" kind="bottom" className="mt-4" />
-            <AdsterraAd slot="below-tool-2" kind="middle" className="mt-3" />
-
             <DailyProblemCard />
 
 
