@@ -213,6 +213,16 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [revealedSteps, setRevealedSteps] = useState(0);
   const [simplifiedInput, setSimplifiedInput] = useState<string | null>(null);
   const [autocorrections, setAutocorrections] = useState<string[]>([]);
+  const [visualMode, setVisualMode] = useState<boolean>(() => {
+    try { return localStorage.getItem('mathInputMode') === 'visual'; } catch { return false; }
+  });
+  const toggleVisualMode = () => {
+    setVisualMode((v) => {
+      const next = !v;
+      try { localStorage.setItem('mathInputMode', next ? 'visual' : 'plain'); } catch {}
+      return next;
+    });
+  };
   const [linkCopied, setLinkCopied] = useState(false);
   const [showInitialConditions, setShowInitialConditions] = useState(false);
   const [x0, setX0] = useState("0");
