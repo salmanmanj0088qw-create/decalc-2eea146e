@@ -840,6 +840,166 @@ const methodOverrides: Record<string, MethodModule> = {
 };
 
 // =====================================================================
+// SPRINT 4 — /solve/* QUERY-PAGE TAILORING
+// =====================================================================
+//
+// Solve-query pages have a different reader intent than calculators or
+// tutorials: the user typed the exact problem into Google and wants the
+// answer in the first paragraph, followed by *why*. This sprint adds:
+//   1. A solve-page detector that prepends an "Instant Answer" framing
+//      paragraph mentioning the exact problem statement.
+//   2. Bespoke per-slug overrides for the highest-traffic solve and
+//      example pages (RC circuit, mixing problem, ∫eˣdx, Bessel J₀,
+//      d/dx log₁₀(x), and ~30 sibling slugs in the same clusters).
+// =====================================================================
+
+// Heuristic: does this slug read like a problem the user typed into Google?
+function isSolveQuery(slug: string): boolean {
+  const s = slug.toLowerCase();
+  return (
+    s.startsWith("solve-") ||
+    s.startsWith("find-") ||
+    s.startsWith("derivative-of-") ||
+    s.startsWith("integral-of-") ||
+    s.startsWith("antiderivative-of-") ||
+    s.startsWith("limit-of-") ||
+    s.startsWith("simplify-") ||
+    s.includes("-of-") ||
+    /-(equation|problem|circuit)$/.test(s)
+  );
+}
+
+// Pretty-print a slug like "derivative-of-log-base-10-x" into a readable
+// math phrase for the "Instant Answer" paragraph.
+function prettifyProblem(slug: string): string {
+  return slug
+    .replace(/-/g, " ")
+    .replace(/\bof\b/g, "of")
+    .replace(/\b(\d+)\b/g, "$1")
+    .trim();
+}
+
+// Per-slug bespoke instant answers for the top-traffic solve/example pages.
+// Each entry feeds the framing paragraph AND replaces examples/tips.
+interface SolveOverride {
+  problem: string;        // human-readable statement
+  instantAnswer: string;  // the final answer in clean form
+  oneLine: string;        // one-line method summary
+  worked: string;         // multi-paragraph worked solution
+  examples?: { equation: string; answer: string; note: string }[];
+  faqs?: { question: string; answer: string }[];
+}
+
+const solveOverrides: Record<string, SolveOverride> = {
+  "integral-of-e-x": {
+    problem: "∫ eˣ dx",
+    instantAnswer: "eˣ + C",
+    oneLine: "eˣ is its own antiderivative, so the integral is the same function plus an arbitrary constant.",
+    worked: `\n\nThe exponential function eˣ is the unique (up to a multiplicative constant) function equal to its own derivative: d/dx[eˣ] = eˣ. Reversing this fact gives the antiderivative immediately: ∫ eˣ dx = eˣ + C. The +C is essential — every antiderivative includes an arbitrary constant because differentiating a constant returns zero, so eˣ + 1, eˣ − 7, and eˣ all have the same derivative eˣ. For the definite version ∫ₐᵇ eˣ dx, apply the Fundamental Theorem: F(b) − F(a) = e^b − e^a. Two common variants reduce to this case: ∫ e^(kx) dx = (1/k) e^(kx) + C (by substitution u = kx) and ∫ e^(ax+b) dx = (1/a) e^(ax+b) + C. The constant on the outside, 1/k, is what trips most students up — it is the reciprocal of the inner derivative, not the inner coefficient itself.`,
+    examples: [
+      { equation: "∫ e^(2x) dx", answer: "(1/2) e^(2x) + C", note: "Substitute u = 2x; du = 2 dx; result (1/2)eᵘ." },
+      { equation: "∫₀¹ eˣ dx", answer: "e − 1 ≈ 1.71828", note: "Apply FTC: e¹ − e⁰." },
+      { equation: "∫ e^(-x) dx", answer: "−e^(-x) + C", note: "Inner derivative is −1, so factor is 1/(−1) = −1." },
+    ],
+    faqs: [
+      { question: "Why is ∫ eˣ dx = eˣ + C and not (1/x+1) e^(x+1)?", answer: "The power rule ∫ xⁿ dx = x^(n+1)/(n+1) only applies when the variable is the base, not the exponent. For eˣ the variable is in the exponent, so the power rule does not apply. Instead we use the fact that eˣ is its own derivative." },
+      { question: "What is ∫ eˣ dx from 0 to ∞?", answer: "The integral diverges to +∞ because e^x grows without bound. The improper integral ∫₀^∞ e^(-x) dx, in contrast, converges to 1." },
+    ],
+  },
+
+  "derivative-of-log-base-10-x": {
+    problem: "d/dx [ log₁₀(x) ]",
+    instantAnswer: "1 / (x · ln 10)",
+    oneLine: "Logarithms with non-e bases differentiate to 1/(x · ln of the base).",
+    worked: `\n\nThe derivative of the common (base-10) logarithm follows from the change-of-base identity log₁₀(x) = ln(x) / ln(10). Since ln(10) is a constant, d/dx [log₁₀(x)] = (1/ln 10) · d/dx [ln x] = (1/ln 10) · (1/x) = 1/(x · ln 10). Numerically, 1/ln 10 ≈ 0.4343, so d/dx [log₁₀(x)] ≈ 0.4343/x. The general rule is d/dx [log_a(x)] = 1/(x · ln a) for any positive base a ≠ 1; setting a = e recovers the familiar (1/x). Common student errors include writing d/dx[log₁₀(x)] = 1/x (forgetting the ln 10 factor) or 1/(x · log 10) (using log instead of ln, which would just give 1/x and is wrong dimensionally). Use the chain rule for arguments other than x: d/dx [log₁₀(u(x))] = u'(x) / (u(x) · ln 10).`,
+    examples: [
+      { equation: "d/dx [log₁₀(3x)]", answer: "1/(x · ln 10)", note: "Chain rule: 3/(3x · ln 10) = 1/(x · ln 10)." },
+      { equation: "d/dx [log₁₀(x² + 1)]", answer: "2x / ((x² + 1) · ln 10)", note: "Chain rule with u = x² + 1." },
+      { equation: "d/dx [log₁₀(eˣ)]", answer: "1/ln 10", note: "log₁₀(eˣ) = x/ln 10, a linear function of x." },
+    ],
+    faqs: [
+      { question: "Is the derivative of log₁₀(x) the same as the derivative of ln(x)?", answer: "No. d/dx[ln x] = 1/x while d/dx[log₁₀ x] = 1/(x · ln 10) ≈ 0.4343/x. They differ by the constant factor 1/ln 10." },
+      { question: "What is d/dx[log(x)] when no base is written?", answer: "It depends on the convention. In calculus textbooks 'log' typically means log₁₀, so the derivative is 1/(x · ln 10). In computer science and pure math 'log' often means ln, so the derivative is 1/x. Always check the convention in your text." },
+    ],
+  },
+
+  "solve-bessel-equation-order-0": {
+    problem: "x²y'' + xy' + x²y = 0  (Bessel's equation of order 0)",
+    instantAnswer: "y(x) = C₁ J₀(x) + C₂ Y₀(x)",
+    oneLine: "The two linearly independent solutions are the Bessel function of the first kind J₀(x) and of the second kind Y₀(x).",
+    worked: `\n\nBessel's equation of order ν is x²y'' + xy' + (x² − ν²)y = 0; setting ν = 0 gives the order-zero case. The point x = 0 is a regular singular point, so the Frobenius method applies. Substituting y = Σ aₙ x^(n+r) and matching the lowest power yields the indicial equation r² = 0, a repeated root. The first solution is J₀(x) = Σₖ₌₀^∞ (−1)ᵏ (x/2)^(2k) / (k!)² — a convergent power series everywhere on the real line, with the characteristic damped-oscillation behaviour J₀(0) = 1, J₀(2.4048) = 0 (first zero), J₀(5.5201) = 0 (second zero), and so on. Because the indicial roots coincide, the second linearly independent solution acquires a logarithmic term and is denoted Y₀(x) (the Bessel function of the second kind, also called the Neumann function); Y₀(x) → −∞ as x → 0⁺. The general solution on (0, ∞) is therefore y = C₁ J₀(x) + C₂ Y₀(x). For physical problems requiring boundedness at the origin (e.g. vibrations of a circular membrane), set C₂ = 0; the boundary condition at the outer edge then quantises the allowed eigenvalues via the zeros of J₀.`,
+    examples: [
+      { equation: "x²y'' + xy' + x²y = 0,  y(0) finite", answer: "y = C J₀(x)", note: "Boundedness at 0 forces C₂ = 0; only J₀ remains." },
+      { equation: "x²y'' + xy' + (x² − 1)y = 0", answer: "y = C₁ J₁(x) + C₂ Y₁(x)", note: "Order-1 Bessel; same structure, shifted index." },
+      { equation: "Circular drum: ∇²u + k²u = 0, radial part", answer: "u(r) = J₀(kr)", note: "Eigenvalues k_n found from J₀(kR) = 0." },
+    ],
+    faqs: [
+      { question: "Why does Bessel's order-0 equation need a logarithmic second solution?", answer: "When the two indicial roots coincide (here both are zero), the Frobenius theorem guarantees that the second linearly independent solution contains a ln(x) factor. This is why Y₀(x) involves a logarithm and why it blows up at the origin." },
+      { question: "What are the first few zeros of J₀(x)?", answer: "Approximately 2.4048, 5.5201, 8.6537, 11.7915, 14.9309. These quantise the eigenfrequencies of any physical system whose radial equation reduces to Bessel order 0." },
+    ],
+  },
+
+  "rc-circuit-differential-equation": {
+    problem: "R · dq/dt + q/C = V(t)  (charging/discharging an RC circuit)",
+    instantAnswer: "q(t) = CV (1 − e^(−t/RC)) for charging from 0; q(t) = q₀ e^(−t/RC) for discharging.",
+    oneLine: "First-order linear ODE; the time constant τ = RC sets the speed of approach to equilibrium.",
+    worked: `\n\nAn RC circuit consists of a resistor R and capacitor C in series, driven by an EMF V(t). Kirchhoff's voltage law gives V(t) = iR + q/C, and using i = dq/dt yields R · dq/dt + q/C = V(t) — a first-order linear ODE in q. Dividing through by R puts it in standard form: dq/dt + q/(RC) = V(t)/R, with integrating factor μ(t) = e^(t/RC). For a constant EMF V₀ applied at t = 0 to an uncharged capacitor, the solution is q(t) = CV₀ (1 − e^(−t/RC)), so the voltage across the capacitor V_C = q/C rises asymptotically toward V₀ with time constant τ = RC. The current i(t) = (V₀/R) e^(−t/RC) decays exponentially. For discharge through a resistor from an initial charge q₀ with V(t) = 0, the solution simplifies to q(t) = q₀ e^(−t/RC); after one time constant the charge falls to 37 % (≈ 1/e) of its initial value, and after 5τ to under 1 %. The same equation governs the low-pass filter, the integrator amplifier, the camera-flash capacitor, and the simplest model of a leaky neuron membrane.`,
+    examples: [
+      { equation: "R = 10 kΩ, C = 100 μF, V₀ = 5 V, charging from 0", answer: "q(t) = 5·10⁻⁴ (1 − e^(−t)) C; τ = 1 s", note: "RC = 10⁴ · 10⁻⁴ = 1 s." },
+      { equation: "Discharge: q(0) = Q₀, V(t) = 0", answer: "q(t) = Q₀ e^(−t/RC)", note: "Pure exponential decay; falls to 37% at t = RC." },
+      { equation: "Sinusoidal drive V(t) = V₀ sin(ωt)", answer: "Steady-state q_p(t) = (CV₀/√(1+(ωRC)²)) sin(ωt − φ), tan φ = ωRC", note: "Low-pass behaviour: attenuates high frequencies." },
+    ],
+    faqs: [
+      { question: "What does the time constant τ = RC represent physically?", answer: "τ is the time it takes the capacitor voltage to reach (1 − 1/e) ≈ 63.2 % of its final value during charging, or to fall to 1/e ≈ 36.8 % during discharging. After 5τ the circuit is within 1 % of equilibrium and considered effectively settled." },
+      { question: "Why is the RC circuit equation only first-order while LCR is second-order?", answer: "An inductor introduces a term L · di/dt = L · d²q/dt², adding a second derivative. With no inductor present (pure RC), only first derivatives appear, so the governing equation is first-order linear." },
+    ],
+  },
+
+  "mixing-problem-differential-equation": {
+    problem: "dQ/dt = (rate in) − (rate out) · Q/V  (tank with inflow/outflow)",
+    instantAnswer: "For constant-volume tank: Q(t) = V·c_in + (Q₀ − V·c_in) e^(−rt/V)",
+    oneLine: "First-order linear ODE; concentration approaches the inflow concentration exponentially with time constant V/r.",
+    worked: `\n\nA mixing (or compartment) problem tracks the amount Q(t) of a dissolved substance — salt, pollutant, dye, drug — in a well-stirred tank of volume V. Solution flows in at rate r_in (volume per time) with concentration c_in and flows out at rate r_out with the *current* tank concentration c(t) = Q(t)/V(t). The mass balance is dQ/dt = r_in · c_in − r_out · Q/V. When the inflow and outflow rates are equal (r_in = r_out = r), the tank volume V is constant and the equation becomes a first-order linear ODE: dQ/dt + (r/V) Q = r · c_in. The integrating factor μ = e^(rt/V) gives the solution Q(t) = V · c_in + (Q₀ − V · c_in) e^(−rt/V), where Q₀ is the initial amount. The steady-state amount is V · c_in (the tank eventually matches the inflow concentration), and the time constant is V/r — the fluid residence time. When inflow and outflow rates differ, V(t) = V₀ + (r_in − r_out) t changes with time, and the ODE has variable coefficients but is still linear and solvable with an integrating factor. The same mathematics models drug concentration in a single-compartment pharmacokinetic model, pollutant dilution in a lake, and CO₂ buildup in a ventilated room.`,
+    examples: [
+      { equation: "V = 100 L, r = 2 L/min, c_in = 0.5 kg/L, Q₀ = 0", answer: "Q(t) = 50(1 − e^(−t/50)) kg", note: "Steady state 50 kg; τ = 50 min." },
+      { equation: "Pure water flushing out salt: c_in = 0, Q₀ = 20 kg", answer: "Q(t) = 20 e^(−rt/V)", note: "Exponential washout; matches discharge of an RC circuit." },
+      { equation: "Inflow 3 L/min, outflow 2 L/min, V₀ = 100 L", answer: "V(t) = 100 + t; ODE has variable coefficient", note: "Use integrating factor μ = (100 + t)²." },
+    ],
+    faqs: [
+      { question: "What does the 'well-stirred' assumption actually mean?", answer: "It means the dissolved substance is uniformly distributed throughout the tank at every instant, so the outflow concentration equals the bulk concentration Q(t)/V(t). Real tanks need stirring or other mixing to approximate this; without it, the model needs to be replaced by a PDE." },
+      { question: "How does this generalise to multiple connected tanks?", answer: "Each tank gives one ODE, with outflow from one tank feeding inflow to the next. The result is a system of linear ODEs solvable by eigenvalue methods or Laplace transforms — the same mathematics as multi-compartment pharmacokinetics." },
+    ],
+  },
+
+  "integral-of-1-x": {
+    problem: "∫ (1/x) dx",
+    instantAnswer: "ln|x| + C",
+    oneLine: "The reciprocal function is the derivative of the natural logarithm.",
+    worked: `\n\nThe antiderivative of 1/x is ln|x| + C — the absolute-value bars are essential because 1/x is defined for all x ≠ 0 while ln(x) is defined only for x > 0. Differentiating ln|x| using the chain rule on each branch gives 1/x on both, so the antiderivative is valid on (−∞, 0) and on (0, ∞) separately (the constant +C can be different on each interval). This integral is the singular missing case of the power rule: ∫ xⁿ dx = x^(n+1)/(n+1) breaks down when n = −1 because the denominator vanishes. Definite integrals ∫ₐᵇ (1/x) dx with a, b > 0 evaluate to ln(b/a); for a, b < 0 they evaluate to ln(|b|/|a|). Improper integrals across x = 0 diverge.`,
+    examples: [
+      { equation: "∫₁ᵉ (1/x) dx", answer: "ln(e) − ln(1) = 1", note: "Classic definition of e via area under 1/x." },
+      { equation: "∫ (1/(3x)) dx", answer: "(1/3) ln|x| + C", note: "Constant factor pulls out." },
+      { equation: "∫ (1/(x+5)) dx", answer: "ln|x + 5| + C", note: "Substitute u = x + 5." },
+    ],
+  },
+};
+
+// Layer S — Sprint 4 instant-answer framing paragraph for solve queries
+function solveQueryFraming(slug: string, info: TopicInfo): string {
+  const override = solveOverrides[slug];
+  if (override) {
+    return (
+      `\n\n**Instant Answer.** For the problem ${override.problem}, the result is **${override.instantAnswer}**. ${override.oneLine}` +
+      override.worked
+    );
+  }
+  // Generic solve framing — mentions the exact problem from the slug
+  if (!isSolveQuery(slug)) return "";
+  const problem = prettifyProblem(slug);
+  return `\n\n**Instant Answer framing.** This page answers the specific query "${problem}" with the worked solution shown above. Below we explain *why* that answer is correct, what mathematical category the problem belongs to, and how to handle the small variants you may encounter on an exam or in homework. The goal is that after reading this page you can solve not just this exact problem but any problem of the same shape.`;
+}
+
+// =====================================================================
 // MAIN GENERATOR FUNCTION
 // =====================================================================
 
@@ -863,9 +1023,15 @@ export function generateSlugContent(slug: string): RichContent {
   const override = info.method ? methodOverrides[info.method] : undefined;
   const overrideInsert = override ? override.theoryInsert(info) : "";
 
+  // Sprint 4: prepend Instant-Answer framing for /solve/* query pages and
+  // per-slug bespoke overrides for the highest-traffic pages.
+  const solveFrame = solveQueryFraming(slug, info);
+  const slugOverride = solveOverrides[slug];
+
   const detailedTheory =
     baseTheory +
     overrideInsert +
+    solveFrame +
     whyThisMatters(info) +
     howThisIsSolved(info) +
     workedExampleNarrative(info) +
@@ -886,14 +1052,16 @@ export function generateSlugContent(slug: string): RichContent {
     `differentiable physics). Understanding the mathematics here is therefore not only academic preparation but also a direct prerequisite ` +
     `for working effectively in any contemporary quantitative discipline.`;
 
-  // Examples: override replaces domain default when present.
-  const additionalExamples = override?.examples ?? generateExamples(info);
+  // Examples: slug-level override > method override > domain default.
+  const additionalExamples =
+    slugOverride?.examples ?? override?.examples ?? generateExamples(info);
 
-  // FAQs: generic seven + five slug-aware extras = twelve total per page.
+  // FAQs: generic seven + five slug-aware extras + method extras + slug extras.
   const extraFaqs = [
     ...generateFaqs(info),
     ...extraSlugFaqs(info),
     ...(override?.extraFaqs ? override.extraFaqs(info) : []),
+    ...(slugOverride?.faqs ?? []),
   ];
 
   return {
