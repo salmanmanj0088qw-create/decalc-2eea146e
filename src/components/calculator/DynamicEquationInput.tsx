@@ -35,6 +35,7 @@ import { toast } from "sonner";
 import { useLang } from "@/lib/i18n";
 
 const NumericalToggle = lazy(() => import("@/components/calculator/NumericalToggle"));
+const MathLiveInput = lazy(() => import("@/components/calculator/MathLiveInput"));
 const AlternativeMethodsDisplay = lazy(() => import("@/components/calculator/AlternativeMethodsDisplay"));
 const StepByStepGrading = lazy(() => import("@/components/calculator/StepByStepGrading"));
 const EnhancedGraphInsights = lazy(() => import("@/components/visualization/EnhancedGraphInsights"));
@@ -212,6 +213,16 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
   const [revealedSteps, setRevealedSteps] = useState(0);
   const [simplifiedInput, setSimplifiedInput] = useState<string | null>(null);
   const [autocorrections, setAutocorrections] = useState<string[]>([]);
+  const [visualMode, setVisualMode] = useState<boolean>(() => {
+    try { return localStorage.getItem('mathInputMode') === 'visual'; } catch { return false; }
+  });
+  const toggleVisualMode = () => {
+    setVisualMode((v) => {
+      const next = !v;
+      try { localStorage.setItem('mathInputMode', next ? 'visual' : 'plain'); } catch {}
+      return next;
+    });
+  };
   const [linkCopied, setLinkCopied] = useState(false);
   const [showInitialConditions, setShowInitialConditions] = useState(false);
   const [x0, setX0] = useState("0");
@@ -528,24 +539,45 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             <Suspense fallback={<div className="h-7 w-16 rounded-md bg-muted animate-pulse" aria-hidden="true" />}>
               <InputIntelligence onEquationDetected={handleAIEquation} currentInput={equation} />
             </Suspense>
+            <button
+              type="button"
+              onClick={toggleVisualMode}
+              title={visualMode ? "Switch to plain text input" : "Switch to visual WYSIWYG math editor"}
+              className={`h-8 px-2 rounded-md border text-[11px] font-semibold transition-colors flex items-center gap-1 ${visualMode ? 'border-primary/40 bg-primary/10 text-primary' : 'border-border bg-background hover:bg-primary/5 hover:border-primary/30'}`}
+            >
+              <span className="font-serif italic">ƒx</span>
+              <span className="hidden sm:inline">{visualMode ? "Visual" : "Plain"}</span>
+            </button>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 relative">
-          <input
-            ref={inputRef}
-            id="dynamic-equation-input"
-            type="text"
-            value={equation}
-            onChange={(e) => handleInputChange(e.target.value)}
-            onKeyDown={handleKeyDown}
-            onPaste={handleSmartPaste}
-            onFocus={() => { if (equation.trim().length >= 2) setShowSuggestions(true); }}
-            onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-            placeholder={placeholder}
-            className={`flex-1 h-12 sm:h-14 px-4 sm:px-5 rounded-lg border ${validationError ? 'border-destructive' : 'border-input'} bg-background font-mono text-base sm:text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-all`}
-            aria-label="Equation input"
-            autoComplete="off"
-          />
+          {visualMode ? (
+            <Suspense fallback={<div className="flex-1 h-12 sm:h-14 rounded-lg bg-muted animate-pulse" />}>
+              <MathLiveInput
+                value={equation}
+                onChange={(v) => handleInputChange(v)}
+                onEnter={() => executeSolve()}
+                placeholder={placeholder}
+                hasError={!!validationError}
+              />
+            </Suspense>
+          ) : (
+            <input
+              ref={inputRef}
+              id="dynamic-equation-input"
+              type="text"
+              value={equation}
+              onChange={(e) => handleInputChange(e.target.value)}
+              onKeyDown={handleKeyDown}
+              onPaste={handleSmartPaste}
+              onFocus={() => { if (equation.trim().length >= 2) setShowSuggestions(true); }}
+              onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+              placeholder={placeholder}
+              className={`flex-1 h-12 sm:h-14 px-4 sm:px-5 rounded-lg border ${validationError ? 'border-destructive' : 'border-input'} bg-background font-mono text-base sm:text-lg placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-all`}
+              aria-label="Equation input"
+              autoComplete="off"
+            />
+          )}
           {/* ═══════ SMART SUGGESTIONS DROPDOWN ═══════ */}
           {showSuggestions && suggestions.length > 0 && (
             <div className="absolute top-full left-0 right-0 sm:right-[152px] mt-1 z-40 bg-background border border-border rounded-lg shadow-lg overflow-hidden">
