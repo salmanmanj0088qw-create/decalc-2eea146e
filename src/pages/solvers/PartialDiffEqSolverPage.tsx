@@ -1,5 +1,6 @@
 import SolverPageTemplate from "@/components/templates/SolverPageTemplate";
 import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
+import PDETimeEvolution from "@/components/visualization/PDETimeEvolution";
 
 const PartialDiffEqSolverPage = () => {
   return (
@@ -69,7 +70,10 @@ const PartialDiffEqSolverPage = () => {
         { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
-        <DynamicEquationInput placeholder="e.g., separation of variables ∂u/∂t = k·∂²u/∂x²" buttonLabel="Solve PDE" />
+        <>
+          <DynamicEquationInput placeholder="e.g., separation of variables ∂u/∂t = k·∂²u/∂x²" buttonLabel="Solve PDE" />
+          <PDETimeEvolution defaultEquation="heat" />
+        </>
       }
     />
   );

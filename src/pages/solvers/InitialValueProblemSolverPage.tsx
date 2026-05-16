@@ -1,5 +1,6 @@
 import SolverPageTemplate from "@/components/templates/SolverPageTemplate";
 import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
+import LaplaceTransformTable from "@/components/calculator/LaplaceTransformTable";
 
 const InitialValueProblemSolverPage = () => {
   return (
@@ -63,7 +64,10 @@ const InitialValueProblemSolverPage = () => {
         { label: "Differential Equation Calculator", href: "/" },
       ]}
       solverInput={
-        <DynamicEquationInput placeholder="e.g., y' = 3y, y(0) = 2" buttonLabel="Solve IVP" />
+        <>
+          <DynamicEquationInput placeholder="e.g., y' = 3y, y(0) = 2" buttonLabel="Solve IVP" />
+          <LaplaceTransformTable defaultOpen={false} />
+        </>
       }
     />
   );
