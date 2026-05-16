@@ -76,12 +76,19 @@ function extractTopicInfo(slug: string): TopicInfo {
   else if (normalizedSlug.includes("by-parts") || normalizedSlug.includes("ibp")) method = "integration by parts";
   else if (normalizedSlug.includes("partial-fraction")) method = "partial fractions";
   else if (normalizedSlug.includes("integrating-factor")) method = "integrating factor";
-  else if (normalizedSlug.includes("separation")) method = "separation of variables";
+  else if (normalizedSlug.includes("separation") || normalizedSlug.includes("separable")) method = "separation of variables";
   else if (normalizedSlug.includes("characteristic")) method = "characteristic equation";
   else if (normalizedSlug.includes("laplace")) method = "Laplace transform";
   else if (normalizedSlug.includes("frobenius")) method = "Frobenius method";
   else if (normalizedSlug.includes("variation-of-parameters")) method = "variation of parameters";
-  
+  else if (normalizedSlug.includes("undetermined-coefficients")) method = "undetermined coefficients";
+  else if (normalizedSlug.includes("bernoulli")) method = "Bernoulli substitution";
+  else if (normalizedSlug.includes("riccati")) method = "Riccati transformation";
+  else if (normalizedSlug.includes("cauchy-euler") || normalizedSlug.includes("euler-cauchy") || normalizedSlug.includes("equidimensional")) method = "Cauchy-Euler substitution";
+  else if (normalizedSlug.includes("exact")) method = "exact equation test";
+  else if (normalizedSlug.includes("reduction-of-order")) method = "reduction of order";
+  else if (normalizedSlug.includes("eigenvalue") || normalizedSlug.includes("system")) method = "eigenvalue decomposition";
+
   return { topic, domain, keywords: words, method, functionType };
 }
 
