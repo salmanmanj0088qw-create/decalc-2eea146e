@@ -99,6 +99,23 @@ function extractTopicInfo(slug: string): TopicInfo {
   else if (normalizedSlug.includes("log-equation") || normalizedSlug.includes("logarithmic-equation")) method = "logarithm consolidation";
   else if (normalizedSlug.includes("exp-equation") || normalizedSlug.includes("exponential-equation")) method = "exponential equation logging";
   else if (normalizedSlug.includes("inequality") || normalizedSlug.includes("inequalities")) method = "sign-chart inequality";
+  // Sprint 5 — Numerical methods
+  else if (normalizedSlug.includes("rk4") || normalizedSlug.includes("runge-kutta")) method = "Runge-Kutta 4";
+  else if (normalizedSlug.includes("improved-euler") || normalizedSlug.includes("heun")) method = "improved Euler";
+  else if (normalizedSlug.includes("euler-method")) method = "Euler's method";
+  else if (normalizedSlug.includes("adams") || normalizedSlug.includes("multistep")) method = "Adams multistep";
+  // Sprint 5 — Linear algebra
+  else if (normalizedSlug.includes("determinant")) method = "determinant expansion";
+  else if (normalizedSlug.includes("inverse-matrix") || normalizedSlug.includes("matrix-inverse")) method = "matrix inversion";
+  else if (normalizedSlug.includes("gaussian-elimination") || normalizedSlug.includes("row-reduction") || normalizedSlug.includes("rref")) method = "Gaussian elimination";
+  else if (normalizedSlug.includes("cramer")) method = "Cramer's rule";
+  else if (normalizedSlug.includes("gram-schmidt") || normalizedSlug.includes("orthonormalization")) method = "Gram-Schmidt";
+  else if (normalizedSlug.includes("lu-decomposition") || normalizedSlug.includes("lu-factorization")) method = "LU decomposition";
+  // Sprint 5 — PDE
+  else if (normalizedSlug.includes("heat-equation")) method = "heat equation";
+  else if (normalizedSlug.includes("wave-equation")) method = "wave equation";
+  else if (normalizedSlug.includes("laplace-equation") || normalizedSlug.includes("poisson-equation")) method = "Laplace/Poisson equation";
+  else if (normalizedSlug.includes("fourier-series")) method = "Fourier series";
 
   return { topic, domain, keywords: words, method, functionType };
 }
