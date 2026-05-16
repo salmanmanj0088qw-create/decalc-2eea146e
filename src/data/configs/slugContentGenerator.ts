@@ -88,6 +88,17 @@ function extractTopicInfo(slug: string): TopicInfo {
   else if (normalizedSlug.includes("exact")) method = "exact equation test";
   else if (normalizedSlug.includes("reduction-of-order")) method = "reduction of order";
   else if (normalizedSlug.includes("eigenvalue") || normalizedSlug.includes("system")) method = "eigenvalue decomposition";
+  // Sprint 3 — Algebra methods
+  else if (normalizedSlug.includes("quadratic-formula") || normalizedSlug.includes("quadratic-equation")) method = "quadratic formula";
+  else if (normalizedSlug.includes("completing-the-square") || normalizedSlug.includes("completing-square")) method = "completing the square";
+  else if (normalizedSlug.includes("discriminant")) method = "discriminant analysis";
+  else if (normalizedSlug.includes("factoring") || normalizedSlug.includes("factor-polynomial") || normalizedSlug.includes("factorization")) method = "polynomial factoring";
+  else if (normalizedSlug.includes("rational-root") || normalizedSlug.includes("polynomial-root") || normalizedSlug.includes("roots-of-polynomial")) method = "rational root theorem";
+  else if (normalizedSlug.includes("rational-equation") || normalizedSlug.includes("rational-eq")) method = "rational equation clearing";
+  else if (normalizedSlug.includes("radical-equation") || normalizedSlug.includes("radical-eq") || normalizedSlug.includes("square-root-equation")) method = "radical isolation and squaring";
+  else if (normalizedSlug.includes("log-equation") || normalizedSlug.includes("logarithmic-equation")) method = "logarithm consolidation";
+  else if (normalizedSlug.includes("exp-equation") || normalizedSlug.includes("exponential-equation")) method = "exponential equation logging";
+  else if (normalizedSlug.includes("inequality") || normalizedSlug.includes("inequalities")) method = "sign-chart inequality";
 
   return { topic, domain, keywords: words, method, functionType };
 }
