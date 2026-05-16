@@ -539,6 +539,15 @@ const DynamicEquationInput = ({ placeholder = "e.g., y'' + 2y' + y = 0", buttonL
             <Suspense fallback={<div className="h-7 w-16 rounded-md bg-muted animate-pulse" aria-hidden="true" />}>
               <InputIntelligence onEquationDetected={handleAIEquation} currentInput={equation} />
             </Suspense>
+            <button
+              type="button"
+              onClick={toggleVisualMode}
+              title={visualMode ? "Switch to plain text input" : "Switch to visual WYSIWYG math editor"}
+              className={`h-8 px-2 rounded-md border text-[11px] font-semibold transition-colors flex items-center gap-1 ${visualMode ? 'border-primary/40 bg-primary/10 text-primary' : 'border-border bg-background hover:bg-primary/5 hover:border-primary/30'}`}
+            >
+              <span className="font-serif italic">ƒx</span>
+              <span className="hidden sm:inline">{visualMode ? "Visual" : "Plain"}</span>
+            </button>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 relative">
