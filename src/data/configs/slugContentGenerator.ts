@@ -1172,6 +1172,497 @@ const methodOverrides: Record<string, MethodModule> = {
     ],
   },
 
+  // =====================================================================
+  // SPRINT 6 — PROBABILITY
+  // =====================================================================
+
+  "binomial distribution": {
+    theoryInsert: () => `\n\n**Binomial distribution — bespoke deep dive.** The binomial distribution Bin(n, p) counts the number of successes in n independent Bernoulli trials, each with success probability p. Its probability mass function is P(X = k) = C(n, k) p^k (1−p)^(n−k) for k = 0, 1, …, n. Mean E[X] = np; variance Var(X) = np(1−p), so the standard deviation grows as √n while the mean grows linearly — the relative uncertainty np(1−p)/(np) ~ 1/√n shrinks. Three approximations are routinely used in practice: (i) Poisson approximation when n is large and p is small with np = λ moderate, (ii) normal approximation when np > 5 and n(1−p) > 5 — apply a continuity correction (replace k with k ± 0.5) for two-decimal accuracy, and (iii) exact computation via the cumulative table or software when none of the above is justified. The binomial coefficient C(n, k) = n!/(k!(n−k)!) explodes factorially, so for n > 20 always compute via logs (log C = lgamma(n+1) − lgamma(k+1) − lgamma(n−k+1)) to avoid overflow.`,
+    mistakes: [
+      "Forgetting independence: if the trials are sampled without replacement from a finite population, the correct distribution is hypergeometric, not binomial.",
+      "Omitting the continuity correction when using the normal approximation — it can swing the p-value by 20% for moderate n.",
+      "Confusing 'at most k' with 'fewer than k' when computing cumulative probabilities — the difference matters for discrete distributions.",
+    ],
+    tips: [
+      "Always check the four binomial assumptions (fixed n, independent trials, two outcomes, constant p) before applying the formula.",
+      "For p near 0 or 1, the Poisson or normal approximations may be more numerically stable than the exact formula.",
+      "Use np and n(1−p) > 5 as the rule of thumb for switching to the normal approximation.",
+    ],
+    examples: [
+      { equation: "n = 10, p = 0.3, P(X = 4)", answer: "C(10,4)·0.3⁴·0.7⁶ ≈ 0.2001", note: "Direct PMF evaluation." },
+      { equation: "n = 100, p = 0.5, P(X ≥ 60)", answer: "≈ 0.0284 via normal approx with continuity", note: "z = (59.5 − 50)/5 = 1.9; 1 − Φ(1.9)." },
+      { equation: "n = 1000, p = 0.001, P(X = 2)", answer: "≈ 0.184 via Poisson(λ=1)", note: "Rare-event regime; Bin → Poisson." },
+    ],
+  },
+
+  "Poisson distribution": {
+    theoryInsert: () => `\n\n**Poisson distribution — bespoke deep dive.** The Poisson distribution Pois(λ) models the count of rare events occurring at a constant average rate λ per unit time/space, with independent occurrences. PMF: P(X = k) = e^(−λ) λ^k / k! for k = 0, 1, 2, …. Mean and variance are *both* equal to λ — a diagnostic feature: if a real dataset has variance ≫ mean, the data are *overdispersed* and the Poisson model fails (negative binomial is the standard remedy). The Poisson arises as the n → ∞, p → 0, np → λ limit of Bin(n, p), justifying its use for radioactive decay counts, customer arrivals, mutation rates, and typo counts per page. Sums of independent Poissons are Poisson: Pois(λ₁) + Pois(λ₂) = Pois(λ₁ + λ₂). For λ ≥ 10 the distribution is approximately normal with μ = σ² = λ.`,
+    mistakes: [
+      "Using Poisson when the events are clustered or anti-clustered — the independence assumption fails and the model misfires.",
+      "Mismatching the time window: P(X = k in 2 hours) requires λ' = 2λ, not the per-hour rate.",
+      "Confusing the Poisson with the exponential — exponential models the *waiting time* between events; Poisson models the *count* in a fixed window.",
+    ],
+    tips: [
+      "Verify the variance-equals-mean property on a sample as the first goodness-of-fit check.",
+      "When events occur at rate λ per unit time, the time between successive events is Exp(λ).",
+      "For large λ, switch to the normal approximation N(λ, λ) to avoid factorial overflow.",
+    ],
+    examples: [
+      { equation: "λ = 3 calls/hour, P(X = 5 in 1 hour)", answer: "e^(−3) 3⁵/5! ≈ 0.1008", note: "Direct PMF." },
+      { equation: "λ = 2/page, P(at least one typo on a page)", answer: "1 − e^(−2) ≈ 0.865", note: "Complement of P(X = 0)." },
+      { equation: "λ = 4/hour, P(X = 10 in 3 hours)", answer: "Use λ' = 12; e^(−12) 12¹⁰/10! ≈ 0.1048", note: "Scale rate by window." },
+    ],
+  },
+
+  "normal distribution": {
+    theoryInsert: () => `\n\n**Normal distribution — bespoke deep dive.** The normal (Gaussian) distribution N(μ, σ²) has density f(x) = (1/(σ√(2π))) exp(−(x − μ)²/(2σ²)) — a symmetric bell curve centred at μ with inflection points at μ ± σ. Standardisation z = (x − μ)/σ converts every normal to the standard N(0, 1), whose CDF Φ(z) is tabulated. The empirical 68–95–99.7 rule (probability within 1, 2, 3 σ) is the practical shortcut everyone memorises. Sums of independent normals are normal: aX + bY ~ N(aμ_X + bμ_Y, a²σ_X² + b²σ_Y²) — a closure property that makes normals uniquely tractable. The Central Limit Theorem explains the distribution's ubiquity: properly normalised sums of independent finite-variance random variables converge to N(0,1) regardless of the underlying distribution, which is why measurement errors, biological traits, and aggregated financial returns all look approximately normal. The z-score interpretation — a value 1.96σ above the mean has only 2.5 % probability — is the foundation of confidence intervals and two-sided hypothesis tests at α = 0.05.`,
+    mistakes: [
+      "Applying normal-based methods to obviously non-normal data (heavy tails, strong skew) without a CLT-style sample-size justification.",
+      "Forgetting to standardise before reading Φ-tables — P(X < 70) for X ~ N(60, 10²) requires z = (70 − 60)/10 = 1.",
+      "Confusing σ (standard deviation) with σ² (variance) in the density formula — the (2σ²) appears in the denominator of the exponent.",
+    ],
+    tips: [
+      "Sketch the bell curve and shade the requested probability region before computing — it eliminates left/right tail mix-ups.",
+      "Use z = ±1.96 for the standard 95 % CI; ±2.576 for 99 %; ±1.645 for 90 %.",
+      "For sums/averages of n iid samples, the relevant SD is σ/√n — not σ — when computing CIs for the mean.",
+    ],
+    examples: [
+      { equation: "X ~ N(100, 15²), P(X < 130)", answer: "z = 2; Φ(2) ≈ 0.9772", note: "IQ-score style problem." },
+      { equation: "X̄ from n = 25, σ = 10, μ = 50; P(X̄ > 53)", answer: "z = 3/(10/5) = 1.5; ≈ 0.0668", note: "Use SE = σ/√n." },
+      { equation: "95 % CI for μ, n = 100, x̄ = 50, σ = 8", answer: "50 ± 1.96·0.8 = (48.43, 51.57)", note: "z* = 1.96, SE = 0.8." },
+    ],
+  },
+
+  "Bayes theorem": {
+    theoryInsert: () => `\n\n**Bayes' theorem — bespoke deep dive.** Bayes' rule P(A|B) = P(B|A) P(A) / P(B) inverts conditional probabilities: it lets you compute the probability of cause A given observed evidence B from the much-more-commonly-known reverse direction P(B|A). The denominator is computed by the law of total probability: P(B) = Σᵢ P(B|Aᵢ) P(Aᵢ) over a partition {Aᵢ}. The base-rate fallacy is the textbook failure mode: a test with 99 % sensitivity and 99 % specificity for a disease with 1 % prevalence has positive predictive value of only 50 % — most positive tests are false positives because the prior is so low. Bayesian updating chains naturally: today's posterior becomes tomorrow's prior, P(A|B₁, B₂) ∝ P(B₂|A) P(A|B₁), which underlies sequential learning, spam filters, medical diagnosis cascades, and the entire modern Bayesian-inference toolkit.`,
+    mistakes: [
+      "Confusing P(A|B) with P(B|A) — the 'prosecutor's fallacy' equates them and produces wrongful convictions.",
+      "Forgetting to include the prior P(A) — likelihood alone is not enough.",
+      "Computing P(B) as a guess instead of via the total-probability decomposition.",
+    ],
+    tips: [
+      "Draw a tree: prior → conditional, then invert. The tree makes the denominator visible.",
+      "For two-class problems, use natural frequencies (e.g. 'out of 10000 people') — they make base rates concrete and prevent fallacies.",
+      "Always sanity-check the posterior: if it equals the prior, no information was extracted; if it equals the likelihood, the prior was effectively ignored.",
+    ],
+    examples: [
+      { equation: "Disease 1%, test sens=99%, spec=99%, P(disease|+)", answer: "≈ 0.50", note: "Base-rate fallacy demo." },
+      { equation: "Two coins (fair, 2-headed), pick one, flip H, P(2-headed|H)", answer: "(1·0.5)/(0.5·0.5 + 1·0.5) = 2/3", note: "Classic Bayes textbook problem." },
+      { equation: "Spam filter: P(spam)=0.3, P('free'|spam)=0.8, P('free'|ham)=0.1", answer: "P(spam|'free') = 0.24/(0.24+0.07) ≈ 0.774", note: "Naive Bayes single-feature update." },
+    ],
+  },
+
+  "expected value": {
+    theoryInsert: () => `\n\n**Expected value — bespoke deep dive.** The expected value E[X] = Σ x P(X = x) (discrete) or ∫ x f(x) dx (continuous) is the long-run average of repeated samples of X, in the precise sense of the Strong Law of Large Numbers. Linearity is the most-used property: E[aX + bY] = aE[X] + bE[Y] holds *whether or not X and Y are independent*, making expectation a linear operator that distributes effortlessly over sums. Conditional expectation E[X|Y] is itself a random variable whose own expectation recovers E[X] via the tower property E[E[X|Y]] = E[X]. For functions, the law of the unconscious statistician gives E[g(X)] = Σ g(x) P(X = x) without first computing the distribution of g(X). Variance Var(X) = E[X²] − (E[X])² and higher moments are built from expectations.`,
+    mistakes: [
+      "Confusing E[X²] with (E[X])² — they differ by exactly the variance, which is non-negative.",
+      "Forgetting that E[XY] ≠ E[X] E[Y] when X and Y are correlated (the difference is the covariance).",
+      "Applying linearity to a nonlinear function: E[X²] ≠ (E[X])², E[1/X] ≠ 1/E[X] (Jensen's inequality bounds the direction of the gap).",
+    ],
+    tips: [
+      "Whenever a problem involves a sum of indicator variables, use linearity — it short-circuits combinatorial calculations.",
+      "For complicated random variables, condition on a helper variable and use the tower property.",
+      "Apply LOTUS instead of first deriving the distribution of g(X) — it is almost always faster.",
+    ],
+    examples: [
+      { equation: "Die roll X, E[X]", answer: "(1+2+3+4+5+6)/6 = 3.5", note: "Uniform on {1,…,6}." },
+      { equation: "X ~ Bin(n, p), E[X]", answer: "np", note: "Sum of n indicators with mean p each." },
+      { equation: "X ~ Exp(λ), E[X]", answer: "1/λ", note: "Integration by parts on ∫ x λe^(−λx) dx." },
+    ],
+  },
+
+  "permutations and combinations": {
+    theoryInsert: () => `\n\n**Permutations and combinations — bespoke deep dive.** Counting problems decompose into two clean families. *Permutations* count ordered arrangements: P(n, k) = n!/(n−k)! is the number of ways to choose k items from n with order mattering; full permutations of all n items give n!. *Combinations* count unordered selections: C(n, k) = n!/(k!(n−k)!) — the binomial coefficient — counts k-subsets of an n-set. The relationship C(n,k) = P(n,k)/k! captures that each combination corresponds to k! permutations of the same k items. The multinomial coefficient n!/(n₁! n₂! … nᵣ!) generalises to k-way partitions. Three structural tools underlie almost all combinatorial proofs: the multiplication principle (independent choices multiply), the addition principle (mutually exclusive cases add), and the bijection principle (a bijection between two sets equates their sizes). The inclusion–exclusion identity |A ∪ B| = |A| + |B| − |A ∩ B| (generalised to n sets) handles overlapping cases.`,
+    mistakes: [
+      "Using C(n,k) when order matters (use P(n,k) instead) — anagrams of MISSISSIPPI need the multinomial 11!/(4!4!2!1!), not C(11, …).",
+      "Failing to divide by symmetry factors — circular arrangements of n people give (n−1)!, not n!, because rotations are equivalent.",
+      "Double-counting in inclusion–exclusion by forgetting the alternating sign in the higher-order intersection terms.",
+    ],
+    tips: [
+      "Write 'order matters?' on every counting problem before computing.",
+      "For 'at least one' problems, complement is almost always easier than direct case enumeration.",
+      "Verify small cases by hand-enumeration — a formula that fails for n = 3 will fail for n = 30.",
+    ],
+    examples: [
+      { equation: "Anagrams of 'BOOK'", answer: "4!/2! = 12", note: "Divide by repeated O." },
+      { equation: "Poker hands (5 from 52)", answer: "C(52, 5) = 2,598,960", note: "Order does not matter in a hand." },
+      { equation: "Seat 6 people at round table", answer: "(6−1)! = 120", note: "Fix one person to remove rotational symmetry." },
+    ],
+  },
+
+  // =====================================================================
+  // SPRINT 6 — STATISTICS
+  // =====================================================================
+
+  "variance and standard deviation": {
+    theoryInsert: () => `\n\n**Variance & standard deviation — bespoke deep dive.** Variance measures the average squared deviation from the mean: population σ² = E[(X − μ)²] = (1/N) Σ(xᵢ − μ)², sample s² = (1/(n−1)) Σ(xᵢ − x̄)². The factor n−1 instead of n is *Bessel's correction*: dividing by n underestimates the population variance because x̄ is itself estimated from the same data, costing one degree of freedom. The standard deviation σ = √σ² (or s = √s²) restores the units of X and is the quantity reported alongside the mean. Two computational identities matter constantly: σ² = E[X²] − (E[X])² (variance equals mean-square minus square-mean) and Var(aX + b) = a²Var(X) (location shifts do not change spread; scale changes square). For independent random variables, variance is additive: Var(X + Y) = Var(X) + Var(Y); for correlated ones, Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y). Chebyshev's inequality P(|X − μ| ≥ kσ) ≤ 1/k² gives distribution-free tail bounds that hold for any finite-variance distribution.`,
+    mistakes: [
+      "Dividing by n instead of n−1 for sample variance — gives a downward-biased estimate.",
+      "Reporting variance in unit² without converting to standard deviation for interpretability.",
+      "Forgetting that Var(aX) = a² Var(X), not |a| Var(X).",
+    ],
+    tips: [
+      "Use the computational formula s² = (Σxᵢ² − n x̄²)/(n−1) to compute variance in one pass through the data.",
+      "When comparing spread across distributions on different scales, prefer the coefficient of variation σ/μ.",
+      "For grouped data, weight each group's squared deviation by its frequency.",
+    ],
+    examples: [
+      { equation: "Data: 2, 4, 4, 4, 5, 5, 7, 9 (n = 8)", answer: "s² = 32/7 ≈ 4.571; s ≈ 2.138", note: "Mean = 5; deviations squared sum to 32." },
+      { equation: "X ~ Bin(n, p), Var(X)", answer: "np(1 − p)", note: "Sum of n independent Bernoulli variances." },
+      { equation: "Two iid samples summed, Var(X + Y)", answer: "2σ²", note: "Independence makes variances add." },
+    ],
+  },
+
+  "central tendency": {
+    theoryInsert: () => `\n\n**Mean, median, mode — bespoke deep dive.** Three distinct measures of centre answer slightly different questions and respond differently to outliers. The *arithmetic mean* x̄ = Σxᵢ/n is the L²-optimal centre (minimises Σ(xᵢ − c)²), uses every datum, and is the unique unbiased estimator of E[X], but is highly sensitive to outliers because a single extreme value pulls the mean toward itself by 1/n. The *median* is the L¹-optimal centre (minimises Σ|xᵢ − c|), equals the 50th percentile, and is *robust*: changing the largest 49 % of values does not move it. The *mode* is the most frequent value (discrete) or the density peak (continuous), and is the only valid centre for purely nominal data. For symmetric distributions all three coincide; for right-skewed data mean > median > mode, and for left-skewed the order reverses — this ordering is a quick diagnostic. Trimmed means and Winsorised means provide compromises between full-data efficiency and robustness.`,
+    mistakes: [
+      "Reporting the mean for skewed data (incomes, response times) — the median is the honest summary.",
+      "Computing the median by averaging the wrong two values in even-n datasets — the median is the average of the n/2 and (n/2 + 1)-th order statistics after sorting.",
+      "Claiming a 'unique mode' when the distribution is multimodal — bimodal data should be reported as bimodal.",
+    ],
+    tips: [
+      "Always plot a histogram before choosing a centre — skewness and modality determine which statistic to report.",
+      "For monetary data, report both the mean and the median; the gap signals the level of skew.",
+      "Sort the data first when computing the median by hand — every error comes from skipping that step.",
+    ],
+    examples: [
+      { equation: "Data: 1, 2, 3, 4, 100", answer: "mean = 22; median = 3", note: "Single outlier devastates the mean." },
+      { equation: "Data: 5, 5, 6, 7, 8, 9, 9", answer: "mean ≈ 7; median = 7; modes 5 and 9", note: "Bimodal." },
+      { equation: "Symmetric (1,2,3,4,5)", answer: "mean = median = mode-free midpoint 3", note: "All three centres coincide." },
+    ],
+  },
+
+  "hypothesis testing": {
+    theoryInsert: () => `\n\n**Hypothesis testing — bespoke deep dive.** A hypothesis test pits a *null hypothesis* H₀ (no effect, status quo) against an *alternative* H₁ (effect present). The test computes a *test statistic* from the sample (e.g. t = (x̄ − μ₀)/(s/√n) for a one-sample mean test), compares it to the null sampling distribution, and reports the *p-value* — the probability of observing a statistic at least as extreme as the actual one *if H₀ were true*. Small p-values discredit H₀: at significance level α (commonly 0.05), reject H₀ when p < α. Two error types exist by design: Type I (false positive, prob α) and Type II (false negative, prob β); *power* = 1 − β increases with sample size and effect size and decreases with σ. The major tests follow the same template applied to different statistics: one-sample/two-sample/paired t-tests for means, χ² for categorical association, F for variance ratios in ANOVA, z-tests for known-σ or large-n means. Confidence intervals and two-sided hypothesis tests are dual: an interval excluding the null value corresponds to a rejection at the same α.`,
+    mistakes: [
+      "Interpreting the p-value as P(H₀ true | data) — it is P(data this extreme | H₀ true), the reverse conditional.",
+      "Confusing failure to reject H₀ with proof of H₀ — absence of evidence is not evidence of absence.",
+      "Running many tests without multiple-comparisons correction (Bonferroni, Benjamini–Hochberg) — the family-wise Type I rate inflates rapidly.",
+    ],
+    tips: [
+      "State H₀ and H₁ in plain words *before* looking at the data.",
+      "Report effect sizes (Cohen's d, R²) alongside p-values — statistical significance ≠ practical importance.",
+      "Pre-register your analysis plan whenever possible; post-hoc choices among many tests inflate false positives.",
+    ],
+    examples: [
+      { equation: "One-sample t: n=25, x̄=52, s=8, H₀: μ=50", answer: "t = 1.25; p ≈ 0.224; fail to reject", note: "Two-sided test, df = 24." },
+      { equation: "Chi-square goodness of fit, observed (30,30,40), expected (33.3,33.3,33.3)", answer: "χ² = 2; df = 2; p ≈ 0.37", note: "No evidence against uniform." },
+      { equation: "Two-sample t (pooled), n₁=n₂=20, x̄₁=10, x̄₂=12, s_p=3", answer: "t = −2.11; p ≈ 0.042; reject at α=0.05", note: "Borderline; report effect size d ≈ 0.67." },
+    ],
+  },
+
+  "regression and correlation": {
+    theoryInsert: () => `\n\n**Regression & correlation — bespoke deep dive.** Simple linear regression fits y = β₀ + β₁x + ε by ordinary least squares (OLS): minimise Σ(yᵢ − β₀ − β₁xᵢ)². The closed-form solutions β̂₁ = Σ(xᵢ − x̄)(yᵢ − ȳ)/Σ(xᵢ − x̄)² and β̂₀ = ȳ − β̂₁x̄ are the slope and intercept of the line passing through (x̄, ȳ) with the optimal slope. The Pearson correlation r = Σ(xᵢ − x̄)(yᵢ − ȳ)/√(Σ(xᵢ − x̄)² Σ(yᵢ − ȳ)²) is the standardised slope: r ∈ [−1, 1], with r² = coefficient of determination giving the fraction of variance in y explained by x. OLS assumes linearity, independent errors, constant variance (homoscedasticity), and (for inference) normal errors. Residual plots are the universal diagnostic: any pattern (curve, fanning, clustering) signals a violated assumption. Multiple regression generalises to Y = Xβ + ε with β̂ = (XᵀX)⁻¹XᵀY; multicollinearity (highly correlated predictors) inflates standard errors via the variance inflation factor (VIF).`,
+    mistakes: [
+      "Inferring causation from correlation — r measures linear association, not direction or mechanism.",
+      "Extrapolating beyond the range of observed x — the linear relationship may not extend.",
+      "Treating r = 0 as 'no relationship' — it only rules out linear association; strong nonlinear patterns can have r = 0.",
+    ],
+    tips: [
+      "Plot the data before fitting — a single outlier can dominate β̂₁ entirely.",
+      "Always inspect the residual-vs-fitted plot; curvature signals a missing nonlinear term.",
+      "Report both r² and the residual standard error; r² alone hides the prediction-interval scale.",
+    ],
+    examples: [
+      { equation: "x: (1,2,3,4,5), y: (2,4,5,4,5)", answer: "β̂₁ = 0.6, β̂₀ = 2.2; r ≈ 0.775", note: "Direct application of OLS formulas." },
+      { equation: "Perfect line y = 3x − 1", answer: "r = 1, r² = 1", note: "All variance explained." },
+      { equation: "y = x², x ∈ [−1, 1]", answer: "r = 0 despite perfect deterministic relationship", note: "Symmetric nonlinearity kills Pearson correlation." },
+    ],
+  },
+
+  "confidence intervals": {
+    theoryInsert: () => `\n\n**Confidence intervals — bespoke deep dive.** A 1 − α confidence interval for a parameter θ is a data-derived interval [L(X), U(X)] such that P(L(X) ≤ θ ≤ U(X)) = 1 − α *over repeated sampling*. The interpretation is subtle: a specific 95 % CI either contains θ or doesn't, but if we constructed CIs from many independent samples, 95 % of them would. The most common CI formulas standardise the estimator and add/subtract a critical value times its standard error: for a mean with known σ, x̄ ± z* σ/√n; with unknown σ, x̄ ± t* s/√n with df = n − 1; for a proportion, p̂ ± z* √(p̂(1 − p̂)/n). The width shrinks like 1/√n — quadrupling the sample size halves the margin. CIs and two-sided hypothesis tests are dual: H₀: θ = θ₀ is rejected at level α iff the 1 − α CI excludes θ₀.`,
+    mistakes: [
+      "Stating 'there is a 95 % probability that μ is in (a, b)' — Frequentist CIs do not assign probability to parameters.",
+      "Using z-critical values when σ is unknown — must use t-critical with df = n − 1.",
+      "Computing the proportion CI with p̂(1 − p̂) ≈ 0.25 when p̂ is near 0 or 1 — better to use the Wilson or Agresti–Coull interval.",
+    ],
+    tips: [
+      "Sample size for desired margin m: n ≈ (z*σ/m)² for means, (z*)² · 0.25 / m² for worst-case proportions.",
+      "For small samples or extreme proportions, prefer bootstrap CIs or the Wilson interval.",
+      "Always report the CI alongside the point estimate; a point estimate without uncertainty is meaningless.",
+    ],
+    examples: [
+      { equation: "n=100, x̄=50, s=10, 95% CI for μ", answer: "(48.04, 51.96)", note: "t* ≈ 1.984 for df=99." },
+      { equation: "n=400, p̂=0.6, 95% CI for p", answer: "(0.552, 0.648)", note: "z* = 1.96, SE = √(0.6·0.4/400) = 0.0245." },
+      { equation: "Required n for ±1 margin, σ=5, 95% confidence", answer: "n ≈ (1.96·5)² = 96.04 → 97", note: "Round up." },
+    ],
+  },
+
+  // =====================================================================
+  // SPRINT 6 — COMPLEX ANALYSIS
+  // =====================================================================
+
+  "De Moivre theorem": {
+    theoryInsert: () => `\n\n**De Moivre's theorem — bespoke deep dive.** De Moivre's identity states (cos θ + i sin θ)ⁿ = cos(nθ) + i sin(nθ) for any integer n; written in exponential form via Euler's identity it becomes (e^(iθ))ⁿ = e^(inθ), which is just the trivial law of exponents. The power lies in equating real and imaginary parts on both sides: expanding (cos θ + i sin θ)ⁿ via the binomial theorem and matching parts yields the multi-angle formulas cos(nθ) = Σ C(n, 2k) (−1)ᵏ cosⁿ⁻²ᵏ θ sin²ᵏ θ and a similar formula for sin(nθ) — derivations that are tedious by trig identity alone. The same identity, applied to z = r e^(iθ), gives zⁿ = rⁿ e^(inθ) for powers and the n-th roots z^(1/n) = r^(1/n) e^(i(θ + 2πk)/n), k = 0, 1, …, n − 1, producing exactly n distinct roots evenly spaced on a circle of radius r^(1/n).`,
+    mistakes: [
+      "Forgetting all n roots when computing z^(1/n) — k must range over 0 to n − 1.",
+      "Using the wrong branch of the argument — restrict θ to (−π, π] for the principal value.",
+      "Applying De Moivre to non-integer n without specifying which branch — for fractional n the formula gives infinitely many values, one for each integer k.",
+    ],
+    tips: [
+      "Always convert to polar form before taking powers or roots.",
+      "Plot the n roots on the complex plane — they form the vertices of a regular n-gon.",
+      "Use De Moivre to derive cos(3θ) = 4cos³θ − 3cos θ and similar identities directly.",
+    ],
+    examples: [
+      { equation: "(1 + i)⁸", answer: "16", note: "Polar: r = √2, θ = π/4; (√2)⁸ e^(i·2π) = 16." },
+      { equation: "Cube roots of 8", answer: "2, −1 + i√3, −1 − i√3", note: "r = 2, three roots at 120° spacing." },
+      { equation: "cos(3θ) from De Moivre", answer: "4cos³θ − 3cos θ", note: "Expand (cos+i sin)³ and take real part." },
+    ],
+  },
+
+  "complex polar form": {
+    theoryInsert: () => `\n\n**Polar form of complex numbers — bespoke deep dive.** Any complex number z = x + iy with z ≠ 0 can be written as z = r(cos θ + i sin θ) = r e^(iθ), where r = |z| = √(x² + y²) is the modulus and θ = arg(z) = atan2(y, x) is the argument. The principal value of the argument is conventionally restricted to (−π, π] (or [0, 2π) in some texts); without a chosen branch, arg(z) is only defined modulo 2π. Polar form trivialises multiplication and division: z₁ z₂ = r₁ r₂ e^(i(θ₁ + θ₂)) (multiply moduli, add arguments); z₁/z₂ = (r₁/r₂) e^(i(θ₁ − θ₂)) (divide moduli, subtract arguments) — a geometric interpretation that turns complex multiplication into rotation + scaling. The conversion back to rectangular form uses x = r cos θ, y = r sin θ. Polar form is the natural representation for problems involving rotation, oscillation, AC-circuit phasors, signal processing, and any context where multiplicative structure matters more than additive.`,
+    mistakes: [
+      "Using atan(y/x) instead of atan2(y, x) — atan loses the quadrant information for negative x.",
+      "Forgetting to add π to the argument when x < 0, y ≥ 0 — the principal-value branch correction.",
+      "Treating arg(0) as defined — the argument of zero is undefined.",
+    ],
+    tips: [
+      "Always use atan2(y, x), not atan(y/x), to handle all four quadrants correctly.",
+      "For products/quotients/powers, switch to polar; for sums/differences, stay rectangular.",
+      "Sketch z in the plane before converting — visual confirmation prevents quadrant errors.",
+    ],
+    examples: [
+      { equation: "z = 1 + i", answer: "r = √2, θ = π/4; z = √2 e^(iπ/4)", note: "First quadrant." },
+      { equation: "z = −√3 + i", answer: "r = 2, θ = 5π/6; z = 2 e^(i·5π/6)", note: "Second quadrant; atan(1/−√3) = −π/6, add π." },
+      { equation: "(1 + i)/(1 − i)", answer: "i", note: "Polar: (√2 e^(iπ/4))/(√2 e^(−iπ/4)) = e^(iπ/2) = i." },
+    ],
+  },
+
+  "roots of unity": {
+    theoryInsert: () => `\n\n**Roots of unity — bespoke deep dive.** The n-th roots of unity are the n complex solutions of zⁿ = 1. They are z_k = e^(2πik/n) for k = 0, 1, …, n − 1, and lie on the unit circle at the vertices of a regular n-gon with one vertex at z = 1. Algebraically they are the roots of zⁿ − 1 = (z − 1)(z^(n−1) + z^(n−2) + … + 1) = 0; the second factor is the n-th cyclotomic polynomial in disguise. Two structural facts dominate applications: (1) the sum of all n-th roots of unity is zero (for n > 1) — geometrically obvious because they are symmetrically placed around the origin — and this fact powers many algebraic identities; (2) the n-th roots form a cyclic group under multiplication, with generator ω = e^(2πi/n), which is the abstract algebra story behind discrete Fourier transforms (DFT roots), error-correcting codes (BCH and Reed–Solomon use roots of unity over finite fields), and roots of cyclotomic polynomials.`,
+    mistakes: [
+      "Missing roots by only taking k = 0, 1 — there are exactly n distinct n-th roots.",
+      "Not normalising the angle to (−π, π] or [0, 2π) when reporting — different conventions produce equivalent but visually different answers.",
+      "Confusing 'n-th roots of unity' (solutions of zⁿ = 1) with 'primitive n-th roots' (those whose order is exactly n, not a divisor).",
+    ],
+    tips: [
+      "Always sketch them on the unit circle — the picture makes the symmetry visible.",
+      "Use ω = e^(2πi/n) as the generator and write all roots as 1, ω, ω², …, ω^(n−1).",
+      "For polynomial-factorisation problems, use Σωᵏ = 0 to collapse sums.",
+    ],
+    examples: [
+      { equation: "Cube roots of 1", answer: "1, −1/2 + i√3/2, −1/2 − i√3/2", note: "n = 3; angles 0, 2π/3, 4π/3." },
+      { equation: "Fourth roots of 1", answer: "1, i, −1, −i", note: "n = 4; the standard unit vectors." },
+      { equation: "Sum of all 5th roots of 1", answer: "0", note: "Coefficient of z⁴ in z⁵ − 1 is 0, equals −(sum of roots)." },
+    ],
+  },
+
+  "residue theorem": {
+    theoryInsert: () => `\n\n**Residue theorem — bespoke deep dive.** The residue theorem states that for a function f meromorphic inside and on a simple closed contour C (with no poles on C), ∮_C f(z) dz = 2πi Σ Res(f, zₖ), summed over poles zₖ inside C. The residue at a simple pole is Res(f, z₀) = lim_(z→z₀) (z − z₀) f(z); for a pole of order m, Res(f, z₀) = (1/(m−1)!) lim d^(m−1)/dz^(m−1) [(z − z₀)ᵐ f(z)]. The theorem reduces contour integration — apparently a 2D analytical problem — to a finite algebraic computation of residues. It is the standard tool for evaluating real definite integrals that resist elementary methods: integrals of rational functions over (−∞, ∞), Fourier integrals ∫f(x) e^(iωx) dx via Jordan's lemma, integrals of rational trig functions ∫₀^(2π) R(cos θ, sin θ) dθ via the substitution z = e^(iθ), and many improper integrals involving branch cuts.`,
+    mistakes: [
+      "Forgetting to verify that the closing contour's contribution vanishes — Jordan's lemma is required, not assumed.",
+      "Mis-identifying the order of a pole — a denominator with factor (z − z₀)² makes z₀ a pole of order 2, not 1.",
+      "Computing residues at points outside the contour — only enclosed poles contribute.",
+    ],
+    tips: [
+      "Sketch the contour and mark every pole inside vs. outside before computing.",
+      "For simple poles in rational functions p(z)/q(z) where q(z₀) = 0, q'(z₀) ≠ 0, Res = p(z₀)/q'(z₀).",
+      "For real integrals, choose the contour (upper/lower semicircle, rectangle, keyhole) that suits the integrand's behaviour at infinity.",
+    ],
+    examples: [
+      { equation: "∮_|z|=2 dz/(z² + 1)", answer: "2πi · (1/(2i) + 1/(−2i)) = 0", note: "Two simple poles at ±i; residues cancel." },
+      { equation: "∫_{-∞}^∞ dx/(x² + 1)", answer: "π", note: "Upper-semicircle contour; one pole at i; Res = 1/(2i); answer 2πi · 1/(2i) = π." },
+      { equation: "∮_|z|=1 e^z/z³ dz", answer: "πi", note: "Pole of order 3 at 0; Res = (1/2!) · 1 = 1/2; answer 2πi · 1/2 = πi." },
+    ],
+  },
+
+  "complex arithmetic": {
+    theoryInsert: () => `\n\n**Complex arithmetic — bespoke deep dive.** Addition and subtraction of complex numbers act component-wise: (a + bi) ± (c + di) = (a ± c) + (b ± d)i. Multiplication uses the distributive law together with i² = −1: (a + bi)(c + di) = (ac − bd) + (ad + bc)i. Division is done by multiplying numerator and denominator by the conjugate of the denominator: (a + bi)/(c + di) = ((a + bi)(c − di))/(c² + d²). The complex conjugate z̄ = a − bi satisfies z z̄ = a² + b² = |z|², the standard identity that converts division into a real-denominator problem. Modulus |z| = √(a² + b²) is multiplicative (|z₁z₂| = |z₁||z₂|) and satisfies the triangle inequality |z₁ + z₂| ≤ |z₁| + |z₂|. These rules combine with polar form (z = r e^(iθ)) to give a complete computational toolkit.`,
+    mistakes: [
+      "Forgetting i² = −1 in multiplication — the middle terms become real, not imaginary.",
+      "Dividing without rationalising the denominator — the answer must be in standard a + bi form.",
+      "Confusing |z|² with z² — the first is a non-negative real, the second is a complex number.",
+    ],
+    tips: [
+      "Multiply by the conjugate whenever you see a complex number in a denominator.",
+      "Use |z|² = z z̄ to handle expressions like 1/z = z̄/|z|² without separate algebra.",
+      "For powers higher than 2, switch to polar form rather than expanding by the binomial theorem.",
+    ],
+    examples: [
+      { equation: "(3 + 2i) + (1 − 4i)", answer: "4 − 2i", note: "Add components." },
+      { equation: "(2 + i)(3 − i)", answer: "7 + i", note: "(6 − 2i + 3i − i²) = 6 + i + 1." },
+      { equation: "(1 + 2i)/(3 − i)", answer: "(1 + 7i)/10", note: "Multiply by (3 + i)/(3 + i); denominator 10." },
+    ],
+  },
+
+  // =====================================================================
+  // SPRINT 6 — VECTOR CALCULUS
+  // =====================================================================
+
+  "cross product": {
+    theoryInsert: () => `\n\n**Cross product — bespoke deep dive.** The cross product a × b of two 3-vectors yields a third vector perpendicular to both, with magnitude |a × b| = |a| |b| sin θ (where θ is the angle between them) equal to the area of the parallelogram spanned by a and b, and direction given by the right-hand rule. The component formula is the cofactor expansion of a 3×3 determinant with i, j, k in the top row: a × b = (a₂b₃ − a₃b₂) i − (a₁b₃ − a₃b₁) j + (a₁b₂ − a₂b₁) k. Key algebraic properties: anti-commutativity (b × a = −a × b), distributivity over addition, and the vanishing identity a × a = 0. The cross product is fundamental to torque (τ = r × F), angular momentum (L = r × p), magnetic force (F = qv × B), and to the curl of a vector field. It does *not* generalise to dimensions other than 3 and 7; in 2D, the analogue is the scalar (a₁b₂ − a₂b₁), often called the 'cross product magnitude' or 2D wedge.`,
+    mistakes: [
+      "Forgetting the alternating sign on the j-component in the determinant expansion — it is minus, not plus.",
+      "Computing a × b when a dot product was meant — the result is a vector, not a scalar, which is the immediate sanity check.",
+      "Applying the cross product to 2-vectors or 4-vectors — undefined; in 2D use the scalar version, in higher dimensions use the wedge product.",
+    ],
+    tips: [
+      "Always use the determinant mnemonic — it eliminates sign errors more reliably than memorising the component formula.",
+      "Verify perpendicularity by checking a · (a × b) = 0 and b · (a × b) = 0.",
+      "Use the right-hand rule physically: point fingers from a toward b, thumb points along a × b.",
+    ],
+    examples: [
+      { equation: "(1, 2, 3) × (4, 5, 6)", answer: "(−3, 6, −3)", note: "Determinant expansion; check perpendicularity by dot products." },
+      { equation: "i × j", answer: "k", note: "Standard basis identity." },
+      { equation: "|a × b| with |a|=2, |b|=3, θ=π/2", answer: "6", note: "sin(π/2) = 1; parallelogram area." },
+    ],
+  },
+
+  "dot product": {
+    theoryInsert: () => `\n\n**Dot product — bespoke deep dive.** The dot (scalar) product a · b = Σ aᵢ bᵢ = |a| |b| cos θ takes two vectors and returns a scalar measuring how much they point in the same direction. Sign encodes geometry: a · b > 0 means an acute angle, a · b = 0 means perpendicular (the orthogonality test), a · b < 0 means obtuse. The projection of a onto b is (a · b / |b|²) b, with scalar component a · b / |b|. Algebraically, the dot product is commutative, distributive over addition, and bilinear; geometrically, it is the cornerstone of angle computation, work in physics (W = F · d), and the inner-product structure underlying Hilbert spaces. Unlike the cross product, it generalises to every dimension. The Cauchy–Schwarz inequality |a · b| ≤ |a| |b| is the inner-product version of the triangle inequality and is one of the most-used inequalities in mathematics.`,
+    mistakes: [
+      "Confusing the dot product (scalar output) with the cross product (vector output) — different results entirely.",
+      "Using |a · b| as the projection magnitude without dividing by |b|.",
+      "Forgetting the cos θ factor when computing the geometric form — the components version is unconditional but the geometric version requires θ.",
+    ],
+    tips: [
+      "To find the angle between two vectors, use cos θ = (a · b)/(|a||b|) — no other formula is shorter.",
+      "Orthogonality is a · b = 0 — the universal perpendicularity test in any dimension.",
+      "For projection problems, draw the vectors first; the formula collapses once the geometry is clear.",
+    ],
+    examples: [
+      { equation: "(1, 2, 3) · (4, −5, 6)", answer: "12", note: "4 − 10 + 18 = 12." },
+      { equation: "Angle between (1,0,0) and (1,1,0)", answer: "θ = π/4", note: "cos θ = 1/√2." },
+      { equation: "Projection of (3, 4) onto (1, 0)", answer: "(3, 0)", note: "(a · b/|b|²) b = 3·(1, 0)." },
+    ],
+  },
+
+  "gradient and directional derivative": {
+    theoryInsert: () => `\n\n**Gradient & directional derivative — bespoke deep dive.** The gradient ∇f of a scalar field f(x, y, z) is the vector of partial derivatives ∇f = (∂f/∂x, ∂f/∂y, ∂f/∂z). It points in the direction of *steepest ascent* of f, with magnitude |∇f| equal to the maximum rate of change at that point. The directional derivative of f at a point p in the direction of a unit vector u is D_u f(p) = ∇f(p) · u — the projection of the gradient onto u. Choosing u parallel to ∇f maximises D_u f to |∇f|; choosing u perpendicular gives zero, which means *the gradient is perpendicular to level sets* of f (level curves in 2D, level surfaces in 3D). This perpendicularity property underlies Lagrange multipliers, gradient-descent optimisation, and the geometric meaning of contour maps. For functions of one variable, the gradient reduces to the ordinary derivative.`,
+    mistakes: [
+      "Forgetting to normalise the direction vector — D_u f requires u to be a unit vector.",
+      "Treating ∇f as a scalar — it is a vector, and using it scalarly is the most common conceptual error.",
+      "Confusing the gradient (defined for scalar fields) with the Jacobian (defined for vector fields).",
+    ],
+    tips: [
+      "Always normalise the direction vector first when computing a directional derivative.",
+      "Use ∇f ⊥ level curves to find tangent planes to level surfaces.",
+      "Gradient descent moves in the direction −∇f to minimise f — the universal first-order optimiser.",
+    ],
+    examples: [
+      { equation: "f = x²y + y³, ∇f at (1,2)", answer: "(2xy, x² + 3y²) = (4, 13)", note: "Component-wise partials." },
+      { equation: "D_u f at (1,2) for u = (3,4)/5", answer: "(4·3 + 13·4)/5 = 64/5", note: "Project gradient onto unit u." },
+      { equation: "Direction of steepest ascent of f at (1,2)", answer: "Along (4, 13)", note: "Gradient direction itself." },
+    ],
+  },
+
+  "divergence": {
+    theoryInsert: () => `\n\n**Divergence — bespoke deep dive.** The divergence of a vector field F = (F₁, F₂, F₃) is the scalar ∇ · F = ∂F₁/∂x + ∂F₂/∂y + ∂F₃/∂z. Physically, it measures the net *outflow* of F per unit volume at each point: positive divergence indicates a source (fluid emanating outward), negative indicates a sink, and zero indicates a *solenoidal* (divergence-free) field where the flow neither accumulates nor depletes. The divergence theorem (Gauss's theorem) makes this precise globally: ∯_∂V F · dS = ∭_V (∇ · F) dV, equating the flux through the boundary of V with the integrated divergence inside. Solenoidal fields appear throughout physics: incompressible fluid velocity (∇ · v = 0 by mass conservation), magnetic field (∇ · B = 0, no magnetic monopoles), and the divergence-free component of every vector field via the Helmholtz decomposition.`,
+    mistakes: [
+      "Confusing divergence (∇ · F, scalar) with gradient (∇f, vector) — the dot in ∇ · F is essential.",
+      "Forgetting that divergence requires equal numbers of components in F as the dimension of the space.",
+      "Misapplying the divergence theorem when F is singular inside V — singularities require excision and a limit.",
+    ],
+    tips: [
+      "Use ∇ · (fF) = ∇f · F + f(∇ · F) for product fields.",
+      "Solenoidal fields admit a vector potential A with F = ∇ × A (in simply connected regions).",
+      "When the boundary integral looks hard, swap to the volume integral via the divergence theorem.",
+    ],
+    examples: [
+      { equation: "F = (x, y, z), ∇ · F", answer: "3", note: "Radial source field; constant divergence." },
+      { equation: "F = (−y, x, 0), ∇ · F", answer: "0", note: "Solenoidal rotational field." },
+      { equation: "F = (x², 2xy, 0), ∇ · F", answer: "2x + 2x = 4x", note: "Varies linearly with x." },
+    ],
+  },
+
+  "curl": {
+    theoryInsert: () => `\n\n**Curl — bespoke deep dive.** The curl of a 3D vector field F = (P, Q, R) is the vector ∇ × F = (∂R/∂y − ∂Q/∂z, ∂P/∂z − ∂R/∂x, ∂Q/∂x − ∂P/∂y). It measures the *local rotation* of F: place a tiny paddle wheel in the field, and it will spin around the axis ∇ × F with angular speed proportional to |∇ × F|/2. A field is *irrotational* if ∇ × F = 0; in a simply connected domain, irrotational implies F = ∇φ for some potential φ, the key fact that makes conservative force fields and exact differentials work. Stokes' theorem ∮_∂S F · dr = ∬_S (∇ × F) · dS globalises the local rotation interpretation: the circulation around the boundary of a surface equals the flux of curl through the surface. The two fundamental identities ∇ × (∇f) = 0 (gradients are irrotational) and ∇ · (∇ × F) = 0 (curls are solenoidal) underlie the Helmholtz decomposition F = ∇φ + ∇ × A.`,
+    mistakes: [
+      "Mis-signing components of the curl — the alternating signs from the determinant expansion are the most common source of error.",
+      "Using the 3D formula on a 2D field — for 2D the curl is the scalar ∂Q/∂x − ∂P/∂y.",
+      "Concluding F is conservative from ∇ × F = 0 without checking that the domain is simply connected.",
+    ],
+    tips: [
+      "Use the symbolic determinant |i j k; ∂x ∂y ∂z; P Q R| as the mnemonic; expand by cofactors.",
+      "If ∇ × F = 0 in a simply connected region, build the potential φ by integrating P with respect to x and adjusting.",
+      "Stokes' theorem turns hard boundary integrals into easier surface integrals (or vice versa).",
+    ],
+    examples: [
+      { equation: "F = (−y, x, 0), ∇ × F", answer: "(0, 0, 2)", note: "Pure rotational; curl points along axis." },
+      { equation: "F = (x, y, z), ∇ × F", answer: "(0, 0, 0)", note: "Radial; irrotational." },
+      { equation: "F = (yz, xz, xy), ∇ × F", answer: "(0, 0, 0)", note: "Conservative; potential φ = xyz." },
+    ],
+  },
+
+  "line integral": {
+    theoryInsert: () => `\n\n**Line integrals — bespoke deep dive.** A line integral integrates a scalar or vector field along a curve C parametrised by r(t), a ≤ t ≤ b. For a scalar field f, ∫_C f ds = ∫ₐᵇ f(r(t)) |r'(t)| dt — the integral of f weighted by arc length. For a vector field F, ∫_C F · dr = ∫ₐᵇ F(r(t)) · r'(t) dt — the work done by F along C. The fundamental theorem for line integrals: if F = ∇φ, then ∫_C F · dr = φ(end) − φ(start), depending only on the endpoints. This *path independence* characterises conservative fields and is equivalent (in simply connected domains) to ∇ × F = 0 and to ∮_C F · dr = 0 for every closed loop. When the field is *not* conservative, the line integral genuinely depends on the path, and physical work or circulation must be computed explicitly via parametrisation.`,
+    mistakes: [
+      "Forgetting the |r'(t)| factor when computing scalar line integrals — the arc-length element is essential.",
+      "Reversing orientation without changing sign — ∫_{−C} F · dr = −∫_C F · dr.",
+      "Assuming path independence without checking that the field is conservative on the entire domain.",
+    ],
+    tips: [
+      "If F is conservative, use the FTC: skip parametrisation entirely.",
+      "For Green's theorem, the line integral over a closed plane curve equals a double integral over the enclosed region.",
+      "Parametrise the curve before everything else — the rest is mechanical.",
+    ],
+    examples: [
+      { equation: "∫_C (x ds), C is y = x² from (0,0) to (1,1)", answer: "(5√5 − 1)/12", note: "ds = √(1 + 4x²) dx; routine integration." },
+      { equation: "∫_C F · dr, F = (y, x), C: r(t) = (cos t, sin t), 0 ≤ t ≤ π", answer: "0", note: "F = ∇(xy); endpoint diff (−1)(0) − (1)(0) = 0." },
+      { equation: "∮_C (−y dx + x dy), C unit circle CCW", answer: "2π", note: "Green's theorem: ∬ 2 dA = 2π." },
+    ],
+  },
+
+  "surface integral": {
+    theoryInsert: () => `\n\n**Surface integrals — bespoke deep dive.** A surface integral integrates a scalar or vector field over a 2D surface S parametrised by r(u, v) over a parameter domain D. For a scalar field f, ∬_S f dS = ∬_D f(r(u,v)) |r_u × r_v| dA — the integrand weighted by the area element |r_u × r_v| dA. For a vector field F, the *flux* is ∬_S F · dS = ∬_D F(r(u,v)) · (r_u × r_v) dA — the net amount of F passing through S per unit area, with sign determined by the orientation of the normal r_u × r_v. The divergence theorem ∯_∂V F · dS = ∭_V (∇ · F) dV converts closed-surface flux to a volume integral of divergence, and Stokes' theorem ∮_∂S F · dr = ∬_S (∇ × F) · dS converts the boundary circulation to a surface integral of curl. Flux integrals are central to fluid flow, heat conduction (Fourier's law q = −k∇T), and electromagnetism (Gauss's law ∯ E · dS = Q/ε₀).`,
+    mistakes: [
+      "Forgetting to take the magnitude |r_u × r_v| for scalar integrals (vector flux uses the un-normalised cross product directly).",
+      "Choosing the wrong orientation — outward normals for closed surfaces by convention, but problem statements must be checked.",
+      "Mis-parametrising the surface so that r_u × r_v points the wrong way — swap u and v to flip orientation.",
+    ],
+    tips: [
+      "For closed surfaces, prefer the divergence theorem when the divergence is simple.",
+      "For surfaces with simple boundaries, prefer Stokes' theorem when the curl is simpler than the direct flux.",
+      "Always check the orientation matches the requested normal direction.",
+    ],
+    examples: [
+      { equation: "Flux of F = (x, y, z) through unit sphere", answer: "4π", note: "Divergence theorem: ∭ 3 dV = 3 · (4/3)π = 4π." },
+      { equation: "Area of unit hemisphere", answer: "2π", note: "Half the sphere's surface area 4π." },
+      { equation: "Flux of F = (0, 0, 1) through disk z = 0, x² + y² ≤ 1", answer: "π", note: "F · k = 1 over area π." },
+    ],
+  },
+
+  "integral theorems": {
+    theoryInsert: () => `\n\n**Green, Stokes, divergence theorems — bespoke deep dive.** The three integral theorems are different-dimensional manifestations of the same generalised Stokes theorem ∫_∂M ω = ∫_M dω on manifolds. Concretely: *Green's theorem* (2D) ∮_C (P dx + Q dy) = ∬_D (∂Q/∂x − ∂P/∂y) dA, where C is the positively oriented boundary of the plane region D — converts a line integral around a closed curve into a double integral over the enclosed region. *Stokes' theorem* (3D, codim 1) ∮_C F · dr = ∬_S (∇ × F) · dS — generalises Green's theorem to arbitrary surfaces in 3-space, equating boundary circulation with surface curl flux. *Divergence theorem* (Gauss's theorem) ∯_∂V F · dS = ∭_V (∇ · F) dV — equates net flux through the closed surface ∂V with volume-integrated divergence inside V. All three express a *conservation principle*: what flows out across the boundary equals the source strength accumulated inside. They are the workhorses of electromagnetism (Maxwell's equations in integral form), fluid dynamics (mass and momentum conservation), and PDE theory (weak formulations and integration by parts in multiple dimensions).`,
+    mistakes: [
+      "Using Green's theorem with negatively oriented boundary — produces the wrong sign.",
+      "Applying the divergence theorem to a non-closed surface — only closed surfaces enclose a volume.",
+      "Forgetting that the field must be C¹ inside the enclosed region — singularities require excision.",
+    ],
+    tips: [
+      "Match the theorem to the problem dimension: 2D → Green, 3D surface → Stokes, 3D volume → divergence.",
+      "Use the theorems to convert hard boundary integrals into easier interior integrals (or vice versa).",
+      "Sketch the orientation conventions before applying; sign errors here are the dominant failure mode.",
+    ],
+    examples: [
+      { equation: "∮_C (−y dx + x dy), C unit circle CCW (Green)", answer: "2π", note: "∬ 2 dA over unit disk." },
+      { equation: "Flux of (x, y, z) through unit sphere (divergence)", answer: "4π", note: "∭ 3 dV = 4π." },
+      { equation: "∮_C F · dr for F = (y, −x, 0) around unit disk in xy-plane (Stokes)", answer: "−2π", note: "Curl is (0, 0, −2); flux through disk = −2π." },
+    ],
+  },
+
+  "Jacobian": {
+    theoryInsert: () => `\n\n**Jacobian — bespoke deep dive.** The Jacobian matrix of a vector function F : ℝⁿ → ℝᵐ at a point is the m × n matrix of all first-order partial derivatives J = [∂Fᵢ/∂xⱼ]. For m = n, the *Jacobian determinant* det J quantifies the local volume-scaling factor of the transformation: if x = φ(u), then dV_x = |det J_φ| dV_u. This is the change-of-variables formula for multiple integrals: ∭_R f(x) dV_x = ∭_S f(φ(u)) |det J_φ| dV_u. The Jacobian determinant of the polar transformation (x, y) = (r cos θ, r sin θ) is r — which is why dA = r dr dθ in polar coordinates. For spherical coordinates the determinant is ρ² sin φ, giving dV = ρ² sin φ dρ dφ dθ. The inverse function theorem states that φ is locally invertible at u₀ iff det J(u₀) ≠ 0; the implicit function theorem expresses one set of variables as functions of the others when the corresponding Jacobian sub-block is invertible.`,
+    mistakes: [
+      "Forgetting the absolute-value bars on |det J| in the change-of-variables formula — orientation can flip the sign.",
+      "Using the matrix J when the determinant det J was wanted (or vice versa).",
+      "Computing det J at the wrong point — the Jacobian is local, and the transformation may degenerate at isolated points.",
+    ],
+    tips: [
+      "For change of variables, always derive |det J| symbolically and substitute into the integrand and the differential together.",
+      "For polar/cylindrical/spherical conversions, memorise r, r, and ρ² sin φ as the standard Jacobians.",
+      "When the Jacobian determinant vanishes, the transformation is singular at that point — handle with care.",
+    ],
+    examples: [
+      { equation: "Polar (x, y) = (r cos θ, r sin θ), det J", answer: "r", note: "dA = r dr dθ." },
+      { equation: "Spherical (x, y, z) = (ρ sin φ cos θ, ρ sin φ sin θ, ρ cos φ), det J", answer: "ρ² sin φ", note: "dV = ρ² sin φ dρ dφ dθ." },
+      { equation: "Linear T(u, v) = (2u + v, u − v), det J", answer: "−3", note: "Constant Jacobian; |det J| = 3." },
+    ],
+  },
+
 };
 
 // =====================================================================
