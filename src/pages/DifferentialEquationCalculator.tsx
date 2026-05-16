@@ -12,6 +12,7 @@ import { Sparkles, TrendingUp, Shield, BookOpen, GraduationCap, Wrench, Calculat
 import AuthorBio from "@/components/calculator/AuthorBio";
 import TopicClusters from "@/components/calculator/TopicClusters";
 import DailyProblemCard from "@/components/calculator/DailyProblemCard";
+import AdsterraAd from "@/components/AdsterraAd";
 
 // Lazy-load the heavy solver UI (pulls in mathjs + algebrite ~900KB).
 // The page shell, hero, SEO content, and footer render immediately for fast LCP.
@@ -124,6 +125,11 @@ const DifferentialEquationCalculator = () => {
       <SiteHeader />
 
       <main>
+        {/* Top-of-page ad slot — reserved space above hero, never overlaps content */}
+        <div className="section-container pt-4">
+          <AdsterraAd slot="top" />
+        </div>
+
         <section className="py-12 sm:py-16">
           <div className="section-container">
             <div className="text-center mb-10">
@@ -138,6 +144,9 @@ const DifferentialEquationCalculator = () => {
               </p>
             </div>
 
+            {/* Above-tool ad slot */}
+            <AdsterraAd slot="above-tool" className="mb-6" />
+
             <Suspense fallback={<InputSkeleton />}>
               <DynamicEquationInput
                 placeholder="e.g., y'' + 2y' + y = 0"
@@ -151,6 +160,9 @@ const DifferentialEquationCalculator = () => {
                 }}
               />
             </Suspense>
+
+            {/* Below-tool ad slot */}
+            <AdsterraAd slot="below-tool" className="mt-6" />
 
             <DailyProblemCard />
 
