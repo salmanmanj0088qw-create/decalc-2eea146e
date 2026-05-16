@@ -36,11 +36,16 @@ const MathLiveInput = ({ value, onChange, onEnter, placeholder, hasError }: Prop
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // Configure the field
-    el.smartMode = true;
-    el.smartFence = true;
-    el.mathVirtualKeyboardPolicy = "manual"; // we already have our own palette
-    el.menuItems = [];
+    // Configure the field after upgrade
+    const configure = () => {
+      try {
+        el.smartMode = true;
+        el.smartFence = true;
+        el.mathVirtualKeyboardPolicy = "manual";
+      } catch {}
+    };
+    if (customElements.get("math-field")) configure();
+    else customElements.whenDefined("math-field").then(configure);
 
     const handleInput = () => {
       const latex: string = el.getValue?.("latex") ?? "";
