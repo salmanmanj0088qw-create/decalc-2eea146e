@@ -39,10 +39,13 @@ const ADSTERRA_SRC =
  * desktop heights match the 728x90 leaderboard and 300x250 medium-rectangle
  * formats Adsterra actually serves.
  */
+// Tightened to the smallest reservation that still fits Adsterra's standard
+// banner formats (320x50 / 320x100 on mobile, 728x90 on desktop, 300x250 for
+// the medium-rectangle bottom slot). Smaller reservations = less blank space.
 const slotSizes: Record<SlotKind, { mobile: number; desktop: number; maxW: number }> = {
-  top:    { mobile: 110, desktop: 100, maxW: 728 },
-  middle: { mobile: 110, desktop: 100, maxW: 728 },
-  bottom: { mobile: 260, desktop: 260, maxW: 336 },
+  top:    { mobile: 100, desktop: 90,  maxW: 728 },
+  middle: { mobile: 100, desktop: 90,  maxW: 728 },
+  bottom: { mobile: 250, desktop: 250, maxW: 336 },
 };
 
 /** Build the srcdoc HTML once per render. */
