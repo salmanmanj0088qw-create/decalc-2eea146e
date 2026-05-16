@@ -1,5 +1,6 @@
 import SolverPageTemplate from "@/components/templates/SolverPageTemplate";
 import DynamicEquationInput from "@/components/calculator/DynamicEquationInput";
+import LaplaceTransformTable from "@/components/calculator/LaplaceTransformTable";
 
 const InitialValueProblemSolverPage = () => {
   return (
