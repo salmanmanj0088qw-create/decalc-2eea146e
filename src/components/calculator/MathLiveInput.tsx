@@ -84,12 +84,15 @@ const MathLiveInput = ({ value, onChange, onEnter, placeholder, hasError }: Prop
     const el = ref.current;
     if (!el) return;
     if (value === lastEmitted.current) return;
-    // Treat incoming value as plain text; MathLive will parse it.
-    try {
-      el.setValue?.(value, { format: "ascii-math", suppressChangeNotifications: true });
-    } catch {
-      el.value = value;
-    }
+    const apply = () => {
+      try {
+        el.setValue?.(value ?? "", { format: "ascii-math", suppressChangeNotifications: true });
+      } catch {
+        try { el.value = value ?? ""; } catch {}
+      }
+    };
+    if (customElements.get("math-field")) apply();
+    else customElements.whenDefined("math-field").then(apply);
   }, [value]);
 
   return (
