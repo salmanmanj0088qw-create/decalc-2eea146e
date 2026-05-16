@@ -398,6 +398,242 @@ function generateFaqs(info: TopicInfo): { question: string; answer: string }[] {
 }
 
 // =====================================================================
+// SPRINT 2 — ODE METHOD-SPECIFIC OVERRIDES
+// =====================================================================
+//
+// Eleven ODE method clusters get bespoke, hand-written theory inserts,
+// bespoke common-mistake lists, bespoke pro-tips and bespoke worked
+// examples that replace the generic ode_first / ode_second outputs.
+// Detection is by `info.method` so every page in each cluster
+// (calculator / solver / tutorial / example / solve) benefits.
+
+interface MethodModule {
+  theoryInsert: (info: TopicInfo) => string;
+  mistakes?: string[];
+  tips?: string[];
+  examples?: { equation: string; answer: string; note: string }[];
+  extraFaqs?: (info: TopicInfo) => { question: string; answer: string }[];
+}
+
+const methodOverrides: Record<string, MethodModule> = {
+  "separation of variables": {
+    theoryInsert: () => `\n\n**Separation of variables — bespoke deep dive.** A first-order ODE is separable when it can be algebraically rearranged into the form g(y) dy = h(x) dx, isolating each variable on its own side of the equation. The procedure is then mechanical: integrate both sides independently, combine the two arbitrary constants into a single +C, and (when possible) solve explicitly for y. The subtle steps are (1) recognising disguised separability — equations like dy/dx = (x+1)/(y² · e^x) appear non-separable until you split the right side as (x+1)e^(-x) · 1/y², (2) handling the lost solution y = const that arises whenever you divide by a y-factor that could be zero, and (3) deciding whether to leave the answer in implicit form F(x,y) = C or to solve explicitly for y. Implicit form is often cleaner and is the standard convention in advanced texts; explicit form is required only when the next step (e.g. evaluating an initial condition that pins y as a function of x) demands it.`,
+    mistakes: [
+      "Dividing by an expression in y without recording the constant solutions where that expression equals zero (these are valid solutions you have just thrown away).",
+      "Forgetting that the constants of integration on the two sides combine into a single +C — writing C₁ and C₂ separately is redundant and confuses graders.",
+      "Trying to solve explicitly for y when the resulting implicit equation cannot be inverted in elementary functions — leave it implicit and move on.",
+      "Mis-applying separation to an equation that is not actually separable: dy/dx = x + y is linear, not separable, no matter how you stare at it.",
+    ],
+    tips: [
+      "Before separating, simplify the right-hand side as much as possible — half of failed separations are caused by skipping this step.",
+      "After integrating, always check by differentiating your answer implicitly and confirming you recover the original ODE.",
+      "When an initial condition is given, substitute immediately after integrating (before solving for y) — it usually produces cleaner arithmetic.",
+    ],
+    examples: [
+      { equation: "dy/dx = xy", answer: "y = C·e^(x²/2)", note: "Separate to dy/y = x dx, integrate both sides." },
+      { equation: "dy/dx = (1+y²)/(1+x²)", answer: "arctan(y) = arctan(x) + C", note: "Both sides integrate to inverse-tangents; leave implicit." },
+      { equation: "dy/dx = y² · cos(x), y(0)=1", answer: "y = 1/(1 - sin(x))", note: "Separable; initial condition gives C = -1." },
+    ],
+  },
+
+  "integrating factor": {
+    theoryInsert: () => `\n\n**Integrating factor — bespoke deep dive.** The integrating-factor technique solves any first-order *linear* ODE, which after normalisation has the form y' + P(x)y = Q(x). The factor μ(x) = exp(∫P(x) dx) is designed so that multiplying through turns the left side into the exact derivative (μy)'. Once that happens the equation becomes (μy)' = μQ, which integrates directly to μy = ∫μQ dx + C, and finally y = (1/μ)[∫μQ dx + C]. The two non-negotiable preconditions are: (1) the equation must be in *standard form* with the coefficient of y' equal to 1 — never compute μ before dividing through, and (2) P(x) must be continuous on the interval of interest, otherwise the resulting solution is only valid piecewise. The integrating factor itself is unique up to a multiplicative constant; the +C inside the exponent is dropped because it factors out and cancels.`,
+    mistakes: [
+      "Computing μ before dividing through to make the coefficient of y' equal to 1 — this is the single biggest source of wrong answers.",
+      "Forgetting the +C when integrating μQ — that constant becomes the arbitrary constant in the final answer and must be carried through.",
+      "Writing μ = e^(P(x)) instead of e^(∫P(x)dx) — μ is the exponential of the antiderivative, not of P itself.",
+      "Dropping the integrating factor μ when solving for y at the end — you must divide by μ to isolate y.",
+    ],
+    tips: [
+      "Before computing anything, circle P(x) and Q(x) on your paper so the structure is unambiguous.",
+      "If ∫P(x)dx looks messy, double-check that the ODE really is linear — sometimes a nonlinear equation has been misclassified.",
+      "When verifying, differentiate y(x) and substitute into the original equation — the left side should equal Q(x) identically.",
+    ],
+    examples: [
+      { equation: "y' + 2y = e^(-x)", answer: "y = e^(-x) + Ce^(-2x)", note: "μ = e^(2x); (e^(2x)y)' = e^x." },
+      { equation: "xy' + y = ln(x)", answer: "y = (x·ln(x) - x + C)/x", note: "Divide by x first to get standard form, then μ = x." },
+      { equation: "y' - y/x = x², y(1)=0", answer: "y = (x³ - x)/2", note: "μ = 1/x; initial condition gives C = -1/2 before scaling." },
+    ],
+  },
+
+  "exact equation test": {
+    theoryInsert: () => `\n\n**Exact equations — bespoke deep dive.** A first-order ODE written as M(x,y) dx + N(x,y) dy = 0 is *exact* when ∂M/∂y = ∂N/∂x; this is the integrability condition guaranteeing a potential function F(x,y) exists with ∂F/∂x = M and ∂F/∂y = N. The solution is then F(x,y) = C. Construction of F is mechanical: integrate M with respect to x treating y as constant, then differentiate the result with respect to y and compare to N to recover the y-only function of integration. When the test fails, an *integrating factor* μ(x) (if (M_y - N_x)/N depends only on x) or μ(y) (if (N_x - M_y)/M depends only on y) can restore exactness — this generalises the linear-equation integrating-factor technique.`,
+    mistakes: [
+      "Failing to verify exactness before integrating — a non-exact equation produces a contradictory result at the comparison step.",
+      "Treating y as a variable when integrating M with respect to x — y must be held constant throughout that integration.",
+      "Forgetting the y-only function of integration h(y) that appears after integrating M dx — this is what couples the two halves.",
+      "Stopping at F(x,y) and writing 'the solution' — the solution is the level set F(x,y) = C, not F itself.",
+    ],
+    tips: [
+      "Write ∂M/∂y and ∂N/∂x side by side on your paper before doing anything else.",
+      "If the exactness test fails by a constant factor, look for an integrating factor — most textbook problems are designed to admit one.",
+      "Double-check by computing dF along the solution curve and confirming it equals zero.",
+    ],
+    examples: [
+      { equation: "(2xy + y²) dx + (x² + 2xy) dy = 0", answer: "x²y + xy² = C", note: "Exact: M_y = 2x + 2y = N_x." },
+      { equation: "(3x² + 2y) dx + (2x + 4y³) dy = 0", answer: "x³ + 2xy + y⁴ = C", note: "Exact; direct potential construction." },
+      { equation: "y dx + (2x - ye^y) dy = 0", answer: "xy² - (y²-2y+2)e^y = C", note: "Non-exact; integrating factor μ(y) = y restores exactness." },
+    ],
+  },
+
+  "Bernoulli substitution": {
+    theoryInsert: () => `\n\n**Bernoulli equations — bespoke deep dive.** A Bernoulli equation has the form y' + P(x)y = Q(x)y^n with n ≠ 0, 1. The nonlinearity vanishes under the substitution v = y^(1-n), which transforms the equation into the *linear* ODE v' + (1-n)P(x)v = (1-n)Q(x). From there the standard integrating-factor technique solves for v, and back-substitution y = v^(1/(1-n)) recovers y. Special cases n = 0 (already linear) and n = 1 (separable) do not require the substitution. The most common applications are the logistic equation y' = ay - by² (n = 2) and population-with-harvesting models.`,
+    mistakes: [
+      "Forgetting to multiply through by (1-n) when applying the chain rule to v = y^(1-n) — the factor changes both P and Q.",
+      "Applying the substitution to an equation that is not Bernoulli (e.g. y' + Py = Qy + R has no y^n nonlinearity to remove).",
+      "Losing the y = 0 trivial solution that the substitution silently discards when n > 0.",
+    ],
+    tips: [
+      "Identify n explicitly before substituting — write 'n = 2' or 'n = -1' on your paper.",
+      "Carry out the substitution mechanically; do not try to short-cut it.",
+      "When n = 2, the equation is logistic in disguise — try interpreting it that way for intuition.",
+    ],
+    examples: [
+      { equation: "y' + y = xy²", answer: "y = 1/(x + 1 + Ce^x)", note: "n=2; let v = 1/y, then v' - v = -x." },
+      { equation: "y' - 2y/x = -x²y²", answer: "y = 1/(x²(C - ln|x|))", note: "n=2; logistic-type ODE." },
+      { equation: "y' + y/x = y³/x²", answer: "Implicit: 1/y² = 2/x + Cx²", note: "n=3; substitute v = y^(-2)." },
+    ],
+  },
+
+  "Riccati transformation": {
+    theoryInsert: () => `\n\n**Riccati equations — bespoke deep dive.** The Riccati equation y' = P(x) + Q(x)y + R(x)y² is the simplest nonlinear ODE that does not yield to general elementary methods. The standard rescue is: if any particular solution y₁(x) is known (often by inspection), the substitution y = y₁ + 1/v converts the Riccati into a *linear* first-order ODE in v, which is then solved by integrating factor. Without a known particular solution, the equation can be transformed into a second-order linear ODE via y = -u'/(R(x)u) — this reduces Riccati theory to linear-ODE theory, at the cost of raising the order. Riccati equations appear naturally in control theory (the matrix Riccati equation governs optimal LQR feedback), quantum scattering, and projective geometry.`,
+    mistakes: [
+      "Attempting to apply Bernoulli-style substitution directly — Riccati requires a *known particular solution* first.",
+      "Failing to spot the trivial particular solutions y₁ = constant or y₁ = ax + b that are usually buried in the coefficients.",
+      "Mis-identifying the equation as Riccati when in fact R(x) = 0, in which case it is simply linear.",
+    ],
+    tips: [
+      "Always try y₁ = constant and y₁ = x first — they work surprisingly often.",
+      "Once y₁ is found and y = y₁ + 1/v substituted, the result is guaranteed to be linear; if it is not, you have made an algebra error.",
+      "If no particular solution can be found, switch to the y = -u'/(Ru) transformation and solve the second-order ODE.",
+    ],
+    examples: [
+      { equation: "y' = y² - 2/x²", answer: "y = -1/x + 2/(x - Cx³)", note: "Particular solution y₁ = -1/x; substitute y = y₁ + 1/v." },
+      { equation: "y' + y² = 1 + x²", answer: "y = x + 1/v where v solves a linear ODE", note: "Try y₁ = x; works." },
+      { equation: "y' = 1 + x - (1+2x)y + xy²", answer: "y = 1 + 1/v", note: "Particular solution y₁ = 1; v' + (x-1)v = -x." },
+    ],
+  },
+
+  "Cauchy-Euler substitution": {
+    theoryInsert: () => `\n\n**Cauchy-Euler equations — bespoke deep dive.** The Cauchy-Euler equation ax²y'' + bxy' + cy = 0 has variable coefficients but a hidden constant-coefficient structure: the substitution y = x^r reduces it to the algebraic characteristic equation ar(r-1) + br + c = 0. Real distinct roots r₁ ≠ r₂ give y = C₁x^r₁ + C₂x^r₂; a repeated root r gives y = (C₁ + C₂ ln|x|)x^r; complex roots α ± βi give y = x^α[C₁ cos(β ln|x|) + C₂ sin(β ln|x|)]. The alternative derivation via the substitution t = ln(x) converts the equation directly into a constant-coefficient ODE in t, which is sometimes more transparent. Cauchy-Euler equations appear in steady-state heat conduction in cylindrical/spherical geometry, elastic-buckling theory, and dimensional-analysis applications.`,
+    mistakes: [
+      "Treating x = 0 as a regular point — it is a singular point, and solutions are valid only on x > 0 or x < 0 separately.",
+      "Forgetting the ln|x| factor when the characteristic equation has a repeated root.",
+      "Substituting r directly into the original ODE instead of using r(r-1) for y'' — the chain-rule factor matters.",
+    ],
+    tips: [
+      "Write the characteristic equation ar(r-1) + br + c = 0 in your head — do not bother with the t = ln x substitution unless it is required.",
+      "For nonhomogeneous Cauchy-Euler equations, switch to t = ln x first so that undetermined coefficients applies cleanly.",
+      "Always state the domain (x > 0 or x < 0) explicitly in your answer.",
+    ],
+    examples: [
+      { equation: "x²y'' - 3xy' + 4y = 0", answer: "y = x²(C₁ + C₂ ln|x|)", note: "Characteristic r² - 4r + 4 = 0, repeated root r = 2." },
+      { equation: "x²y'' + xy' + y = 0", answer: "y = C₁ cos(ln|x|) + C₂ sin(ln|x|)", note: "Complex roots r = ±i." },
+      { equation: "x²y'' - 2xy' - 4y = 0", answer: "y = C₁x⁴ + C₂x^(-1)", note: "Roots r = 4 and r = -1." },
+    ],
+  },
+
+  "undetermined coefficients": {
+    theoryInsert: () => `\n\n**Undetermined coefficients — bespoke deep dive.** The method of undetermined coefficients finds a particular solution yₚ to a nonhomogeneous constant-coefficient linear ODE Ly = g(x) when g(x) belongs to the *UC family*: polynomials, exponentials, sines, cosines, and finite sums/products of these. The trick is to *guess* yₚ as a templated form matching g(x) but with unknown coefficients, then substitute into the ODE and equate coefficients to solve for them. The crucial caveat is the *resonance / overlap rule*: if any term in your guess solves the homogeneous equation, multiply that entire piece by x (or x² for double resonance) before proceeding. Without this correction the substitution produces 0 = nonzero and the system has no solution.`,
+    mistakes: [
+      "Failing to multiply by x when the guessed form overlaps with the homogeneous solution — the hallmark of resonance.",
+      "Writing too small a guess: g(x) = x² requires yₚ = Ax² + Bx + C, not just yₚ = Ax².",
+      "Mixing up sin and cos in the guess for g(x) = sin(ωx) — you need *both* A sin + B cos because differentiation crosses them.",
+      "Using undetermined coefficients on a g(x) outside the UC family (e.g. ln(x), tan(x), 1/x) — switch to variation of parameters instead.",
+    ],
+    tips: [
+      "Solve the homogeneous equation first and write yₕ down explicitly before guessing yₚ — this lets you spot resonance immediately.",
+      "When g(x) is a sum, solve for each piece separately and add; the operator L is linear.",
+      "Double-check by substituting yₚ into the full ODE and confirming the LHS equals g(x) identically.",
+    ],
+    examples: [
+      { equation: "y'' - 3y' + 2y = e^x", answer: "y = C₁e^x + C₂e^(2x) - x·e^x", note: "Resonance: e^x solves homogeneous; multiply by x." },
+      { equation: "y'' + y = sin(x)", answer: "y = C₁ cos(x) + C₂ sin(x) - (x/2) cos(x)", note: "Resonance with sin(x); use yₚ = x(A cos + B sin)." },
+      { equation: "y'' - 4y = x² + 3", answer: "y = C₁e^(2x) + C₂e^(-2x) - x²/4 - 7/8", note: "Polynomial RHS; yₚ = Ax² + Bx + C." },
+    ],
+  },
+
+  "variation of parameters": {
+    theoryInsert: () => `\n\n**Variation of parameters — bespoke deep dive.** Variation of parameters is the universal particular-solution method for second-order linear ODEs y'' + p(x)y' + q(x)y = g(x): unlike undetermined coefficients, it imposes no restriction on g(x). Given two linearly independent homogeneous solutions y₁, y₂ with Wronskian W = y₁y₂' - y₁'y₂, the particular solution is yₚ = -y₁∫(y₂g/W)dx + y₂∫(y₁g/W)dx. The two integrals are the only computational obstacle — they are sometimes intractable in closed form, in which case the method still gives the symbolic structure even if the final integration must be done numerically. The technique generalises to higher-order ODEs via the Wronskian matrix.`,
+    mistakes: [
+      "Forgetting to normalise the ODE so the coefficient of y'' equals 1 before extracting g(x) — W and the formula assume this.",
+      "Mixing up the signs in the formula — the y₁ piece has a minus sign and the y₂ piece is positive.",
+      "Computing W incorrectly: W = y₁y₂' - y₁'y₂, not y₁'y₂' - y₁y₂.",
+      "Trying variation of parameters when undetermined coefficients would be faster — it is, but only when g(x) is in the UC family.",
+    ],
+    tips: [
+      "Compute W first, simplify it, and check for sign errors — everything downstream depends on it.",
+      "Leave constants of integration out of the two integrals — they would just regenerate the homogeneous solution.",
+      "For ODEs whose y₁, y₂ are sin/cos pairs, W is constant — write it down once and reuse.",
+    ],
+    examples: [
+      { equation: "y'' + y = sec(x)", answer: "y = C₁ cos(x) + C₂ sin(x) + cos(x)·ln|cos(x)| + x·sin(x)", note: "g(x) = sec(x) is not in UC family; VP required." },
+      { equation: "y'' - 2y' + y = e^x/x", answer: "y = (C₁ + C₂x)e^x + x·e^x·(ln|x| - 1)", note: "Repeated root; g(x) = e^x/x outside UC family." },
+      { equation: "y'' + 4y = csc(2x)", answer: "y = C₁cos(2x) + C₂sin(2x) - (x/2)cos(2x) + (1/4)sin(2x)ln|sin(2x)|", note: "Classical VP example." },
+    ],
+  },
+
+  "Laplace transform": {
+    theoryInsert: () => `\n\n**Laplace transform — bespoke deep dive.** The Laplace transform converts initial-value problems for linear constant-coefficient ODEs into algebraic equations in s. The workflow is: (1) transform every term of the ODE, replacing y' by sY(s) - y(0) and y'' by s²Y(s) - sy(0) - y'(0), (2) solve algebraically for Y(s), (3) decompose Y(s) into partial fractions, (4) invert each piece using the standard table. The technique handles piecewise-continuous forcing (Heaviside functions u(t-a)), impulsive forcing (Dirac delta δ(t-a)), and convolutions f*g — all of which are awkward in the time domain but elementary in the s domain. The shift theorems L{e^(at)f(t)} = F(s-a) and L{u(t-a)f(t-a)} = e^(-as)F(s) are essential for problems with exponential modulation or time delays.`,
+    mistakes: [
+      "Forgetting to substitute the initial conditions when transforming derivatives — they belong in the transformed equation, not added later.",
+      "Inverting Y(s) before doing partial-fraction decomposition — the table entries are simple fractions, not arbitrary rational functions.",
+      "Mixing up the shifting theorems: L{e^(at)f(t)} shifts F(s), while L{f(t-a)u(t-a)} multiplies F(s) by e^(-as).",
+      "Forgetting the Heaviside factor u(t-a) in the time-domain answer when inverting a transform of the form e^(-as)F(s).",
+    ],
+    tips: [
+      "Memorise the short transform table (constants, t^n, e^(at), sin/cos, t·e^(at)) — 90% of textbook problems use only these.",
+      "Always factor the denominator of Y(s) before decomposing — many problems collapse to two or three simple terms.",
+      "Verify by checking the initial conditions: y(0) and y'(0) computed from the answer should match the data.",
+    ],
+    examples: [
+      { equation: "y'' + 4y = 0, y(0)=1, y'(0)=2", answer: "y = cos(2t) + sin(2t)", note: "Transform gives (s²+4)Y = s+2; invert." },
+      { equation: "y'' + y = δ(t-π), y(0)=y'(0)=0", answer: "y = u(t-π)·sin(t-π)", note: "Impulse response with delay π." },
+      { equation: "y' + 2y = u(t-1), y(0)=0", answer: "y = (1/2)u(t-1)(1 - e^(-2(t-1)))", note: "Step forcing with shift theorem." },
+    ],
+  },
+
+  "eigenvalue decomposition": {
+    theoryInsert: () => `\n\n**Systems of ODEs via eigenvalues — bespoke deep dive.** The constant-coefficient linear system X' = AX is solved by finding the eigenvalues λ of A from det(A - λI) = 0 and the corresponding eigenvectors v from (A - λI)v = 0. Each pair contributes a solution v·e^(λt); the general solution is the linear combination over all eigenpairs. Real distinct eigenvalues give pure exponential modes; complex conjugate pairs α ± βi give oscillatory solutions e^(αt)[cos(βt) Re(v) - sin(βt) Im(v)] and the partner with sin and cos swapped; repeated eigenvalues with deficient eigenspace require *generalised eigenvectors* and produce terms like (v + tw)e^(λt). The phase portrait — node, saddle, spiral, centre, star — is determined entirely by the eigenvalue signature, providing immediate qualitative insight into long-term system behaviour.`,
+    mistakes: [
+      "Forgetting to normalise the characteristic determinant — sign errors in det(A - λI) are extremely common.",
+      "Treating complex eigenvalues as if they gave two complex solutions — the real solution uses real and imaginary parts of the complex eigenvector.",
+      "Failing to compute a generalised eigenvector when the algebraic multiplicity exceeds the geometric multiplicity.",
+      "Mis-identifying the phase portrait — sign of the real part of λ determines stability, sign of the imaginary part determines rotation.",
+    ],
+    tips: [
+      "For 2×2 systems, the trace τ = a + d and determinant Δ = ad - bc classify the phase portrait directly via the τ-Δ plane.",
+      "Always verify each eigenpair by substituting Av = λv — catches arithmetic errors in seconds.",
+      "Compute the matrix exponential e^(At) = P e^(Dt) P⁻¹ when you need the solution operator for arbitrary initial conditions.",
+    ],
+    examples: [
+      { equation: "x' = x + y, y' = 4x - 2y", answer: "Eigenvalues λ = 2, -3; node-like flow", note: "Real distinct eigenvalues; saddle point at origin." },
+      { equation: "x' = -y, y' = x", answer: "Eigenvalues λ = ±i; pure rotation (centre)", note: "Solutions: x = C₁ cos t - C₂ sin t, y = C₁ sin t + C₂ cos t." },
+      { equation: "x' = x - y, y' = x + y", answer: "Eigenvalues λ = 1 ± i; outward spiral", note: "Unstable spiral; real part = 1." },
+    ],
+  },
+
+  "reduction of order": {
+    theoryInsert: () => `\n\n**Reduction of order — bespoke deep dive.** When one solution y₁ of a second-order linear homogeneous ODE y'' + p(x)y' + q(x)y = 0 is known, the substitution y₂ = u(x)·y₁ reduces the equation to a first-order ODE in u'. The remarkable feature is that the second-order term in u disappears, leaving a separable first-order equation for u'. After integrating twice, the second solution emerges as y₂ = y₁·∫[e^(-∫p dx)/y₁²] dx — a formula worth memorising. This technique is the bootstrap that makes Cauchy-Euler with repeated roots, Bessel equations of the second kind, and many series-solution problems tractable.`,
+    mistakes: [
+      "Forgetting that y'' = u''y₁ + 2u'y₁' + u·y₁'' when applying the product rule — all three terms matter.",
+      "Dropping the e^(-∫p dx) factor — it carries the dissipation information from the original ODE.",
+      "Believing y₂ = (x)·y₁ always works — it works only for the specific case where the formula simplifies that way.",
+    ],
+    tips: [
+      "Memorise the closed-form formula y₂ = y₁∫[e^(-∫p dx)/y₁²] dx — it skips the entire substitution computation.",
+      "Verify y₂ is linearly independent of y₁ by computing the Wronskian; it should be nonzero.",
+      "When the integral is intractable, leave y₂ in integral form — it is still a valid second solution.",
+    ],
+    examples: [
+      { equation: "x²y'' + 2xy' - 2y = 0, y₁ = x", answer: "y₂ = -1/(3x²); general y = C₁x + C₂/x²", note: "Direct application of the reduction formula." },
+      { equation: "y'' - 4y' + 4y = 0, y₁ = e^(2x)", answer: "y₂ = x·e^(2x)", note: "Reproduces the repeated-root formula." },
+      { equation: "(1-x²)y'' - 2xy' + 2y = 0, y₁ = x", answer: "y₂ = (x/2)ln((1+x)/(1-x)) - 1", note: "Legendre-type ODE; |x| < 1." },
+    ],
+  },
+};
+
+// =====================================================================
 // MAIN GENERATOR FUNCTION
 // =====================================================================
 
@@ -413,13 +649,26 @@ export function generateSlugContent(slug: string): RichContent {
   // five additional slug-aware sections so every page exceeds ~1800 words
   // of unique, useful, SEO-grade content — no Google "thin content" risk.
   const baseTheory = theoryFn(info);
+
+  // Sprint 2: ODE method-specific override. If the slug maps to one of the
+  // eleven curated ODE method modules, a bespoke deep-dive paragraph is
+  // *prepended* to the layered theory and bespoke mistakes/tips/examples
+  // replace or augment the generic ones.
+  const override = info.method ? methodOverrides[info.method] : undefined;
+  const overrideInsert = override ? override.theoryInsert(info) : "";
+
   const detailedTheory =
     baseTheory +
+    overrideInsert +
     whyThisMatters(info) +
     howThisIsSolved(info) +
     workedExampleNarrative(info) +
     (historyByDomain[info.domain] || historyByDomain.general) +
     connectionsParagraph(info);
+
+  // Mistakes / tips: override replaces generic when present.
+  const commonMistakes = override?.mistakes ?? mistakesFn(info);
+  const proTips = override?.tips ?? tipsFn(info);
 
   // Expand applications with a second slug-aware paragraph.
   const baseApps = appsFn(info);
@@ -431,18 +680,22 @@ export function generateSlugContent(slug: string): RichContent {
     `differentiable physics). Understanding the mathematics here is therefore not only academic preparation but also a direct prerequisite ` +
     `for working effectively in any contemporary quantitative discipline.`;
 
+  // Examples: override replaces domain default when present.
+  const additionalExamples = override?.examples ?? generateExamples(info);
+
   // FAQs: generic seven + five slug-aware extras = twelve total per page.
   const extraFaqs = [
     ...generateFaqs(info),
     ...extraSlugFaqs(info),
+    ...(override?.extraFaqs ? override.extraFaqs(info) : []),
   ];
 
   return {
     detailedTheory,
-    commonMistakes: mistakesFn(info),
-    proTips: tipsFn(info),
+    commonMistakes,
+    proTips,
     realWorldApplications,
-    additionalExamples: generateExamples(info),
+    additionalExamples,
     extraFaqs,
   };
 }
