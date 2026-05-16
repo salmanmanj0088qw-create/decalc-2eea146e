@@ -854,6 +854,282 @@ const methodOverrides: Record<string, MethodModule> = {
       { equation: "|2x - 1| < 5", answer: "-2 < x < 3", note: "Split: -5 < 2x - 1 < 5." },
     ],
   },
+
+  // =====================================================================
+  // SPRINT 5 — NUMERICAL METHODS
+  // =====================================================================
+
+  "Euler's method": {
+    theoryInsert: () => `\n\n**Euler's method — bespoke deep dive.** Euler's method is the simplest numerical scheme for the initial-value problem y' = f(x, y), y(x₀) = y₀. Starting from the initial point, it advances in fixed steps of size h via yₙ₊₁ = yₙ + h · f(xₙ, yₙ), xₙ₊₁ = xₙ + h. Geometrically, each step follows the tangent line at the current point. The local truncation error per step is O(h²) and the global error after a finite interval is O(h) — so halving h roughly halves the error. Stability is the practical limit: for the test equation y' = λy with λ < 0, Euler is stable only when |1 + hλ| ≤ 1, i.e. h ≤ 2/|λ|. For stiff problems, this stability bound forces step sizes far smaller than accuracy alone would dictate, which is why implicit methods (backward Euler, BDF) or higher-order adaptive methods (RK45) are preferred in production codes.`,
+    mistakes: [
+      "Choosing h too large and watching the solution blow up exponentially — always check the stability condition h ≤ 2/|λ| for the dominant eigenvalue.",
+      "Forgetting to update xₙ between steps — the slope must be evaluated at the *current* (xₙ, yₙ), not the original point.",
+      "Confusing forward Euler (explicit) with backward Euler (implicit) — backward Euler requires solving an equation at each step.",
+      "Quoting only the local error O(h²) when the relevant quantity for total accuracy is the global error O(h).",
+    ],
+    tips: [
+      "Run the method with step sizes h and h/2; if the answers differ noticeably, halve again until they agree to your tolerance.",
+      "For any non-trivial problem, prefer RK4 — for the same number of function evaluations it is dramatically more accurate.",
+      "Plot the computed solution against the slope field of the ODE: visual agreement is a strong sanity check.",
+    ],
+    examples: [
+      { equation: "y' = y, y(0) = 1, h = 0.1, x = 1", answer: "y(1) ≈ 2.5937 (exact e ≈ 2.7183)", note: "10 Euler steps; ~5% error." },
+      { equation: "y' = -2y, y(0) = 1, h = 0.5", answer: "Stable (|1 + 0.5·(−2)| = 0)", note: "Borderline stability; h = 1.1 would diverge." },
+      { equation: "y' = x + y, y(0) = 1, h = 0.25", answer: "y(1) ≈ 3.18 (exact 2e − 2 ≈ 3.4366)", note: "Forward Euler underestimates with concave-up exact solution." },
+    ],
+  },
+
+  "improved Euler": {
+    theoryInsert: () => `\n\n**Heun / Improved Euler — bespoke deep dive.** Heun's method (also called the improved Euler method) is a two-stage predictor–corrector scheme: predict ỹₙ₊₁ = yₙ + h·f(xₙ, yₙ), then correct using the average of the slopes at the endpoints: yₙ₊₁ = yₙ + (h/2)[f(xₙ, yₙ) + f(xₙ₊₁, ỹₙ₊₁)]. This is exactly the trapezoidal rule applied to the integrated form y(x + h) = y(x) + ∫f, with the unknown endpoint value replaced by Euler's prediction. Local error is O(h³), global error O(h²) — one full order better than Euler for one extra function evaluation per step. The stability region is also enlarged. Heun's method is the simplest member of the explicit Runge-Kutta family (RK2) and is often used as a teaching stepping stone toward RK4.`,
+    mistakes: [
+      "Using only one slope (forgetting the corrector) and calling it Heun's method — that is just Euler.",
+      "Evaluating f twice at (xₙ, yₙ) instead of once at (xₙ, yₙ) and once at (xₙ₊₁, ỹₙ₊₁).",
+      "Confusing the modified Euler / midpoint method (slope evaluated at the midpoint) with Heun's method (average of endpoint slopes) — these are different RK2 variants.",
+    ],
+    tips: [
+      "Tabulate xₙ, yₙ, k₁ = f(xₙ, yₙ), ỹₙ₊₁, k₂ = f(xₙ₊₁, ỹₙ₊₁), yₙ₊₁ in five columns to keep bookkeeping straight.",
+      "If accuracy is still inadequate at the chosen h, jump straight to RK4 — the extra two function evaluations buy two more orders of accuracy.",
+    ],
+    examples: [
+      { equation: "y' = y, y(0)=1, h=0.1, x=1", answer: "y(1) ≈ 2.7141 (exact 2.7183)", note: "Heun: 0.15% error vs. Euler's 5%." },
+      { equation: "y' = x², y(0)=0, h=0.5, x=1", answer: "y(1) ≈ 0.3438 (exact 1/3)", note: "Trapezoidal integration of x²." },
+      { equation: "y' = -y + x, y(0)=1, h=0.2, x=1", answer: "y(1) ≈ 0.7374 (exact ≈ 0.7358)", note: "Order-2 global error." },
+    ],
+  },
+
+  "Runge-Kutta 4": {
+    theoryInsert: () => `\n\n**Runge-Kutta 4 (RK4) — bespoke deep dive.** The classical fourth-order Runge-Kutta scheme is the standard workhorse for non-stiff initial-value problems. Each step uses four slope evaluations: k₁ = f(xₙ, yₙ), k₂ = f(xₙ + h/2, yₙ + h·k₁/2), k₃ = f(xₙ + h/2, yₙ + h·k₂/2), k₄ = f(xₙ + h, yₙ + h·k₃), and combines them as yₙ₊₁ = yₙ + (h/6)(k₁ + 2k₂ + 2k₃ + k₄). Local truncation error is O(h⁵); global error is O(h⁴), so halving h reduces error by roughly a factor of 16. RK4 is exact for polynomials of degree ≤ 4 in t when f does not depend on y. The adaptive variant RKF45 (Runge-Kutta-Fehlberg) or Dormand-Prince (the algorithm behind MATLAB's ode45 and SciPy's solve_ivp) pairs a 4th- and 5th-order estimate to control step size automatically.`,
+    mistakes: [
+      "Using the previous k value when computing the next k — each kᵢ must be evaluated at the correct intermediate point.",
+      "Forgetting the factor 1/6 (or writing 1/4) in the final combination — the weights are (1, 2, 2, 1)/6.",
+      "Reusing a stale yₙ when computing k₂, k₃, k₄ — the perturbed values are h·k₁/2, h·k₂/2, h·k₃ added to yₙ, not to the running estimate.",
+    ],
+    tips: [
+      "When solving by hand, tabulate (k₁, k₂, k₃, k₄) explicitly before combining — this catches arithmetic errors immediately.",
+      "For a system y' = f(x, y) with y a vector, RK4 applies element-wise: each kᵢ is a vector and the formula is unchanged.",
+      "Use RKF45 / Dormand-Prince in production — adaptive step control delivers a target error tolerance with minimal effort.",
+    ],
+    examples: [
+      { equation: "y' = y, y(0)=1, h=0.1, x=1", answer: "y(1) ≈ 2.7182818 (exact 2.7182818)", note: "RK4 matches e to 7 digits in 10 steps." },
+      { equation: "y' = -2xy², y(0)=1, h=0.1, x=1", answer: "y(1) ≈ 0.5000 (exact 1/(1+x²) at x=1 = 0.5)", note: "Nonlinear IVP solved to 4-digit accuracy." },
+      { equation: "Lorenz system, σ=10, ρ=28, β=8/3, h=0.01", answer: "Chaotic attractor reproduced", note: "RK4 is the standard educational solver for the Lorenz equations." },
+    ],
+  },
+
+  "Adams multistep": {
+    theoryInsert: () => `\n\n**Adams multistep methods — bespoke deep dive.** Multistep methods use information from several previous steps to construct higher-order estimates with fewer function evaluations per step than Runge-Kutta. Adams-Bashforth (explicit) and Adams-Moulton (implicit) families are the most widely used. Adams-Bashforth 4 uses yₙ₊₁ = yₙ + (h/24)(55 fₙ − 59 fₙ₋₁ + 37 fₙ₋₂ − 9 fₙ₋₃), achieving global order 4 with just one new f-evaluation per step (after a startup phase). Predictor-corrector pairs (e.g. AB4 + AM4) combine explicit and implicit Adams for better accuracy and built-in error estimation. The catch is the startup: multistep methods need k − 1 prior values that must be supplied by a one-step method (usually RK4) before the multistep formula can be applied.`,
+    mistakes: [
+      "Starting a multistep method with only the initial value — you must bootstrap k − 1 prior points using RK4 first.",
+      "Mixing the weights of different-order Adams formulas — each order has its own specific coefficients that must be quoted correctly.",
+      "Using a multistep method on a stiff problem — stability is much more restrictive than RK methods, BDF should be used instead.",
+    ],
+    tips: [
+      "Tabulate fₙ, fₙ₋₁, fₙ₋₂, fₙ₋₃ in a sliding window as you step forward — never recompute past values.",
+      "For variable step size, use the Adams-Bashforth-Moulton predictor-corrector with a step-size controller based on the corrector–predictor difference.",
+    ],
+    examples: [
+      { equation: "AB2: yₙ₊₁ = yₙ + (h/2)(3fₙ − fₙ₋₁)", answer: "Order 2 explicit", note: "Needs RK2 or Euler for the very first step." },
+      { equation: "AM2 (trapezoidal): yₙ₊₁ = yₙ + (h/2)(fₙ + fₙ₊₁)", answer: "Order 2 implicit, A-stable", note: "Implicit; needs a root solve each step." },
+      { equation: "AB4 startup with RK4 for n = 1, 2, 3", answer: "Standard production pattern", note: "Bootstrap then march." },
+    ],
+  },
+
+  // =====================================================================
+  // SPRINT 5 — LINEAR ALGEBRA
+  // =====================================================================
+
+  "determinant expansion": {
+    theoryInsert: () => `\n\n**Determinant — bespoke deep dive.** The determinant of a square matrix is a single scalar that captures essential geometric and algebraic properties: it equals the signed volume of the parallelepiped spanned by the rows (or columns), and it is non-zero exactly when the matrix is invertible. For a 2×2 matrix [[a, b], [c, d]], det = ad − bc. For 3×3, the rule-of-Sarrus or cofactor expansion along any row or column applies: det(A) = Σⱼ (−1)^(i+j) aᵢⱼ · Mᵢⱼ, where Mᵢⱼ is the minor (determinant of the (n−1)×(n−1) submatrix obtained by deleting row i and column j). For larger n, cofactor expansion is O(n!) and impractical; row reduction to upper-triangular form (tracking row swaps and scalings) computes det in O(n³). Key properties: det(AB) = det(A) det(B), det(Aᵀ) = det(A), det(A⁻¹) = 1/det(A), and swapping two rows flips the sign.`,
+    mistakes: [
+      "Forgetting the alternating sign pattern (−1)^(i+j) in cofactor expansion — the most common source of sign errors.",
+      "Trying to use cofactor expansion on a 5×5 or larger matrix by hand — switch to row reduction instead.",
+      "Forgetting that swapping two rows flips the sign of the determinant when computing det via row reduction.",
+      "Concluding det(A + B) = det(A) + det(B) — this is false; determinant is multilinear, not linear.",
+    ],
+    tips: [
+      "Expand along the row or column with the most zeros — each zero kills a whole minor computation.",
+      "If two rows are identical or proportional, det = 0 immediately; no calculation needed.",
+      "For triangular (upper or lower) matrices, det is just the product of diagonal entries.",
+    ],
+    examples: [
+      { equation: "det [[3, 1], [2, 4]]", answer: "10", note: "3·4 − 1·2 = 12 − 2." },
+      { equation: "det [[1, 2, 3], [0, 1, 4], [0, 0, 2]]", answer: "2", note: "Upper triangular: product of diagonal." },
+      { equation: "det [[2, 0, 1], [3, 2, 4], [1, −1, 0]]", answer: "−9", note: "Cofactor expansion along column 1." },
+    ],
+  },
+
+  "matrix inversion": {
+    theoryInsert: () => `\n\n**Matrix inversion — bespoke deep dive.** A square matrix A is invertible iff det(A) ≠ 0. For 2×2, the inverse has a closed form: A⁻¹ = (1/det A) · [[d, −b], [−c, a]]. For general n×n, the two practical methods are (1) the adjugate formula A⁻¹ = adj(A)/det(A), where adj(A) is the transpose of the cofactor matrix — elegant but O(n!) and rarely used beyond 3×3; and (2) Gauss-Jordan elimination on the augmented matrix [A | I], which row-reduces to [I | A⁻¹] in O(n³) operations. The Gauss-Jordan method is the standard textbook approach and is also how numerical libraries compute inverses (though for solving Ax = b they prefer LU decomposition or QR for stability). Key identities: (AB)⁻¹ = B⁻¹ A⁻¹ (note the reversal), (Aᵀ)⁻¹ = (A⁻¹)ᵀ, and (cA)⁻¹ = (1/c) A⁻¹.`,
+    mistakes: [
+      "Computing A⁻¹ when you only need to solve Ax = b — solving the system directly via Gaussian elimination is faster and more numerically stable.",
+      "Forgetting the order reversal in (AB)⁻¹ = B⁻¹A⁻¹ — getting the order wrong gives the wrong matrix unless A and B commute.",
+      "Inverting a matrix with det ≈ 0 (near-singular) and trusting the result — small input changes produce huge output changes.",
+    ],
+    tips: [
+      "Always verify by computing A · A⁻¹ and confirming you get the identity — round-off errors in hand computations are common.",
+      "For 3×3 by hand, the adjugate method is often faster than Gauss-Jordan; for 4×4 and above, Gauss-Jordan is mandatory.",
+      "If you only need x = A⁻¹b for one b, solve Ax = b by Gaussian elimination — do not compute A⁻¹ explicitly.",
+    ],
+    examples: [
+      { equation: "A = [[2, 1], [5, 3]]", answer: "A⁻¹ = [[3, −1], [−5, 2]]", note: "det = 1; inverse via swap-diag/negate-off rule." },
+      { equation: "Diagonal A = diag(2, 3, 5)", answer: "A⁻¹ = diag(1/2, 1/3, 1/5)", note: "Diagonal matrices invert element-wise." },
+      { equation: "A = [[1, 2], [2, 4]]", answer: "Not invertible", note: "det = 0; rows are proportional." },
+    ],
+  },
+
+  "Gaussian elimination": {
+    theoryInsert: () => `\n\n**Gaussian elimination — bespoke deep dive.** Gaussian elimination reduces any matrix to row-echelon form (or reduced row-echelon form, RREF) using three elementary row operations: (1) swap two rows, (2) multiply a row by a non-zero scalar, (3) add a multiple of one row to another. Applied to the augmented matrix [A | b] of a linear system Ax = b, the result reveals the solution structure: unique solution (full rank), infinite solutions (rank deficient, consistent), or no solution (inconsistent). Computational cost is O(n³) flops for an n×n system, dominating most linear-algebra computations. For numerical work, *partial pivoting* (swapping the row with the largest pivot to the top at each step) is essential for stability — without it, small pivots amplify round-off errors catastrophically.`,
+    mistakes: [
+      "Forgetting to apply each row operation to the right-hand side b as well as A — the augmented matrix [A | b] must be transformed together.",
+      "Pivoting on a near-zero entry without partial pivoting — this destroys numerical accuracy when computing.",
+      "Concluding the system is inconsistent because a *row* is all zero — it is inconsistent only when [0 0 … 0 | c] appears with c ≠ 0.",
+      "Dividing by a pivot before completing the elimination above it — this is the difference between row-echelon (no division needed) and RREF.",
+    ],
+    tips: [
+      "Always work column by column, top to bottom — never try to clear non-pivot positions out of order.",
+      "Free variables correspond to non-pivot columns; assign them parameters t, s, … and read the solution as a vector.",
+      "If you only need rank or solvability, stop at row-echelon — full RREF is unnecessary work.",
+    ],
+    examples: [
+      { equation: "[[1, 2 | 5], [3, 4 | 11]]", answer: "x = 1, y = 2", note: "R2 → R2 − 3R1 then back-substitute." },
+      { equation: "[[1, 1, 1 | 6], [0, 2, 5 | −4], [2, 5, −1 | 27]]", answer: "x = 5, y = 3, z = −2", note: "Standard 3×3 system; full pivot." },
+      { equation: "[[1, 2 | 3], [2, 4 | 7]]", answer: "Inconsistent", note: "Row 2 reduces to [0 0 | 1]." },
+    ],
+  },
+
+  "Cramer's rule": {
+    theoryInsert: () => `\n\n**Cramer's rule — bespoke deep dive.** Cramer's rule expresses the unique solution of Ax = b (when det(A) ≠ 0) as xᵢ = det(Aᵢ)/det(A), where Aᵢ is A with column i replaced by b. Elegant and explicit, but computationally expensive: n + 1 determinant calculations, each O(n³) by row reduction (or O(n!) by cofactors), giving O(n⁴) total versus Gaussian elimination's O(n³). For n = 2 or 3 by hand it is fast and convenient; for n ≥ 4 it is strictly worse than Gaussian elimination. Cramer's rule is also numerically unstable for large n because subtractive cancellation in the determinant computations amplifies round-off error.`,
+    mistakes: [
+      "Trying to apply Cramer's rule when det(A) = 0 — the formula is undefined and the system has either no solution or infinitely many.",
+      "Replacing the wrong column when forming Aᵢ — column i must be replaced, leaving the others untouched.",
+      "Using Cramer's rule on a 5×5 or larger system — Gaussian elimination is dramatically faster and more accurate.",
+    ],
+    tips: [
+      "For 2×2 and 3×3 systems by hand, Cramer's rule is often the fastest path to an explicit symbolic answer.",
+      "When some entries of b are zero, the corresponding determinants simplify — exploit this for fast computation.",
+    ],
+    examples: [
+      { equation: "2x + y = 5, x + 3y = 10", answer: "x = 1, y = 3", note: "det(A) = 5; det(A₁) = 5; det(A₂) = 15." },
+      { equation: "x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2", answer: "x = 1, y = 2, z = 3", note: "Compute four 3×3 determinants." },
+      { equation: "x + y = 2, 2x + 2y = 5", answer: "Cramer fails (det = 0)", note: "Switch to Gaussian; system is inconsistent." },
+    ],
+  },
+
+  "Gram-Schmidt": {
+    theoryInsert: () => `\n\n**Gram-Schmidt orthonormalization — bespoke deep dive.** Given a linearly independent set {v₁, …, vₖ} in an inner-product space, Gram-Schmidt produces an orthonormal set {u₁, …, uₖ} spanning the same subspace. The algorithm: u₁ = v₁/‖v₁‖, then for i = 2, …, k, subtract from vᵢ its projection onto each prior uⱼ — wᵢ = vᵢ − Σⱼ₌₁^(i−1) ⟨vᵢ, uⱼ⟩ uⱼ — and normalize uᵢ = wᵢ/‖wᵢ‖. The classical algorithm is numerically unstable when vectors are nearly parallel; the *modified Gram-Schmidt* variant (which updates each remaining vector immediately after each projection) is numerically far better. Gram-Schmidt is the constructive proof that every finite-dimensional inner-product space has an orthonormal basis, and it is the algorithmic core of QR decomposition.`,
+    mistakes: [
+      "Forgetting to normalize each uᵢ before using it in subsequent projections — projections require unit vectors.",
+      "Subtracting projections in the wrong direction (proj_uⱼ vᵢ uses uⱼ, not vⱼ) — using the un-normalised vⱼ corrupts the orthogonality.",
+      "Applying classical Gram-Schmidt to ill-conditioned data and trusting the result — use modified Gram-Schmidt or Householder reflections instead.",
+    ],
+    tips: [
+      "Verify orthogonality by computing all pairwise dot products at the end — they should be 0 (or machine epsilon).",
+      "Norms should equal 1 after normalization — check ‖uᵢ‖² for every i.",
+      "If a wᵢ comes out to zero, the original vectors were linearly dependent — vᵢ was already a combination of the prior vectors.",
+    ],
+    examples: [
+      { equation: "v₁ = (1,1,0), v₂ = (1,0,1)", answer: "u₁ = (1,1,0)/√2; u₂ = (1,−1,2)/√6", note: "Standard 3D example." },
+      { equation: "v₁ = (3,0,0), v₂ = (1,2,0), v₃ = (0,1,4)", answer: "u₁ = e₁; u₂ = e₂; u₃ = e₃", note: "After projection, axis-aligned basis." },
+      { equation: "Polynomials 1, x, x² on [−1,1]", answer: "Legendre polynomials P₀, P₁, P₂ (after normalization)", note: "Gram-Schmidt with ⟨f,g⟩ = ∫f·g dx." },
+    ],
+  },
+
+  "LU decomposition": {
+    theoryInsert: () => `\n\n**LU decomposition — bespoke deep dive.** LU decomposition factors a square matrix as A = LU, where L is lower triangular with 1s on the diagonal and U is upper triangular. The factorization is essentially Gaussian elimination with the multipliers recorded: the entries of L below the diagonal are exactly the multipliers used to zero out each column, and U is the resulting upper-triangular matrix. Solving Ax = b then reduces to two triangular solves: first solve Ly = b by forward substitution, then Ux = y by back substitution — each O(n²) instead of O(n³). This makes LU the method of choice when the same A must be solved against many right-hand sides (changing b only). For numerical stability in the presence of small pivots, *partial pivoting* gives PA = LU where P is a permutation matrix. For symmetric positive-definite A, the Cholesky factorization A = LLᵀ uses half the storage and half the work.`,
+    mistakes: [
+      "Computing LU without pivoting on a matrix with a zero or near-zero pivot — the factorization fails or is wildly inaccurate.",
+      "Forgetting to apply the permutation P to b before the triangular solves when using PA = LU.",
+      "Using LU when A is symmetric positive-definite — Cholesky is faster and more stable.",
+    ],
+    tips: [
+      "Verify the factorization by multiplying L and U back together and comparing to A.",
+      "When solving multiple Ax = b problems with the same A, compute LU once and reuse it for each b.",
+      "For sparse A, use a sparse LU (e.g. UMFPACK, SuperLU) — dense LU on a sparse matrix wastes orders of magnitude of memory.",
+    ],
+    examples: [
+      { equation: "A = [[4, 3], [6, 3]]", answer: "L = [[1, 0], [1.5, 1]], U = [[4, 3], [0, −1.5]]", note: "Multiplier 6/4 = 1.5 goes into L₂₁." },
+      { equation: "A = [[1, 2, 3], [2, 5, 8], [3, 8, 14]]", answer: "L unit lower-tri; U upper-tri with diag (1, 1, 1)", note: "Symmetric positive-definite — Cholesky also works." },
+      { equation: "Solve Ax = b for three different b vectors", answer: "One LU + three pairs of triangular solves", note: "Total O(n³ + 3n²) vs. 3·O(n³) for repeated Gaussian elimination." },
+    ],
+  },
+
+  // =====================================================================
+  // SPRINT 5 — PDE
+  // =====================================================================
+
+  "heat equation": {
+    theoryInsert: () => `\n\n**Heat equation — bespoke deep dive.** The one-dimensional heat (or diffusion) equation u_t = α² u_xx models temperature in a rod, concentration in a fluid, or any diffusive process. It is the canonical parabolic PDE. With boundary conditions u(0, t) = u(L, t) = 0 and initial condition u(x, 0) = f(x), separation of variables yields u(x, t) = Σ Bₙ sin(nπx/L) · exp(−α²(nπ/L)² t), where Bₙ = (2/L)∫₀^L f(x) sin(nπx/L) dx are Fourier sine coefficients. The exponential decay of each mode means high-frequency components vanish first — diffusion is smoothing. The fundamental solution (heat kernel) on the whole line is K(x, t) = (1/√(4πα²t)) exp(−x²/(4α²t)); convolving it with the initial data gives the solution u(x, t) = ∫K(x − y, t) f(y) dy. Diffusion is irreversible in the sense that information is lost as t increases.`,
+    mistakes: [
+      "Forgetting the α² (or k) coefficient when separating — the exponential decay rate depends on it.",
+      "Using cosine series for Dirichlet (u = 0) boundary conditions or sine series for Neumann (u_x = 0) — basis choice is determined by the BCs.",
+      "Reversing time and expecting smooth solutions — the backward heat equation is ill-posed.",
+    ],
+    tips: [
+      "After computing Bₙ, write out the first two or three terms explicitly — for many initial conditions higher modes decay so fast they are negligible after small t.",
+      "Sketch each eigenmode to develop intuition for which modes dominate at small vs. large times.",
+    ],
+    examples: [
+      { equation: "u_t = u_xx, u(x,0) = sin(πx), u(0,t)=u(1,t)=0", answer: "u = e^(−π²t) sin(πx)", note: "Single Fourier mode persists." },
+      { equation: "u(x,0) = 1 on (0,L), zero BCs", answer: "u = (4/π)Σ (1/(2k+1)) sin((2k+1)πx/L) e^(−((2k+1)π/L)² t)", note: "Square-wave initial data." },
+      { equation: "Whole-line, u(x,0) = δ(x)", answer: "u = (1/√(4πt)) exp(−x²/(4t))", note: "Heat kernel; Gaussian spreading." },
+    ],
+  },
+
+  "wave equation": {
+    theoryInsert: () => `\n\n**Wave equation — bespoke deep dive.** The 1D wave equation u_tt = c² u_xx is the canonical hyperbolic PDE, modelling vibrations of a string, sound waves, and electromagnetic waves in one dimension. d'Alembert's formula gives the general solution on the whole line: u(x, t) = ½[f(x + ct) + f(x − ct)] + (1/(2c)) ∫_{x−ct}^{x+ct} g(s) ds, where f(x) = u(x, 0) and g(x) = u_t(x, 0). This decomposes the solution into right-moving and left-moving waves at speed c. On a finite interval [0, L] with fixed endpoints, separation of variables gives u(x, t) = Σ [Aₙ cos(nπct/L) + Bₙ sin(nπct/L)] sin(nπx/L) — standing waves at the natural frequencies nπc/L. Energy E = ½∫(u_t² + c² u_x²) dx is conserved, in sharp contrast to the dissipative heat equation.`,
+    mistakes: [
+      "Forgetting the factor 1/(2c) in front of the integral in d'Alembert's formula.",
+      "Using only cosines in time when the initial velocity g is non-zero — Bₙ sin terms are required.",
+      "Mistaking the wave speed c for c² (or vice versa) — the equation has c², the d'Alembert characteristics use c.",
+    ],
+    tips: [
+      "Sketch the characteristic lines x ± ct = const in the (x, t) plane to track wave propagation.",
+      "Check energy conservation: numerical schemes that violate it (like naive forward differencing) will lose or gain amplitude.",
+    ],
+    examples: [
+      { equation: "u_tt = u_xx, u(x,0)=sin(x), u_t(x,0)=0", answer: "u = ½[sin(x+t) + sin(x−t)] = sin(x)cos(t)", note: "d'Alembert with zero initial velocity." },
+      { equation: "String of length L, plucked at center", answer: "Standing-wave sum with odd-only modes", note: "Symmetric initial data kills even-mode coefficients." },
+      { equation: "u_tt = c²(u_xx + u_yy), 2D", answer: "Solution given by Poisson's formula; Huygens' principle in 2D is invalid (afterglow)", note: "Dimension parity matters." },
+    ],
+  },
+
+  "Laplace/Poisson equation": {
+    theoryInsert: () => `\n\n**Laplace and Poisson equations — bespoke deep dive.** ∇²u = 0 (Laplace) and ∇²u = f (Poisson) are the canonical elliptic PDEs. They govern steady-state diffusion, electrostatic potential, gravitational potential, incompressible flow, and many other equilibrium problems. Solutions to Laplace's equation are *harmonic functions*; they satisfy the mean-value property (the value at a point equals the average over any surrounding sphere) and the maximum principle (extrema occur only on the boundary). On a rectangle with prescribed boundary values, separation of variables gives a double Fourier-series solution; on a disk, the Poisson integral formula expresses the interior values as a weighted average of boundary data. Green's functions handle Poisson's equation: u(x) = ∫G(x, y) f(y) dy, with G the Green's function of the domain.`,
+    mistakes: [
+      "Trying to use separation of variables on a domain that is not a coordinate-aligned rectangle, disk, or wedge — works only in special geometries.",
+      "Treating Poisson's equation as parabolic or hyperbolic — it has no time variable and the methods are completely different.",
+      "Looking for transient behaviour — Laplace/Poisson solutions are equilibrium states, by definition time-independent.",
+    ],
+    tips: [
+      "Look for symmetries first — a symmetric domain with symmetric boundary data has a symmetric solution.",
+      "Numerical solution by finite differences on a uniform grid leads to a sparse linear system; iterative methods (Gauss-Seidel, conjugate gradient, multigrid) are standard.",
+    ],
+    examples: [
+      { equation: "∇²u = 0 in disk, u = sin(θ) on boundary", answer: "u(r, θ) = r sin(θ)", note: "Lowest Fourier mode; trivially harmonic." },
+      { equation: "Rectangle, u = 100 on one side, 0 on others", answer: "Double Fourier sine series", note: "Standard heat-loss steady-state problem." },
+      { equation: "−∇²u = δ(x), whole 3D space", answer: "u = 1/(4π‖x‖)", note: "Coulomb / Newtonian potential — fundamental solution." },
+    ],
+  },
+
+  "Fourier series": {
+    theoryInsert: () => `\n\n**Fourier series — bespoke deep dive.** A periodic function f of period 2L can be represented as f(x) = a₀/2 + Σ [aₙ cos(nπx/L) + bₙ sin(nπx/L)], with coefficients aₙ = (1/L)∫_{−L}^{L} f(x) cos(nπx/L) dx and bₙ = (1/L)∫_{−L}^{L} f(x) sin(nπx/L) dx. Convergence is pointwise to f at points of continuity and to the average of left and right limits at jumps (Dirichlet's theorem). Even functions need only cosines, odd functions only sines, simplifying the bookkeeping. The Gibbs phenomenon — ~9% overshoot near jump discontinuities — is a fundamental feature that does *not* go away by adding more terms. Fourier series are the building blocks of separation-of-variables solutions to the heat, wave, and Laplace equations on rectangular domains and form the conceptual bridge to the Fourier transform on the whole line.`,
+    mistakes: [
+      "Forgetting the factor of 1/2 in front of a₀ — a₀ is the *full* DC coefficient but the cosine series convention often writes a₀/2.",
+      "Computing only cosine coefficients for an even-extended function but expecting it to represent an odd function (it cannot).",
+      "Stopping the series at a fixed N and claiming the approximation is uniform near a discontinuity — Gibbs overshoot persists.",
+    ],
+    tips: [
+      "Always check the parity of f first — half the integrals vanish and the work is halved.",
+      "For piecewise functions, split the integration interval at the breakpoints; never integrate across a jump as if it were continuous.",
+      "Use complex-exponential form f = Σ cₙ e^(inπx/L) for cleaner manipulations — particularly for convolutions and Parseval-style energy computations.",
+    ],
+    examples: [
+      { equation: "f(x) = x on (−π, π), 2π-periodic", answer: "f = 2 Σ (−1)^(n+1) sin(nx)/n", note: "Odd extension; sines only." },
+      { equation: "Square wave: f = sgn(x) on (−π, π)", answer: "f = (4/π) Σ sin((2k+1)x)/(2k+1)", note: "Classic Gibbs-phenomenon example." },
+      { equation: "f(x) = x² on (−π, π)", answer: "f = π²/3 + 4Σ (−1)^n cos(nx)/n²", note: "Even extension; constant + cosines." },
+    ],
+  },
+
 };
 
 // =====================================================================
