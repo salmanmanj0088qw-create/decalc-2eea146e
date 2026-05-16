@@ -127,7 +127,7 @@ const DifferentialEquationCalculator = () => {
       <main>
         {/* Top-of-page ad slot — reserved space above hero, never overlaps content */}
         <div className="section-container pt-4">
-          <AdsterraAd slot="top" />
+          <AdsterraAd slot="top" kind="top" />
         </div>
 
         <section className="py-12 sm:py-16">
@@ -145,7 +145,7 @@ const DifferentialEquationCalculator = () => {
             </div>
 
             {/* Above-tool ad slot */}
-            <AdsterraAd slot="above-tool" className="mb-6" />
+            <AdsterraAd slot="above-tool" kind="middle" className="mb-6" />
 
             <Suspense fallback={<InputSkeleton />}>
               <DynamicEquationInput
@@ -162,7 +162,7 @@ const DifferentialEquationCalculator = () => {
             </Suspense>
 
             {/* Below-tool ad slot */}
-            <AdsterraAd slot="below-tool" className="mt-6" />
+            <AdsterraAd slot="below-tool" kind="bottom" className="mt-6" />
 
             <DailyProblemCard />
 
