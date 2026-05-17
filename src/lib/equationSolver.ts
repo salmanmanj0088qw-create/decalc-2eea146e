@@ -609,6 +609,8 @@ function cleanOutputCosmetics(r: SolverResult): void {
     t = t.replace(/e\^\(\s*0\s*\*?\s*x\s*\)\s*\*\s*/g, '');
     // ±0·sin/cos(...) zero-coefficient chunks
     t = t.replace(/\s*[+\-]\s*0(?:\.0+)?\s*(?:sin|cos|tan)\s*\([^)]*\)/g, '');
+    // Drop bare "+ 0" / "- 0" trailing terms
+    t = t.replace(/\s*[+\-]\s*0(?:\.0+)?(?=\s*=|\s*$)/g, '');
     // (1x) inside trig/exp → (x)
     t = t.replace(/(sin|cos|tan|e\^)\(\s*1\s*x\s*\)/g, '$1(x)');
     t = t.replace(/(sin|cos|tan|e\^)\(\s*-\s*1\s*x\s*\)/g, '$1(-x)');
