@@ -125,10 +125,6 @@ const DifferentialEquationCalculator = () => {
       <SiteHeader />
 
       <main>
-        {/* Single top-of-page ad slot — minimal reserved space, never overlaps. */}
-        <div className="section-container pt-2">
-          <AdsterraAd slot="top" kind="top" />
-        </div>
 
         <section className="pt-6 pb-10 sm:pt-8 sm:pb-12">
           <div className="section-container">
@@ -193,6 +189,11 @@ const DifferentialEquationCalculator = () => {
             </div>
           </div>
         </section>
+
+        {/* Single ad slot — placed below the tool */}
+        <div className="section-container pb-2">
+          <AdsterraAd slot="top" kind="top" />
+        </div>
 
         {/* Introduction to Differential Equations — 3000+ word pillar content */}
         <section className="py-12 bg-surface-sunken">
