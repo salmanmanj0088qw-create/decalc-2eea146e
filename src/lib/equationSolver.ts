@@ -1594,24 +1594,114 @@ function tryIVP(eq: string, n: string): SolverResult | null {
 function tryFirstOrderLinear(eq: string, n: string): SolverResult | null {
   // Match y' + ay = b  or  y' - ay = b  (constant coefficients, non-zero RHS)
   const clean = n.replace(/−/g, "-").replace(/\s/g, "");
-  // y' + ay = b where b != 0
+  // y' + ay = b where b is a constant
   const m = clean.match(/^y'([+-]\d*\.?\d*)y=([+-]?\d+\.?\d*)$/);
-  if (!m) return null;
-  const a = parseCoeff(m[1]);
-  const b = parseFloat(m[2]);
-  if (b === 0) return null; // Let homogeneous handler take it
-  const equil = a !== 0 ? b / a : 0;
-  return {
-    equationType: "First-order linear ODE",
-    method: "Integrating factor",
-    steps: [
-      { number: 1, title: "Identify equation type", content: `First-order linear ODE: y' + ${a}y = ${b}.`, result: `P = ${a}, Q = ${b}` },
-      { number: 2, title: "Find integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
-      { number: 3, title: "Multiply and integrate", content: `d/dx[e^(${a}x)·y] = ${b}e^(${a}x). Integrate: e^(${a}x)·y = ${fmtNum(equil)}·e^(${a}x) + C.`, result: `Integrated both sides` },
-      { number: 4, title: "Solve for y", content: `Divide by e^(${a}x).`, result: `y(x) = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)` },
-    ],
-    finalAnswer: `y(x) = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)`,
-  };
+  if (m) {
+    const a = parseCoeff(m[1]);
+    const b = parseFloat(m[2]);
+    if (b === 0) return null; // Let homogeneous handler take it
+    const equil = a !== 0 ? b / a : 0;
+    return {
+      equationType: "First-order linear ODE",
+      method: "Integrating factor",
+      steps: [
+        { number: 1, title: "Identify equation type", content: `First-order linear ODE: y' + ${a}y = ${b}.`, result: `P = ${a}, Q = ${b}` },
+        { number: 2, title: "Find integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
+        { number: 3, title: "Multiply and integrate", content: `d/dx[e^(${a}x)·y] = ${b}e^(${a}x). Integrate: e^(${a}x)·y = ${fmtNum(equil)}·e^(${a}x) + C.`, result: `Integrated both sides` },
+        { number: 4, title: "Solve for y", content: `Divide by e^(${a}x).`, result: `y(x) = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)` },
+      ],
+      finalAnswer: `y(x) = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)`,
+    };
+  }
+
+  // y' + ay = Q(x)  where Q(x) is a polynomial in x (e.g. y' + y = x).
+  // Solve by undetermined coefficients: yp is a polynomial of the same degree.
+  const polyM = clean.match(/^y'([+-]\d*\.?\d*)y=(.+)$/);
+  if (polyM) {
+    const a = parseCoeff(polyM[1]);
+    if (a === 0) return null;
+    const q = tryParsePolyInX(polyM[2]);
+    if (!q || q.length === 0) return null;
+    const deg = q.length - 1;
+    const bCoef: number[] = new Array(deg + 2).fill(0);
+    // (k+1) b_{k+1} + a b_k = q_k  →  b_k = (q_k − (k+1) b_{k+1}) / a
+    for (let k = deg; k >= 0; k--) bCoef[k] = (q[k] - (k + 1) * bCoef[k + 1]) / a;
+    const ypStr = polyToString(bCoef.slice(0, deg + 1));
+    const qStr = polyToString(q);
+    return {
+      equationType: "First-order linear ODE",
+      method: "Integrating factor / Undetermined coefficients",
+      steps: [
+        { number: 1, title: "Identify equation type", content: `First-order linear ODE: y' + ${a}y = ${qStr}.`, result: `P(x) = ${a}, Q(x) = ${qStr}` },
+        { number: 2, title: "Find integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
+        { number: 3, title: "Particular solution (undetermined coefficients)", content: `Assume yₚ is a polynomial of degree ${deg}. Match coefficients of y' + ${a}y with Q(x).`, result: `yₚ = ${ypStr}` },
+        { number: 4, title: "General solution", content: `y = yₚ + C·e^(${fmtNum(-a)}x).`, result: `y = ${ypStr} + Ce^(${fmtNum(-a)}x)` },
+      ],
+      finalAnswer: `y = ${ypStr} + Ce^(${fmtNum(-a)}x)`,
+    };
+  }
+  return null;
+}
+
+/** Parse a pure polynomial in x (e.g. "x", "x^2+3", "2*x+1"); returns coefficients [a0,a1,...]. */
+function tryParsePolyInX(rhs: string): number[] | null {
+  try {
+    // Reject if any variable other than x appears
+    const stripped = rhs.replace(/\bx\b/g, '').replace(/[eE](?=[+\-]?\d)/g, '');
+    if (/[A-DF-WYZa-df-wyz]/.test(stripped)) return null;
+    const node = math.parse(rhs);
+    const f = node.compile();
+    const samples = [0, 1, 2, 3, 4, 5].map(x => f.evaluate({ x }));
+    if (samples.some(v => typeof v !== 'number' || !isFinite(v))) return null;
+    for (let d = 0; d <= 5; d++) {
+      const M: number[][] = [];
+      for (let i = 0; i <= d; i++) {
+        const row: number[] = [];
+        for (let k = 0; k <= d; k++) row.push(Math.pow(i, k));
+        row.push(samples[i]);
+        M.push(row);
+      }
+      let ok = true;
+      for (let i = 0; i <= d; i++) {
+        let piv = i;
+        for (let j = i + 1; j <= d; j++) if (Math.abs(M[j][i]) > Math.abs(M[piv][i])) piv = j;
+        [M[i], M[piv]] = [M[piv], M[i]];
+        if (Math.abs(M[i][i]) < 1e-12) { ok = false; break; }
+        for (let j = i + 1; j <= d; j++) {
+          const r = M[j][i] / M[i][i];
+          for (let k = i; k <= d + 1; k++) M[j][k] -= r * M[i][k];
+        }
+      }
+      if (!ok) continue;
+      const c = new Array(d + 1).fill(0);
+      for (let i = d; i >= 0; i--) {
+        let s = M[i][d + 1];
+        for (let k = i + 1; k <= d; k++) s -= M[i][k] * c[k];
+        c[i] = s / M[i][i];
+      }
+      const fits = samples.every((v, i) => {
+        const pred = c.reduce((acc, cc, k) => acc + cc * Math.pow(i, k), 0);
+        return Math.abs(pred - v) < 1e-7;
+      });
+      if (fits) return c.map(cc => Math.abs(cc) < 1e-12 ? 0 : cc);
+    }
+    return null;
+  } catch { return null; }
+}
+
+function polyToString(coeffs: number[]): string {
+  const parts: string[] = [];
+  for (let k = coeffs.length - 1; k >= 0; k--) {
+    const c = coeffs[k];
+    if (c === 0) continue;
+    const abs = Math.abs(c);
+    const coefStr = (abs === 1 && k > 0) ? '' : fmtNum(abs);
+    const xPart = k === 0 ? '' : (k === 1 ? 'x' : `x^${k}`);
+    const term = `${coefStr}${xPart}` || '1';
+    if (parts.length === 0) parts.push(c < 0 ? `-${term}` : term);
+    else parts.push(c < 0 ? `- ${term}` : `+ ${term}`);
+  }
+  return parts.length === 0 ? '0' : parts.join(' ');
 }
 
 function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
