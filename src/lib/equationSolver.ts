@@ -563,6 +563,8 @@ export function solveEquation(equation: string): SolverResult {
   }
   const raw = solveEquationCore(cleanEq);
   const verified = postVerify(raw, cleanEq);
+  // Cosmetic cleanup: strip e^(0x), 0*sin/cos, "1x" coefficient, common decimal→fraction.
+  cleanOutputCosmetics(verified);
 
   // Sprint B: attach alternate forms (additive — never overrides).
   if (!verified.alternateForms) {
