@@ -596,6 +596,42 @@ export function solveEquation(equation: string): SolverResult {
   return verified;
 }
 
+/**
+ * Cosmetic cleanup applied to every solver result before display.
+ */
+function cleanOutputCosmetics(r: SolverResult): void {
+  const fix = (s: string | undefined): string | undefined => {
+    if (!s || typeof s !== 'string') return s;
+    let t = s;
+    // e^(0x)[X] → X ; bare e^(0x) factors → removed
+    t = t.replace(/e\^\(\s*0\s*\*?\s*x\s*\)\s*\[([^\]]+)\]/g, '$1');
+    t = t.replace(/\*\s*e\^\(\s*0\s*\*?\s*x\s*\)/g, '');
+    t = t.replace(/e\^\(\s*0\s*\*?\s*x\s*\)\s*\*\s*/g, '');
+    // ±0·sin/cos(...) zero-coefficient chunks
+    t = t.replace(/\s*[+\-]\s*0(?:\.0+)?\s*(?:sin|cos|tan)\s*\([^)]*\)/g, '');
+    // (1x) inside trig/exp → (x)
+    t = t.replace(/(sin|cos|tan|e\^)\(\s*1\s*x\s*\)/g, '$1(x)');
+    // Common decimals → exact fractions
+    t = t.replace(/-?0\.3333\d*/g, (m) => (m.startsWith('-') ? '-(1/3)' : '(1/3)'));
+    t = t.replace(/-?0\.6667\d*/g, (m) => (m.startsWith('-') ? '-(2/3)' : '(2/3)'));
+    t = t.replace(/-?0\.1667\d*/g, (m) => (m.startsWith('-') ? '-(1/6)' : '(1/6)'));
+    t = t.replace(/-?0\.8333\d*/g, (m) => (m.startsWith('-') ? '-(5/6)' : '(5/6)'));
+    t = t.replace(/(^|[^.\d])0\.5(?!\d)/g, '$1(1/2)');
+    t = t.replace(/(^|[^.\d])0\.25(?!\d)/g, '$1(1/4)');
+    t = t.replace(/(^|[^.\d])0\.75(?!\d)/g, '$1(3/4)');
+    // Sign collapse
+    t = t.replace(/\+\s*-\s*/g, '- ').replace(/-\s*\+\s*/g, '- ').replace(/\s{2,}/g, ' ').trim();
+    return t;
+  };
+  r.finalAnswer = fix(r.finalAnswer) ?? r.finalAnswer;
+  if (Array.isArray(r.steps)) {
+    for (const s of r.steps) {
+      (s as any).content = fix((s as any).content);
+      (s as any).result = fix((s as any).result);
+    }
+  }
+}
+
 function solveEquationCore(equation: string): SolverResult {
   const normalized = normalizeInput(equation);
   const cleaned = cleanInput(normalized);
