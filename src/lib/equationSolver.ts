@@ -611,6 +611,7 @@ function cleanOutputCosmetics(r: SolverResult): void {
     t = t.replace(/\s*[+\-]\s*0(?:\.0+)?\s*(?:sin|cos|tan)\s*\([^)]*\)/g, '');
     // (1x) inside trig/exp → (x)
     t = t.replace(/(sin|cos|tan|e\^)\(\s*1\s*x\s*\)/g, '$1(x)');
+    t = t.replace(/(sin|cos|tan|e\^)\(\s*-\s*1\s*x\s*\)/g, '$1(-x)');
     // Common decimals → exact fractions
     t = t.replace(/-?0\.3333\d*/g, (m) => (m.startsWith('-') ? '-(1/3)' : '(1/3)'));
     t = t.replace(/-?0\.6667\d*/g, (m) => (m.startsWith('-') ? '-(2/3)' : '(2/3)'));
