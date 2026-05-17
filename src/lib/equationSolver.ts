@@ -2595,11 +2595,42 @@ export function extractMNFromDifferentialForm(eq: string): { M: string; N: strin
   if (flat) {
     let M = flat[1].trim().replace(/\*\s*$/, '').trim();
     let N = flat[3].trim().replace(/\*\s*$/, '').trim();
+    // Normalize implicit multiplication so CAS treats "2xy" as 2*x*y (not a single variable "xy").
+    M = insertImplicitMult(M);
+    N = insertImplicitMult(N);
     if (flat[2] === '-') N = `-(${N})`;
     return { M, N };
   }
   return null;
 }
+
+/** Insert explicit `*` between adjacent number/letter or letter/letter (e.g. "2xy" → "2*x*y"). */
+function insertImplicitMult(expr: string): string {
+  let s = expr.replace(/\s+/g, '');
+  // digit ↔ letter: 2x → 2*x
+  s = s.replace(/(\d)([a-zA-Z])/g, '$1*$2');
+  // letter ↔ digit (rare but safe): x2 → keep (could be variable name); skip
+  // Adjacent single-letter variables: xy → x*y, xyz → x*y*z. Only treat lowercase a–z (except keep function names).
+  const reserved = /sin|cos|tan|cot|sec|csc|asin|acos|atan|sinh|cosh|tanh|exp|log|ln|sqrt|pi/i;
+  // Iteratively insert * between adjacent single letters not part of a reserved name
+  // Split on alpha runs, expand each run of length ≥2 unless it's a reserved word.
+  s = s.replace(/[a-zA-Z]+/g, (run) => {
+    if (run.length <= 1) return run;
+    if (reserved.test(run)) return run;
+    return run.split('').join('*');
+  });
+  // Closing-paren ↔ letter/digit: )x → )*x, )2 → )*2
+  s = s.replace(/\)([a-zA-Z0-9])/g, ')*$1');
+  // letter/digit ↔ opening-paren: 2( → 2*(, x( → x*(   (but not function names)
+  s = s.replace(/([a-zA-Z0-9])\(/g, (m, ch) => {
+    // If ch is end of a reserved function name preceded by letters, leave it
+    return `${ch}*(`;
+  });
+  // Repair function calls: sin*( → sin(, etc.
+  s = s.replace(/\b(sin|cos|tan|cot|sec|csc|asin|acos|atan|sinh|cosh|tanh|exp|log|ln|sqrt)\*\(/gi, '$1(');
+  return s;
+}
+
 
 function solveExactEquation(eq: string, n: string): SolverResult {
   // Parse M dx + N dy = 0 (parenthesized or not)
