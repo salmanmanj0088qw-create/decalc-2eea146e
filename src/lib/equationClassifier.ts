@@ -135,7 +135,10 @@ function isSystem(s: string): boolean {
 }
 
 function hasDerivatives(s: string): boolean {
-  return /y['′]+/.test(s) || /dy\/dx/.test(s) || /d\^?\dy/.test(s) || /y'/.test(s);
+  if (/y['′]+/.test(s) || /dy\/dx/.test(s) || /d\^?\dy/.test(s) || /y'/.test(s)) return true;
+  // Differential-form notation: M dx + N dy = 0
+  if (/\bdx\b/.test(s) && /\bdy\b/.test(s)) return true;
+  return false;
 }
 
 function parseODE(s: string): ParsedODE {
