@@ -1042,14 +1042,19 @@ function solveEquationCore(equation: string): SolverResult {
   }
 
   // ======== EXACT EQUATION ========
-  if (n.includes("exact") || /\(.*\)\s*dx\s*\+\s*\(.*\)\s*dy\s*=\s*0/.test(trimmed)) {
+  // Accept both parenthesized: (M) dx + (N) dy = 0
+  // and unparenthesized:        M dx + N dy = 0  (e.g. 2*x*y*dx + x^2*dy = 0)
+  if (
+    n.includes("exact") ||
+    /\(.*\)\s*dx\s*[+\-]\s*\(.*\)\s*dy\s*=\s*0/.test(trimmed) ||
+    /\bdx\s*[+\-].*\bdy\s*=\s*0/.test(trimmed)
+  ) {
     const exactResult = solveExactEquation(trimmed, n);
-    // If not exact, try integrating factor approach
-    if (exactResult.finalAnswer && !exactResult.finalAnswer.includes('Could not')) return exactResult;
-    // Try integrating factor
-    const mMatch = trimmed.match(/\(([^)]+)\)\s*dx\s*\+\s*\(([^)]+)\)\s*dy\s*=\s*0/);
-    if (mMatch) {
-      const intFactorResult = solveExactWithIntFactor(mMatch[1], mMatch[2]);
+    if (exactResult.finalAnswer && !exactResult.finalAnswer.includes('Could not') && !exactResult.finalAnswer.startsWith('Enter an equation')) return exactResult;
+    // Try integrating factor — extract M, N with the same flexible parser
+    const mn = extractMNFromDifferentialForm(trimmed);
+    if (mn) {
+      const intFactorResult = solveExactWithIntFactor(mn.M, mn.N);
       if (intFactorResult) return { steps: intFactorResult.steps.map(s => ({ ...s })), finalAnswer: intFactorResult.finalAnswer, equationType: intFactorResult.equationType, method: intFactorResult.method };
     }
     return exactResult;
