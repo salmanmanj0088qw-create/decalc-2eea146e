@@ -1042,14 +1042,19 @@ function solveEquationCore(equation: string): SolverResult {
   }
 
   // ======== EXACT EQUATION ========
-  if (n.includes("exact") || /\(.*\)\s*dx\s*\+\s*\(.*\)\s*dy\s*=\s*0/.test(trimmed)) {
+  // Accept both parenthesized: (M) dx + (N) dy = 0
+  // and unparenthesized:        M dx + N dy = 0  (e.g. 2*x*y*dx + x^2*dy = 0)
+  if (
+    n.includes("exact") ||
+    /\(.*\)\s*dx\s*[+\-]\s*\(.*\)\s*dy\s*=\s*0/.test(trimmed) ||
+    /\bdx\s*[+\-].*\bdy\s*=\s*0/.test(trimmed)
+  ) {
     const exactResult = solveExactEquation(trimmed, n);
-    // If not exact, try integrating factor approach
-    if (exactResult.finalAnswer && !exactResult.finalAnswer.includes('Could not')) return exactResult;
-    // Try integrating factor
-    const mMatch = trimmed.match(/\(([^)]+)\)\s*dx\s*\+\s*\(([^)]+)\)\s*dy\s*=\s*0/);
-    if (mMatch) {
-      const intFactorResult = solveExactWithIntFactor(mMatch[1], mMatch[2]);
+    if (exactResult.finalAnswer && !exactResult.finalAnswer.includes('Could not') && !exactResult.finalAnswer.startsWith('Enter an equation')) return exactResult;
+    // Try integrating factor — extract M, N with the same flexible parser
+    const mn = extractMNFromDifferentialForm(trimmed);
+    if (mn) {
+      const intFactorResult = solveExactWithIntFactor(mn.M, mn.N);
       if (intFactorResult) return { steps: intFactorResult.steps.map(s => ({ ...s })), finalAnswer: intFactorResult.finalAnswer, equationType: intFactorResult.equationType, method: intFactorResult.method };
     }
     return exactResult;
@@ -2432,14 +2437,38 @@ function solveBernoulli(eq: string, n: string): SolverResult {
 // Handles M(x,y)dx + N(x,y)dy = 0 with exactness test and potential function
 // ======================================================================
 
+/**
+ * Extract M and N from a differential form M dx ± N dy = 0, accepting either
+ *   (M) dx + (N) dy = 0          ← parenthesized
+ *   2*x*y*dx + x^2*dy = 0        ← unparenthesized
+ *   2xy dx - x^2 dy = 0          ← spaces, minus sign
+ */
+export function extractMNFromDifferentialForm(eq: string): { M: string; N: string } | null {
+  const s = eq.replace(/\s+/g, ' ').trim();
+  // Parenthesized form first
+  const paren = s.match(/^\s*\(([^)]+)\)\s*\*?\s*dx\s*([+\-])\s*\(([^)]+)\)\s*\*?\s*dy\s*=\s*0\s*$/);
+  if (paren) {
+    const sign = paren[2] === '-' ? '-' : '';
+    return { M: paren[1].trim(), N: `${sign}(${paren[3].trim()})` };
+  }
+  // Unparenthesized form: capture everything up to "dx", then sign, then everything up to "dy"
+  const flat = s.match(/^(.+?)\s*\*?\s*dx\s*([+\-])\s*(.+?)\s*\*?\s*dy\s*=\s*0\s*$/);
+  if (flat) {
+    let M = flat[1].trim().replace(/\*\s*$/, '').trim();
+    let N = flat[3].trim().replace(/\*\s*$/, '').trim();
+    if (flat[2] === '-') N = `-(${N})`;
+    return { M, N };
+  }
+  return null;
+}
+
 function solveExactEquation(eq: string, n: string): SolverResult {
-  // Try to parse M dx + N dy = 0
-  const exactPat = /\(([^)]+)\)\s*dx\s*\+\s*\(([^)]+)\)\s*dy\s*=\s*0/;
-  const match = eq.match(exactPat);
-  
-  if (match) {
-    const M = match[1].trim();
-    const N = match[2].trim();
+  // Parse M dx + N dy = 0 (parenthesized or not)
+  const mn = extractMNFromDifferentialForm(eq);
+
+  if (mn) {
+    const M = mn.M;
+    const N = mn.N;
     
     // Compute ∂M/∂y and ∂N/∂x using mathjs
     let dMdy: string | null = null;
