@@ -94,7 +94,7 @@ describe("Second-Order Homogeneous ODEs", () => {
   });
   it("y'' - 3y' + 2y = 0", () => {
     const r = expectSolved("y'' - 3y' + 2y = 0");
-    expect(r.finalAnswer).toContain("e^(1x)");
+    expect(r.finalAnswer).toContain("e^(x)");
     expect(r.finalAnswer).toContain("e^(2x)");
   });
 });
@@ -259,19 +259,19 @@ describe("Clairaut Equations", () => {
 describe("Higher-Order ODEs (3rd/4th order)", () => {
   it("y''' - 6y'' + 11y' - 6y = 0 (3 distinct real roots)", () => {
     const r = expectSolved("y''' - 6y'' + 11y' - 6y = 0");
-    expect(r.equationType).toContain("3rd-order");
-    expect(r.finalAnswer).toContain("e^(1x)");
+    expect(r.equationType).toContain("order 3");
+    expect(r.finalAnswer).toContain("e^(x)");
     expect(r.finalAnswer).toContain("e^(2x)");
     expect(r.finalAnswer).toContain("e^(3x)");
   });
   it("y''' + y = 0", () => {
     const r = solveEquation("y''' + y = 0");
-    expect(r.equationType).toContain("3rd-order");
+    expect(r.equationType).toContain("order 3");
     expect(r.steps.length).toBeGreaterThan(0);
   });
   it("y'''' - y = 0 (4th order)", () => {
     const r = solveEquation("y'''' - y = 0");
-    expect(r.equationType).toContain("4th-order");
+    expect(r.equationType).toContain("order 4");
     expect(r.steps.length).toBeGreaterThan(0);
   });
 });
@@ -454,7 +454,7 @@ describe("Hyperbolic Functions", () => {
 describe("Input normalization", () => {
   it("handles y'3 notation", () => {
     const r = solveEquation("y'3 - 6y'' + 11y' - 6y = 0");
-    expect(r.equationType).toContain("3rd-order");
+    expect(r.equationType).toContain("order 3");
   });
   it("handles ** exponent notation", () => {
     const r = solveEquation("x**2 - 5x + 6 = 0");

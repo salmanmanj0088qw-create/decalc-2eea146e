@@ -91,7 +91,7 @@ describe("Second-Order Linear ODEs (constant coefficients)", () => {
   });
 
   it("#22: y'' + 4y' + 3y = e^x → nonhomogeneous", () => {
-    const r = solved("y'' + 4y' + 3y = e^(1x)");
+    const r = solved("y'' + 4y' + 3y = e^(x)");
     expect(r.finalAnswer).toMatch(/e.*x/);
   });
 
@@ -118,13 +118,13 @@ describe("Higher-Order ODEs", () => {
   it("#30: y''' - 3y'' + 3y' - y = e^x (triple root)", () => {
     const r = solveEquation("y''' - 3y'' + 3y' - y = 0");
     assertValid(r.finalAnswer);
-    expect(r.equationType).toContain("3rd-order");
+    expect(r.equationType).toContain("order 3");
   });
 
   it("#32: y'''' - 2y'' + y = 0 (4th order)", () => {
     const r = solveEquation("y'''' - 2y'' + y = 0");
     assertValid(r.finalAnswer);
-    expect(r.equationType).toContain("4th-order");
+    expect(r.equationType).toContain("order 4");
   });
 
   it("#73: y'''' + 4y'' + 4y = 0", () => {

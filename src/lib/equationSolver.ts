@@ -85,6 +85,17 @@ const cleanInput = (eq: string): string => {
 function normalizeInput(raw: string): string {
   let s = raw;
 
+  // ---- Differential-form spacing: "2xydx + x^2dy = 0" → "2xy dx + x^2 dy = 0"
+  // Without this, downstream regex /\bdx\b/ misses the `dx` (no word boundary
+  // when preceded by another letter) and the equation is misclassified as algebraic.
+  {
+    const hasDxTok = /dx(?:\s|[+\-*=/]|$)/.test(s);
+    const hasDyTok = /dy(?:\s|[+\-*=/]|$)/.test(s);
+    if (hasDxTok && hasDyTok && /=/.test(s)) {
+      s = s.replace(/([A-Za-z0-9_)\]])(dx|dy)(?=\s|[+\-*=]|$)/g, '$1 $2');
+    }
+  }
+
   // Strip LaTeX formatting artifacts
   s = s.replace(/\\,/g, ' ');           // thin space
   s = s.replace(/\\;/g, ' ');           // medium space
@@ -552,6 +563,8 @@ export function solveEquation(equation: string): SolverResult {
   }
   const raw = solveEquationCore(cleanEq);
   const verified = postVerify(raw, cleanEq);
+  // Cosmetic cleanup: strip e^(0x), 0*sin/cos, "1x" coefficient, common decimal→fraction.
+  cleanOutputCosmetics(verified);
 
   // Sprint B: attach alternate forms (additive — never overrides).
   if (!verified.alternateForms) {
@@ -581,6 +594,45 @@ export function solveEquation(equation: string): SolverResult {
   }
 
   return verified;
+}
+
+/**
+ * Cosmetic cleanup applied to every solver result before display.
+ */
+function cleanOutputCosmetics(r: SolverResult): void {
+  const fix = (s: string | undefined): string | undefined => {
+    if (!s || typeof s !== 'string') return s;
+    let t = s;
+    // e^(0x)[X] → X ; bare e^(0x) factors → removed
+    t = t.replace(/e\^\(\s*0\s*\*?\s*x\s*\)\s*\[([^\]]+)\]/g, '$1');
+    t = t.replace(/\*\s*e\^\(\s*0\s*\*?\s*x\s*\)/g, '');
+    t = t.replace(/e\^\(\s*0\s*\*?\s*x\s*\)\s*\*\s*/g, '');
+    // ±0·sin/cos(...) zero-coefficient chunks
+    t = t.replace(/\s*[+\-]\s*0(?:\.0+)?\s*(?:sin|cos|tan)\s*\([^)]*\)/g, '');
+    // Drop bare "+ 0" / "- 0" trailing terms
+    t = t.replace(/\s*[+\-]\s*0(?:\.0+)?(?=\s*=|\s*$)/g, '');
+    // (1x) inside trig/exp → (x)
+    t = t.replace(/(sin|cos|tan|e\^)\(\s*1\s*x\s*\)/g, '$1(x)');
+    t = t.replace(/(sin|cos|tan|e\^)\(\s*-\s*1\s*x\s*\)/g, '$1(-x)');
+    // Common decimals → exact fractions
+    t = t.replace(/-?0\.3333\d*/g, (m) => (m.startsWith('-') ? '-(1/3)' : '(1/3)'));
+    t = t.replace(/-?0\.6667\d*/g, (m) => (m.startsWith('-') ? '-(2/3)' : '(2/3)'));
+    t = t.replace(/-?0\.1667\d*/g, (m) => (m.startsWith('-') ? '-(1/6)' : '(1/6)'));
+    t = t.replace(/-?0\.8333\d*/g, (m) => (m.startsWith('-') ? '-(5/6)' : '(5/6)'));
+    t = t.replace(/(^|[^.\d])0\.5(?!\d)/g, '$1(1/2)');
+    t = t.replace(/(^|[^.\d])0\.25(?!\d)/g, '$1(1/4)');
+    t = t.replace(/(^|[^.\d])0\.75(?!\d)/g, '$1(3/4)');
+    // Sign collapse
+    t = t.replace(/\+\s*-\s*/g, '- ').replace(/-\s*\+\s*/g, '- ').replace(/\s{2,}/g, ' ').trim();
+    return t;
+  };
+  r.finalAnswer = fix(r.finalAnswer) ?? r.finalAnswer;
+  if (Array.isArray(r.steps)) {
+    for (const s of r.steps) {
+      (s as any).content = fix((s as any).content);
+      (s as any).result = fix((s as any).result);
+    }
+  }
 }
 
 function solveEquationCore(equation: string): SolverResult {
@@ -1583,24 +1635,114 @@ function tryIVP(eq: string, n: string): SolverResult | null {
 function tryFirstOrderLinear(eq: string, n: string): SolverResult | null {
   // Match y' + ay = b  or  y' - ay = b  (constant coefficients, non-zero RHS)
   const clean = n.replace(/−/g, "-").replace(/\s/g, "");
-  // y' + ay = b where b != 0
+  // y' + ay = b where b is a constant
   const m = clean.match(/^y'([+-]\d*\.?\d*)y=([+-]?\d+\.?\d*)$/);
-  if (!m) return null;
-  const a = parseCoeff(m[1]);
-  const b = parseFloat(m[2]);
-  if (b === 0) return null; // Let homogeneous handler take it
-  const equil = a !== 0 ? b / a : 0;
-  return {
-    equationType: "First-order linear ODE",
-    method: "Integrating factor",
-    steps: [
-      { number: 1, title: "Identify equation type", content: `First-order linear ODE: y' + ${a}y = ${b}.`, result: `P = ${a}, Q = ${b}` },
-      { number: 2, title: "Find integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
-      { number: 3, title: "Multiply and integrate", content: `d/dx[e^(${a}x)·y] = ${b}e^(${a}x). Integrate: e^(${a}x)·y = ${fmtNum(equil)}·e^(${a}x) + C.`, result: `Integrated both sides` },
-      { number: 4, title: "Solve for y", content: `Divide by e^(${a}x).`, result: `y(x) = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)` },
-    ],
-    finalAnswer: `y(x) = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)`,
-  };
+  if (m) {
+    const a = parseCoeff(m[1]);
+    const b = parseFloat(m[2]);
+    if (b === 0) return null; // Let homogeneous handler take it
+    const equil = a !== 0 ? b / a : 0;
+    return {
+      equationType: "First-order linear ODE",
+      method: "Integrating factor",
+      steps: [
+        { number: 1, title: "Identify equation type", content: `First-order linear ODE: y' + ${a}y = ${b}.`, result: `P = ${a}, Q = ${b}` },
+        { number: 2, title: "Find integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
+        { number: 3, title: "Multiply and integrate", content: `d/dx[e^(${a}x)·y] = ${b}e^(${a}x). Integrate: e^(${a}x)·y = ${fmtNum(equil)}·e^(${a}x) + C.`, result: `Integrated both sides` },
+        { number: 4, title: "Solve for y", content: `Divide by e^(${a}x).`, result: `y(x) = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)` },
+      ],
+      finalAnswer: `y(x) = ${fmtNum(equil)} + Ce^(${fmtNum(-a)}x)`,
+    };
+  }
+
+  // y' + ay = Q(x)  where Q(x) is a polynomial in x (e.g. y' + y = x).
+  // Solve by undetermined coefficients: yp is a polynomial of the same degree.
+  const polyM = clean.match(/^y'([+-]\d*\.?\d*)y=(.+)$/);
+  if (polyM) {
+    const a = parseCoeff(polyM[1]);
+    if (a === 0) return null;
+    const q = tryParsePolyInX(polyM[2]);
+    if (!q || q.length === 0) return null;
+    const deg = q.length - 1;
+    const bCoef: number[] = new Array(deg + 2).fill(0);
+    // (k+1) b_{k+1} + a b_k = q_k  →  b_k = (q_k − (k+1) b_{k+1}) / a
+    for (let k = deg; k >= 0; k--) bCoef[k] = (q[k] - (k + 1) * bCoef[k + 1]) / a;
+    const ypStr = polyToString(bCoef.slice(0, deg + 1));
+    const qStr = polyToString(q);
+    return {
+      equationType: "First-order linear ODE",
+      method: "Integrating factor / Undetermined coefficients",
+      steps: [
+        { number: 1, title: "Identify equation type", content: `First-order linear ODE: y' + ${a}y = ${qStr}.`, result: `P(x) = ${a}, Q(x) = ${qStr}` },
+        { number: 2, title: "Find integrating factor", content: `μ(x) = e^(∫${a} dx) = e^(${a}x).`, result: `μ(x) = e^(${a}x)` },
+        { number: 3, title: "Particular solution (undetermined coefficients)", content: `Assume yₚ is a polynomial of degree ${deg}. Match coefficients of y' + ${a}y with Q(x).`, result: `yₚ = ${ypStr}` },
+        { number: 4, title: "General solution", content: `y = yₚ + C·e^(${fmtNum(-a)}x).`, result: `y = ${ypStr} + Ce^(${fmtNum(-a)}x)` },
+      ],
+      finalAnswer: `y = ${ypStr} + Ce^(${fmtNum(-a)}x)`,
+    };
+  }
+  return null;
+}
+
+/** Parse a pure polynomial in x (e.g. "x", "x^2+3", "2*x+1"); returns coefficients [a0,a1,...]. */
+function tryParsePolyInX(rhs: string): number[] | null {
+  try {
+    // Reject if any variable other than x appears
+    const stripped = rhs.replace(/\bx\b/g, '').replace(/[eE](?=[+\-]?\d)/g, '');
+    if (/[A-DF-WYZa-df-wyz]/.test(stripped)) return null;
+    const node = math.parse(rhs);
+    const f = node.compile();
+    const samples = [0, 1, 2, 3, 4, 5].map(x => f.evaluate({ x }));
+    if (samples.some(v => typeof v !== 'number' || !isFinite(v))) return null;
+    for (let d = 0; d <= 5; d++) {
+      const M: number[][] = [];
+      for (let i = 0; i <= d; i++) {
+        const row: number[] = [];
+        for (let k = 0; k <= d; k++) row.push(Math.pow(i, k));
+        row.push(samples[i]);
+        M.push(row);
+      }
+      let ok = true;
+      for (let i = 0; i <= d; i++) {
+        let piv = i;
+        for (let j = i + 1; j <= d; j++) if (Math.abs(M[j][i]) > Math.abs(M[piv][i])) piv = j;
+        [M[i], M[piv]] = [M[piv], M[i]];
+        if (Math.abs(M[i][i]) < 1e-12) { ok = false; break; }
+        for (let j = i + 1; j <= d; j++) {
+          const r = M[j][i] / M[i][i];
+          for (let k = i; k <= d + 1; k++) M[j][k] -= r * M[i][k];
+        }
+      }
+      if (!ok) continue;
+      const c = new Array(d + 1).fill(0);
+      for (let i = d; i >= 0; i--) {
+        let s = M[i][d + 1];
+        for (let k = i + 1; k <= d; k++) s -= M[i][k] * c[k];
+        c[i] = s / M[i][i];
+      }
+      const fits = samples.every((v, i) => {
+        const pred = c.reduce((acc, cc, k) => acc + cc * Math.pow(i, k), 0);
+        return Math.abs(pred - v) < 1e-7;
+      });
+      if (fits) return c.map(cc => Math.abs(cc) < 1e-12 ? 0 : cc);
+    }
+    return null;
+  } catch { return null; }
+}
+
+function polyToString(coeffs: number[]): string {
+  const parts: string[] = [];
+  for (let k = coeffs.length - 1; k >= 0; k--) {
+    const c = coeffs[k];
+    if (c === 0) continue;
+    const abs = Math.abs(c);
+    const coefStr = (abs === 1 && k > 0) ? '' : fmtNum(abs);
+    const xPart = k === 0 ? '' : (k === 1 ? 'x' : `x^${k}`);
+    const term = `${coefStr}${xPart}` || '1';
+    if (parts.length === 0) parts.push(c < 0 ? `-${term}` : term);
+    else parts.push(c < 0 ? `- ${term}` : `+ ${term}`);
+  }
+  return parts.length === 0 ? '0' : parts.join(' ');
 }
 
 function tryNonhomogeneous(eq: string, n: string): SolverResult | null {
@@ -2456,11 +2598,42 @@ export function extractMNFromDifferentialForm(eq: string): { M: string; N: strin
   if (flat) {
     let M = flat[1].trim().replace(/\*\s*$/, '').trim();
     let N = flat[3].trim().replace(/\*\s*$/, '').trim();
+    // Normalize implicit multiplication so CAS treats "2xy" as 2*x*y (not a single variable "xy").
+    M = insertImplicitMult(M);
+    N = insertImplicitMult(N);
     if (flat[2] === '-') N = `-(${N})`;
     return { M, N };
   }
   return null;
 }
+
+/** Insert explicit `*` between adjacent number/letter or letter/letter (e.g. "2xy" → "2*x*y"). */
+function insertImplicitMult(expr: string): string {
+  let s = expr.replace(/\s+/g, '');
+  // digit ↔ letter: 2x → 2*x
+  s = s.replace(/(\d)([a-zA-Z])/g, '$1*$2');
+  // letter ↔ digit (rare but safe): x2 → keep (could be variable name); skip
+  // Adjacent single-letter variables: xy → x*y, xyz → x*y*z. Only treat lowercase a–z (except keep function names).
+  const reserved = /sin|cos|tan|cot|sec|csc|asin|acos|atan|sinh|cosh|tanh|exp|log|ln|sqrt|pi/i;
+  // Iteratively insert * between adjacent single letters not part of a reserved name
+  // Split on alpha runs, expand each run of length ≥2 unless it's a reserved word.
+  s = s.replace(/[a-zA-Z]+/g, (run) => {
+    if (run.length <= 1) return run;
+    if (reserved.test(run)) return run;
+    return run.split('').join('*');
+  });
+  // Closing-paren ↔ letter/digit: )x → )*x, )2 → )*2
+  s = s.replace(/\)([a-zA-Z0-9])/g, ')*$1');
+  // letter/digit ↔ opening-paren: 2( → 2*(, x( → x*(   (but not function names)
+  s = s.replace(/([a-zA-Z0-9])\(/g, (m, ch) => {
+    // If ch is end of a reserved function name preceded by letters, leave it
+    return `${ch}*(`;
+  });
+  // Repair function calls: sin*( → sin(, etc.
+  s = s.replace(/\b(sin|cos|tan|cot|sec|csc|asin|acos|atan|sinh|cosh|tanh|exp|log|ln|sqrt)\*\(/gi, '$1(');
+  return s;
+}
+
 
 function solveExactEquation(eq: string, n: string): SolverResult {
   // Parse M dx + N dy = 0 (parenthesized or not)
