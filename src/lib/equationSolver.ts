@@ -85,6 +85,17 @@ const cleanInput = (eq: string): string => {
 function normalizeInput(raw: string): string {
   let s = raw;
 
+  // ---- Differential-form spacing: "2xydx + x^2dy = 0" → "2xy dx + x^2 dy = 0"
+  // Without this, downstream regex /\bdx\b/ misses the `dx` (no word boundary
+  // when preceded by another letter) and the equation is misclassified as algebraic.
+  {
+    const hasDxTok = /dx(?:\s|[+\-*=/]|$)/.test(s);
+    const hasDyTok = /dy(?:\s|[+\-*=/]|$)/.test(s);
+    if (hasDxTok && hasDyTok && /=/.test(s)) {
+      s = s.replace(/([A-Za-z0-9_)\]])(dx|dy)(?=\s|[+\-*=]|$)/g, '$1 $2');
+    }
+  }
+
   // Strip LaTeX formatting artifacts
   s = s.replace(/\\,/g, ' ');           // thin space
   s = s.replace(/\\;/g, ' ');           // medium space
