@@ -83,7 +83,12 @@ function cleanExpr(raw: string, ...prefixes: RegExp[]): string {
     .replace(/[²]/g, '^2').replace(/[³]/g, '^3').replace(/[⁴]/g, '^4')
     .replace(/[⁵]/g, '^5').replace(/[⁶]/g, '^6').replace(/[⁷]/g, '^7')
     .replace(/[⁸]/g, '^8').replace(/[⁹]/g, '^9')
-    .replace(/[−–]/g, '-')
+    .replace(/[⁰]/g, '^0').replace(/[¹]/g, '^1')
+    .replace(/[−–—]/g, '-')
+    .replace(/[·•∙⋅×]/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/√/g, 'sqrt')
+    .replace(/\bπ\b|π/g, 'pi')
     .replace(/\]$/, '')
     .trim();
 }
