@@ -319,7 +319,9 @@ export function casDerivative(expr: string, variable = 'x'): CASResult {
     const node = math.parse(mathjsExpr);
     const derivative = math.derivative(node, variable);
     const simplified = math.simplify(derivative);
-    const result = simplified.toString();
+    let result = expandAndFormat(simplified);
+    result = sanitizeCASOutput(result);
+    if (!result || hasInternalLeak(result)) throw new Error('symbolic output unusable');
     
     // Numerical verification
     const verified = numericallyVerifyDerivative(cleaned, result, variable);
