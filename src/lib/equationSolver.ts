@@ -1102,7 +1102,7 @@ function solveEquationCore(equation: string): SolverResult {
   // symbolic engine on the COMPLETE expression. Otherwise narrow pattern handlers below
   // (chain rule, single-function tables) can silently truncate inputs like
   // "derivative of x^3·sin(x)" down to just "sin(x)".
-  if (n.includes("derivative") || n.includes("differentiate") || /(^|\s)d\/d[a-z]\b/.test(n)) {
+  if (n.includes("derivative") || n.includes("differentiate") || n.includes("d/d")) {
     const casFull = casDerivative(trimmed);
     if (casFull.success) return {
       steps: casFull.steps || [], finalAnswer: casFull.finalAnswer || '',
