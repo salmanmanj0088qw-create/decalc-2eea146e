@@ -319,7 +319,9 @@ export function casDerivative(expr: string, variable = 'x'): CASResult {
     const node = math.parse(mathjsExpr);
     const derivative = math.derivative(node, variable);
     const simplified = math.simplify(derivative);
-    const result = simplified.toString();
+    let result = formatTextbook(simplified.toString());
+    result = sanitizeCASOutput(result);
+    if (!result || hasInternalLeak(result)) throw new Error('symbolic output unusable');
     
     // Numerical verification
     const verified = numericallyVerifyDerivative(cleaned, result, variable);
@@ -334,8 +336,9 @@ export function casDerivative(expr: string, variable = 'x'): CASResult {
     };
   } catch { /* fallthrough to Algebrite */ }
 
-  const algResult = algRun(`d(${cleaned}, ${variable})`);
-  if (algResult !== null) {
+  const algRaw = algRun(`d(${cleaned}, ${variable})`);
+  const algResult = algRaw ? sanitizeCASOutput(algRaw) : null;
+  if (algResult !== null && !hasInternalLeak(algResult)) {
     return {
       success: true, result: algResult,
       equationType: 'Derivative',
@@ -348,6 +351,27 @@ export function casDerivative(expr: string, variable = 'x'): CASResult {
     };
   }
   return { success: false };
+}
+
+/**
+ * Strip whitespace cosmetics (e.g. "3 * x ^ 2") and any internal AST tokens
+ * (mul/add/pow/inner/Derivative) that should never reach the UI.
+ */
+export function sanitizeCASOutput(s: string): string {
+  if (!s) return s;
+  let out = s
+    .replace(/\bDerivative\s*\(\s*([^,]+?)\s*,\s*[a-z]\s*\)/gi, "d/dx($1)")
+    .replace(/\bmul\s*\(([^()]*)\)/gi, (_m, a) => a.split(",").map((p: string) => p.trim()).join("·"))
+    .replace(/\badd\s*\(([^()]*)\)/gi, (_m, a) => a.split(",").map((p: string) => p.trim()).join(" + "))
+    .replace(/\bpow\s*\(([^,()]+)\s*,\s*([^()]+)\)/gi, "($1)^($2)")
+    .replace(/\binner\s*\(([^()]*)\)/gi, (_m, a) => a.split(",").map((p: string) => p.trim()).join("·"));
+  return out.trim();
+}
+
+/** Detect raw AST / engine tokens leaking to the UI. */
+export function hasInternalLeak(s: string): boolean {
+  if (!s) return false;
+  return /\b(?:inner|mul|add|pow|Derivative|Symbol|Mul|Add|Pow)\s*\(/.test(s);
 }
 
 function detectDerivativeMethod(node: MathNode): string {

@@ -12,7 +12,7 @@ import { Sparkles, TrendingUp, Shield, BookOpen, GraduationCap, Wrench, Calculat
 import AuthorBio from "@/components/calculator/AuthorBio";
 import TopicClusters from "@/components/calculator/TopicClusters";
 import DailyProblemCard from "@/components/calculator/DailyProblemCard";
-import AdsterraAd from "@/components/AdsterraAd";
+
 
 // Lazy-load the heavy solver UI (pulls in mathjs + algebrite ~900KB).
 // The page shell, hero, SEO content, and footer render immediately for fast LCP.
@@ -189,11 +189,6 @@ const DifferentialEquationCalculator = () => {
             </div>
           </div>
         </section>
-
-        {/* Single ad slot — placed below the tool */}
-        <div className="section-container pb-2">
-          <AdsterraAd slot="top" kind="top" />
-        </div>
 
         {/* Introduction to Differential Equations — 3000+ word pillar content */}
         <section className="py-12 bg-surface-sunken">

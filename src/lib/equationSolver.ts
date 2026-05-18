@@ -565,6 +565,8 @@ export function solveEquation(equation: string): SolverResult {
   const verified = postVerify(raw, cleanEq);
   // Cosmetic cleanup: strip e^(0x), 0*sin/cos, "1x" coefficient, common decimal→fraction.
   cleanOutputCosmetics(verified);
+  // Final guard: never let raw AST/CAS tokens (inner/mul/add/pow/Derivative) reach the UI.
+  scrubInternalLeaks(verified);
 
   // Sprint B: attach alternate forms (additive — never overrides).
   if (!verified.alternateForms) {
@@ -594,6 +596,38 @@ export function solveEquation(equation: string): SolverResult {
   }
 
   return verified;
+}
+
+/**
+ * Strip internal AST tokens (inner/mul/add/pow/Derivative) and CAS whitespace
+ * cosmetics from every user-visible field. Pure presentation layer — never
+ * changes mathematical content. If a field still looks like raw AST after
+ * scrubbing, replace it with a graceful error message.
+ */
+function scrubInternalLeaks(r: SolverResult): void {
+  const LEAK = /\b(?:inner|mul|add|pow|Derivative|Symbol|Mul|Add|Pow)\s*\(/;
+  const scrub = (s: string | undefined): string | undefined => {
+    if (!s || typeof s !== 'string') return s;
+    return s
+      .replace(/\binner\s*\(([^()]*)\)/gi, (_m, a) => a.split(',').map((p: string) => p.trim()).join('·'))
+      .replace(/\bmul\s*\(([^()]*)\)/gi, (_m, a) => a.split(',').map((p: string) => p.trim()).join('·'))
+      .replace(/\badd\s*\(([^()]*)\)/gi, (_m, a) => a.split(',').map((p: string) => p.trim()).join(' + '))
+      .replace(/\bpow\s*\(([^,()]+)\s*,\s*([^()]+)\)/gi, '($1)^($2)')
+      .replace(/\bDerivative\s*\(\s*([^,]+?)\s*,\s*[a-z]\s*\)/gi, 'd/dx($1)');
+  };
+  r.finalAnswer = scrub(r.finalAnswer) ?? r.finalAnswer;
+  if (Array.isArray(r.steps)) {
+    r.steps = r.steps.map((s) => ({
+      ...s,
+      title: scrub(s.title) ?? s.title,
+      content: scrub(s.content) ?? s.content,
+      result: scrub(s.result) ?? s.result,
+    }));
+  }
+  if (LEAK.test(r.finalAnswer || '')) {
+    if (typeof console !== 'undefined') console.warn('[solver] internal-token leak blocked', r.finalAnswer);
+    r.finalAnswer = 'Unable to render this symbolic result. Please rephrase the expression.';
+  }
 }
 
 /**
