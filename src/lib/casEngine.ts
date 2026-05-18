@@ -369,7 +369,11 @@ export function sanitizeCASOutput(s: string): string {
     .replace(/\bmul\s*\(([^()]*)\)/gi, (_m, a) => a.split(",").map((p: string) => p.trim()).join("·"))
     .replace(/\badd\s*\(([^()]*)\)/gi, (_m, a) => a.split(",").map((p: string) => p.trim()).join(" + "))
     .replace(/\bpow\s*\(([^,()]+)\s*,\s*([^()]+)\)/gi, "($1)^($2)")
-    .replace(/\binner\s*\(([^()]*)\)/gi, (_m, a) => a.split(",").map((p: string) => p.trim()).join("·"));
+    .replace(/\binner\s*\(([^()]*)\)/gi, (_m, a) => a.split(",").map((p: string) => p.trim()).join("·"))
+    // Collapse cosmetic whitespace from mathjs: "3 * x ^ 2" → "3x^2", "a * b" → "a·b"
+    .replace(/\s*\^\s*/g, "^")
+    .replace(/(\d)\s*\*\s*([a-zA-Z(])/g, "$1$2")        // 3 * x → 3x
+    .replace(/([a-zA-Z0-9\)])\s*\*\s*([a-zA-Z\(])/g, "$1·$2"); // x * sin(x) → x·sin(x)
   return out.trim();
 }
 
