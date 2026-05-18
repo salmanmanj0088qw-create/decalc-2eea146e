@@ -1097,6 +1097,19 @@ function solveEquationCore(equation: string): SolverResult {
     if (absResult.success) return { steps: absResult.steps || [], finalAnswer: absResult.finalAnswer || '', equationType: absResult.equationType, method: absResult.method };
   }
 
+  // ======== FULL-EXPRESSION DERIVATIVE (CAS-first, must run before chain/product pattern shortcuts) ========
+  // Any "derivative of …", "d/dx …", or "differentiate …" request must be handed to the
+  // symbolic engine on the COMPLETE expression. Otherwise narrow pattern handlers below
+  // (chain rule, single-function tables) can silently truncate inputs like
+  // "derivative of x^3·sin(x)" down to just "sin(x)".
+  if (n.includes("derivative") || n.includes("differentiate") || n.includes("d/d")) {
+    const casFull = casDerivative(trimmed);
+    if (casFull.success) return {
+      steps: casFull.steps || [], finalAnswer: casFull.finalAnswer || '',
+      equationType: casFull.equationType, method: casFull.method,
+    };
+  }
+
   // ======== CHAIN RULE ========
   if (n.includes("chain") || (n.includes("d/dx") && (n.includes("sin(") || n.includes("cos(") || n.includes("e^(") || n.includes("ln(")))) {
     return solveChainRule(trimmed, n);
@@ -3975,6 +3988,33 @@ function solveIntegral(eq: string, n: string): SolverResult {
 // ======================================================================
 
 function solveDerivative(eq: string, n: string): SolverResult {
+  // -- Normalize unicode + strip request prefix so downstream patterns see real math --
+  const stripped = eq
+    .replace(/^\s*(?:find\s+(?:the\s+)?)?(?:derivative\s+of|differentiate|d\/d[a-z]\s*\[?)\s*/i, "")
+    .replace(/\]\s*$/, "")
+    .replace(/[²]/g, "^2").replace(/[³]/g, "^3").replace(/[⁴]/g, "^4")
+    .replace(/[⁵]/g, "^5").replace(/[⁶]/g, "^6").replace(/[⁷]/g, "^7")
+    .replace(/[⁸]/g, "^8").replace(/[⁹]/g, "^9")
+    .replace(/[·•∙⋅×]/g, "*")
+    .replace(/√/g, "sqrt")
+    .trim();
+
+  // -- Anti-truncation guard: if the expression is a product/sum of multiple factors,
+  //    refuse to fall through to single-function pattern tables that would silently
+  //    drop terms (e.g. returning "cos(x)" for "x^3·sin(x)"). --
+  const looksComposite =
+    /\*/.test(stripped) ||
+    /[a-z0-9\)]\s*[a-z\(]/i.test(stripped.replace(/\b(sin|cos|tan|cot|sec|csc|ln|log|exp|sqrt|abs|arcsin|arccos|arctan|sinh|cosh|tanh)\b/gi, "F"));
+  if (looksComposite) {
+    return {
+      steps: [
+        { number: 1, title: "Identify the expression", content: `Differentiate: ${stripped || eq}`, result: "Composite expression detected" },
+        { number: 2, title: "Symbolic engine unavailable", content: "The symbolic engine could not process this expression. Please verify the syntax (use * for multiplication, ^ for powers) and try again.", result: "Parse error" },
+      ],
+      finalAnswer: `Unable to differentiate "${stripped || eq}" — please check the syntax and retry.`,
+    };
+  }
+
   // ---- Polynomial derivatives: d/dx(ax³ + bx² + cx + d) ----
   const superscriptMap: Record<string, number> = { "²": 2, "³": 3, "⁴": 4, "⁵": 5, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9 };
   

@@ -83,7 +83,12 @@ function cleanExpr(raw: string, ...prefixes: RegExp[]): string {
     .replace(/[²]/g, '^2').replace(/[³]/g, '^3').replace(/[⁴]/g, '^4')
     .replace(/[⁵]/g, '^5').replace(/[⁶]/g, '^6').replace(/[⁷]/g, '^7')
     .replace(/[⁸]/g, '^8').replace(/[⁹]/g, '^9')
-    .replace(/[−–]/g, '-')
+    .replace(/[⁰]/g, '^0').replace(/[¹]/g, '^1')
+    .replace(/[−–—]/g, '-')
+    .replace(/[·•∙⋅×]/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/√/g, 'sqrt')
+    .replace(/\bπ\b|π/g, 'pi')
     .replace(/\]$/, '')
     .trim();
 }
@@ -364,7 +369,11 @@ export function sanitizeCASOutput(s: string): string {
     .replace(/\bmul\s*\(([^()]*)\)/gi, (_m, a) => a.split(",").map((p: string) => p.trim()).join("·"))
     .replace(/\badd\s*\(([^()]*)\)/gi, (_m, a) => a.split(",").map((p: string) => p.trim()).join(" + "))
     .replace(/\bpow\s*\(([^,()]+)\s*,\s*([^()]+)\)/gi, "($1)^($2)")
-    .replace(/\binner\s*\(([^()]*)\)/gi, (_m, a) => a.split(",").map((p: string) => p.trim()).join("·"));
+    .replace(/\binner\s*\(([^()]*)\)/gi, (_m, a) => a.split(",").map((p: string) => p.trim()).join("·"))
+    // Collapse cosmetic whitespace from mathjs: "3 * x ^ 2" → "3x^2", "a * b" → "a·b"
+    .replace(/\s*\^\s*/g, "^")
+    .replace(/(\d)\s*\*\s*([a-zA-Z(])/g, "$1$2")        // 3 * x → 3x
+    .replace(/([a-zA-Z0-9\)])\s*\*\s*([a-zA-Z\(])/g, "$1·$2"); // x * sin(x) → x·sin(x)
   return out.trim();
 }
 
