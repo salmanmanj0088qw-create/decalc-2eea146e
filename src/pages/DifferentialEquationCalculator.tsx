@@ -190,11 +190,6 @@ const DifferentialEquationCalculator = () => {
           </div>
         </section>
 
-        {/* Single ad slot — placed below the tool */}
-        <div className="section-container pb-2">
-          <AdsterraAd slot="top" kind="top" />
-        </div>
-
         {/* Introduction to Differential Equations — 3000+ word pillar content */}
         <section className="py-12 bg-surface-sunken">
           <div className="section-container">
