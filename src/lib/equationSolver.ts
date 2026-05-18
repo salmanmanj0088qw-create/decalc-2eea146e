@@ -1097,6 +1097,19 @@ function solveEquationCore(equation: string): SolverResult {
     if (absResult.success) return { steps: absResult.steps || [], finalAnswer: absResult.finalAnswer || '', equationType: absResult.equationType, method: absResult.method };
   }
 
+  // ======== FULL-EXPRESSION DERIVATIVE (CAS-first, must run before chain/product pattern shortcuts) ========
+  // Any "derivative of …", "d/dx …", or "differentiate …" request must be handed to the
+  // symbolic engine on the COMPLETE expression. Otherwise narrow pattern handlers below
+  // (chain rule, single-function tables) can silently truncate inputs like
+  // "derivative of x^3·sin(x)" down to just "sin(x)".
+  if (n.includes("derivative") || n.includes("differentiate") || /(^|\s)d\/d[a-z]\b/.test(n)) {
+    const casFull = casDerivative(trimmed);
+    if (casFull.success) return {
+      steps: casFull.steps || [], finalAnswer: casFull.finalAnswer || '',
+      equationType: casFull.equationType, method: casFull.method,
+    };
+  }
+
   // ======== CHAIN RULE ========
   if (n.includes("chain") || (n.includes("d/dx") && (n.includes("sin(") || n.includes("cos(") || n.includes("e^(") || n.includes("ln(")))) {
     return solveChainRule(trimmed, n);
